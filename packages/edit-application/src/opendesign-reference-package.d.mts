@@ -17,15 +17,17 @@ export interface ReferenceScene {
   references?: Array<{ kind: "creative" | "motion"; id: string; sourceSha256: string; startMs: number; endMs: number; purpose?: string; video?: string }>;
   resourceIds?: string[];
   visualRoles?: Array<{ role: string; referenceFunction: string; usage: string;
-    assets: Array<{ assetId: string; deliveredPath: string; sourceHash: string; sourceRanges: Array<{ startMs: number; endMs: number }> }> }>;
+    assets: Array<{ assetId: string; deliveredPath: string; sourceHash: string; kind?: string; sourceRanges: Array<{ startMs: number; endMs: number }> }> }>;
   visualPlan?: {
     primaryRoles?: string[];
     units?: Array<{ id: string; title: string; startFrame: number; endFrame: number; creativeDecisionId?: string;
       mode: import("../../contracts/src/production-unit-handoff.js").ProductionUnitMode;
       creativeDraftId?: string; handoffReceiptId?: string; restage?: { resourceId: string; sourceMs?: number; projectFrame: number };
+      trialSource?: NonNullable<Extract<import("../../contracts/src/production-unit-handoff.js").ProductionUnitHandoffInput,
+        { action: "submit_comparison" }>["trialSource"]> & { resourceId: string };
       performance?: VisualUnitPerformance }>;
     researchLayers?: Array<{ level: "overallVisual" | "sceneComposition" | "motionMechanisms"; researchDecisionId: string; designExcerpt: string }>;
-    referenceMappings?: Array<{ unitId?: string; use?: "primary" | "support"; referenceId?: string; referenceKind?: "creative" | "motion"; researchDecisionId?: string; startMs?: number; endMs?: number; targetRole?: string; treatment?: string; preserveRelation?: string; targetRange?: { startFrame: number; endFrame: number } }>;
+    referenceMappings?: Array<Partial<import("../../contracts/src/production-unit-handoff.js").ReferenceTemplate> & { unitId?: string; use?: "primary" | "support"; referenceId?: string; referenceKind?: "creative" | "motion"; researchDecisionId?: string; startMs?: number; endMs?: number; targetRole?: string; treatment?: string; preserveRelation?: string; targetRange?: { startFrame: number; endFrame: number } }>;
     composition?: { opening?: string; primarySubject?: string; supportingSubjects?: string[];
       spatialRelations?: Array<{ roles: string[]; relation: string }>; textAndGraphics?: string; ending?: string };
     sequence?: Array<{ unitId?: string; purpose?: string; subjects?: string[]; action?: string; retainedElements?: string[]; transition?: string }>;
@@ -67,3 +69,8 @@ export interface ReferenceManifest {
 export function prepareReferencePackage(input: Record<string, unknown>, outputRoot: string, libraryRoot?: string): Promise<ReferenceManifest>;
 export function verifyReferenceDelivery(manifest: ReferenceManifest, listing: { files: Array<{ path: string; localPath?: string }> },
   revision: number, odProjectId: string, currentProject?: unknown): Promise<{ manifest: ReferenceManifest; prompt?: string }>;
+
+export function probe(path: string): Promise<{ localDecode?: string; durationMs?: number; fps?: number }>;
+export function templateReplicationIssues(mapping: Partial<import("../../contracts/src/production-unit-handoff.js").ReferenceTemplate> & {
+  startMs?: number; endMs?: number; targetRange?: { startFrame: number; endFrame: number };
+}, assets: Array<{ assetId: string; kind?: string; sourceRanges: Array<{ startMs: number; endMs: number }> }>): string[];

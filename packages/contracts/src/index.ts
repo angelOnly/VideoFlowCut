@@ -1638,6 +1638,7 @@ export type EditorialReviewCategory = "semantic" | "pacing" | "attention" | "mot
 
 export interface EditorialReviewFinding {
   id: Id;
+  operationId?: Id;
   pass: EditorialReviewPass;
   severity: EditorialReviewSeverity;
   category: EditorialReviewCategory;
@@ -1887,6 +1888,7 @@ export interface ProductionAssignment {
 export interface ProductionCoordinationIssue {
   code: string;
   scope: ProductionCompletionScope;
+  responsibility?: ProductionResponsibility;
   assignmentId?: string;
   relatedDecisionIds: Id[];
   relatedObjectIds: Id[];
@@ -1930,18 +1932,24 @@ export interface ProductionUnitDraft {
   inputRevision: number;
   creativeDecisionId: Id;
   mode: import("./production-unit-handoff.js").ProductionUnitMode;
+  template?: import("./production-unit-handoff.js").ReferenceTemplate;
   reference: { researchDecisionId: Id; kind: "creative" | "motion"; id: Id; sourceSha256: string; startMs: number; endMs: number };
   assets: Array<{ assetId: Id; sourceHash: string; sourceRange?: { startMs: number; endMs: number } }>;
   path: string;
   sha256: string;
 }
 
-export type ProductionUnitHandoffEvent =
+export type ProductionUnitHandoffEvent = { operationId?: Id } & (
   | { action: "submit_draft"; draft: ProductionUnitDraft }
+  | (Extract<import("./production-unit-handoff.js").ProductionUnitHandoffInput, { action: "submit_comparison" }>
+      & { id: Id; comparisonSha256: string })
+  | (Extract<import("./production-unit-handoff.js").ProductionUnitHandoffInput, { action: "review_comparison" }>
+      & { id: Id; draftId: Id })
   | { action: "accept_draft"; id: Id; draftId: Id; assignmentId: Id; inputRevision: number;
-      sourceMs: number; projectFrame: number; comparisonPath: string; comparisonSha256: string; observation: string }
+      sourceMs: number; projectFrame: number; comparisonPath: string; comparisonSha256: string; observation: string;
+      comparisonId?: Id; reviewId?: Id }
   | { action: "return_draft"; draftId: Id; assignmentId: Id; inputRevision: number;
-      sourceMs: number; projectFrame: number; gap: string; impact: string };
+      sourceMs: number; projectFrame: number; gap: string; impact: string });
 
 /**
  * ProductionRun 是任务审计，不是 Project Snapshot 的副本；它持久化在项目 reports 目录，

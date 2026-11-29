@@ -1,3 +1,8 @@
+import { isDeepStrictEqual } from "node:util";
+import { createHash } from "node:crypto";
+import { comparisonInputSchema, renderReferenceComparison } from "./render-reference-comparison.js";
+import { HostDispatchLog } from "../../../scripts/production-host-dispatch.js";
+import { advanceProduction, authorReturnSchema, commandSchema, postAuthorReturn, taskSchema } from "../../../scripts/production-coordination.js";
 import { registerPresenterTools } from "./presenter-tools.js";
 import { creativeBriefSchema, creativeBriefUpdateSchema } from "../../../packages/contracts/src/creative-preferences.js";
 import { registerMediaSearchTool } from "./media-search-tool.js";
@@ -12,7 +17,7 @@ import { registerSourceResearchTools } from "./source-research-tools.js";
 import { registerSoundTools } from "./sound-tools.js";
 import { audioDesignSchema, soundRequirementSchema } from "../../../packages/edit-application/src/sound-design.js";
 import { soundSourceCapabilities } from "@videocut/acquisition";
-import { copyFile, mkdir } from "node:fs/promises";
+import { access, copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { basename, extname, join, resolve } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -40,8 +45,10 @@ import { sha256File } from "./media-hash.js";
 import { extractSourceAudio } from "./extract-source-audio.js";
 import { browseLocalSoundEffects, inspectLocalSoundEffect, resolveLocalSoundEffectForImport } from "./local-sound-effects.js";
 import { SOUND_SOURCES, MIXKIT_SOUND_CATEGORIES } from "../../../packages/asset-acquisition/src/sound-catalog.js";
+import { productionCoordinationView, productionSkillsRoot } from "./production-briefs.js";
 
 const runtimeConfig = readRuntimeConfig();
+const skillsRoot = productionSkillsRoot(runtimeConfig.runtime.distributionDirectory);
 const workspaceRoot = runtimeConfig.workspace.root;
 const webOrigin = runtimeConfig.http.webOrigin;
 const application = createApplication(workspaceRoot);
@@ -284,7 +291,7 @@ server.registerTool("list_projects", {
   try { return asText(application.listProjects()); } catch (error) { return asError(error); }
 });
 
-server.registerTool("create_project", {
+const production_create_project = server.registerTool("create_project", {
   title: "创建视频项目",
   description: "创建含 Revision 1 的项目与受管媒体目录。只在建项时继承用户保存的工作台默认，brief 中明确项优先；未指定方向由导演判断，不需要风格问卷。",
   inputSchema: {
@@ -351,28 +358,31 @@ server.registerTool("target_project", {
   } catch (error) { return asError(error); }
 });
 
-server.registerTool("read_project", {
+const production_read_project = server.registerTool("read_project", {
   title: "读取项目",
-  description: "读取 Project、Story/Scene/Timeline 的同一 Revision 快照。",
-  inputSchema: { project_id: z.string().optional() },
+  description: "读取 Project、Story/Scene/Timeline 的同一 Revision 快照。projectRoot 是当前数据库登记的实际受管目录，项目报告写入此目录。",
+  inputSchema: { project_id: z.string().optional(), revision: z.number().int().positive().optional() },
   annotations: { readOnlyHint: true }
-}, async ({ project_id }) => {
-  try { return asFullText(application.readProject(projectIdFrom(project_id))); } catch (error) { return asError(error); }
+}, async ({ project_id, revision }) => {
+  try {
+    const id = projectIdFrom(project_id);
+    return asFullText({ ...application.readProject(id, revision), projectRoot: application.getProjectRoot(id) });
+  } catch (error) { return asError(error); }
 });
 
-server.registerTool("read_story", {
+const production_read_story = server.registerTool("read_story", {
   title: "读取 Story",
-  description: "读取与 Scene、Timeline 同一 Revision 的 StoryDocument。",
-  inputSchema: { project_id: z.string().optional() },
+  description: "读取指定 Revision 或当前版本的 StoryDocument，用于核对作者原稿和工程已登记分段。",
+  inputSchema: { project_id: z.string().optional(), revision: z.number().int().positive().optional() },
   annotations: { readOnlyHint: true }
-}, async ({ project_id }) => {
+}, async ({ project_id, revision }) => {
   try {
-    const state = application.readProject(projectIdFrom(project_id));
+    const state = application.readProject(projectIdFrom(project_id), revision);
     return asText({ revision: state.revision.number, story: state.snapshot.story });
   } catch (error) { return asError(error); }
 });
 
-server.registerTool("manage_story", {
+const production_manage_story = server.registerTool("manage_story", {
   title: "管理 Story",
   description: "原子更新 Story 标题、摘要或 Beat；不会直接改写 Timeline。",
   inputSchema: {
@@ -394,7 +404,7 @@ server.registerTool("manage_story", {
   } catch (error) { return asError(error); }
 });
 
-server.registerTool("get_editor_url", {
+const production_get_editor_url = server.registerTool("get_editor_url", {
   title: "获取工作台链接",
   description: "返回指定项目、版本、对象和范围的工作台入口，可关联本次 ProductionRun。使用工作台范围播放检查实际合成。panel=fonts 可打开字体库并展示 font_preview 字体候选；链接只展示候选，不自动选择或修改项目，主任务等待用户在聊天确认后续接原作者。",
   inputSchema: {
@@ -728,7 +738,7 @@ server.registerTool("browse_assets", {
   } catch (error) { return asError(error); }
 });
 
-server.registerTool("inspect_asset", {
+const production_inspect_asset = server.registerTool("inspect_asset", {
   title: "审阅原素材",
   description: "只读地按 overview、range 或 dense 获取原素材的连续声画、联系表、声音辅助证据、转写、Shot 与当前使用位置。overview覆盖素材全长的概览，不生成完整连续代理；range最长60秒，dense最长12秒，源范围按项目fps的半开区间[start,end)计，range/dense必须提供起止帧。联系表上限分别为25/24/48帧。overview的声音只确认音轨；range/dense提供当前窗口的波形、静音和meanVolumeDb/maxVolumeDb（dBFS），均不提供LUFS或true peak，不能拼接短窗口读数推断全片响度。需要实际合成响度时，通过render_preview_range生成目标范围，再读取成功Job.result.audio；只有覆盖完整Timeline的输出才是全片混合测量，当前没有直接测原素材全长LUFS的独立MCP入口。音视频返回 reviewPath，只读审阅页面提供播放、暂停、重播和进度控件，浏览器优先打开此路径。派生文件只写入可重建缓存，不会创建 Revision 或自动做剪辑判断。返回diagnostics.status（complete/partial/unavailable/not_ready）、requestedFrames/generatedFrames、components、continuousReview、issues及recovery，sideEffects=review_cache_only。单张预览失败保留其他有效图片，代理和声音证据分别返回；空输出/超时不证明原视频损坏。inspect_available_evidence交原作者查看证据与缺口；select_another_candidate暂不采用当前候选、继续正常选材；只有report_platform_failure停止受影响步骤并报修，其他无依赖工作继续。wait_for_media_analysis等待媒体分析。没有连续代理的range/dense不能以截图宣称正式选段审阅通过；不自动改Asset状态、Revision、Job或创建工单，不授权重放旧下载/生成。",
   inputSchema: {
@@ -760,7 +770,7 @@ server.registerTool("browse_sound_sources", {
   inputSchema: {}, annotations: { readOnlyHint: true }
 }, async () => asText({ sources: soundSourceCapabilities(), workflow: "段落计划 → 在线需求 → 搜索 → Qwen候选排序 → 原音频观察 → 原文件获取与复核 → manage_audio → 正式Preview与实际复核", listening: "来源可用不代表音效合适；模型观察与最终混合听审分别保存。" }));
 
-server.registerTool("manage_asset_requirements", {
+const production_manage_asset_requirements = server.registerTool("manage_asset_requirements", {
   title: "管理素材需求",
   description: "在当前 Revision 创建、更新或关闭视觉/声音需求。首轮按主题探索，编排中补充具体缺少的画面；主任务将取得结果交回原作者，由导演组织判断用途是否完成。更新用途与找法保留候选及在途获取。close_outcome=completed 需有实际可用材料；cancelled 表示取消，单文件取得不自动完成需求。音频用 media_kind=audio、audio_brief、role=sfx/bgm，不填画幅；候选不会自动进入 Timeline。",
   inputSchema: z.object({
@@ -826,7 +836,7 @@ server.registerTool("inspect_media_candidate", {
   try { return asText(application.readAssetCandidate({ projectId: projectIdFrom(project_id), assetCandidateId: asset_candidate_id })); } catch (error) { return asError(error); }
 });
 
-server.registerTool("acquire_media_asset", {
+const production_acquire_media_asset = server.registerTool("acquire_media_asset", {
   title: "下载并本地化素材候选",
   description: "按提交时固定的来源和选项取得候选，旧会话同源刷新地址，不因改稿重新搜索。自动探测真实媒体信息，缺省时长或短文件不阻止下载；成功文件不自动完成整项需求。quality_height 按目标画幅和裁切选择画质，省略使用项目高度；source_range_ms 仅用于 YouTube 已定位原片范围，省略取得整文件。返回 Job，完成后带原片范围、本地时间与已有候选观察。Worker 保留 MIME、文件头、哈希与媒体验证。未知或执行中任务只查原 Job；不同范围不冒充同一次获取。故障修复确认部署后才恢复明确失败的任务。",
   inputSchema: z.object({
@@ -845,7 +855,7 @@ server.registerTool("acquire_media_asset", {
   } catch (error) { return asError(error); }
 });
 
-server.registerTool("read_asset_provenance", {
+const production_read_asset_provenance = server.registerTool("read_asset_provenance", {
   title: "读取素材来源",
   description: "读取已经本地化 Asset 的 Provider、来源页面、作者、原始素材 ID、取得时间和对应候选；只读。",
   inputSchema: { project_id: z.string().optional(), asset_id: z.string().min(1) },
@@ -1014,7 +1024,7 @@ server.registerTool("generate_source_audio_captions", {
   } catch (error) { return asError(error); }
 });
 
-server.registerTool("generate_speech_captions", {
+const production_generate_speech_captions = server.registerTool("generate_speech_captions", {
   title: "从最终旁白生成真实分屏字幕",
   description: "对当前已就绪 SpeechAsset 的完整 Dialogue 音频使用 FunASR 生成真实时间字幕段，原子替换未人工改写的整段默认卡。保留 Script、自然语音段、声音、Scene 与动效；不伪装原声 A-roll，不按字符估时。完成后用 read_source_audio_alignment、read_captions 核查；有可靠 token 时间时才可用 apply_source_caption_program 重分溢出卡。",
   inputSchema: { project_id: z.string().optional(), base_revision_id: z.number().int().positive(), idempotency_key: z.string().min(1).max(240).optional() }
@@ -1144,7 +1154,7 @@ server.registerTool("apply_semantic_units", {
   } catch (error) { return asError(error); }
 });
 
-server.registerTool("apply_authored_script", {
+const production_apply_authored_script = server.registerTool("apply_authored_script", {
   title: "应用原创新稿",
   description: "将已经过语义审阅的原创新稿整体替换为当前 Script，生成无时间估算的 SpeechSegment。填写 source_note 说明来源；不需要也不允许把新稿绑定到音色素材或转写候选。不是局部追加：旧旁白、字幕和声音包装会按既有 Script 规则失效，写后读取 Revision、Script 与 Impact，再用 VoiceReference 合成真实旁白。",
   inputSchema: {
@@ -1182,7 +1192,7 @@ server.registerTool("apply_script", {
   try { return asText(application.applyScript({ projectId: projectIdFrom(project_id), baseRevision: base_revision_id, semanticUnitIds: semantic_unit_ids })); } catch (error) { return asError(error); }
 });
 
-server.registerTool("read_speech_asset", {
+const production_read_speech_asset = server.registerTool("read_speech_asset", {
   title: "读取语音资产",
   description: "读取 SpeechSegment、SegmentAsset、最终 SpeechAsset、可选真实词级对齐与本地 VoiceReference；不会伪造远端 Voice ID。",
   inputSchema: { project_id: z.string().optional() },
@@ -1223,7 +1233,7 @@ server.registerTool("manage_voice_references", {
   } catch (error) { return asError(error); }
 });
 
-server.registerTool("read_speech_timing", {
+const production_read_speech_timing = server.registerTool("read_speech_timing", {
   title: "读取语音时序",
   description: "读取 SpeechTiming 的当前精度、段级范围和可选真实词级对齐摘要；没有对齐审计时不会描述成词级时序。",
   inputSchema: { project_id: z.string().optional() },
@@ -1281,7 +1291,7 @@ server.registerTool("rebuild_speech_timeline", {
   } catch (error) { return asError(error); }
 });
 
-server.registerTool("submit_speech_placement", {
+const production_submit_speech_placement = server.registerTool("submit_speech_placement", {
   title: "按帧编排已生成旁白",
   description: "按 Script 顺序给全部已就绪 SpeechSegment 指定起始帧；可给 duration_frames 为末段后补静音，令总轨覆盖完整场景。媒体 Worker 复用段音频并插入静音，完成后在同一 Revision 更新 Dialogue 总轨、SpeechTiming 和字幕；不重新合成声音。",
   inputSchema: {
@@ -1302,7 +1312,7 @@ server.registerTool("submit_speech_placement", {
   } catch (error) { return asError(error); }
 });
 
-server.registerTool("submit_voice_synthesis", {
+const production_submit_voice_synthesis = server.registerTool("submit_voice_synthesis", {
   title: "提交段级声音合成",
   description: "按当前 SpeechSegment 文本调用 OmniVoice；省略参考参数时由服务端使用已配置的本地音色，不必向用户索要音频路径。指定 VoiceReference 时上传该参考覆盖默认音色。返回可跟踪 Job；默认音色工作流未配置时明确报错。",
   inputSchema: {
@@ -2384,7 +2394,7 @@ server.registerTool("browse_scene_types", {
   annotations: { readOnlyHint: true }
 }, async () => asText(["PresenterScene", "ExplainerScene", "VlogMontageScene", "CutawayScene", "EndCardScene"]));
 
-server.registerTool("create_scene", {
+const production_create_scene = server.registerTool("create_scene", {
   title: "创建场景",
   description: "基于明确时间范围创建 Scene，并通过 Revision 原子提交。",
   inputSchema: {
@@ -2395,6 +2405,8 @@ server.registerTool("create_scene", {
     purpose: z.string().min(1),
     start_frame: z.number().int().nonnegative(),
     end_frame: z.number().int().positive(),
+    scene_id: z.string().min(1).optional(),
+    narrative_beat_ids: z.array(z.string().min(1)).optional(),
     asset_ids: z.array(z.string()).optional()
   }
 }, async (input) => {
@@ -2407,7 +2419,7 @@ server.registerTool("create_scene", {
       purpose: input.purpose,
       startFrame: input.start_frame,
       endFrame: input.end_frame,
-      assetIds: input.asset_ids
+      sceneId: input.scene_id, narrativeBeatIds: input.narrative_beat_ids, assetIds: input.asset_ids
     }));
   } catch (error) { return asError(error); }
 });
@@ -2427,7 +2439,7 @@ server.registerTool("trim_scene", {
   } catch (error) { return asError(error); }
 });
 
-server.registerTool("manage_visual_treatment", {
+const production_manage_visual_treatment = server.registerTool("manage_visual_treatment", {
   title: "管理视觉处理计划",
   description: "保存视觉计划；action=adopt 时将一次导演采用涉及的多个已有计划和素材在同一版本生效。候选设计登记不改变当前采用。",
   inputSchema: {
@@ -2575,7 +2587,7 @@ server.registerTool("browse_effect_types", {
   annotations: { readOnlyHint: true }
 }, async () => asText(EFFECT_TYPES));
 
-registerMotionTools(server, application, projectIdFrom);
+const productionMotionTools = registerMotionTools(server, application, projectIdFrom);
 registerObjectResourceTools(server, application);
 registerMotionLibraryTools(server, undefined, application, projectIdFrom);
 registerCreativeLibraryTools(server, undefined, application, projectIdFrom);
@@ -2717,9 +2729,9 @@ const productionCompletionScopeSchema = z.discriminatedUnion("kind", [z.object({
 const productionOperationIdSchema = z.string().regex(/^[a-zA-Z0-9_-]{1,160}$/u);
 const applicationCompletionScope = (scope: z.infer<typeof productionCompletionScopeSchema>) => scope.kind === "beats" ? { kind: "beats" as const, beatIds: scope.beat_ids } : scope.kind === "objects" ? { kind: "objects" as const, objectIds: scope.object_ids } : scope.kind === "frames" ? { kind: "frames" as const, startFrame: scope.start_frame, endFrame: scope.end_frame } : { kind: "project" as const };
 
-server.registerTool("start_production_run", {
+const production_start_production_run = server.registerTool("start_production_run", {
   title: "开始 ProductionRun",
-  description: "为本次 Skill 驱动的剪辑创建最小审计报告；报告保存在项目 reports 目录，不复制 Project Snapshot。",
+  description: "建立本次制作审计。完整纯解说新片同时返回制作进度和工程缺项。",
   inputSchema: {
     project_id: z.string().optional(),
     base_revision_id: z.number().int().positive(),
@@ -2732,7 +2744,7 @@ server.registerTool("start_production_run", {
   }
 }, async ({ project_id, base_revision_id, intent, completion_scope, operation_id, loaded_skills, loaded_references, delivery_review_required, delivery_production_run_id }) => {
   try {
-    return asText(await application.startProductionRun({
+    const run = await application.startProductionRun({
       projectId: projectIdFrom(project_id),
       baseRevision: base_revision_id,
       intent,
@@ -2741,13 +2753,20 @@ server.registerTool("start_production_run", {
       loadedSkills: loaded_skills,
       loadedReferences: loaded_references,
       deliveryReviewRequired: delivery_review_required, deliveryProductionRunId: delivery_production_run_id
-    }));
+    });
+    if (intent === "full_creation" && completion_scope.kind === "project"
+      && application.readProject(run.projectId).snapshot.project.profile === "visual_explainer") {
+      const status = await application.readProductionStatus(run.projectId, { runId: run.id });
+      return asText({ ...run, progress: status.progress });
+    }
+    return asText(run);
   } catch (error) { return asError(error); }
 });
 
-server.registerTool("update_production_run", {
+const hostAssignmentReceipt = Symbol("hostAssignmentReceipt");
+const production_update_production_run = server.registerTool("update_production_run", {
   title: "更新制作职责与范围",
-  description: "登记分派、接替、任务目标和逐单元交接。watch_job 将原 Job、实际范围、是否必需和回件后的动作关联到当前 Run；完成接回后用 unwatch_job 解除等待。record_unit_handoff 的 submit_draft 原样冻结作者提交的本片正文与素材绑定，完整解说主单元使用 full_reference 并绑定实际原片观察，独立局部机制使用 local_mechanism。视觉作者为完整迁移登记同状态及连续过程视频对照，存在具体缺口时退回。使用当前审计版本和稳定操作编号，回读 unitHandoffs。",
+  description: "登记分派、接替、任务目标和逐单元交接。watch_job 将原 Job、实际范围、是否必需和回件后的动作关联到当前 Run；完成接回后用 unwatch_job 解除等待。record_unit_handoff 的 submit_draft 原样冻结作者提交的本片正文与素材绑定，完整解说主单元使用 full_reference 并绑定实际原片观察，独立局部机制使用 local_mechanism。视觉作者用 submit_comparison 冻结完整动态对照，原创意作者用 review_comparison 复核当前版本，视觉作者用 accept_draft 引用当前对照及确认接件。原稿缺口用 return_draft 退回。使用当前审计版本和稳定操作编号，回读 unitHandoffs。",
   inputSchema: {
     project_id: z.string().optional(), run_id: z.string().min(1), expected_audit_version: z.number().int().positive(), operation_id: productionOperationIdSchema,
     action: z.enum(["update_scope", "add_assignment", "replace_assignment", "select_delivery_artifact", "record_unit_handoff", "watch_job", "unwatch_job"]), completion_scope: productionCompletionScopeSchema.optional(), reason: z.string().optional(), artifact_id: z.string().min(1).optional(),
@@ -2758,7 +2777,7 @@ server.registerTool("update_production_run", {
       skill_ids: z.array(z.string().min(1)).min(1), scope: productionCompletionScopeSchema,
       input_revision: z.number().int().positive().nullable(), supersedes_assignment_id: z.string().optional() }).strict().optional()
   }
-}, async input => {
+}, async (input, extra) => {
   try {
     const base = { projectId: projectIdFrom(input.project_id), runId: input.run_id, expectedAuditVersion: input.expected_audit_version, operationId: input.operation_id };
     if (input.action === "update_scope") {
@@ -2771,6 +2790,34 @@ server.registerTool("update_production_run", {
     }
     if (input.action === "record_unit_handoff") {
       if (!input.handoff) throw new DomainError("请交回具体单元的本片正文或视觉接件结果", "PRODUCTION_UNIT_HANDOFF_INVALID");
+      if (input.handoff.action === "submit_comparison") {
+        const dispatchDirectory = join(workspaceRoot, "production-dispatch");
+        const log = await access(join(dispatchDirectory, "host-dispatch.sqlite"))
+          .then(() => new HostDispatchLog(dispatchDirectory, true), error => {
+            if (error.code === "ENOENT") return undefined;
+            throw error;
+          });
+        try {
+          const coordinated = log?.list(JSON.stringify([base.projectId, base.runId])).some(ticket => ticket.code === "DIRECTOR_START");
+          if (coordinated) {
+            const source = input.handoff.trialSource;
+            const ticket = source && log?.read(source.ticket);
+            if (!source || !ticket || ticket.runId !== base.runId || ticket.assignmentId !== input.handoff.assignmentId
+              || !ticket.trialProofs?.[source.proofJobId] || !/^[a-f0-9]{64}$/u.test(source.comparisonReceiptId))
+              throw new Error("源码制作的正式对照须引用本票范围校样");
+            const directory = join(application.getProjectRoot(base.projectId), "reports", "unit-drafts",
+              base.runId, "comparisons", source.comparisonReceiptId);
+            const receipt = JSON.parse(await readFile(join(directory, "receipt.json"), "utf8"));
+            if (receipt.ticket !== source.ticket || receipt.draftId !== input.handoff.draftId
+              || receipt.comparisonPath !== input.handoff.comparisonPath
+              || !isDeepStrictEqual(receipt.trialSource, source)
+              || !isDeepStrictEqual(receipt.timeMapping, input.handoff.timeMapping)
+              || !isDeepStrictEqual(receipt.stillRange, input.handoff.stillRange)
+              || receipt.fileHash !== await sha256File(join(directory, "comparison.mp4")))
+              throw new Error("正式对照与受管回执不一致");
+          }
+        } finally { log?.close(); }
+      }
       return asText(await application.updateProductionRun({ ...base, action: input.action, handoff: input.handoff }));
     }
     if (input.action === "watch_job") {
@@ -2783,6 +2830,14 @@ server.registerTool("update_production_run", {
       return asText(await application.updateProductionRun({ ...base, action: input.action, jobId: input.job_id }));
     }
     if (!input.assignment) throw new DomainError("分派信息缺失", "PRODUCTION_ASSIGNMENT_INVALID");
+    const report = await application.readSkillExecutionReport({ projectId: base.projectId, runId: base.runId });
+    const origin = report.deliveryProductionRunId
+      ? await application.readSkillExecutionReport({ projectId: base.projectId, runId: report.deliveryProductionRunId }) : report;
+    if (origin.intent === "full_creation" && origin.completionScope.kind === "project"
+      && application.readProject(origin.projectId).snapshot.project.profile === "visual_explainer"
+      && !Reflect.get(extra, hostAssignmentReceipt)) {
+      throw new DomainError("整片解说的作者分派须由宿主送达回执登记", "PRODUCTION_HOST_RECEIPT_REQUIRED");
+    }
     const assignment = input.assignment;
     return asText(await application.updateProductionRun({ ...base, action: input.action, assignment: { assignmentId: assignment.assignment_id,
       agentId: assignment.agent_id, responsibilities: assignment.responsibilities, skillIds: assignment.skill_ids,
@@ -2790,7 +2845,7 @@ server.registerTool("update_production_run", {
   } catch (error) { return asError(error); }
 });
 
-server.registerTool("record_creative_decision", {
+const production_record_creative_decision = server.registerTool("record_creative_decision", {
   title: "记录创作判断",
   description: "持久化作者判断、真实分派、输入版本和上游决定。observed_relation 写原片实见，decision 和 rationale 写选片用途和理由；主参考改为局部借用时，以新决定的 input_decision_ids 关联原决定并说明取舍。完整新制创意研究登记三层覆盖，covered 填实际研究与本片迁移，not_applicable 说明原因。有未完成层次或阻断问题时登记 pending；完整参考的 researched 须在连续观看原片、定位关键中途、用本片实料试演并确认必须保留的关系后登记。写入成功仅表示记录已保存。正式采用须引用固定交付及视觉设计。research_references.source_sha256 使用读卡结果顶层资料库指纹。记录后由主任务转交。完整解说新片正式采用覆盖全片的导演稿时，引用同版视觉设计和冻结清单。每个主要视觉单元都要有覆盖其帧段的完整主参考；实际采用的辅助机制、原片区间和保持关系映射到同一版研究决定。前期研究、局部接件和候选设计可按其实际范围登记。",
   inputSchema: {
@@ -2878,7 +2933,7 @@ server.registerTool("record_creative_decision", {
   }
 });
 
-server.registerTool("record_editorial_quality_review", {
+const production_record_editorial_quality_review = server.registerTool("record_editorial_quality_review", {
   title: "记录真实审片结论",
   description: "记录实际工作台观察及问题，关联本次 ProductionRun、观察者、版本、范围和方式。逐条参考对照填写原片关系、本片实现、差异和明确结论；issue 自动登记必修问题，复查需引用原 finding_id。记录不改变视频 Revision。",
   inputSchema: {
@@ -2948,13 +3003,13 @@ server.registerTool("record_editorial_quality_review", {
     });
     const reviews = [...(report.editorialReviewHistory ?? []), ...(report.editorialReview ? [report.editorialReview] : [])];
     const evidenceIds = reviews.flatMap(review => review.evidenceRecords ?? []).filter(entry => entry.operationId === input.operation_id).map(entry => entry.id);
-    const findingIds = reviews.flatMap(review => review.findings).filter(entry => (entry.referenceEvidenceId && evidenceIds.includes(entry.referenceEvidenceId))
+    const findingIds = reviews.flatMap(review => review.findings).filter(entry => entry.operationId === input.operation_id || (entry.referenceEvidenceId && evidenceIds.includes(entry.referenceEvidenceId))
       || (entry.responsibilityEvidenceId && evidenceIds.includes(entry.responsibilityEvidenceId))).map(entry => entry.id);
     return asText({ ...report, reviewReceipt: { operationId: input.operation_id, evidenceIds, findingIds } });
   } catch (error) { return asError(error); }
 });
 
-server.registerTool("complete_production_run", {
+const production_complete_production_run = server.registerTool("complete_production_run", {
   title: "完成 ProductionRun",
   description: "完成指定版本和范围的制作，检查结构、采用、工作台观察及必修问题复查。缺项返回 incomplete；相同操作重试不会重复写入，并返回当前记录。",
   inputSchema: {
@@ -2980,7 +3035,7 @@ server.registerTool("complete_production_run", {
   } catch (error) { return asError(error); }
 });
 
-server.registerTool("read_skill_execution_report", {
+const production_read_skill_execution_report = server.registerTool("read_skill_execution_report", {
   title: "读取 SkillExecutionReport",
   description: "读取某次 ProductionRun 的 Skills、创作判断、MCP 改动与预览/质量证据。",
   inputSchema: { project_id: z.string().optional(), run_id: z.string().min(1) },
@@ -3071,7 +3126,7 @@ server.registerTool("inspect_composed_frames", {
   } catch (error) { return asError(error); }
 });
 
-server.registerTool("submit_export", {
+const production_submit_export = server.registerTool("submit_export", {
   title: "提交导出",
   description: "固定目标 Revision，按 draft 或 delivery 用途提交导出。完整新制正式交付先核对同版冻结制作回件、主要参考连续对照、整片声画观察和必修问题，再执行预检与渲染。最终文件的独立审片及用户认可在导出后分别记录。",
   inputSchema: { project_id: z.string().optional(), revision: z.number().int().positive().optional(), purpose: z.enum(["draft", "delivery"]).optional(), idempotency_key: z.string().optional(), preflight_job_id: z.string().optional() }
@@ -3080,7 +3135,7 @@ server.registerTool("submit_export", {
     return asText(application.submitExport({ projectId, revision, purpose, idempotencyKey: idempotency_key, preflightJobId: preflight_job_id })); } catch (error) { return asError(error); }
 });
 
-server.registerTool("run_render_preflight", {
+const production_run_render_preflight = server.registerTool("run_render_preflight", {
   title: "执行渲染前检查",
   description: "固定目标 Revision，检查实际引用素材、本地文件、可解码性、Mask 与当前 Remotion 组件依赖；检查通过不替代正式渲染或完整审片。",
   inputSchema: { project_id: z.string().optional(), revision: z.number().int().positive().optional(), purpose: z.enum(["draft", "delivery"]).optional(), idempotency_key: z.string().optional() }
@@ -3088,7 +3143,7 @@ server.registerTool("run_render_preflight", {
   try { return asText(application.submitRenderPreflight({ projectId: projectIdFrom(project_id), revision, purpose, idempotencyKey: idempotency_key })); } catch (error) { return asError(error); }
 });
 
-server.registerTool("track_export", {
+const production_track_export = server.registerTool("track_export", {
   title: "跟踪导出任务",
   description: "读取指定 Export Job 的状态、Render Preflight、最终文件校验和 Artifact ID；Job 成功不等于用户已批准。",
   inputSchema: { project_id: z.string().optional(), job_id: z.string().min(1) },
@@ -3102,7 +3157,7 @@ server.registerTool("track_export", {
   } catch (error) { return asError(error); }
 });
 
-server.registerTool("read_export_artifact", {
+const production_read_export_artifact = server.registerTool("read_export_artifact", {
   title: "读取导出产物",
   description: "读取不可变 ExportArtifact 的目标 Revision、哈希、技术校验、来源清单、成片复核和批准状态。",
   inputSchema: { project_id: z.string().optional(), artifact_id: z.string().min(1) },
@@ -3170,17 +3225,209 @@ server.registerTool("read_job_diagnostics", {
   return asText(await readJobDiagnostics(workspaceRoot, job));
 } catch (error) { return asError(error); } });
 
-server.registerTool("read_production_status", {
+const production_read_production_status = server.registerTool("read_production_status", {
   title: "读取实际制作状态", description: "读取项目制作状态和审阅覆盖。完整解说新片的 progress 列出可推进事项和已登记的等待任务，preparation.directWholeFilm 给出整片直接制作缺口和当前采用清单；cutawayOverlaps 标出与受管主视觉重叠、需视觉作者判断的辅助镜头。work.direct 可按原幂等键查回直接制作任务。audio.intentCoverage 按当前声音意图列出已明确留白、未上轨、需重绑和已上轨。用 run_id 与 reference_decision_id 读取视觉设计候选或导演采用的参考对照；用 reference_artifact_id 读取成片导出修订的参考对照。",
   inputSchema: { project_id: z.string().optional(), run_id: z.string().min(1).optional(), completion_scope: productionCompletionScopeSchema.optional(),
-    reference_decision_id: z.string().min(1).optional(), reference_artifact_id: z.string().min(1).optional() }, annotations: { readOnlyHint: true }
-}, async ({ project_id, run_id, completion_scope, reference_decision_id, reference_artifact_id }) => {
+    reference_decision_id: z.string().min(1).optional(), reference_artifact_id: z.string().min(1).optional(),
+    view: z.literal("coordination").optional() }, annotations: { readOnlyHint: true }
+}, async ({ project_id, run_id, completion_scope, reference_decision_id, reference_artifact_id, view }) => {
   try {
     if ((completion_scope || reference_decision_id) && !run_id) throw new DomainError("completion_scope 和 reference_decision_id 需要 run_id", "PRODUCTION_STATUS_CONTEXT_REQUIRED");
     if (reference_decision_id && reference_artifact_id) throw new DomainError("请指定一个参考对照目标", "PRODUCTION_STATUS_CONTEXT_REQUIRED");
     const context = { runId: run_id, completionScope: completion_scope ? applicationCompletionScope(completion_scope) : undefined,
       referenceDecisionId: reference_decision_id, referenceArtifactId: reference_artifact_id };
-    return asText(await application.readProductionStatus(projectIdFrom(project_id), context));
+    if (view && (!project_id || !run_id)) throw new DomainError("协调视图需要 project_id 和 run_id", "PRODUCTION_STATUS_CONTEXT_REQUIRED");
+    const projectId = projectIdFrom(project_id);
+    const status = await application.readProductionStatus(projectId, context);
+    if (view && run_id) return asText(await productionCoordinationView(status,
+      await application.readSkillExecutionReport({ projectId, runId: run_id }), skillsRoot, application));
+    return asText(status);
+  } catch (error) { return asError(error); }
+});
+
+// 复用正式工具的输入 Schema 和写入逻辑，发行与源码使用同一协调入口。
+server.registerTool("read_production_delivery", {
+  title: "读回本次制作的正式成片",
+  inputSchema: { project_id: z.string().min(1), run_id: z.string().min(1) },
+  annotations: { readOnlyHint: true }
+}, async ({ project_id, run_id }) => {
+  try { return asText(await application.readRunDelivery({ projectId: project_id, runId: run_id })); }
+  catch (error) { return asError(error); }
+});
+
+const productionTools = {
+  ...productionMotionTools,
+  get_editor_url: production_get_editor_url,
+  record_editorial_quality_review: production_record_editorial_quality_review,
+  inspect_asset: production_inspect_asset,
+  manage_asset_requirements: production_manage_asset_requirements,
+  acquire_media_asset: production_acquire_media_asset,
+  read_asset_provenance: production_read_asset_provenance,
+  generate_speech_captions: production_generate_speech_captions,
+  apply_authored_script: production_apply_authored_script,
+  read_speech_asset: production_read_speech_asset,
+  read_speech_timing: production_read_speech_timing,
+  submit_speech_placement: production_submit_speech_placement,
+  submit_voice_synthesis: production_submit_voice_synthesis,
+  manage_visual_treatment: production_manage_visual_treatment,
+  submit_export: production_submit_export,
+  run_render_preflight: production_run_render_preflight,
+  track_export: production_track_export,
+  read_export_artifact: production_read_export_artifact,
+  read_project: production_read_project,
+  start_production_run: production_start_production_run,
+  read_skill_execution_report: production_read_skill_execution_report,
+  read_production_status: production_read_production_status,
+  complete_production_run: production_complete_production_run,
+  update_production_run: production_update_production_run,
+  manage_story: production_manage_story,
+  read_story: production_read_story,
+  record_creative_decision: production_record_creative_decision,
+  create_scene: production_create_scene,
+};
+let productionQueue: Promise<unknown> = Promise.resolve();
+server.registerTool("coordinate_production", {
+  title: "推进整片解说制作",
+  description: "open 建立或恢复制作，next 查询派工及阶段消息待办，issue 按主导演原件出票，read 领取原票和共享进展。progress 在原票记录在办原件与回复，progress_sent 登记阶段送达。sent 登记正式委托实际收件人，unavailable 记录无法接续的原因。prepare_unit_trial 固定当前稿的试剪源码，render_unit_proof 输出指定范围校样。reconcile 办理正式交件，notify 生成交回主导演的通知票。",
+  inputSchema: { task: taskSchema, command: commandSchema.default({ action: "next" }) }
+}, async ({ task, command }, extra) => {
+  const work = productionQueue.then(async () => {
+    if (resolve(task.workspace) !== resolve(workspaceRoot)) throw new Error("任务工作区与当前 MCP 不一致");
+    await requireAlignedRuntimeRelease();
+    return advanceProduction({ ...task, workspace: workspaceRoot, runtimeOrigin: process.env.VIDEOFLOWCUT_RUNTIME_ORIGIN ?? task.runtimeOrigin, skillsRoot }, command, async <T>(name: string, args = {}) => {
+      if (name === "register_trial_motion_work") {
+        const input = args as { project_id: string; revision: number; key: string; work: Parameters<typeof application.registerMotionWork>[0]["work"] };
+        return application.registerMotionWork({ projectId: input.project_id, baseRevision: input.revision,
+          idempotencyKey: input.key, work: input.work }) as T;
+      }
+      if (name === "render_trial_motion_proof") {
+        const input = args as { project_id: string; revision: number; key: string; workId: string; definitionHash: string;
+          frameRange: { startFrame: number; endFrame: number } };
+        return application.submitMotionBake({ projectId: input.project_id, baseRevision: input.revision,
+          idempotencyKey: input.key, workId: input.workId, definitionHash: input.definitionHash,
+          frameRange: input.frameRange, outputIntent: "proof" }) as T;
+      }
+      const confirmed = name === "confirmed_host_assignment";
+      if (name === "create_production_project") {
+        const parsed = await (production_create_project.inputSchema as z.ZodType).parseAsync(args);
+        return application.createProject({ ...parsed, creation: {
+          operationId: task.operationId!, inputHash: createHash("sha256").update(JSON.stringify([parsed, task.authorInput])).digest("hex")
+        } }) as T;
+      }
+      const tool = confirmed ? production_update_production_run : name === "track_job" ? production_track_job : productionTools[name as keyof typeof productionTools];
+      if (!tool || typeof tool.handler !== "function" || !tool.inputSchema) throw new Error(`未登记协调操作 ${name}`);
+      const input = await (tool.inputSchema as z.ZodType).parseAsync(args);
+      const result = await (tool.handler as import("@modelcontextprotocol/sdk/server/mcp.js").ToolCallback<z.ZodRawShape>)(input, confirmed ? Object.assign({}, extra, { [hostAssignmentReceipt]: true }) : extra);
+      const item = result.content.find(entry => entry.type === "text");
+      if (result.isError || !item) throw new Error(`${name} ${item?.text ?? "缺少回执"}`);
+      return JSON.parse(item.text) as T;
+    });
+  });
+  productionQueue = work.catch(() => undefined);
+  try { return asText(await work); } catch (error) { return asError(error); }
+});
+
+server.registerTool("post_production_author_return", {
+  title: "保存本票作者回件",
+  description: "将作者原话、原件与实际缺口持久保存到原委托。制作宿主读取回件并另行送达导演。",
+  inputSchema: authorReturnSchema.omit({ action: true })
+}, async input => {
+  const work = productionQueue.then(() => postAuthorReturn(workspaceRoot, { ...input, action: "returned" },
+    async (projectId, runId) => {
+      const report = await application.readSkillExecutionReport({ projectId, runId });
+      const status = await application.readProductionStatus(projectId, { runId });
+      const view = await productionCoordinationView(status, report, skillsRoot, application);
+      const ids = input.handling?.flatMap(entry => entry.resolution.kind === "job" ? [entry.resolution.jobId] : []) ?? [];
+      const jobs = ids.map(id => application.trackJob(id)).filter(job => job.projectId === projectId);
+      return { scenes: view.sceneHandoffs, jobs };
+    }));
+  productionQueue = work.catch(() => undefined);
+  try { return asText(await work); } catch (error) { return asError(error); }
+});
+
+server.registerTool("render_reference_comparison", {
+  title: "合成参考原段与实际试剪的对照",
+  description: "正式源码制作使用当前试剪票、作者、范围校样任务和锚点生成对照回执。自由路径输入供独立看片。",
+  inputSchema: comparisonInputSchema.partial().extend({
+    ticket: z.string().optional(), agentId: z.string().optional(), operationId: z.string().optional(),
+    proofJobId: z.string().optional()
+  }).strict()
+}, async input => {
+  try {
+    if (!input.ticket) return asText(await renderReferenceComparison(comparisonInputSchema.parse(input)));
+    const { ticket, agentId, operationId, proofJobId, anchors, still } = input;
+    if (!agentId || !operationId || !proofJobId || !anchors || !still || input.reference || input.trial || input.output || input.fps)
+      throw new Error("正式对照须提供试剪票、校样任务和对照锚点");
+    const readTicket = () => {
+      const log = new HostDispatchLog(join(workspaceRoot, "production-dispatch"), true);
+      try { return log.read(ticket); } finally { log.close(); }
+    };
+    const order = readTicket();
+    const prepareJobId = order?.trialProofs?.[proofJobId];
+    if (!order || order.sentTo !== agentId || order.reply || order.unavailableReason || !prepareJobId)
+      throw new Error("校样不属于当前在办试剪票");
+    const context = order.context as { draftId: string };
+    const proof = application.trackJob(proofJobId);
+    const prepared = application.trackJob(prepareJobId);
+    if (proof.status !== "succeeded" || proof.result?.kind !== "motion_proof"
+      || typeof proof.result.previewPath !== "string" || prepared.status !== "succeeded")
+      throw new Error("范围校样尚未成功");
+    const refresh = async () => {
+      const status = await application.readProductionStatus(proof.projectId, { runId: order.runId });
+      const report = await application.readSkillExecutionReport({ projectId: proof.projectId, runId: order.runId });
+      const view = await productionCoordinationView(status, report, skillsRoot, application);
+      const action = view.actions.find(entry => entry.code === "UNIT_WAITING_FOR_COMPARISON"
+        && entry.draftId === context.draftId && entry.assignmentId === order.assignmentId);
+      if (!action?.inputs.original || !action.inputs.draft || readTicket()?.reply) throw new Error("试剪票或原稿已失效");
+      return action.inputs;
+    };
+    const current = await refresh();
+    const project = application.readProject(proof.projectId).snapshot;
+    const root = project.project.rootPath;
+    const trialPath = resolve(root, proof.result.previewPath);
+    if (proof.result.previewHash !== await sha256File(trialPath)) throw new Error("范围校样文件已变化");
+    const draft = current.draft!;
+    if (anchors[0]?.sourceMs !== draft.reference.startMs || anchors.at(-1)?.sourceMs !== draft.reference.endMs
+      || anchors[0]?.projectFrame !== draft.startFrame || anchors.at(-1)?.projectFrame !== draft.endFrame)
+      throw new Error("对照锚点须覆盖照排原段和试剪完整范围");
+    const id = createHash("sha256").update(JSON.stringify([ticket, operationId])).digest("hex");
+    const inputHash = createHash("sha256").update(JSON.stringify([proofJobId, anchors, still])).digest("hex");
+    const parent = join(root, "reports", "unit-drafts", order.runId, "comparisons");
+    const destination = join(parent, id);
+    const existing = async () => {
+      const contents = await readFile(join(destination, "receipt.json"), "utf8").catch(error => {
+        if (error.code === "ENOENT") return undefined;
+        throw error;
+      });
+      if (!contents) return undefined;
+      const saved = JSON.parse(contents);
+      if (saved.inputHash !== inputHash) throw new Error("对照操作号已用于不同输入");
+      return saved;
+    };
+    const saved = await existing();
+    if (saved) return asText(saved);
+    await mkdir(parent, { recursive: true });
+    const temporary = await mkdtemp(join(parent, ".encoding-"));
+    try {
+      const comparison = await renderReferenceComparison({ reference: current.original!.path,
+        trial: trialPath, output: join(temporary, "comparison.mp4"),
+        fps: project.timeline.fps, anchors, still });
+      await refresh();
+      if (proof.result.previewHash !== await sha256File(trialPath)) throw new Error("对照生成期间范围校样已变化");
+      const receipt = { ...comparison, comparisonPath: join(destination, "comparison.mp4"),
+        comparisonReceiptId: id, inputHash, ticket, proofJobId, draftId: context.draftId,
+        fileHash: await sha256File(join(temporary, "comparison.mp4")),
+        trialSource: { comparisonReceiptId: id, ticket, workId: prepared.result?.workId, definitionHash: prepared.result?.definitionHash,
+          proofJobId, previewHash: proof.result.previewHash, projectRange: order.scope, rootRange: proof.result.frameRange } };
+      await writeFile(join(temporary, "receipt.json"), JSON.stringify(receipt));
+      try { await rename(temporary, destination); }
+      catch (error) {
+        const concurrent = await existing();
+        if (concurrent) return asText(concurrent);
+        throw error;
+      }
+      return asText(receipt);
+    } finally { await rm(temporary, { recursive: true, force: true }); }
   } catch (error) { return asError(error); }
 });
 
@@ -3210,7 +3457,7 @@ server.registerTool("retry_job", {
   try { return asText(projectMotionJob(application.retryJob(projectIdFrom(project_id), job_id))); } catch (error) { return asError(error); }
 });
 
-server.registerTool("track_job", {
+const production_track_job = server.registerTool("track_job", {
   title: "跟踪任务",
   description: "读取原异步任务的状态、诊断和产物。创意或动效库搜索成功后按 readback 调用对应搜索工具读取候选页；失败按返回的恢复动作继续原任务。",
   inputSchema: { job_id: z.string().min(1) },

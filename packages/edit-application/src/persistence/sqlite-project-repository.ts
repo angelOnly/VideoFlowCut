@@ -365,12 +365,15 @@ export class ProjectRepository {
 
   createProject(input: {
     name: string;
+    creation?: { operationId: string; inputHash: string };
     profile?: ProjectSnapshot["project"]["profile"];
     brief?: Partial<CreativeBrief>;
     fps?: number;
   }): ProjectState {
     if (!projectFrameRateSchema.safeParse(input.fps ?? 24).success) throw new DomainError("项目帧率必须是15至60的整数", "PROJECT_FPS_INVALID");
-    const projectId = createId("project");
+    const projectId = input.creation
+      ? `project_${createHash("sha256").update(`production:${input.creation.operationId}`).digest("hex").slice(0, 32)}`
+      : createId("project");
     const rootPath = join(this.workspaceRoot, "projects", projectId);
     for (const directory of ["assets/source", "assets/proxy", "assets/voice-reference", "assets/speech", "assets/actor", "assets/derived", "previews", "exports", "cache", "reports"]) {
       mkdirSync(join(rootPath, directory), { recursive: true });
@@ -388,12 +391,26 @@ export class ProjectRepository {
       impact: emptyImpact(),
       createdAt: now()
     };
-    this.transaction(() => {
+    const existing = this.transaction(() => {
+      if (input.creation) {
+        this.db.exec("CREATE TABLE IF NOT EXISTS project_creations (project_id TEXT PRIMARY KEY, input_hash TEXT NOT NULL)");
+        const saved = this.db.prepare("SELECT input_hash FROM project_creations WHERE project_id=?").get(projectId);
+        if (saved) {
+          if (saved.input_hash !== input.creation.inputHash) throw new DomainError("开工操作编号已用于不同的项目输入", "PROJECT_CREATION_CONFLICT");
+          return true;
+        }
+        this.db.prepare("INSERT INTO project_creations (project_id,input_hash) VALUES (?,?)").run(projectId, input.creation.inputHash);
+      }
       this.db.prepare(`INSERT INTO projects (id, name, profile, root_path, current_revision_id, current_revision_number, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
         .run(projectId, input.name, snapshot.project.profile, rootPath, revision.id, revision.number, revision.createdAt, revision.createdAt);
       this.insertRevision(revision);
+      return false;
     });
+    if (existing) {
+      const { snapshot: savedSnapshot, ...savedRevision } = this.getRevision(projectId, 1);
+      return { revision: savedRevision, snapshot: savedSnapshot, reviews: this.readReviews(projectId) };
+    }
     const { snapshot: _snapshot, ...revisionInfo } = revision;
     return { revision: revisionInfo, snapshot, reviews: this.readReviews(snapshot.project.id) };
   }

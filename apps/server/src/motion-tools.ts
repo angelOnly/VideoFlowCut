@@ -1,3 +1,4 @@
+import { referenceTemplateSchema } from "../../../packages/contracts/src/production-unit-handoff.js";
 import { motionOnSuccessSchema } from "../../../packages/contracts/src/motion-continuation.js";
 import { motionAuthoringRequestSchema, motionAuthoringTargetSchema, type MotionAuthoringSceneTarget } from "../../../packages/contracts/src/motion-authoring.js";
 import { motionRootRangeAtProjectRange } from "../../../packages/contracts/src/frame-rate.js";
@@ -25,12 +26,12 @@ import { productionUnitModeSchema } from "../../../packages/contracts/src/produc
 import { MotionAuthoringCoordinationError } from "../../../packages/edit-application/src/motion-coordination-error.js";
 import { DomainError } from "@videocut/domain";
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
 
 const handoffReferenceSchema = z.object({ id: z.string().min(1), sourceSha256: z.string().min(1),
   usage: z.enum(["study", "adopted"]), purpose: z.string().min(1) }).strict();
-const referenceMappingSchema = z.object({ referenceId: z.string().min(1).describe("对应本场已采用参考的 ID；来源指纹使用场面 references 中对应记录"),
+const referenceMappingSchema = z.object({ ...referenceTemplateSchema.shape, referenceId: z.string().min(1).describe("对应本场已采用参考的 ID；来源指纹使用场面 references 中对应记录"),
   referenceKind: z.enum(["creative", "motion"]).optional().describe("参考类型；同一 ID 同时对应创意和机制时必须填写"),
   unitId: z.string().trim().min(1).optional(), use: z.enum(["primary", "support"]).optional(),
   researchDecisionId: z.string().min(1), startMs: z.number().finite().nonnegative(), endMs: z.number().finite().positive(),
@@ -103,11 +104,12 @@ export function registerMotionTools(server: McpServer, application: EditingAppli
     const { images, ...evidence } = await inspectMotionReferenceViaRuntime(source_url, preview_index, sample_duration_ms);
     return { content: [...result({ ...evidence, samples: images.map(({ elapsedMs }) => ({ elapsedMs })) }).content, ...images.map((item) => ({ type: "image" as const, mimeType: "image/png", data: item.data }))] };
   } catch (error) { return failure(error); } });
-  server.registerTool("prepare_motion_handoff", {
+  const prepare_motion_handoff = server.registerTool("prepare_motion_handoff", {
     title: "准备场面制作交付",
     description: "固定当前导演稿、时间资料、真实素材和采用参考。导演稿「发给 OD 的完整请求」先写共用要求，再用三级标题「场面 <实际SceneID>」分场，写入对应场面 odBoundaries.locked 原文。每个主要单元的 performance 写入口、主体、保持与响应及接管；连续运动写项目帧内的入口、发展、结果、出口，安静观察或直接剪接说明目的。完整解说新片使用 full_reference，关联原稿、接件回执和可解码的同状态及连续过程对照视频；primary 覆盖单元，其他采用以 support 定位。sequence.unitId 关联演出，researchLayers 关联研究；缺项按场返回待补。",
     inputSchema: { project_id: z.string().optional(), base_revision_id: z.number().int().positive(),
       production_run_id: z.string().min(1).optional().describe("完整解说新片正式组包须提供当前 Run，逐单元核对视觉接件回执"),
+      operation_id: z.string().regex(/^[a-zA-Z0-9_-]{1,160}$/u).optional(),
       brief_path: z.string().min(1),
       timing_plan_path: z.string().min(1), selected_scene_ids: z.array(z.string().min(1)).min(1),
       assets: z.array(z.object({ id: z.string().min(1), path: z.string().optional(), purpose: z.string().min(1),
@@ -116,22 +118,66 @@ export function registerMotionTools(server: McpServer, application: EditingAppli
       references: z.array(z.object({ id: z.string().min(1), usage: z.enum(["study", "adopted"]), purpose: z.string().min(1),
         files: z.array(z.object({ path: z.string().min(1), deliveredPath: z.string().min(1) }).strict()).min(1) }).strict()).optional(),
       scenes: z.array(handoffSceneSchema).min(1) }
-  }, async ({ project_id, base_revision_id, production_run_id, brief_path, timing_plan_path, selected_scene_ids, assets, creative, motion, references, scenes }) => { try {
+  }, async ({ project_id, base_revision_id, production_run_id, operation_id, brief_path, timing_plan_path, selected_scene_ids, assets, creative, motion, references, scenes }) => { try {
     const projectId = projectIdFrom(project_id), current = application.readProject(projectId);
+    const inputHash = createHash("sha256").update(JSON.stringify([base_revision_id, production_run_id, brief_path, timing_plan_path,
+      selected_scene_ids, assets, creative, motion, references, scenes])).digest("hex");
+    const handoffId = operation_id ? createHash("sha256").update(operation_id).digest("hex") : randomUUID();
+    const output = join(current.snapshot.project.rootPath, "reports", "motion-handoffs", handoffId);
+    const receiptPath = join(output, "operation-receipt.json");
+    if (operation_id) {
+      const existing = await readFile(receiptPath, "utf8").catch(error => {
+        if (error.code !== "ENOENT") throw error;
+        return undefined;
+      });
+      if (existing) {
+        const receipt = JSON.parse(existing);
+        if (receipt.inputHash !== inputHash) throw new Error("组包操作号已用于其他输入");
+        return result(receipt.value);
+      }
+    }
     if (current.revision.number !== base_revision_id) throw new Error("项目 Revision 已变化，请读取当前项目后准备交付");
     if (!production_run_id && scenes.some(scene => scene.status === "ready" && scene.visualPlan?.units?.length)) {
       throw new DomainError("含逐单元创意交件的正式组包需要当前制作 Run", "PRODUCTION_UNIT_HANDOFF_RUN_REQUIRED");
     }
     const report = production_run_id ? await application.readSkillExecutionReport({ projectId, runId: production_run_id }) : undefined;
     const fullCreation = report && requiresVisualReferenceUnits(report, current.snapshot);
-    const handoffId = randomUUID();
-    const output = join(current.snapshot.project.rootPath, "reports", "motion-handoffs", handoffId);
     await mkdir(output, { recursive: true });
     const snapshotPath = join(output, "project-snapshot.json");
     await writeFile(snapshotPath, JSON.stringify(current), "utf8");
+    const trialReferences: NonNullable<typeof references> = [];
+    const resolvedScenes = scenes.map(scene => {
+      const units = scene.visualPlan?.units;
+      if (!report || !units) return scene;
+      const resourceIds = new Set(scene.resourceIds);
+      const resolvedUnits = units.map(unit => {
+        const accepted = report.unitHandoffs?.find(event => event.action === "accept_draft" && event.id === unit.handoffReceiptId);
+        const comparison = accepted?.action === "accept_draft" && report.unitHandoffs?.find(event =>
+          event.action === "submit_comparison" && event.id === accepted.comparisonId);
+        if (!comparison || comparison.action !== "submit_comparison" || !comparison.trialSource) return unit;
+        const trial = comparison.trialSource;
+        const resourceId = comparison.id;
+        const proof = application.trackJob(trial.proofJobId);
+        const work = application.readSourceMotionWork(projectId, trial.workId, base_revision_id, trial.definitionHash).work;
+        if (typeof proof.result?.previewPath !== "string" || proof.status !== "succeeded")
+          throw new Error("本单元的同版校样不可读取，请回原视觉作者补齐");
+        const folder = `references/unit-trials/${resourceId}`;
+        trialReferences.push({ id: resourceId, usage: "adopted", purpose: "当前单元已接件的并排、校样和可编辑源",
+          files: [
+            { path: comparison.comparisonPath, deliveredPath: `${folder}/comparison.mp4` },
+            { path: resolve(current.snapshot.project.rootPath, proof.result.previewPath), deliveredPath: `${folder}/proof.mp4` },
+            { path: resolve(current.snapshot.project.rootPath, work.definitionPath), deliveredPath: `${folder}/source.json` }
+          ] });
+        resourceIds.add(resourceId);
+        const acceptedReceipt = accepted?.action === "accept_draft" ? accepted : undefined;
+        return { ...unit, trialSource: { ...trial, resourceId }, restage: acceptedReceipt
+          ? { resourceId, sourceMs: acceptedReceipt.sourceMs, projectFrame: acceptedReceipt.projectFrame } : unit.restage };
+      });
+      return { ...scene, resourceIds: [...resourceIds], visualPlan: { ...scene.visualPlan, units: resolvedUnits } };
+    });
     const manifest = await prepareReferencePackage({ projectId, revision: base_revision_id, projectSnapshot: snapshotPath,
       brief: brief_path, timingPlan: timing_plan_path, deliveryPrefix: `handoffs/${handoffId}`, freezeInputs: true, selectedSceneIds: selected_scene_ids, assets,
-      creative, motion, references, scenes }, output);
+      creative, motion, references: [...(references ?? []), ...trialReferences], scenes: resolvedScenes }, output);
     const manifestPath = join(output, "delivery-manifest.json");
     const manifestSha256 = createHash("sha256").update(await readFile(manifestPath)).digest("hex");
     if (report && (fullCreation || scenes.some(scene => scene.status === "ready" && scene.visualPlan?.units?.length))) {
@@ -154,13 +200,19 @@ export function registerMotionTools(server: McpServer, application: EditingAppli
     // 未绑定 Run 的解说包可以检查素材，正式请求须在 Run 下确定范围。
     const authorRequest = current.snapshot.project.profile === "visual_explainer" && !report
       ? undefined : await readFrozenAuthorRequest(manifest, manifestPath, readySceneIds);
-    return result({ projectId, inputRevision: base_revision_id, manifestPath, manifestSha256, selectedSceneIds: manifest.selectedSceneIds,
+    const value = { projectId, inputRevision: base_revision_id, manifestPath, manifestSha256, selectedSceneIds: manifest.selectedSceneIds,
       ...(authorRequest ? { authorRequest: { ...authorRequest, manifestPath, manifestSha256, sceneIds: readySceneIds } } : {}),
       scenes: manifest.scenes, diagnostics: manifest.diagnostics,
       files: manifest.files.map(file => ({ path: file.deliveredPath, localPath: join(output, file.deliveredPath),
-        sha256: file.sha256, requiredForRun: file.requiredForRun !== false, uses: file.uses })) });
+        sha256: file.sha256, requiredForRun: file.requiredForRun !== false, uses: file.uses })) };
+    if (operation_id) {
+      const temporary = `${receiptPath}.${randomUUID()}.tmp`;
+      await writeFile(temporary, JSON.stringify({ inputHash, value }), "utf8");
+      await rename(temporary, receiptPath);
+    }
+    return result(value);
   } catch (error) { return failure(error); } });
-  server.registerTool("start_motion_authoring", {
+  const start_motion_authoring = server.registerTool("start_motion_authoring", {
     title: "启动阶段画面制作",
     description: "完整横屏或竖屏纯解说新片使用 target.action=whole_film，一次发送已采用的整片冻结稿及资料，阶段回件按场接回。新增画面从冻结稿取正文，省略 prompt。局部返修使用范围正文、新幂等键和 continue_from_run_id。完整解说新片的首次正式委托使用 whole_film。开工前复核本版每个主要单元的完整参考、实际采用的辅助机制和视觉锁定正文。沿这次委托的同一时钟接回阶段成果。",
     inputSchema: { project_id: z.string().optional(), base_revision_id: z.number().int().positive(), production_run_id: z.string().min(1),
@@ -170,7 +222,7 @@ export function registerMotionTools(server: McpServer, application: EditingAppli
       visualTreatmentIds: visual_treatment_ids, target, openDesignRequest: opendesign_request, idempotencyKey: idempotency_key });
     return result({ projectId: job.projectId, jobId: job.id, status: job.status, authoring: job.result?.authoring });
   } catch (error) { return failure(error); } });
-  server.registerTool("wait_motion_authoring", {
+  const wait_motion_authoring = server.registerTool("wait_motion_authoring", {
     title: "等待阶段画面制作结果",
     description: "按 sequence 接回阶段制作与采用结果。needs_reconfirmation 保留固定作品及 pendingRanges；rangeMappings 提供项目帧与作品根帧。指定 range_request 时读取该冻结版对应的 referenceComparisons。creativeBrief 是作者说明，仍须复看作品。超时表示暂无新进展。",
     inputSchema: { project_id: z.string().optional(), job_id: z.string().min(1), after_sequence: z.number().int().nonnegative().default(0), timeout_ms: z.number().int().min(0).max(30000).default(20000),
@@ -233,7 +285,7 @@ export function registerMotionTools(server: McpServer, application: EditingAppli
       work: loaded?.work ?? work!, inputBundle: loaded?.inputBundle, readyRanges: loaded?.readyRanges, onSuccess: on_success };
     return result(motionJobReceipt(application.registerMotionWork(registration)));
   } catch (error) { return failure(error); } });
-  server.registerTool("register_visual_author_motion_work", {
+  const register_visual_author_motion_work = server.registerTool("register_visual_author_motion_work", {
     title: "登记视觉作者直接制作的作品",
     description: "按本次制作任务和已采用清单登记视觉作者源码。整片目标自动读取各场计划和时间线，一次接回；局部目标需明确视觉计划及采用范围。返回原任务，使用 track_job 跟踪结果。",
     inputSchema: { project_id: z.string().optional(), base_revision_id: z.number().int().positive(), idempotency_key: z.string().min(1).max(160),
@@ -270,7 +322,8 @@ export function registerMotionTools(server: McpServer, application: EditingAppli
     return result(motionJobReceipt(application.submitMotionInspection({ projectId: projectIdFrom(project_id), revision, workId: work_id, definitionHash: definition_hash, frames, idempotencyKey: idempotency_key })));
   } catch (error) { return failure(error); } });
   server.registerTool("review_motion_work", {
-    title: "记录作品动态审阅", description: "对照完整制作简报、采用参考与同版实际作品记录 outcome、note 和 evidence，creativeBrief 保存提交摘要。evidence 使用半开范围，work_proxy 使用作品局部帧，project_preview 和 workbench 使用项目全局帧。failed/inconclusive 可记录局部观察；passed 要求连续顺序覆盖完整作品并使用 continuous_video 或 audiovisual。审阅独立保存，不产生新 Revision，未观察范围如实记录。",
+    title: "记录作品动态审阅", description: "对照完整制作简报、采用参考与同版实际作品记录 outcome、note 和 evidence，creativeBrief 保存提交摘要。evidence 使用半开范围，work_proxy 使用作品局部帧，project_preview 和 workbench 使用项目全局帧。failed/inconclusive 可记录局部观察；passed 使用 continuous_video 或 audiovisual。绑定制作 Run 时可确认实际采用的局部范围，完成评估按采用范围累计；独立作品确认须覆盖完整作品。审阅独立保存，不产生新 Revision，未观察范围如实记录。",
     inputSchema: { project_id: z.string().optional(), base_revision_id: z.number().int().positive(), work_id: z.string(), production_run_id: z.string().min(1).optional(), visual_author_assignment_id: z.string().min(1).optional(), definition_hash: z.string().regex(/^[a-f0-9]{64}$/u).optional(), asset_id: z.string().optional(), outcome: motionReviewFields.outcome, note: motionReviewFields.note, evidence: motionReviewFields.evidence }
   }, async ({ project_id, base_revision_id, work_id, definition_hash, asset_id, outcome, evidence, note, production_run_id, visual_author_assignment_id }) => { try { return result(commandReceipt(await application.reviewSourceMotionWork({ projectId: projectIdFrom(project_id), baseRevision: base_revision_id, workId: work_id, productionRunId: production_run_id, assignmentId: visual_author_assignment_id, definitionHash: definition_hash, assetId: asset_id, outcome, evidence, note }), { assetId: asset_id, outcome }, true)); } catch (error) { return failure(error); } });
+  return { prepare_motion_handoff, start_motion_authoring, wait_motion_authoring, register_visual_author_motion_work };
 }

@@ -33,6 +33,18 @@ test("整片状态只把主场作为制作单元，并按实际依赖继续其�
       operationId: "whole", loadedSkills: ["production-coordinator"] });
     let status = await app.readProductionStatus(projectId, { runId: run.id });
     assert.equal(status.unitHandoffs?.length, 8);
+    const firstSceneDispatch = status.progress?.actionable.filter(action => action.sceneId === scenes[0]!.id && action.dispatch);
+    assert.deepEqual(firstSceneDispatch?.map(action => action.responsibility).sort(),
+      ["asset_sourcing", "creative_research", "director", "motion_research", "narration", "visual_design"]);
+    assert.ok(!status.progress?.actionable.some(action => action.code === "UNIT_WAITING_FOR_DRAFT" || action.code === "COLLECT_WHOLE_FILM_WORK"));
+    await app.updateProductionRun({ projectId, runId: run.id, expectedAuditVersion: run.auditVersion, operationId: "assign-creative",
+      action: "add_assignment", assignment: { assignmentId: "creative", agentId: "/fixture/creative", inputRevision: rev(),
+        scope: { kind: "project" }, responsibilities: ["creative_research"], skillIds: ["creative-sequence-design"] } });
+    status = await app.readProductionStatus(projectId, { runId: run.id });
+    assert.ok(!status.progress?.actionable.some(action => action.dispatch && action.responsibility === "creative_research"));
+    assert.ok(status.progress?.actionable.some(action => action.code === "UNIT_WAITING_FOR_DRAFT"
+      && action.sceneId === scenes[0]!.id && action.responsibility === "creative_research"
+      && action.assignmentId === "creative" && action.agentId === "/fixture/creative"));
     assert.equal(status.preparation?.issues.filter(issue => issue.code === "STORY_BEAT_SCENE_MISSING").length, 8);
     assert.ok(!status.preparation?.directWholeFilm?.issues.some(issue => issue.code === "DIRECT_WHOLE_FILM_RANGE_INVALID"));
 

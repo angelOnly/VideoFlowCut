@@ -27,7 +27,7 @@ EditorialReview 只适用于它绑定的 Revision。新 Revision 即使只改一
 
 ## Draft 与 Delivery
 
-Draft 用于内部审片、A/B 和调试，可以在完整 Editorial Review 前产生，但必须明确标记。Delivery 固定目标 Revision，检查技术条件和实际用途；AI 审片、五轮覆盖与 Findings 不构成额外导出门禁。已完成与待完成的声画复核如实交付，用户观看实际文件后决定是否定稿。Remotion 失败不能静默交付只有主轨的降级文件。
+Draft 用于内部审片、A/B 和调试，可以在完整 Editorial Review 前产生，但必须明确标记。Delivery 固定目标 Revision，检查技术条件和实际用途；AI 审片、五轮覆盖与 Findings 不构成额外导出门禁。声画复核尚未完成的文件作为候选或待审文件。用户定稿另行记录。Remotion 失败不能静默交付只有主轨的降级文件。
 
 用户批准必须对应具体 ExportArtifact。后续项目继续编辑不会改变已批准文件；用户说“这个版本可以”时，应记录其看到的 Revision/Artifact，而不是模糊的“当前项目”。
 
@@ -47,3 +47,23 @@ Draft 用于内部审片、A/B 和调试，可以在完整 Editorial Review 前�
 `observations` 记录实际 `pass`、`source`、观察者、成片半开帧范围、`method` 和 `observation`。工作台观察使用 `source="workbench"`，文件观察引用实际 `preview_job_id`。方法按实际检查选择 frames、continuous_video、audio 或 audiovisual。服务端保存观察身份、版本、范围及对应资源依据。连续画面结论来自实际连续观看，声音结论来自实际听审。当前版本可继续使用的观察范围，通过应用层的依赖适用性结果读取。
 
 先登记修后观察，再用 `resolutions=[{finding_id,evidence_ids,note}]` 关闭原问题；不能用空 findings 清空待修项。证据必须晚于原发现、属于当前 Revision 和对应 Pass，并覆盖原范围或新版本可定位对象的完整范围；跨版本无法定位对象时需全片复核。证据失效会恢复待审。辅助 Findings 的 blocking、major、inconclusive 严重程度如实保留，但不阻挡制作、修订或导出。first_viewer 需一份覆盖整片的连续声画观察，不能由多个短样片相加冒充。
+
+## 技术导出与正式交付分离
+
+技术导出负责生成真实 Artifact，并核验文件完整性、画幅、时长、音轨和目标 Revision。
+
+技术导出不替代创意复刻审核、视觉质量审核和独立审片。
+
+完整新制可以在审核未完成时生成候选 Artifact，供实际审阅和返修使用。
+
+候选 Artifact 不得因为导出成功而标记为最终交付通过。
+
+正式交付由 ProductionRun 完成条件控制，必须满足：
+
+- 正式采用的完整参考复刻审核通过。
+- 实际动态作品视觉审核通过。
+- 最终 Artifact 独立审片通过。
+- 所有必修 Finding 已关闭。
+- 最终文件、Revision、Run 和审核证据属于同一交付版本。
+
+技术导出成功只表示文件生成完成，不代表上述条件满足。

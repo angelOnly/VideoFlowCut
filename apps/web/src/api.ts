@@ -126,6 +126,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  productionDelivery: (projectId: string, runId: string) =>
+    request<{ status: string; relativePath?: string; finalRevision?: number }>(
+      `/api/projects/${encodeURIComponent(projectId)}/production-runs/${encodeURIComponent(runId)}/delivery`),
   presenterLibrary: () => request<PresenterLibrary>("/api/settings/presenter-library"),
   changePresenterEntry: (input: { action: "rename" | "remove" | "set_default"; id: string; name?: string }) => request<PresenterLibrary>("/api/settings/presenter-library/change", { method: "POST", body: JSON.stringify(input) }),
   uploadPresenterMedia: (file: File, input: { kind: PresenterMediaKind; name: string; replaceId?: string; setDefault?: boolean }) => {

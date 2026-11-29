@@ -59,7 +59,7 @@ if (event.hook_event_name === "PostToolUse") {
             finish({ decision: "block", reason: `制作状态连续未变化。请核对原项目 ${binding.projectId} 的任务 ${binding.runId}，继续可执行工作或跟踪必要 Job；确实无法推进时说明未完成范围和具体原因。` });
           } else if (status.progress.state === "actionable") {
             const actions = status.progress.actionable.slice(0, 8);
-            finish({ decision: "block", reason: `完整成片尚未完成。请继续原项目 ${binding.projectId} 的制作任务 ${binding.runId}，先读回当前版本并执行这些可推进事项：${JSON.stringify(actions)}。` });
+            finish({ decision: "block", reason: `完整成片尚未完成。请继续原项目 ${binding.projectId} 的制作任务 ${binding.runId}，先核对原票和作者回件，办理 reconcile，交主导演决定并签发后续委托，核对这些待办：${JSON.stringify(actions)}。` });
           } else {
             finish({ decision: "block", reason: `完整成片仍在等待原任务：${JSON.stringify(status.progress.waiting)}。请跟踪原 Job，继续其他可执行工作，回件后接回并推进正式制作。` });
           }

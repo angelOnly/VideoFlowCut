@@ -4,6 +4,24 @@ const identifier = z.string().trim().min(1);
 const sourceMs = z.number().finite().nonnegative();
 const frame = z.number().int().nonnegative();
 const author = { assignmentId: identifier, inputRevision: z.number().int().positive() };
+const rangeMs = z.object({ startMs: sourceMs, endMs: sourceMs }).strict();
+const rangeFrames = z.object({ startFrame: frame, endFrame: frame }).strict();
+export const referenceTemplateSchema = z.object({
+  templateElements: z.array(z.object({
+    elementId: identifier, kind: z.enum(["video_slot", "typography", "graphic", "background", "camera", "transition"]),
+    sourceRange: rangeMs, visualDescription: identifier, layout: identifier, motion: identifier.optional(), required: z.boolean()
+  }).strict()),
+  substitutions: z.array(z.object({
+    elementId: identifier, targetType: z.enum(["asset", "text", "retain"]),
+    assetId: identifier.optional(), sourceRange: rangeMs.optional(), replacementText: identifier.optional(),
+    adaptation: identifier.optional(), targetRange: rangeFrames
+  }).strict()),
+  deviations: z.array(z.object({
+    elementId: identifier, original: identifier, reason: identifier, replacement: identifier, confirmed: z.boolean()
+  }).strict()).optional()
+}).strict();
+export type ReferenceTemplate = z.infer<typeof referenceTemplateSchema>;
+
 export const productionUnitModeSchema = z.enum(["full_reference", "local_mechanism"]);
 export type ProductionUnitMode = z.infer<typeof productionUnitModeSchema>;
 
@@ -13,7 +31,8 @@ export const fullReferenceDraftSections = [
   "必须保留的视觉特征", "替换与补偿", "场间接续"
 ] as const;
 export const fullReferenceObservationSections = [
-  "同状态对照", "连续过程对照", "原片时间", "本片帧段", "实际差异", "删减判断"
+  "完整模板覆盖", "同状态对照", "连续过程对照", "原片时间", "本片帧段",
+  "视频窗口替换", "构图与排版保留", "运动与节奏保留", "实际差异", "删减判断"
 ] as const;
 
 export const productionUnitHandoffSchema = z.discriminatedUnion("action", [
@@ -26,13 +45,28 @@ export const productionUnitHandoffSchema = z.discriminatedUnion("action", [
     assets: z.array(z.object({ assetId: identifier,
       sourceRange: z.object({ startMs: sourceMs, endMs: sourceMs }).strict().optional()
     }).strict()).describe("本片实际使用的受管素材；视频填写源区间"),
+    template: referenceTemplateSchema.optional(),
     reference: z.object({ researchDecisionId: identifier, kind: z.enum(["creative", "motion"]), id: identifier,
       sourceSha256: z.string().regex(/^[a-f0-9]{64}$/u), startMs: sourceMs, endMs: sourceMs }).strict()
       .describe("实际观看并采用的连续原片范围；独立局部机制使用 motion 来源"),
   }).strict(),
   z.object({
+    action: z.literal("submit_comparison"), ...author, draftId: identifier, comparisonPath: identifier,
+    trialSource: z.object({ comparisonReceiptId: identifier, ticket: identifier, workId: identifier, definitionHash: identifier, proofJobId: identifier,
+      previewHash: z.string().regex(/^[a-f0-9]{64}$/u),
+      projectRange: rangeFrames.extend({ kind: z.literal("frames") }), rootRange: rangeFrames }).strict().optional(),
+    stillRange: rangeMs,
+    timeMapping: z.array(z.object({ fileMs: sourceMs, sourceMs, projectFrame: frame }).strict()).min(2)
+  }).strict(),
+  z.object({
+    action: z.literal("review_comparison"), ...author, comparisonId: identifier,
+    observedRange: rangeMs, outcome: z.enum(["confirmed", "issue", "inconclusive"]), observation: identifier,
+    finding: z.object({ sourceMs, projectFrame: frame, gap: identifier, impact: identifier }).strict().optional()
+  }).strict(),
+  z.object({
     action: z.literal("accept_draft"), ...author, draftId: identifier, sourceMs,
-    projectFrame: frame, comparisonPath: identifier.describe("完整参考使用先呈现同状态、再呈现连续过程的视频对照"),
+    projectFrame: frame, comparisonId: identifier.optional(), reviewId: identifier.optional(),
+    comparisonPath: identifier.optional().describe("仅局部机制直接传入对照文件"),
     observation: identifier.describe(`完整参考使用带正文的小节：${fullReferenceObservationSections.join("、")}；前两项标明对照视频内的时间位置`)
   }).strict(),
   z.object({

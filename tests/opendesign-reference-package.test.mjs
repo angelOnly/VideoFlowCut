@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {prepareReferencePackage,verifyReferenceDelivery} from '../scripts/opendesign-reference-package.mjs';
-import {scopeReferenceManifest} from '../packages/edit-application/src/opendesign-reference-package.mjs';
+import {probe,scopeReferenceManifest,templateReplicationIssues} from '../packages/edit-application/src/opendesign-reference-package.mjs';
 import {loadLibraryIndex} from '../references/motion-cases/skillry/tools/library-store.mjs';
 import {directorBrief,visualPlan} from './fixtures/visual-plan.mjs';
 
@@ -336,4 +336,34 @@ test('常见网络视频与声音资料实际解码后才能进入制作请求',
     const broken=await prepareReferencePackage(input,join(root,'broken'));
     assert.ok(broken.diagnostics.some(item=>item.path.endsWith('.flac')));
   } finally { await rm(root,{recursive:true,force:true}); }
+});
+
+test('完整模板的视频窗口需要就绪视频、有效源段、同一单元内的帧段及已确认差异', () => {
+  const sourceRange = {startMs: 400, endMs: 900};
+  const targetRange = {startFrame: 20, endFrame: 40};
+  const element = {elementId: 'slot', kind: 'video_slot', sourceRange, visualDescription: '视频入场',
+    layout: '右侧窗口', required: true};
+  const replacement = {elementId: 'slot', targetType: 'asset', assetId: 'source',
+    sourceRange: {startMs: 0, endMs: 500}, targetRange};
+  const mapping = {startMs: 400, endMs: 900, targetRange, templateElements: [element], substitutions: [replacement]};
+  const asset = {assetId: 'source', kind: 'video', sourceRanges: [replacement.sourceRange]};
+  assert.deepEqual(templateReplicationIssues(mapping, [asset]), []);
+  assert.match(templateReplicationIssues(mapping, [{...asset, kind: 'image'}])[0], /视频/u);
+  assert.match(templateReplicationIssues(mapping, [{...asset, sourceRanges: [{startMs: 0, endMs: 499}]}])[0], /有效源段/u);
+  assert.match(templateReplicationIssues({...mapping, substitutions: []}, [asset])[0], /缺少本片对应/u);
+  const deviation = {elementId: 'slot', original: '右侧窗口', reason: '无可用素材', replacement: '移除', confirmed: false};
+  assert.match(templateReplicationIssues({...mapping, deviations: [deviation]}, [asset])[0], /尚未确认/u);
+});
+
+test('对照视频时长按画面解码范围计算，音频尾部不计入', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'vfc-comparison-clock-'));
+  try {
+    const path = join(root, 'comparison.webm');
+    execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=64x64:r=25:d=0.4',
+      '-f', 'lavfi', '-i', 'sine=frequency=440:duration=1', '-c:v', 'libvpx', '-c:a', 'libopus', path], {windowsHide: true});
+    const media = await probe(path);
+    assert.ok(media.durationMs >= 400 && media.durationMs < 450, String(media.durationMs));
+  } finally {
+    await rm(root, {recursive: true, force: true});
+  }
 });

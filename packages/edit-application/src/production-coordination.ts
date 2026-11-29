@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import type { JobRecord, CreativeDecision, EditorialQualityReview, ProductionAssignment, ProductionCompletionScope, ProductionCoordinationIssue, MotionWorkReview, ProjectSnapshot, SkillExecutionReport, VisualResponsibility, VisualTreatment } from "@videocut/contracts";
-import { cueCoversBeat, hasVisualTreatmentImplementation, missingReviewRanges, openEditorialFindings, visualReferenceReviewCoverage } from "../../quality-system/src/editorial-review.js";
+import { cueCoversBeat, evidenceSupportsPass, hasVisualTreatmentImplementation, missingReviewRanges, openEditorialFindings, visualReferenceReviewCoverage } from "../../quality-system/src/editorial-review.js";
 import { compileVisualComposition, effectBeatRanges, rangesOverlap, resolveCompositionReachability } from "@videocut/domain";
 import { motionRootRangeAtProjectRange, motionWorkForCue } from "@videocut/contracts";
 import type { MotionAuthoringInput } from "../../contracts/src/motion-authoring.js";
@@ -112,6 +112,38 @@ export function productionMotionIssues(report: SkillExecutionReport, snapshot: P
     }
   }
   return issues;
+}
+
+/** 整片通过要求同一次连续观看，逐场 Work 的观察不能拼接成整片证据。 */
+export function wholeFilmVisualReviewIssue(report: SkillExecutionReport, snapshot: ProjectSnapshot,
+  scope: ProductionCompletionScope, review?: EditorialQualityReview): ProductionCoordinationIssue | undefined {
+  if (scope.kind !== "project" || !requiresVisualReferenceUnits(report, snapshot)) return;
+  const endFrame = snapshot.timeline.durationInFrames;
+  const ownRecords = [...(report.editorialReviewHistory ?? []), report.editorialReview].flatMap(item => item?.evidenceRecords ?? []);
+  const candidates = ownRecords.reverse().filter(entry => (entry.source === "workbench" || entry.source !== "artifact" && !!entry.previewJobId)
+    && (entry.method === "continuous_video" || entry.method === "audiovisual") && evidenceSupportsPass(entry));
+  const owners = report.assignments.filter(assignment => assignment.responsibilities.includes("visual_design"));
+  const applies = (entry: typeof candidates[number]) => (review?.applicableEvidence ?? []).filter(part => part.evidenceId === entry.id);
+  for (const [index, entry] of candidates.entries()) {
+    if (entry.startFrame !== 0 || entry.endFrame !== endFrame || missingReviewRanges(applies(entry), 0, endFrame).length) continue;
+    const confirmed = entry.responsibilityReviews?.find(item => item.responsibility === "visual_design" && item.outcome === "confirmed"
+      && owners.some(owner => owner.assignmentId === item.assignmentId && owner.agentId === entry.observer)
+      && !missingReviewRanges(report.creativeDecisions.filter(decision => decision.phase === "visual_design"
+        && decision.assignmentId === item.assignmentId && item.decisionIds.includes(decision.id))
+        .flatMap(decision => responsibilityDecisionRanges(snapshot, report, decision)), 0, endFrame).length);
+    if (!confirmed) continue;
+    const owner = owners.find(item => item.assignmentId === confirmed.assignmentId)!;
+    if (missingReviewRanges(responsibilityAssignmentRanges(snapshot, report, owner, "visual_design"), 0, endFrame).length) continue;
+    if (candidates.slice(0, index).some(later => applies(later).length && later.observer === entry.observer
+      && later.responsibilityReviews?.some(item => item.assignmentId === confirmed.assignmentId
+        && item.responsibility === "visual_design" && item.outcome !== "confirmed"))) continue;
+    return;
+  }
+  return { code: "VISUAL_AUTHOR_REVIEW_PENDING", scope, state: "pending",
+    assignmentId: [...owners].reverse().find(owner => !missingReviewRanges(responsibilityAssignmentRanges(snapshot, report, owner, "visual_design"), 0, endFrame).length)?.assignmentId,
+    relatedDecisionIds: [], relatedObjectIds: [],
+    message: "当前整片合成缺少原视觉作者一次全长连续观察及职责确认",
+    nextAction: "续接原视觉作者，在工作台或同版预览连续审看整片并登记视觉职责确认" };
 }
 
 export function normalizeProductionScope(scope: ProductionCompletionScope): ProductionCompletionScope {
@@ -594,7 +626,7 @@ export async function evaluateProductionCoordination(input: {
   const composition = compileVisualComposition(snapshot, active);
   const primaryIds = new Set(composition.primaryCues.map(cue => cue.id));
   const labels = { director: "导演", narration: "文案", asset_sourcing: "素材", creative_research: "创意研究", visual_design: "视觉设计", motion_research: "动效机制研究", review: "审阅" } as const;
-  const add = (code: string, scene: Scene | undefined, state: ProductionCoordinationIssue["state"], message: string, nextAction: string, assignment?: ProductionAssignment, decisions: string[] = []) => {
+  const add = (code: string, scene: Scene | undefined, state: ProductionCoordinationIssue["state"], message: string, nextAction: string, assignment?: ProductionAssignment, decisions: string[] = [], responsibility?: ProductionCoordinationIssue["responsibility"]) => {
     let target: ProductionCompletionScope = scope;
     if (scene && scope.kind === "project") target = { kind: "objects", objectIds: [scene.id] };
     if (scene && scope.kind === "frames") target = { kind: "frames", startFrame: Math.max(scope.startFrame, scene.startFrame), endFrame: Math.min(scope.endFrame, scene.endFrame) };
@@ -608,7 +640,7 @@ export async function evaluateProductionCoordination(input: {
         || snapshot.visualTreatments.some(treatment => treatment.sceneId === scene.id && coversScene(snapshot, { kind: "objects", objectIds: [id] }, scene, treatment)));
       if (objectIds.length) target = { kind: "objects", objectIds };
     }
-    issues.push({ code, scope: target, assignmentId: assignment?.assignmentId, relatedDecisionIds: decisions,
+    issues.push({ code, scope: target, responsibility, assignmentId: assignment?.assignmentId, relatedDecisionIds: decisions,
       relatedObjectIds: scene ? [scene.id] : [], state, message, nextAction });
   };
   const productionScenes = requiresWholeFilmReferenceAdoption(report, snapshot) ? wholeFilmProductionScenes(snapshot) : snapshot.scenes;
@@ -663,13 +695,13 @@ export async function evaluateProductionCoordination(input: {
       return false;
     };
     for (const responsibility of ["director", "creative_research", "visual_design", "motion_research"] as const) {
-      if (!assignmentFor(responsibility)) add("ASSIGNMENT_MISSING", scene, "missing", `缺少${labels[responsibility]}职责的承接记录`, "分派或续接对应负责人");
+      if (!assignmentFor(responsibility)) add("ASSIGNMENT_MISSING", scene, "missing", `缺少${labels[responsibility]}职责的承接记录`, "分派或续接对应负责人", undefined, [], responsibility);
     }
     // 分派记录只校验职责和技能路由，不能代替宿主实际启动作者或转交结果。
     if (report.intent === "full_creation") {
       const writer = assignmentFor("narration");
-      if (!writer) add("NARRATION_ASSIGNMENT_MISSING", scene, "missing", "缺少文案作者的分派记录", "分派或续接文案作者");
-      if (!assignmentFor("asset_sourcing")) add("ASSET_ASSIGNMENT_MISSING", scene, "missing", "缺少素材作者的分派记录", "分派或续接素材作者");
+      if (!writer) add("NARRATION_ASSIGNMENT_MISSING", scene, "missing", "缺少文案作者的分派记录", "分派或续接文案作者", undefined, [], "narration");
+      if (!assignmentFor("asset_sourcing")) add("ASSET_ASSIGNMENT_MISSING", scene, "missing", "缺少素材作者的分派记录", "分派或续接素材作者", undefined, [], "asset_sourcing");
     }
     const requiredSkills = {
       director: ["production-director"], narration: ["narration-writing"], asset_sourcing: ["visual-asset-sourcing"],
@@ -680,7 +712,7 @@ export async function evaluateProductionCoordination(input: {
       for (const assignment of assignmentsFor(responsibility)) {
         const missing = requiredSkills[responsibility].filter(skill => !assignment.skillIds.some(id => id === skill || id.endsWith(`:${skill}`)));
         if (missing.length) add("SKILL_ROUTING_MISSING", scene, "missing", `${labels[responsibility]}分派缺少技能：${missing.join("、")}`,
-          "续接对应负责人并登记实际使用的技能", assignment);
+          "续接对应负责人并登记实际使用的技能", assignment, [], responsibility);
       }
     }
     for (const phase of ["creative_research", "motion_research"] as const) {
@@ -700,10 +732,10 @@ export async function evaluateProductionCoordination(input: {
         });
       });
       if (assignment && !research && !priorAccepted) add("RESEARCH_PENDING", scene, "pending", `${labels[phase]}尚未完成`,
-        phase === "creative_research" ? "续接创意作者补充已覆盖层次的研究正文" : "续接研究负责人", assignment);
+        phase === "creative_research" ? "续接创意作者补充已覆盖层次的研究正文" : "续接研究负责人", assignment, [], phase);
     }
     if (!scene || !treatments.length) {
-      add("VISUAL_DESIGN_PENDING", scene, "pending", "目标范围尚未接回视觉方案", "续接视觉作者", assignmentFor("visual_design"));
+      add("VISUAL_DESIGN_PENDING", scene, "pending", "目标范围尚未接回视觉方案", "续接视觉作者", assignmentFor("visual_design"), [], "visual_design");
       continue;
     }
     for (const treatment of treatments) {
@@ -712,15 +744,15 @@ export async function evaluateProductionCoordination(input: {
       if (!adoption || !decisionCovers(adoption, snapshot.project.id, scene, treatment)) {
         const candidates = report.creativeDecisions.filter(item => item.phase === "visual_design" && decisionCovers(item, snapshot.project.id, scene, treatment)
           && acceptedFor(item, assignmentFor("visual_design", treatment)));
-        if (!candidates.length) add("VISUAL_DESIGN_PENDING", scene, "pending", "本场尚未接回视觉设计", "续接视觉作者", assignmentFor("visual_design", treatment));
+        if (!candidates.length) add("VISUAL_DESIGN_PENDING", scene, "pending", "本场尚未接回视觉设计", "续接视觉作者", assignmentFor("visual_design", treatment), [], "visual_design");
         for (const phase of ["creative_research", "motion_research"] as const) {
           const linked = candidates.flatMap(design => (design.inputDecisionIds ?? []).map(id => report.creativeDecisions.find(item => item.id === id)))
             .filter((item): item is CreativeDecision => !!item && item.phase === phase && decisionCovers(item, snapshot.project.id, scene, treatment));
-          if (candidates.length && !linked.length) add("RESEARCH_NOT_CONSUMED", scene, "pending", `视觉设计尚未关联${labels[phase]}结果`, "接回研究并续接视觉作者", assignmentFor(phase, treatment), candidates.map(item => item.id));
+          if (candidates.length && !linked.length) add("RESEARCH_NOT_CONSUMED", scene, "pending", `视觉设计尚未关联${labels[phase]}结果`, "接回研究并续接视觉作者", assignmentFor("visual_design", treatment), candidates.map(item => item.id), "visual_design");
           else if (linked.length && !linked.some(item => (phase === "creative_research" ? researchLayerNotesComplete(item) : researchComplete(item))
-            && acceptedFor(item, assignmentFor(phase, treatment)))) add("RESEARCH_INPUT_PENDING", scene, "pending", `视觉设计已接收${labels[phase]}结果，当前负责人仍需完成或确认`, "续接当前研究负责人和视觉作者", assignmentFor(phase, treatment), linked.map(item => item.id));
+            && acceptedFor(item, assignmentFor(phase, treatment)))) add("RESEARCH_INPUT_PENDING", scene, "pending", `视觉设计已接收${labels[phase]}结果，当前负责人仍需完成或确认`, "续接当前研究负责人和视觉作者", assignmentFor(phase, treatment), linked.map(item => item.id), phase);
         }
-        add("ADOPTION_PENDING", scene, "pending", "当前视觉计划尚未关联本次范围的导演采用", "接回设计并交导演判断", assignmentFor("director", treatment));
+        add("ADOPTION_PENDING", scene, "pending", "当前视觉计划尚未关联本次范围的导演采用", "接回设计并交导演判断", assignmentFor("director", treatment), [], "director");
         continue;
       }
       const designs = (adoption.inputDecisionIds ?? []).map(id => report.creativeDecisions.find(item => item.id === id))
@@ -751,8 +783,8 @@ export async function evaluateProductionCoordination(input: {
       for (const phase of ["creative_research", "motion_research"] as const) {
         const linked = designs.flatMap(design => (design.inputDecisionIds ?? []).map(id => report.creativeDecisions.find(item => item.id === id)))
           .filter((item): item is CreativeDecision => !!item && item.phase === phase && decisionCovers(item, snapshot.project.id, scene, treatment));
-        if (!linked.length) add("RESEARCH_NOT_CONSUMED", scene, "pending", `当前视觉设计尚未关联${labels[phase]}结果`, "接回研究并续接视觉作者", assignmentFor(phase, treatment), designs.map(item => item.id));
-        else if (!linked.some(item => researchComplete(item) && acceptedFor(item, assignmentFor(phase, treatment), adoption))) add("RESEARCH_INPUT_PENDING", scene, "pending", `当前视觉设计已接收${labels[phase]}结果，当前负责人仍需完成或确认`, "续接当前研究负责人和视觉作者", assignmentFor(phase, treatment), linked.map(item => item.id));
+        if (!linked.length) add("RESEARCH_NOT_CONSUMED", scene, "pending", `当前视觉设计尚未关联${labels[phase]}结果`, "接回研究并续接视觉作者", assignmentFor("visual_design", treatment), designs.map(item => item.id), "visual_design");
+        else if (!linked.some(item => researchComplete(item) && acceptedFor(item, assignmentFor(phase, treatment), adoption))) add("RESEARCH_INPUT_PENDING", scene, "pending", `当前视觉设计已接收${labels[phase]}结果，当前负责人仍需完成或确认`, "续接当前研究负责人和视觉作者", assignmentFor(phase, treatment), linked.map(item => item.id), phase);
       }
       for (const design of designs) {
         if (design.inputRevision === null || design.inputRevision === undefined) {

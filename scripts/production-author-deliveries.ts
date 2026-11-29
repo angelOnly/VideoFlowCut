@@ -1,0 +1,418 @@
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
+import { z } from "zod";
+import { motionWorkForCue } from "@videocut/contracts";
+import type { ExportArtifact, JobRecord, ProjectSnapshot, SkillExecutionReport } from "@videocut/contracts";
+import { productionUnitHandoffSchema } from "../packages/contracts/src/production-unit-handoff.js";
+import { wholeFilmProductionScenes } from "../packages/edit-application/src/production-coordination.js";
+import type { productionCoordinationView } from "../apps/server/src/production-briefs.js";
+import type { HostTicket } from "./production-host-dispatch.js";
+
+const text = z.string().trim().min(1);
+const payload = z.record(z.unknown());
+const actionRoles = {
+  asset_request: "asset_sourcing", acquire_asset: "asset_sourcing",
+  apply_authored_script: "narration", submit_voice_synthesis: "narration",
+  submit_speech_placement: "narration", generate_speech_captions: "narration",
+  save_plan: "visual_design", prepare_handoff: "visual_design", adopt_visual: "director",
+  register_visual_work: "visual_design", start_visual_authoring: "visual_design",
+  record_editorial_quality_review: "review",
+  run_render_preflight: "director", export_delivery: "director", select_artifact: "director", deliver: "director"
+} as const;
+const toolByAction = {
+  asset_request: "manage_asset_requirements", acquire_asset: "acquire_media_asset",
+  save_plan: "manage_visual_treatment", prepare_handoff: "prepare_motion_handoff", adopt_visual: "manage_visual_treatment",
+  register_visual_work: "register_visual_author_motion_work", start_visual_authoring: "start_motion_authoring", export_delivery: "submit_export"
+} as const;
+export const directorOrderSchema = z.object({
+  kind: z.literal("director_order"),
+  data: z.object({
+    responsibility: z.enum(["narration", "asset_sourcing", "creative_research", "visual_design", "motion_research", "review", "director"]),
+    assignmentId: text.optional(),
+    recipientAgentId: text.optional(),
+    replacementReason: text.optional(),
+    inputRevision: z.number().int().positive(),
+    scope: z.discriminatedUnion("kind", [
+      z.object({ kind: z.literal("project") }),
+      z.object({ kind: z.literal("objects"), objectIds: z.array(text).min(1) }),
+      z.object({ kind: z.literal("beats"), beatIds: z.array(text).min(1) }),
+      z.object({ kind: z.literal("frames"), startFrame: z.number().int().nonnegative(), endFrame: z.number().int().positive() })
+    ]),
+    skillIds: z.array(text).min(1).optional(),
+    body: z.string().refine(value => value.trim().length > 0).optional(),
+    expected: text.optional(),
+    expectedHandoff: z.enum(["submit_draft", "submit_comparison", "review_comparison", "accept_draft"]).optional(),
+    draftUnits: z.array(z.object({
+      sceneId: text, unitId: text, startFrame: z.number().int().nonnegative(),
+      endFrame: z.number().int().positive(), assetIds: z.array(text).min(1)
+    }).strict()).min(1).optional(),
+    visualTask: z.discriminatedUnion("kind", [
+      z.object({ kind: z.literal("inspect_material"), assetIds: z.array(text).optional(),
+        checks: z.array(z.enum(["framing", "readability", "source_action", "adjacent_material"])).optional() }).strict(),
+      z.object({ kind: z.literal("arrange"), step: z.enum(["save_plan", "prepare_handoff", "visual_design"]) }).strict(),
+      z.object({ kind: z.literal("produce"), method: z.enum(["direct", "opendesign"]), manifestSha256: z.string().regex(/^[a-f0-9]{64}$/u) }).strict(),
+      z.object({ kind: z.literal("follow_work"), step: z.enum(["inspect", "revise"]), sourceJobId: text.optional(), findingId: text.optional() }).strict()
+    ]).optional(),
+    draftId: text.optional(), comparisonId: text.optional(), reviewId: text.optional(),
+    artifactId: text.optional(), inputRefs: z.array(text).optional(),
+    shareWithAssignmentIds: z.array(text).optional(),
+    shareWithOrderIndexes: z.array(z.number().int().nonnegative()).optional(),
+    stageReview: z.object({ workbench: z.literal(true), findingIds: z.array(text).optional() }).strict()
+      .or(z.object({ previewJobId: text, findingIds: z.array(text).optional() }).strict()).optional()
+  }).strict()
+}).strict();
+
+export const deliverySchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("story"), data: z.object({
+    title: text.max(160).optional(), summary: z.string().max(2000).optional(),
+    beats: z.array(z.object({ id: text.optional(), title: text.max(160), purpose: text.max(800),
+      semantic_unit_ids: z.array(text).optional(), scene_ids: z.array(text).optional() }).strict()).min(1).max(40)
+  }).strict() }).strict(),
+  z.object({ kind: z.literal("scene"), data: z.union([
+    z.object({ beat_ids: z.array(text).min(1), title: text, purpose: text, start_frame: z.number().int().nonnegative(),
+      end_frame: z.number().int().positive(), asset_ids: z.array(text).optional() }).strict(),
+    z.object({ beat_ids: z.array(text).min(1), scene_id: text }).strict()
+  ]) }).strict(),
+  z.object({ kind: z.literal("research"), phase: z.enum(["creative_research", "motion_research", "visual_design", "adoption"]).optional(), data: payload }).strict(),
+  z.object({ kind: z.literal("handoff"), data: payload, researchIndex: z.number().int().nonnegative().optional() }).strict(),
+  z.object({ kind: z.literal("receipt"), data: z.object({
+    objectType: z.enum(["asset", "job", "speech_asset", "export_artifact_review"]), id: text,
+    artifactId: text.optional(), revision: z.number().int().positive().optional()
+  }).strict() }).strict(),
+  z.object({ kind: z.literal("project_action"), data: z.object({
+    action: z.enum(Object.keys(actionRoles) as [keyof typeof actionRoles, ...Array<keyof typeof actionRoles>]),
+    params: payload.optional(), artifactId: text.optional(), revision: z.number().int().positive().optional()
+  }).strict() }).strict()
+]);
+export type DirectorOrder = z.infer<typeof directorOrderSchema>["data"];
+export type AuthorDelivery = z.infer<typeof deliverySchema> | z.infer<typeof directorOrderSchema>;
+export type DeliveryResult = { revision?: number; objectIds: string[]; auditVersion?: number; readback?: unknown; jobId?: string };
+type Call = <T>(name: string, args: Record<string, unknown>) => Promise<T>;
+type Story = { revision: number; story: { title: string; summary?: string; beats: Array<{
+  id: string; title: string; purpose: string; semanticUnitIds: string[]; sceneIds: string[];
+}> } };
+
+export async function submitAuthorDelivery(call: Call, projectId: string, item: HostTicket, index: number): Promise<DeliveryResult> {
+  const entry = item.deliveries![index]!;
+  if (entry.kind === "director_order") throw new Error("导演委托应通过 issue 出票");
+  const target = { project_id: projectId };
+  const context = { ...target, run_id: item.runId };
+  const operationId = `delivery-${item.ticket}-${index}`;
+  const report = await call<SkillExecutionReport>("read_skill_execution_report", context);
+  const assignment = report.assignments.find(value => value.assignmentId === item.assignmentId);
+  if (!assignment || assignment.agentId !== item.sentTo || report.status === "abandoned" || report.status === "completed"
+    || report.assignments.some(value => value.supersedesAssignmentId === assignment.assignmentId)) {
+    throw new Error("交件需要当前有效作者和进行中的制作任务");
+  }
+  if (entry.kind === "receipt") {
+    const { objectType, id, artifactId, revision } = entry.data;
+    let readback: unknown;
+    if (objectType === "job") {
+      const job = await call<JobRecord>("track_job", { job_id: id });
+      if (job.projectId !== projectId) throw new Error("回件 Job 不属于当前项目");
+      return { objectIds: [id], readback: job, jobId: id };
+    }
+    if (objectType === "export_artifact_review") {
+      if (item.responsibility !== "review" || !artifactId || artifactId !== (item.context as { artifactId?: string })?.artifactId)
+        throw new Error("请回交本次独立审片委托所选文件的实际观察");
+      const artifact = await call<ExportArtifact>("read_export_artifact", { ...target, artifact_id: artifactId });
+      const observation = artifact.artifactReview?.observations?.find(o => o.id === id && o.runId === item.runId
+        && o.assignmentId === item.assignmentId && o.observer === item.sentTo);
+      if (!observation) throw new Error("未读回原审片分派的实际观察");
+      readback = observation;
+    } else if (objectType === "asset") {
+      readback = await call("inspect_asset", { ...target, asset_id: id, revision });
+    } else {
+      const speech = await call<{ speechAsset?: { id: string }; speechSegmentAssets: Array<{ id: string }> }>("read_speech_asset", target);
+      readback = [speech.speechAsset, ...speech.speechSegmentAssets].find(asset => asset?.id === id);
+      if (!readback) throw new Error("未读回本次语音资产");
+    }
+    return { revision, objectIds: [id], readback };
+  }
+  const order = item.context as DirectorOrder | undefined;
+  const visual = order?.visualTask;
+  const coordination = () => call<Awaited<ReturnType<typeof productionCoordinationView>>>("read_production_status", { ...context, view: "coordination" });
+  async function assertAcceptedScenes() {
+    if (item.scope.kind !== "objects") throw new Error("正式编排须指定场面");
+    const sceneIds = item.scope.objectIds;
+    const scenes = (await coordination()).sceneHandoffs.filter(scene => sceneIds.includes(scene.sceneId));
+    const issued = (item.context as { inputs?: { acceptedUnits?: Array<{ status: string; receipt?: { id: string } }> } }).inputs?.acceptedUnits;
+    const receiptIds = scenes.flatMap(scene => scene.units.flatMap(unit => unit.status === "accepted" ? [unit.receipt.id] : []));
+    if (scenes.length !== sceneIds.length || scenes.some(scene => scene.acceptanceOverlaps || scene.missingAcceptanceRanges.length ||
+        scene.units.some(unit => unit.status !== "accepted" || unit.assignmentId !== item.assignmentId))
+      || !isDeepStrictEqual(receiptIds.sort(), (issued ?? []).flatMap(unit => unit.receipt ? [unit.receipt.id] : []).sort())) {
+      throw new Error("正式照排接件已变化，请按当前输入重新派工");
+    }
+  }
+  if (entry.kind === "project_action") {
+    const { action, params = {}, artifactId, revision = item.revision } = entry.data;
+    if (item.responsibility !== actionRoles[action] && !(action === "apply_authored_script" && item.responsibility === "director"))
+      throw new Error("工程交件与实际分派职责不符");
+    if (item.responsibility === "visual_design") {
+      const motionTarget = params.target as { action?: string; manifest_sha256?: string; supersedes_job_id?: string; on_success?: unknown } | undefined;
+      const allowed = visual?.kind === "arrange" ? visual.step === action
+        : visual?.kind === "produce" ? motionTarget?.action === "whole_film" && (visual.method === "direct"
+          ? action === "register_visual_work" && motionTarget.manifest_sha256 === visual.manifestSha256
+          : action === "start_visual_authoring")
+        : visual?.kind === "follow_work" && visual.step === "revise" &&
+          (action === "register_visual_work" && motionTarget?.action === "range"
+            || action === "start_visual_authoring" && ["replace_range", "replace_cue"].includes(motionTarget?.action ?? ""));
+      if (!allowed) throw new Error("工程动作超出视觉票办理权限");
+      if (visual?.kind === "arrange") await assertAcceptedScenes();
+      if (visual?.kind === "produce") {
+        const current = await coordination();
+        const launch = current.actions.find(entry => entry.code === "COLLECT_WHOLE_FILM_WORK" && entry.assignmentId === item.assignmentId);
+        if (launch?.inputs.delivery?.manifestSha256 !== visual.manifestSha256 || current.revision !== revision) {
+          const status = await call<{ work: {
+            direct: Array<{ idempotencyKey: string }>; commissions: Array<{ jobId: string }>
+          } }>("read_production_status", context);
+          const replays = visual.method === "direct" ? status.work.direct.some(job => job.idempotencyKey === operationId)
+            : (await Promise.all(status.work.commissions.map(job => call<JobRecord>("track_job", { job_id: job.jobId }))))
+              .some(job => job.idempotencyKey === `motion-authoring:${operationId}`);
+          if (!replays) throw new Error("整片开工所用采用清单或项目版本已变化");
+          // 原作业由业务工具核对相同幂等键下的真实提交内容。
+        }
+      }
+      if (visual?.kind === "follow_work") {
+        const source = await call<JobRecord>("track_job", { job_id: visual.sourceJobId });
+        const { snapshot } = await call<{ snapshot: ProjectSnapshot }>("read_project", target);
+        const replacement = (action === "register_visual_work" ? motionTarget?.on_success : motionTarget) as {
+          action?: string; cueId?: string; sceneId?: string; startFrame?: number; endFrame?: number;
+          targetRange?: { startFrame: number; endFrame: number }
+        } | undefined;
+        const cue = snapshot.effectCues.find(entry => entry.id === replacement?.cueId);
+        const replacing = replacement?.action === "replace_range" || replacement?.action === "replace_cue";
+        const takeover = action === "register_visual_work" && motionTarget?.supersedes_job_id === source.id
+          && source.kind === "motion_authoring" && ["failed", "unknown", "cancelled"].includes(source.status)
+          && (source.payload.input as { productionRunId?: string } | undefined)?.productionRunId === item.runId;
+        const range = replacement?.action === "replace_range" ? replacement.targetRange : replacing ? cue
+          : takeover && typeof replacement?.startFrame === "number" && typeof replacement.endFrame === "number"
+            ? { startFrame: replacement.startFrame, endFrame: replacement.endFrame } : undefined;
+        const sourceRange = takeover ? source.payload.targetRange as typeof range : cue;
+        const work = cue && motionWorkForCue(snapshot, cue);
+        const authoring = source.result?.authoring as { receipts?: Array<{ workId: string; definitionHash: string }> } | undefined;
+        const matchesSource = work && (work.jobId === source.id || authoring?.receipts?.some(receipt =>
+          receipt.workId === work.id && receipt.definitionHash === work.definitionHash));
+        const request = params.opendesign_request as { continue_from_run_id?: string } | undefined;
+        if (source.projectId !== projectId || !range || !sourceRange || item.scope.kind !== "frames"
+          || !takeover && (!replacing || !matchesSource || motionTarget?.supersedes_job_id !== undefined)
+          || range.startFrame < Math.max(sourceRange.startFrame, item.scope.startFrame)
+          || range.endFrame > Math.min(sourceRange.endFrame, item.scope.endFrame)
+          || action === "start_visual_authoring" && (!work?.author?.run_id || request?.continue_from_run_id !== work.author.run_id))
+          throw new Error("返修须沿本票原作品和指定帧段执行");
+      }
+    }
+    if (["save_plan", "prepare_handoff", "adopt_visual"].includes(action)) {
+      const { snapshot } = await call<{ snapshot: ProjectSnapshot }>("read_project", target);
+      const sameScenes = (ids: unknown, expected: string[]) => Array.isArray(ids) &&
+        isDeepStrictEqual([...new Set(ids)].sort(), [...expected].sort());
+      if (action === "adopt_visual") {
+        const main = wholeFilmProductionScenes(snapshot).map(scene => scene.id);
+        const adoptions = params.adoptions as Array<{ visual_treatment_id: string; scene_id?: string;
+          adopted_decision_ref: { production_run_id: string; decision_id: string } }> | undefined;
+        const decision = report.creativeDecisions.find(entry => entry.id === adoptions?.[0]?.adopted_decision_ref?.decision_id);
+        if (!adoptions?.length || decision?.phase !== "adoption" || decision.assignmentId !== item.assignmentId
+          || !sameScenes(decision.deliveryRef?.sceneIds, main)
+          || !sameScenes(adoptions.map(value => value.scene_id ?? snapshot.visualTreatments.find(plan => plan.id === value.visual_treatment_id)?.sceneId), main)
+          || adoptions.some(value => value.adopted_decision_ref?.production_run_id !== item.runId
+            || value.adopted_decision_ref?.decision_id !== decision.id)) throw new Error("采用须覆盖同一份整片清单");
+      } else {
+        if (item.scope.kind !== "objects") throw new Error("正式编排须指定场面");
+        const ids = item.scope.objectIds;
+        if (action === "save_plan") {
+          const plan = snapshot.visualTreatments.find(value => value.id === params.visual_treatment_id);
+          const beat = snapshot.story.beats.find(value => value.id === params.narrative_beat_id);
+          if (typeof params.scene_id !== "string" || !ids.includes(params.scene_id)
+            || params.visual_treatment_id && (!plan || !plan.sceneId || !ids.includes(plan.sceneId))
+            || params.narrative_beat_id && (!beat || !beat.sceneIds.includes(params.scene_id))
+            || ["adopted_decision_ref", "adopted_material_asset_ids", "adoptions"].some(key => key in params))
+            throw new Error("候选计划作用对象超出正式编排票");
+        } else if (!sameScenes(params.selected_scene_ids, ids) || !Array.isArray(params.scenes)
+          || !sameScenes(params.scenes.map(scene => scene.sceneId), ids)) throw new Error("组包场面与导演票不符");
+      }
+    }
+    if (action === "record_editorial_quality_review") {
+      const stage = (item.context as { stageReview?: z.infer<typeof directorOrderSchema>["data"]["stageReview"] })?.stageReview;
+      if (!stage || item.scope.kind !== "frames" || revision !== item.revision) throw new Error("阶段审片须使用导演指定的版本与帧段");
+      const { startFrame, endFrame } = item.scope;
+      const inScope = (start: number, end: number) => start >= startFrame && end <= endFrame && end > start;
+      const observations = z.array(z.object({ start_frame: z.number(), end_frame: z.number() }).passthrough()).parse(params.observations ?? []);
+      const findings = z.array(z.object({ frame_range: z.object({ start_frame: z.number(), end_frame: z.number() }) }).passthrough()).parse(params.findings ?? []);
+      const resolutions = z.array(z.object({ finding_id: text, evidence_ids: z.array(text).min(1) }).passthrough()).parse(params.resolutions ?? []);
+      const evidence = report.editorialReview?.evidenceRecords ?? [];
+      if ((!observations.length && (!resolutions.length || findings.length)) || resolutions.some(resolution =>
+        resolution.evidence_ids.some(id => !evidence.some(record => record.id === id && record.revision === revision
+          && record.observer === item.sentTo && inScope(record.startFrame, record.endFrame)))))
+        throw new Error("阶段审片需要本票作者的实际观察，复查须引用新版证据");
+      if (![...observations, ...findings.map(finding => finding.frame_range)].every(range => inScope(range.start_frame, range.end_frame))
+        || resolutions.some(resolution => !stage.findingIds?.includes(resolution.finding_id))) throw new Error("观察、问题或复查超出本票授权");
+      const readback = await call<{ reviewReceipt: { evidenceIds: string[]; findingIds: string[] } }>(action, {
+        ...params, ...context, operation_id: operationId, revision, findings, resolutions,
+        observations: observations.map(observation => ({ ...observation, observer: item.sentTo,
+          source: "previewJobId" in stage ? "preview" : "workbench",
+          preview_job_id: "previewJobId" in stage ? stage.previewJobId : undefined }))
+      });
+      const receipt = { ...readback.reviewReceipt, resolvedFindingIds: resolutions.map(resolution => resolution.finding_id) };
+      return { revision, objectIds: [...receipt.evidenceIds, ...receipt.findingIds, ...receipt.resolvedFindingIds], readback: receipt };
+    }
+    if (action === "deliver" || action === "select_artifact") {
+      if (!artifactId) throw new Error("请指定实际 Artifact");
+      const artifact = await call<ExportArtifact>("read_export_artifact", { ...target, artifact_id: artifactId });
+      if (artifact.revision !== revision || artifact.purpose !== "delivery") throw new Error("Artifact 版本或用途与交付委托不符");
+      if (action === "select_artifact") {
+        const readback = await call<SkillExecutionReport>("update_production_run", { ...context, action: "select_delivery_artifact",
+          artifact_id: artifactId, expected_audit_version: report.auditVersion, operation_id: operationId });
+        if (readback.deliveryArtifactId !== artifactId) throw new Error("未读回已选 Artifact");
+        return { revision, objectIds: [artifactId], readback };
+      }
+      if (report.deliveryArtifactId !== artifactId) throw new Error("请交付本次已选且已审阅的文件");
+      const result = await call<SkillExecutionReport & { evaluation: { ready: boolean } }>("complete_production_run", {
+        ...context, final_revision: revision, completion_scope: { kind: "project" }, operation_id: operationId });
+      if (result.status !== "completed" || !result.evaluation.ready) throw new Error(JSON.stringify(result.evaluation));
+      return { revision, objectIds: [artifactId], readback: artifact };
+    }
+    const tool = toolByAction[action as keyof typeof toolByAction] ?? action;
+    const readback = await call<Record<string, unknown>>(tool, {
+      ...params, ...target,
+      ...(!["submit_voice_synthesis", "export_delivery", "run_render_preflight"].includes(action) ? { base_revision_id: revision } : {}),
+      ...(!["asset_request", "apply_authored_script", "save_plan", "adopt_visual", "prepare_handoff"].includes(action) ? { idempotency_key: operationId } : {}),
+      ...(["prepare_handoff", "register_visual_work", "start_visual_authoring"].includes(action) ? { production_run_id: item.runId } : {}),
+      ...(action === "prepare_handoff" ? { operation_id: operationId } : {}),
+      ...(action === "register_visual_work" ? { visual_author_assignment_id: item.assignmentId } : {}),
+      ...(action === "save_plan" ? { action: "upsert" } : action === "adopt_visual" ? { action: "adopt" } : {}),
+      ...(action === "export_delivery" || action === "run_render_preflight" ? { revision, purpose: "delivery" } : {})
+    });
+    const asynchronous = ["acquire_asset", "submit_voice_synthesis", "submit_speech_placement", "generate_speech_captions",
+      "register_visual_work", "start_visual_authoring", "run_render_preflight", "export_delivery"].includes(action);
+    const id = readback.jobId ?? readback.id;
+    if (asynchronous && typeof id !== "string") throw new Error("业务工具未返回原 Job ID");
+    return { objectIds: typeof id === "string" ? [id] : [], readback, jobId: asynchronous ? String(id) : undefined };
+  }
+  if (entry.kind === "story") {
+    if (item.responsibility !== "director") throw new Error("叙事分段须由主导演交回");
+    const before = await call<Story>("read_story", { ...target, revision: item.revision });
+    let current = await call<Story>("read_story", target);
+    const storyData = entry.data;
+    const beats = storyData.beats.map(beat => {
+      const existing = before.story.beats.find(value => beat.id ? value.id === beat.id : value.title === beat.title && value.purpose === beat.purpose);
+      const currentBeat = current.story.beats.find(value => existing ? value.id === existing.id
+        : value.title === beat.title && value.purpose === beat.purpose);
+      return { ...beat, id: existing?.id ?? beat.id,
+        scene_ids: beat.scene_ids ?? currentBeat?.sceneIds ?? existing?.sceneIds ?? [],
+        semantic_unit_ids: beat.semantic_unit_ids ?? currentBeat?.semanticUnitIds ?? existing?.semanticUnitIds ?? [] };
+    });
+    const matches = (value: Story) => value.story.title === (storyData.title ?? before.story.title)
+      && (value.story.summary ?? "") === (storyData.summary?.trim() ?? before.story.summary ?? "")
+      && value.story.beats.length === beats.length && beats.every((beat, index) => {
+        const saved = value.story.beats[index]!;
+        return (!beat.id || saved.id === beat.id) && saved.title === beat.title && saved.purpose === beat.purpose
+          && isDeepStrictEqual(saved.sceneIds, beat.scene_ids) && isDeepStrictEqual(saved.semanticUnitIds, beat.semantic_unit_ids);
+      });
+    if (!matches(current)) {
+      // Revision 可以因素材导入而前进，已有叙事变更须请原导演核对。
+      if (!isDeepStrictEqual(current.story, before.story)) throw new Error("工程叙事已有变化，请将当前 Story 与原稿交导演核对");
+      await call("manage_story", { ...target, ...storyData, beats, base_revision_id: current.revision });
+      current = await call<Story>("read_story", target);
+      if (!matches(current)) throw new Error("写入后读回的叙事与作者原件不同");
+    }
+    return { revision: current.revision, objectIds: current.story.beats.map(beat => beat.id) };
+  }
+  if (entry.kind === "scene") {
+    if (item.responsibility !== "director") throw new Error("建场须由主导演确认");
+    const { beat_ids, ...scene } = entry.data;
+    const current = await call<Story>("read_story", target);
+    if (item.scope.kind === "beats" && !item.scope.beatIds.some(id => beat_ids.includes(id))) {
+      throw new Error("建场交件未覆盖本票叙事段");
+    }
+    if (beat_ids.some(id => !current.story.beats.some(beat => beat.id === id))) throw new Error("建场引用了不存在的叙事段");
+    if ("scene_id" in scene) {
+      const beats = current.story.beats.map(beat => ({ id: beat.id, title: beat.title, purpose: beat.purpose,
+        semantic_unit_ids: beat.semanticUnitIds,
+        scene_ids: beat_ids.includes(beat.id) ? [...new Set([...beat.sceneIds, scene.scene_id])] : beat.sceneIds }));
+      if (current.story.beats.some(beat => beat_ids.includes(beat.id) && !beat.sceneIds.includes(scene.scene_id))) {
+        await call("manage_story", { ...target, base_revision_id: current.revision, beats });
+      }
+      return { revision: (await call<Story>("read_story", target)).revision, objectIds: [scene.scene_id] };
+    }
+    const sceneId = `scene_${createHash("sha256").update(operationId).digest("hex").slice(0, 32)}`;
+    const existing = current.story.beats.filter(beat => beat_ids.includes(beat.id)).flatMap(beat => beat.sceneIds);
+    if (existing.some(id => id !== sceneId)) throw new Error("叙事段已有场面，请核对后引用现有 Scene ID");
+    const saved = await call<{ revision: { number: number } }>("create_scene", { ...target, ...scene,
+      base_revision_id: current.revision, type: "ExplainerScene", scene_id: sceneId, narrative_beat_ids: beat_ids });
+    const readback = await call<Story>("read_story", { ...target, revision: saved.revision.number });
+    if (!beat_ids.every(id => readback.story.beats.some(beat => beat.id === id && beat.sceneIds.includes(sceneId)))) {
+      throw new Error("未读回建场关联");
+    }
+    return { revision: saved.revision.number, objectIds: [sceneId] };
+  }
+  if (entry.kind === "research") {
+    const phase = entry.phase ?? "creative_research";
+    if (item.responsibility !== (phase === "adoption" ? "director" : phase)) throw new Error("交件阶段与实际分派职责不符");
+    if (phase === "visual_design") await assertAcceptedScenes();
+    if (phase === "visual_design" || phase === "adoption") {
+      const { snapshot } = await call<{ snapshot: ProjectSnapshot }>("read_project", target);
+      const sceneIds = phase === "adoption" ? wholeFilmProductionScenes(snapshot).map(scene => scene.id)
+        : item.scope.kind === "objects" ? item.scope.objectIds : [];
+      const delivery = entry.data.delivery_ref as { scene_ids?: string[] } | undefined;
+      if (phase === "visual_design" && !(visual?.kind === "arrange" && visual.step === "visual_design")
+        || !sceneIds.length || !isDeepStrictEqual([...(delivery?.scene_ids ?? [])].sort(), [...sceneIds].sort())
+        || !Array.isArray(entry.data.object_ids) || !isDeepStrictEqual([...entry.data.object_ids].sort(), [...sceneIds].sort()))
+        throw new Error("正式设计或采用的场面与本票范围不符");
+    }
+    let saved = report.creativeDecisions.find(value => value.operationId === operationId);
+    if (!saved) {
+      await call("record_creative_decision", { ...entry.data, ...context, operation_id: operationId,
+        category: "visual", phase, assignment_id: item.assignmentId, input_revision: item.revision });
+      saved = (await call<SkillExecutionReport>("read_skill_execution_report", context)).creativeDecisions.find(value => value.operationId === operationId);
+    }
+    if (!saved) throw new Error("未读回本次研究决定");
+    return { auditVersion: (await call<SkillExecutionReport>("read_skill_execution_report", context)).auditVersion, objectIds: [saved.id] };
+  }
+  const researchId = entry.researchIndex === undefined ? undefined : item.deliveryResults?.[entry.researchIndex]?.objectIds[0];
+  if (entry.researchIndex !== undefined && (!researchId || entry.researchIndex >= index
+    || item.deliveries?.[entry.researchIndex]?.kind !== "research" || entry.data.action !== "submit_draft")) {
+    throw new Error("原稿须引用本回件中先登记的研究决定");
+  }
+  let input = entry.data;
+  if (input.action === "submit_comparison") {
+    const id = z.string().regex(/^[a-f0-9]{64}$/u).parse(input.comparisonReceiptId);
+    const { projectRoot } = await call<{ projectRoot: string }>("read_project", { project_id: projectId });
+    const receipt = JSON.parse(await readFile(join(projectRoot, "reports", "unit-drafts", item.runId,
+      "comparisons", id, "receipt.json"), "utf8"));
+    if (receipt.ticket !== item.ticket || receipt.draftId !== input.draftId || !item.trialProofs?.[receipt.proofJobId])
+      throw new Error("对照回执须来自本票的同稿范围校样");
+    const { comparisonPath, stillRange, timeMapping, trialSource } = receipt;
+    input = { action: "submit_comparison", draftId: input.draftId, comparisonPath, stillRange, timeMapping, trialSource };
+  }
+  const handoff = productionUnitHandoffSchema.parse({ ...input, assignmentId: item.assignmentId, inputRevision: item.revision,
+    ...(researchId ? { creativeDecisionId: researchId, reference: { ...z.object({}).passthrough().parse(entry.data.reference),
+      researchDecisionId: researchId } } : {}) });
+  const role = handoff.action === "submit_draft" || handoff.action === "review_comparison" ? "creative_research" : "visual_design";
+  if (item.responsibility !== role) throw new Error("交件动作与实际分派职责不符");
+  const requested = item.context as DirectorOrder | undefined;
+  if (handoff.action === "submit_draft" && !requested?.draftUnits?.some(unit => unit.sceneId === handoff.sceneId
+    && unit.unitId === handoff.unitId && unit.startFrame === handoff.startFrame && unit.endFrame === handoff.endFrame)) {
+    throw new Error("正式原稿的场面、单元或帧段与导演票不符");
+  }
+  if (handoff.action === "review_comparison" && !report.unitHandoffs?.some(event =>
+    event.action === "submit_comparison" && event.id === handoff.comparisonId && event.draftId === requested?.draftId)) {
+    throw new Error("复核对照不属于本票原稿");
+  }
+  if (!requested?.expectedHandoff || (handoff.action !== requested.expectedHandoff && !(handoff.action === "return_draft" && ["submit_comparison", "accept_draft"].includes(requested.expectedHandoff))
+    || ("draftId" in handoff && handoff.draftId !== requested.draftId)
+    || ("comparisonId" in handoff && requested.comparisonId && handoff.comparisonId !== requested.comparisonId)
+    || ("reviewId" in handoff && requested.reviewId && handoff.reviewId !== requested.reviewId))) {
+    throw new Error("交件动作或原件版本与导演票不符");
+  }
+  if (!report.unitHandoffs?.some(value => value.operationId === operationId)) {
+    await call("update_production_run", { ...context, expected_audit_version: report.auditVersion,
+      operation_id: operationId, action: "record_unit_handoff", handoff });
+  }
+  const current = await call<SkillExecutionReport>("read_skill_execution_report", context);
+  const saved = current.unitHandoffs?.find(value => value.operationId === operationId);
+  if (!saved) throw new Error("未读回本次单元交件");
+  return { auditVersion: current.auditVersion, readback: saved, objectIds: [saved.action === "submit_draft" ? saved.draft.id
+    : saved.action === "return_draft" ? saved.draftId : saved.id] };
+}

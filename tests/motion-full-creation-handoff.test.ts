@@ -15,16 +15,19 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { registerMotionTools } from "../apps/server/src/motion-tools.js";
+import { productionCoordinationView, productionSkillsRoot } from "../apps/server/src/production-briefs.js";
 import { motionBundleHash } from "../packages/edit-application/src/motion-input.js";
+import { HostDispatchLog } from "../scripts/production-host-dispatch.js";
+import { withMcpClient } from "../scripts/production-source-mcp.js";
 import { runMotionJob } from "../apps/render-worker/src/motion-job.js";
 import { RevisionRenderer, runExportJob, runPreviewJob } from "../apps/render-worker/src/exporter.js";
 import { runMotionAuthoringJob } from "../apps/runtime/src/motion-authoring.js";
 import { loadCreativeIndex, readCreativeCase } from "../references/motion-cases/skillry/tools/creative-library.mjs";
 import { readLibraryMechanism } from "../references/motion-cases/skillry/tools/library-store.mjs";
 import { motionFixture } from "./fixtures/managed-motion.js";
-import { motionHtml } from "./fixtures/hyperframes.js";
+import { motionHtml, sizeMotionFixture } from "./fixtures/hyperframes.js";
 import { completeResearchCoverage, directorBrief, researchPlan } from "./fixtures/visual-plan.mjs";
-import { productionUnitHandoffSchema, type ProductionUnitHandoffInput } from "../packages/contracts/src/production-unit-handoff.js";
+import { fullReferenceObservationSections, productionUnitHandoffSchema, type ProductionUnitHandoffInput } from "../packages/contracts/src/production-unit-handoff.js";
 import type { EditorialQualityReview, ProductionUnitDraft, ProductionUnitHandoffEvent } from "@videocut/contracts";
 
 for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_adoption", "direct_whole", "direct_whole_conflict"] as const) test({
@@ -133,7 +136,7 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
     const forgedDraftPath = join(root, "creative.md"), imagePath = join(root, "restage.png"), restagePath = join(root, "restage.mp4");
     await writeFile(forgedDraftPath, "把素材和所有文字同时放上来。");
     await writeFile(imagePath, imageBytes);
-    await runProcess("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=s=64x64:r=25:d=1", "-c:v", "libx264", restagePath]);
+    await runProcess("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=s=64x64:r=25:d=1.4", "-c:v", "libx264", restagePath]);
     await writeFile(timing, "成片 100–" + endFrame + " 帧，作品 0–" + workLength + " 帧。");
 
     const mcpServer = new McpServer({ name: "range-test", version: "1.0.0" });
@@ -183,6 +186,11 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
         "## 场间接续\n结果停留后交给后场。"
       ].join("\n\n") + "\n",
       assets: [{ assetId: asset.id }],
+      template: {
+        templateElements: [{ elementId: "graphic", kind: "graphic", sourceRange: { startMs: 100, endMs: 900 },
+          visualDescription: "主体建立", layout: "保持主体与构图", required: true }],
+        substitutions: [{ elementId: "graphic", targetType: "retain", targetRange: { startFrame: item.startFrame, endFrame: item.endFrame } }]
+      },
       reference: { researchDecisionId: research.id, kind: "creative", id: "002-c01", sourceSha256: fingerprint, startMs: 100, endMs: 900 }
     });
     const submit = async (item: typeof scene, caption = "继续运行") => {
@@ -194,16 +202,126 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       assert.deepEqual(result.draft.assets.map(binding => binding.assetId), [asset.id]);
       return result.draft;
     };
-    const accept = async (draft: ProductionUnitDraft, comparisonPath = restagePath) => {
-      const result = await handoff({ action: "accept_draft", draftId: draft.id, assignmentId: "authors", inputRevision: rev(),
-        sourceMs: draft.reference.startMs, projectFrame: draft.startFrame, comparisonPath, observation: [
-          "## 同状态对照\n00:00–00:00.4", "## 连续过程对照\n00:00.4–00:01",
-          `## 原片时间\n${draft.reference.startMs}–${draft.reference.endMs} ms`,
-          `## 本片帧段\n${draft.startFrame}–${draft.endFrame}`,
-          "## 实际差异\n本片文字接手偏晚。", "## 删减判断\n保留全幅实拍与接管关系。"
-        ].join("\n\n") });
+    const comparisonInput = (draft: ProductionUnitDraft, comparisonPath = restagePath) => ({
+      action: "submit_comparison" as const, draftId: draft.id, assignmentId: "authors", inputRevision: rev(), comparisonPath,
+      stillRange: { startMs: 0, endMs: 400 },
+      timeMapping: [
+        { fileMs: 400, sourceMs: draft.reference.startMs, projectFrame: draft.startFrame },
+        { fileMs: 1400, sourceMs: draft.reference.endMs, projectFrame: draft.endFrame }
+      ]
+    });
+    const withSourceTrial = async (draft: ProductionUnitDraft) => {
+      const directory = join(root, "production-dispatch");
+      await mkdir(directory, { recursive: true });
+      const log = new HostDispatchLog(directory);
+      const agentId = "/fixture/authors";
+      log.issue(JSON.stringify([projectId, run.id]), { key: "fixture-director", code: "DIRECTOR_START",
+        runId: run.id, revision: rev(), scope: { kind: "project" }, responsibility: "director",
+        skills: ["production-director"], assignmentId: "authors", needsAssignment: false, prompt: "验证导演分派" });
+      const ticket = log.issue(JSON.stringify([projectId, run.id]), {
+        key: "fixture-trial", code: "DIRECTOR_ORDER", runId: run.id, revision: rev(), scope: {
+          kind: "frames", startFrame: draft.startFrame, endFrame: draft.endFrame
+        }, responsibility: "visual_design", skills: ["visual-treatment-planning"], assignmentId: "authors",
+        needsAssignment: false, prompt: "按稿试剪", context: { expectedHandoff: "submit_comparison", draftId: draft.id }
+      });
+      ticket.sentTo = agentId;
+      log.save(ticket);
+      log.commit();
+      log.close();
+      const runtime = createServer((_, response) => response.end(JSON.stringify({
+        status: "ready", runtimeId: "isolated", releaseId: process.env.VIDEOFLOWCUT_RELEASE_ID ?? "manual",
+        workers: { media: true, render: true }
+      })));
+      await new Promise<void>(done => runtime.listen(0, "127.0.0.1", done));
+      try {
+        const address = runtime.address();
+        assert.ok(address && typeof address !== "string");
+        const task = { workspace: root, projectId, runId: run.id, runtimeOrigin: `http://127.0.0.1:${address.port}` };
+        return await withMcpClient(task, async client => {
+          const call = async (name: string, args: Record<string, unknown>) => {
+            const response = await client.callTool({ name, arguments: args });
+            assert.ok(Array.isArray(response.content));
+            const first = response.content[0] as { text: string };
+            assert.ok(!response.isError, first.text);
+            return JSON.parse(first.text);
+          };
+          const coordinate = (action: string, parameters: Record<string, unknown>) => call("coordinate_production", {
+            task, command: { action, agentId, ticket: ticket.ticket, ...parameters }
+          });
+          const unbound = await client.callTool({ name: "update_production_run", arguments: {
+            project_id: projectId, run_id: run.id,
+            expected_audit_version: (await app.readSkillExecutionReport({ projectId, runId: run.id })).auditVersion,
+            operation_id: "try-independent-file", action: "record_unit_handoff", handoff: comparisonInput(draft)
+          } });
+          assert.equal(unbound.isError, true);
+          assert.match(JSON.stringify(unbound.content), /正式对照须引用本票范围校样/u);
+          const length = draft.endFrame - draft.startFrame;
+          const work = sizeMotionFixture({ ...motionFixture, width: 320, height: 320, fps: 25, durationInFrames: length });
+          const { prepareJobId } = await coordinate("prepare_unit_trial", { operationId: "source", rootStartFrame: 0, work });
+          {
+            const job = app.claimNextJob(["motion_generation"], 60_000);
+            assert.ok(job && job.id === prepareJobId);
+            await processClaimedJob(app, job, claimed => runMotionJob(app, claimed));
+          }
+          const { proofJobId } = await coordinate("render_unit_proof", { operationId: "proof", prepareJobId });
+          {
+            const job = app.claimNextJob(["motion_generation"], 60_000);
+            assert.ok(job && job.id === proofJobId);
+            await processClaimedJob(app, job, claimed => runMotionJob(app, claimed));
+          }
+          const anchors = comparisonInput(draft).timeMapping.map(({ sourceMs, projectFrame }) => ({ sourceMs, projectFrame }));
+          const receipt = await call("render_reference_comparison", { ticket: ticket.ticket, agentId, operationId: "compare",
+            proofJobId, anchors, still: anchors[0] });
+          assert.equal(receipt.trialSource.proofJobId, proofJobId);
+          assert.deepEqual(receipt.trialSource.rootRange, { startFrame: 0, endFrame: length });
+          await call("post_production_author_return", { ticket: ticket.ticket, agentId, reply: "交范围试剪",
+            deliveries: [{ kind: "handoff", data: { action: "submit_comparison", draftId: draft.id,
+              comparisonReceiptId: receipt.comparisonReceiptId } }] });
+          const reconciled = await coordinate("reconcile", { agentId: undefined });
+          assert.equal(reconciled.targetResults[0].status, "fulfilled", JSON.stringify(reconciled));
+          return reconciled.deliveries[0].result.readback as Extract<ProductionUnitHandoffEvent, { action: "submit_comparison" }>;
+        });
+      } finally {
+        await new Promise<void>(done => runtime.close(() => done()));
+      }
+    };
+    const accept = async (draft: ProductionUnitDraft, assertRouting = directWhole) => {
+      if (assertRouting) {
+        const status = await app.readProductionStatus(projectId, { runId: run.id });
+        const progress = status.progress;
+        assert.ok(progress?.actionable.some(action => action.code === "UNIT_WAITING_FOR_COMPARISON"
+          && action.draftId === draft.id && action.assignmentId === "authors" && action.responsibility === "visual_design"));
+        const view = await productionCoordinationView(status, await app.readSkillExecutionReport({ projectId, runId: run.id }),
+          productionSkillsRoot(), app);
+        const dispatch = view.actions.find(action => action.code === "UNIT_WAITING_FOR_COMPARISON" && action.draftId === draft.id);
+        assert.equal(dispatch?.inputs.draft?.path, draft.path);
+        assert.equal(dispatch?.inputs.draft?.sha256, draft.sha256);
+        assert.equal(dispatch?.inputs.assets?.[0]?.assetId, asset.id);
+        assert.equal(dispatch?.inputs.reference?.startMs, 100);
+        assert.ok(dispatch?.inputs.original?.path);
+      }
+      const trialComparison = scenario === "whole_film" && draft.sceneId === scene.id
+        ? await withSourceTrial(draft) : undefined;
+      const comparison = trialComparison ?? await handoff(comparisonInput(draft));
+      assert.equal(comparison.action, "submit_comparison");
+      if (assertRouting) {
+        const progress = (await app.readProductionStatus(projectId, { runId: run.id })).progress;
+        assert.ok(progress?.actionable.some(action => action.code === "UNIT_WAITING_FOR_CREATIVE_REVIEW"
+          && action.comparisonId === comparison.id && action.assignmentId === "creative" && action.responsibility === "creative_research"));
+      }
+      const receiptInput = { action: "accept_draft" as const, draftId: draft.id, assignmentId: "authors", inputRevision: rev(),
+        sourceMs: draft.reference.startMs, projectFrame: draft.startFrame, comparisonId: comparison.id,
+        observation: fullReferenceObservationSections.map(section => `## ${section}\n同版观察。`).join("\n\n") };
+      if (!drafts.has(draft.unitId)) {
+        await assert.rejects(handoff({ ...receiptInput, reviewId: "missing" }), /原创意作者确认/u);
+      }
+      const review = await handoff({ action: "review_comparison", assignmentId: "creative", inputRevision: rev(), comparisonId: comparison.id,
+        observedRange: { startMs: comparison.timeMapping[0]!.fileMs, endMs: comparison.timeMapping.at(-1)!.fileMs }, outcome: "confirmed", observation: "完整观察入口、接管和出口" });
+      assert.equal(review.action, "review_comparison");
+      const result = await handoff({ ...receiptInput, reviewId: review.id });
       assert.equal(result.action, "accept_draft");
       drafts.set(draft.unitId, { draft, receipt: result.id });
+      return result;
     };
     const returnDraft = (draft: ProductionUnitDraft): Promise<ProductionUnitHandoffEvent> =>
       handoff({ action: "return_draft", draftId: draft.id, assignmentId: "authors", inputRevision: rev(), sourceMs: draft.reference.startMs,
@@ -221,8 +339,18 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
     await assert.rejects(handoff({ ...input, creativeDecisionId: statusOnly.id, reference: { ...input.reference, researchDecisionId: statusOnly.id } }),
       /缺少实际原片观察/u);
     const sceneDraft = await submit(scene);
-    await assert.rejects(accept(sceneDraft, imagePath), /连续过程的视频对照/u);
-    await accept(sceneDraft);
+    await assert.rejects(handoff(comparisonInput(sceneDraft, imagePath)), /视频对照/u);
+    const tooShort = comparisonInput(sceneDraft);
+    tooShort.timeMapping[1]!.fileMs = 520;
+    await assert.rejects(handoff(tooShort), /完整采用范围/u);
+    const initialReceipt = await accept(sceneDraft);
+    if (scenario === "general") {
+      await handoff(comparisonInput(sceneDraft));
+      const { id: _id, comparisonPath: _path, comparisonSha256: _sha, operationId: _operationId, ...oldReceipt } = initialReceipt;
+      await assert.rejects(handoff(oldReceipt), /原创意作者确认/u);
+      assert.equal((await app.readProductionStatus(projectId, { runId: run.id })).unitHandoffs?.[0]?.status, "waiting_for_creative_review");
+      await accept(sceneDraft);
+    }
     if (scenario === "general") {
       const scope = { kind: "objects" as const, objectIds: [scene.id] };
       const local = await app.startProductionRun({ projectId, baseRevision: rev(), intent: "local_edit", completionScope: scope,
@@ -251,7 +379,7 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
         restage: { resourceId: "restage", sourceMs: 100, projectFrame: item.startFrame } }],
       referenceMappings: zeroAdoption ? [] : [{ referenceId: "002-c01", referenceKind: "creative", researchDecisionId: research.id,
         startMs: 100, endMs: 900, unitId: item.id, use: "primary", targetRole: "主体", treatment: "主体进入小窗",
-        preserveRelation: "主体接管", targetRange: { startFrame: item.startFrame, endFrame: item.endFrame } }],
+        preserveRelation: "主体接管", ...draftSubmission(item).template, targetRange: { startFrame: item.startFrame, endFrame: item.endFrame } }],
       sequence: plan.sequence.map((step: { purpose: string }) => ({ ...step, unitId: item.id }))
     }));
     const latestBrief = "最新版导演稿：\n" + directorBrief(...scenePlans) + "\n\n## 发给 OD 的完整请求\n\n"
@@ -303,7 +431,7 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       assert.equal((await prepare()).issues[0].code, "VISUAL_UNIT_HANDOFF_REVIEW_REQUIRED");
       await returnDraft(firstDraft);
       assert.equal((await prepare()).issues[0].code, "VISUAL_UNIT_HANDOFF_RETURNED");
-      await assert.rejects(accept(firstDraft), { code: "PRODUCTION_UNIT_HANDOFF_INVALID" });
+      await assert.rejects(accept(firstDraft, false), { code: "PRODUCTION_UNIT_HANDOFF_INVALID" });
       await accept(await submit(secondScene, "第二场继续运行"));
       scenePlans[1]!.units[0]!.handoffReceiptId = drafts.get(secondScene.id)!.receipt;
       const forged = payload();
@@ -312,7 +440,7 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
     } else {
       const mapping = scenePlans[0]!.referenceMappings[0]!;
       mapping.targetRange.endFrame--;
-      assert.equal((await prepare()).issues[0].code, "VISUAL_UNIT_PRIMARY_REFERENCE_MISSING");
+      assert.match((await prepare()).issues[0].message, /目标帧段超出单元采用范围/u);
       mapping.targetRange.endFrame++;
       const researchDecisionId = mapping.researchDecisionId;
       mapping.researchDecisionId = "missing-research";
@@ -371,6 +499,21 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
     if (directWhole) {
       const preparation = await app.readDirectWholeFilmPreparation(projectId, run.id);
       assert.equal(preparation.ready, true, JSON.stringify({ issues: preparation.issues, timeline: app.readProject(projectId).snapshot.timeline, scenes: app.readProject(projectId).snapshot.scenes }));
+      const readyStatus = await app.readProductionStatus(projectId, { runId: run.id });
+      assert.ok(readyStatus.progress?.actionable.some(action => action.code === "COLLECT_WHOLE_FILM_WORK"
+        && action.responsibility === "visual_design" && action.assignmentId === "authors" && action.manifestSha256 === manifestSha256));
+      if (!candidateRelease) {
+        const view = await productionCoordinationView(readyStatus, await app.readSkillExecutionReport({ projectId, runId: run.id }),
+          resolve(".agents/skills"), app);
+        const firstCut = view.actions.find(action => action.code === "COLLECT_WHOLE_FILM_WORK");
+        const units = firstCut?.inputs.referenceUnits?.filter(unit => unit.draft);
+        assert.equal(units?.length, 2);
+        for (const unit of units ?? []) {
+          assert.equal(unit.reference.identity.startMs, 100);
+          await Promise.all([unit.original.path, unit.draft?.path, unit.comparison?.comparisonPath, unit.assets?.[0]?.path]
+            .map(path => { assert.ok(path); return readFile(path); }));
+        }
+      }
       const work = { ...motionFixture, source: motionHtml('<div style="position:absolute;inset:0;background:#e02020"></div><img data-vfc-image-slot="subject">', "", { width: 320, height: 320, fps: 25, durationInFrames: 50 }),
         width: 320, height: 320, fps: 25, durationInFrames: 50, imageBindings: { subject: asset.id } };
       const registration = { project_id: projectId, base_revision_id: rev(), idempotency_key: "whole-direct", work,
@@ -443,6 +586,38 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
         assert.ok(pixel(1)[0]! > pixel(1)[2]! + 80, "辅助镜头结束后正式主视觉可见");
         assert.notDeepEqual(frames.subarray(frameSize, frameSize * 2), frames.subarray(frameSize * 2), "静态画面的两场字幕实际进入导出");
         assert.equal(app.readProject(projectId).snapshot.timeline.captions.length, 2);
+        const work = snapshot.motionWorks![0]!;
+        for (const item of allScenes) await app.reviewSourceMotionWork({ projectId, baseRevision: rev(), workId: work.id,
+          definitionHash: work.definitionHash, productionRunId: run.id, assignmentId: "authors", outcome: "passed",
+          note: "隔离测试：记录单场作品的连续观察", evidence: { kind: "workbench", observer: "/fixture/authors",
+            startFrame: item.startFrame, endFrame: item.endFrame, method: "continuous_video" } });
+        assert.equal((await app.readProductionStatus(projectId, { runId: run.id })).production?.visualAuthorReview, "pending");
+        await app.recordEditorialQualityReview({ projectId, runId: run.id, operationId: "visual-whole-review", revision: rev(),
+          passes: ["audiovisual"], previewEvidence: [], findings: [], observations: [{ pass: "audiovisual",
+            source: "workbench", observer: "/fixture/authors", method: "audiovisual", startFrame: 0, endFrame: 50,
+            observation: "隔离测试：记录整片连续声画与场间接续",
+            responsibilityReviews: [{ responsibility: "visual_design", assignmentId: "authors", decisionIds: [design.id],
+              outcome: "confirmed", observation: "当前全片连续演出已确认" }] }] });
+        assert.equal((await app.readProductionStatus(projectId, { runId: run.id })).production?.visualAuthorReview, "confirmed");
+        await app.recordEditorialQualityReview({ projectId, runId: run.id, operationId: "reference-repair-routing", revision: rev(),
+          passes: ["audiovisual"], previewEvidence: [], findings: [], observations: [{ pass: "audiovisual",
+            source: "workbench", observer: "/fixture/creative", method: "audiovisual", startFrame: 0, endFrame: 25,
+            observation: "隔离测试：第一场参考接管时机有偏差", referenceReviews: [{
+              ...comparison.identity, decisionId: adoption.id, originalRelation: "主体接管", actualImplementation: "提前切出",
+              difference: "主体尚未接管", impact: "接续关系丢失", outcome: "issue"
+            }] }] });
+        const repairActions = async () => (await app.readProductionStatus(projectId, { runId: run.id }))
+          .completion?.nextActions?.filter(action => action.code === "FINDING_PENDING") ?? [];
+        assert.deepEqual((await repairActions()).map(action => action.assignmentId), ["authors"]);
+        app.updateStory({ projectId, baseRevision: rev(), summary: "仅调整摘要" });
+        assert.deepEqual((await repairActions()).map(action => action.assignmentId), ["authors"], "普通 Revision 增长不能触发新版参考复核");
+        await handoff(comparisonInput(drafts.get(secondScene!.id)!.draft));
+        const waiting = await app.readProductionStatus(projectId, { runId: run.id });
+        assert.equal(waiting.unitHandoffs?.find(item => item.sceneId === secondScene!.id)?.status, "waiting_for_creative_review");
+        assert.ok(waiting.progress?.actionable.some(item => item.code === "UNIT_WAITING_FOR_CREATIVE_REVIEW" && item.assignmentId === "creative"));
+        assert.equal(waiting.preparation?.directWholeFilm?.ready, false);
+        assert.ok(waiting.preparation?.directWholeFilm?.issues.some(issue => issue.code === "VISUAL_UNIT_HANDOFF_REVIEW_REQUIRED"
+          && issue.relatedObjectIds.includes(secondScene!.id)));
       }
       return;
     }
@@ -525,7 +700,7 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       await assert.rejects(app.reviewSourceMotionWork({ ...review, evidence: { ...review.evidence, method: "frames" } }),
         { code: "MOTION_REVIEW_INCOMPLETE" });
       await app.reviewSourceMotionWork(review);
-      assert.equal((await app.readProductionStatus(projectId, { runId: run.id })).production?.visualAuthorReview, "confirmed");
+      assert.equal((await app.readProductionStatus(projectId, { runId: run.id })).production?.visualAuthorReview, "pending");
       if (scenario === "direct") {
         const state = app.readProject(projectId), duration = state.snapshot.timeline.durationInFrames;
         // 合约夹具模拟已核验的整片观察，验证冻结采用、范围和交付策略能共同放行。
@@ -687,7 +862,8 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
     assert.equal(result.authoring.receipts[0].workId, result.authoring.receipts[1].workId);
     assert.notEqual(result.authoring.receipts[0].definitionHash, result.authoring.receipts[1].definitionHash);
     assert.equal(result.authoring.receipts[1].frozenVersion, revisedVersion);
-    assert.equal(app.readProject(projectId).snapshot.motionWorks?.length, 1);
+    assert.equal(app.readProject(projectId).snapshot.motionWorks?.length, scenario === "whole_film" ? 2 : 1);
+    if (scenario === "whole_film") assert.ok(deliveredScene.visualPlan.units[0].trialSource?.proofJobId);
     if (secondScene) {
       assert.deepEqual(result.authoring.receipts[1].rangeMappings, [
         { projectRange: { startFrame: 100, endFrame: 125 }, workRootRange: { startFrame: 0, endFrame: 25 } },
@@ -716,9 +892,15 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
     assert.throws(() => app.submitExport({ projectId }), { code: "EXPORT_AUTHORED_SCENES_INCOMPLETE" });
     app.updateJob(job.id, { status: "succeeded", result });
     if (secondScene) {
-      await returnDraft(drafts.get(secondScene.id)!.draft);
+      await handoff(comparisonInput(drafts.get(secondScene.id)!.draft));
+      const notReady = await prepare();
+      assert.ok(notReady.issues.some((issue: { code: string; relatedObjectIds: string[] }) =>
+        issue.code === "VISUAL_UNIT_HANDOFF_REVIEW_REQUIRED" && issue.relatedObjectIds.includes(secondScene.id)));
       const current = app.readProject(projectId).snapshot;
       const targets = job.payload.sceneTargets as import("../packages/contracts/src/motion-authoring.js").MotionAuthoringSceneTarget[];
+      assert.throws(() => app.assertMotionAuthoringInputsCurrent(current, secondScene.id, targets[1]!.authoringInputs, true),
+        { code: "MOTION_AUTHORING_COORDINATION_BLOCKED" });
+      await returnDraft(drafts.get(secondScene.id)!.draft);
       app.assertMotionAuthoringInputsCurrent(current, scene.id, targets[0]!.authoringInputs, true);
       assert.throws(() => app.assertMotionAuthoringInputsCurrent(current, secondScene.id, targets[1]!.authoringInputs, true),
         { code: "MOTION_AUTHORING_COORDINATION_BLOCKED" });

@@ -1,4 +1,5 @@
 import { motionJobReceipt } from "./command-receipt.js";
+import { productionCoordinationView, productionSkillsRoot } from "./production-briefs.js";
 import { registerMotionWorkbenchRoutes } from "./motion-workbench.js";
 import { motionOnSuccessSchema } from "../../../packages/contracts/src/motion-continuation.js";
 import { motionAuthoringRequestSchema, motionAuthoringTargetSchema } from "../../../packages/contracts/src/motion-authoring.js";
@@ -260,9 +261,7 @@ export async function createServer(options: ServerOptions = {}): Promise<{ app: 
   const libraryRoot = resolve(process.cwd(), "references/motion-cases/skillry");
   if (existsSync(libraryRoot)) await app.register(staticPlugin, { root: libraryRoot, prefix: "/library/", decorateReply: false });
   // 发行版始终使用同一插件的教学媒体，开发版使用仓库维护源。
-  const skillsRoot = runtimeConfig.runtime.distributionDirectory
-    ? resolve(runtimeConfig.runtime.distributionDirectory, "..", "..", "skills")
-    : resolve(process.cwd(), ".agents/skills");
+  const skillsRoot = productionSkillsRoot(runtimeConfig.runtime.distributionDirectory);
   for (const [prefix, directory] of [
     ["/teaching/r40/", "creative-sequence-design/references/R40-机器人进厂/教学素材/成片"],
     ["/teaching/airfare/", "visual-treatment-planning/references/whole-scene-collaboration"]
@@ -1064,6 +1063,8 @@ export async function createServer(options: ServerOptions = {}): Promise<{ app: 
       purpose: z.string().min(1),
       startFrame: z.number().int().min(0),
       endFrame: z.number().int().positive(),
+      sceneId: idSchema.optional(),
+      narrativeBeatIds: z.array(idSchema).optional(),
       assetIds: z.array(idSchema).optional()
     }).parse(request.body);
     return application.createScene({ projectId, ...body });
@@ -1518,17 +1519,31 @@ export async function createServer(options: ServerOptions = {}): Promise<{ app: 
     return application.rollbackToRevision({ projectId, targetRevision: revision, ...body });
   });
 
+  app.get("/api/projects/:projectId/production-runs/:runId/delivery", async request => {
+    const input = z.object({ projectId: idSchema, runId: idSchema }).parse(request.params);
+    const result = await application.readRunDelivery(input);
+    const { filePath: _filePath, ...delivery } = result;
+    return delivery;
+  });
+
   app.get("/api/projects/:projectId/production-status", async request => {
     const { projectId } = z.object({ projectId: idSchema }).parse(request.params);
-    const { completionScope: scopeText, ...context } = z.object({ runId: idSchema.optional(), completionScope: z.string().optional(),
+    const { completionScope: scopeText, view, ...context } = z.object({ runId: idSchema.optional(), completionScope: z.string().optional(),
+      view: z.literal("coordination").optional(),
       referenceDecisionId: idSchema.optional(), referenceArtifactId: idSchema.optional() }).parse(request.query);
     if ((scopeText || context.referenceDecisionId) && !context.runId) throw new DomainError("completionScope 和 referenceDecisionId 需要 runId", "PRODUCTION_STATUS_CONTEXT_REQUIRED");
     if (context.referenceDecisionId && context.referenceArtifactId) throw new DomainError("请指定一个参考对照目标", "PRODUCTION_STATUS_CONTEXT_REQUIRED");
-    if (!scopeText) return application.readProductionStatus(projectId, context);
+    const readStatus = async (completionScope?: NonNullable<Parameters<typeof application.readProductionStatus>[1]>["completionScope"]) => {
+      const status = await application.readProductionStatus(projectId, { ...context, completionScope });
+      if (!view) return status;
+      if (!context.runId) throw new DomainError("协调视图需要 runId", "PRODUCTION_STATUS_CONTEXT_REQUIRED");
+      return productionCoordinationView(status, await application.readSkillExecutionReport({ projectId, runId: context.runId }), skillsRoot, application);
+    };
+    if (!scopeText) return readStatus();
     let rawScope: unknown;
     try { rawScope = JSON.parse(scopeText); } catch { throw new DomainError("completionScope 必须是有效 JSON", "COMPLETION_SCOPE_INVALID"); }
     const completionScope = z.discriminatedUnion("kind", [z.object({ kind: z.literal("project") }), z.object({ kind: z.literal("beats"), beatIds: z.array(idSchema).min(1) }), z.object({ kind: z.literal("objects"), objectIds: z.array(idSchema).min(1) }), z.object({ kind: z.literal("frames"), startFrame: z.number().int().nonnegative(), endFrame: z.number().int().positive() })]).parse(rawScope);
-    return application.readProductionStatus(projectId, { ...context, completionScope });
+    return readStatus(completionScope);
   });
 
   app.get("/api/projects/:projectId/reference-comparisons", async request => {

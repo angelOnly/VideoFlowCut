@@ -228,7 +228,7 @@ async function executeMotionJob(application: EditingApplication, job: JobRecord,
   const eventMap = manifest.events === undefined ? undefined : { version, fps: work.fps, frameCount: work.durationInFrames, events: parseMotionEvents(manifest.events, work.durationInFrames) };
   signal?.throwIfAborted();
   diagnostics.stage("completed");
-  if (proof) return { kind: "motion_proof", version, frameRange, frameCount, sourceHash,
+  if (proof) return { kind: "motion_proof", version, frameRange, frameCount, sourceHash, previewHash: manifest.previewHash,
     sourcePath: relative(snapshot.project.rootPath, join(directory, "source.json")), previewPath: relative(snapshot.project.rootPath, previewPath),
     fullWorkDurationInFrames: work.durationInFrames, scope: "局部同源校样；未登记完整作品素材", determinism: manifest.determinism };
   const asset = application.completeManagedMotion({ projectId: job.projectId, jobId: job.id, engineVersion: manifest.engineVersion, sourceHash, metadata: { ...metadata, hasAlpha: work.compositing !== "opaque" }, eventMap,

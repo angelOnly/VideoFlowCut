@@ -2,7 +2,7 @@ import { readProductionStatus, type ProductionStatusContext } from "./production
 import { referenceComparisonsForRevision } from "./reference-comparison.js";
 import { readCreativeCase } from "../../../references/motion-cases/skillry/tools/creative-library.mjs";
 import { readLibraryMechanism } from "../../../references/motion-cases/skillry/tools/library-store.mjs";
-import { assignmentCoversObjects, assignmentCoversScope, assignmentScopesOverlap, evaluateProductionCoordination, productionMotionIssues, isCaptionTextOnlyChange, normalizeProductionScope, referenceResearchIssues, referenceResearchOwnerAccepted, researchComplete, missingResearchLayers, requiresFullVisualCoordination, requiresWholeFilmReferenceAdoption, responsibilityAssignmentRanges, responsibilityDecisionRanges, visualReferenceUnitCoverage, wholeFilmProductionScenes } from "./production-coordination.js";
+import { assignmentCoversObjects, assignmentCoversScope, assignmentScopesOverlap, evaluateProductionCoordination, productionMotionIssues, isCaptionTextOnlyChange, normalizeProductionScope, referenceResearchIssues, referenceResearchOwnerAccepted, researchComplete, missingResearchLayers, requiresFullVisualCoordination, requiresWholeFilmReferenceAdoption, responsibilityAssignmentRanges, responsibilityDecisionRanges, visualReferenceUnitCoverage, wholeFilmProductionScenes, wholeFilmVisualReviewIssue } from "./production-coordination.js";
 import { responsibilityReviewFindings, validateResponsibilityReviews } from "./responsibility-review.js";
 import { MotionAuthoringCoordinationError, ProductionReferenceResearchError } from "./motion-coordination-error.js";
 import { assertVisualDesign, readFrozenAuthorRequest, scopeReferenceManifest } from "./opendesign-reference-package.mjs";
@@ -1582,7 +1582,8 @@ export class EditingApplication {
     };
   }
 
-  createProject(input: { name: string; profile?: ProjectSnapshot["project"]["profile"]; brief?: Partial<CreativeBrief>; fps?: number }): ProjectState {
+  createProject(input: { name: string; profile?: ProjectSnapshot["project"]["profile"]; brief?: Partial<CreativeBrief>; fps?: number;
+    creation?: { operationId: string; inputHash: string } }): ProjectState {
     const brief = initializeCreativeBrief(this.readCreativeDefaults(), creativeBriefSchema.parse(input.brief ?? {}));
     if (brief.sourceDisplayPolicy?.mode === "specified") throw new DomainError("先创建项目与实际范围，再登记来源展示例外", "SOURCE_DISPLAY_SCOPE_INVALID");
     brief.sourceDisplayPolicy = resolveSourceDisplayPolicy(brief.sourceDisplayPolicy);
@@ -2564,7 +2565,7 @@ export class EditingApplication {
         const source = this.repository.getRevision(input.projectId, handoff.inputRevision).snapshot;
         const event = await buildUnitHandoffEvent(report, source, current, handoff,
           join(this.getProjectRoot(input.projectId), "reports", "unit-drafts", report.id), sha256File);
-        (report.unitHandoffs ??= []).push(event);
+        (report.unitHandoffs ??= []).push({ ...event, operationId: input.operationId });
         report.mcpCommands.push({ name: input.action, revision: handoff.inputRevision, createdAt: now() });
       } else {
         const assignment = input.assignment;
@@ -3008,7 +3009,7 @@ export class EditingApplication {
       revision: input.revision,
       passes: [...new Set([...(ownPrevious?.passes ?? []), ...passes])],
       previewEvidence: [...new Set([...(ownPrevious?.previewEvidence ?? []), ...previewEvidence, ...evidenceRecords.flatMap((entry) => entry.relativePath ? [entry.relativePath] : [])])],
-      findings: [...(ownPrevious?.findings ?? []), ...findings],
+      findings: [...(ownPrevious?.findings ?? []), ...findings.map(finding => ({ ...finding, operationId: input.operationId }))],
       evidenceRecords: [...(ownPrevious?.evidenceRecords ?? []), ...evidenceRecords],
       resolutions: [...(ownPrevious?.resolutions ?? []), ...resolutions],
       reviewedAt: now()
@@ -3187,6 +3188,8 @@ export class EditingApplication {
       readRevision: revision => this.repository.getRevision(input.projectId, revision).snapshot });
     coordinationIssues.push(...productionMotionIssues(report, target.snapshot, scope, projectJobs,
       cue => this.assertAdoptedMotionInputs(target.snapshot, cue), this.repository.readReviews(input.projectId).motions));
+    const wholeFilmReview = wholeFilmVisualReviewIssue(report, target.snapshot, scope, coordinationReview);
+    if (wholeFilmReview) coordinationIssues.push(wholeFilmReview);
     blockers.push(...coordinationIssues.map(issue => issue.message));
     if (report.intent !== "review_only") {
       const quality = await evaluateQualityWithBrowser(target.snapshot, finalRevision, projectReview, this.repository.readReviews(input.projectId));
@@ -3324,20 +3327,43 @@ export class EditingApplication {
       ...eventPending.map(gap => ({ code: "EVENT_REVIEW_PENDING", scope: { kind: "frames" as const, startFrame: gap.startFrame, endFrame: gap.endFrame },
         revision: finalRevision, artifactId: deliveryArtifact?.id, assignmentId: assignmentForScope("review", { kind: "frames", startFrame: gap.startFrame, endFrame: gap.endFrame })?.assignmentId, relatedRefs: [gap.subjectId],
         question: `事件 ${gap.subjectId} 需要声画时序观察`, nextAction: "续接审阅和声音作者定位事件", closesWhen: "登记能够回答该事件的有效测量" })),
-      ...openRequiredFindings.map(finding => {
+      ...openRequiredFindings.flatMap(finding => {
         const range = finding.revision !== undefined && finding.revision !== finalRevision
           ? editorialResolutionRange(finding, this.repository.getRevision(input.projectId, finding.revision).snapshot, target.snapshot) : finding.frameRange;
         const findingScope: ProductionCompletionScope = range ? { kind: "frames", ...range } : scope;
-        return { code: "FINDING_PENDING", scope: findingScope, revision: finalRevision, artifactId: deliveryArtifact?.id,
+        const visual = assignmentForScope("visual_design", findingScope);
+        const reference = finding.referenceReview;
+        const orderedReferenceRepair = !!reference && report.intent === "full_creation" && target.snapshot.project.profile === "visual_explainer";
+        const prior = orderedReferenceRepair && finding.revision !== undefined && finding.revision < finalRevision
+          ? this.repository.getRevision(input.projectId, finding.revision).snapshot : undefined;
+        const revised = !!(prior && reference && range && !missingReviewRanges(target.snapshot.effectCues.filter(cue => {
+          if (cue.type !== "ManagedMotion" || cue.status !== "ready" || cue.sceneId !== reference.sceneId) return false;
+          const work = motionWorkForCue(target.snapshot, cue);
+          return work && prior.effectCues.some(oldCue => {
+            if (oldCue.type !== "ManagedMotion" || oldCue.sceneId !== cue.sceneId) return false;
+            if (finding.frameRange && (oldCue.endFrame <= finding.frameRange.startFrame || oldCue.startFrame >= finding.frameRange.endFrame)) return false;
+            const previousWork = motionWorkForCue(prior, oldCue);
+            return previousWork && previousWork.definitionHash !== work.definitionHash
+              && (work.id === previousWork.id || work.productionOrigin?.supersedesJobId === previousWork.jobId
+                || !!work.author && work.author.project === previousWork.author?.project && work.author.run_id === previousWork.author.run_id);
+          });
+        }), range.startFrame, range.endFrame).length);
+        const baseAction = { code: "FINDING_PENDING", scope: findingScope, revision: finalRevision, artifactId: deliveryArtifact?.id,
         assignmentId: (finding.responsibilityReview ? assignmentForScope(finding.responsibilityReview.responsibility, findingScope)
-          : finding.referenceReview ? assignmentForScope(finding.referenceReview.referenceKind === "creative" ? "creative_research" : "visual_design", findingScope) : finding.category === "audio"
+          : reference ? (orderedReferenceRepair ? visual : assignmentForScope(reference.referenceKind === "creative" ? "creative_research" : "visual_design", findingScope)) : finding.category === "audio"
           ? [...report.assignments].reverse().find(entry => entry.skillIds.some(id => /(?:audio-finishing|voice-production)$/u.test(id)) && assignmentScopesOverlap(target.snapshot, entry.scope, scope)
             && entry.responsibilities.some(role => isCurrentAssignment(entry, role, scope)))
           : assignmentForScope(["motion", "typography", "attention"].includes(finding.category) ? "visual_design" : "director", findingScope))?.assignmentId,
         relatedRefs: [finding.id, ...(finding.responsibilityReview?.decisionIds ?? []), ...(finding.referenceReview ? [finding.referenceReview.referenceId, finding.referenceReview.decisionId] : [])],
         referenceReview: finding.referenceReview, question: finding.summary,
-        nextAction: finding.referenceReview ? "续接视觉作者及原参考研究负责人，组织原作品返修并复查" : "交原负责人修订并复查",
-        closesWhen: "用当前文件的有效证据关闭问题" }; })
+        nextAction: orderedReferenceRepair ? "由原视觉作者打开同一参考和原问题，沿原作品修订" : "交原负责人修订并复查",
+        closesWhen: "用当前文件的有效证据关闭问题" };
+        if (!reference || !revised) return [baseAction];
+        const reviewer = assignmentForScope(reference.referenceKind === "creative" ? "creative_research" : "motion_research", findingScope);
+        return [{ ...baseAction, assignmentId: visual?.assignmentId, nextAction: "视觉作者在新版原问题位置检查剪辑和接续，登记作品观察" },
+          ...(reviewer ? [{ ...baseAction, assignmentId: reviewer.assignmentId,
+            nextAction: "参考研究作者看同一原段和新版，按原 Finding 提交实际复核" }] : [])];
+      })
     ];
     if (independentRequired || reviewProduction) for (const gap of artifactGaps) {
       nextActions.push({ code: "DELIVERY_REVIEW_PENDING", scope: { kind: "frames", startFrame: gap.startFrame, endFrame: gap.endFrame },
@@ -7756,10 +7782,31 @@ export class EditingApplication {
     impact.warnings.push(`Explainer Scene「${program.kind}」${reason}，已标记为需重新编译。`);
   }
 
-  createScene(input: { projectId: Id; baseRevision: number; type: SceneType; title: string; purpose: string; startFrame: number; endFrame: number; assetIds?: Id[] }): ProjectState {
+  createScene(input: { projectId: Id; baseRevision: number; type: SceneType; title: string; purpose: string; startFrame: number; endFrame: number; assetIds?: Id[]; sceneId?: Id; narrativeBeatIds?: Id[] }): ProjectState {
+    const beatIds = [...new Set(input.narrativeBeatIds ?? [])];
+    const current = this.readProject(input.projectId);
+    const existing = current.snapshot.scenes.find(scene => scene.id === input.sceneId);
+    if (existing) {
+      if (existing.type !== input.type || existing.title !== input.title || existing.purpose !== input.purpose
+        || existing.startFrame !== input.startFrame || existing.endFrame !== input.endFrame
+        || JSON.stringify(existing.assetIds) !== JSON.stringify(input.assetIds ?? [])
+        || beatIds.some(id => !existing.narrativeBeatIds.includes(id))) {
+        throw new DomainError("已有场面与原建场请求不同", "SCENE_CREATION_CONFLICT");
+      }
+      return current;
+    }
     const state = this.repository.commit(input.projectId, input.baseRevision, `创建场景：${input.title}`, (snapshot, impact) => {
       const scene = createScene(input);
       scene.assetIds.forEach((assetId) => assetById(snapshot, assetId));
+      // 一次提交同时写入叙事段及场面两侧的关联。
+      if (input.sceneId) scene.id = input.sceneId;
+      scene.narrativeBeatIds = beatIds;
+      for (const id of beatIds) {
+        const beat = snapshot.story.beats.find(item => item.id === id);
+        if (!beat) throw new DomainError("场面引用了不存在的叙事段", "STORY_BEAT_NOT_FOUND");
+        beat.sceneIds.push(scene.id);
+        impact.changed.push(beat.id);
+      }
       snapshot.scenes.push(scene);
       impact.changed.push(scene.id);
       impact.dirtyRanges.push({ startFrame: scene.startFrame, endFrame: scene.endFrame, reason: "新增场景" });
@@ -10751,6 +10798,25 @@ export class EditingApplication {
 
   readExportArtifact(input: { projectId: Id; artifactId: Id }): ExportArtifact {
     return this.repository.getExportArtifact(input.projectId, input.artifactId);
+  }
+
+  async readRunDelivery(input: { projectId: Id; runId: Id }) {
+    const report = await this.readSkillExecutionReport(input);
+    const snapshot = this.readProject(input.projectId).snapshot;
+    if (report.intent !== "full_creation" || report.completionScope.kind !== "project"
+      || snapshot.project.profile !== "visual_explainer") {
+      throw new DomainError("正式成片入口需要完整纯解说父制作", "PRODUCTION_DELIVERY_SCOPE_INVALID");
+    }
+    if (report.status !== "completed") return { status: report.status };
+    if (!report.deliveryArtifactId || report.finalRevision === undefined)
+      throw new DomainError("制作完成记录缺少正式成片", "PRODUCTION_DELIVERY_MISSING");
+    const artifact = this.readExportArtifact({ projectId: input.projectId, artifactId: report.deliveryArtifactId });
+    if (artifact.purpose !== "delivery" || artifact.revision !== report.finalRevision)
+      throw new DomainError("成片与制作完成版本不符", "PRODUCTION_DELIVERY_MISMATCH");
+    await this.assertExportArtifactIntact(artifact);
+    return { status: "completed" as const, artifactId: artifact.id, finalRevision: artifact.revision,
+      relativePath: artifact.relativePath, filePath: resolve(this.getProjectRoot(input.projectId), artifact.relativePath),
+      fileHash: artifact.fileHash };
   }
 
   listExportArtifacts(projectId: Id): ExportArtifact[] {

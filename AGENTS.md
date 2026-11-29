@@ -45,7 +45,7 @@
 
 ## 工作入口与协作
 
-视频任务先读取 `.agents/skills/project-basics/SKILL.md` 和 `.agents/skills/production-coordinator/SKILL.md`。主任务按实际需求与协调 Skill 组织协作、按需加载专业 Skills，负责项目事实、正式提交、结果接回和交付。
+视频制作由发起任务的 Codex 聊天按项目基础和片型入口建立或恢复制作。宿主用 `spawn_agent` 启动独立主导演。主导演加载整片导演、制作协调和片型技能，决定本轮作者、范围、采用及返修。宿主按导演签发的票用 `spawn_agent` 启动独立作者，用 `followup_task` 续接原子代理。源码程序登记实际收件人、办理项目操作、接回原件并将结果交回原导演。完整纯解说新制的宿主按 `.agents/skills/production-coordinator/references/source-dispatch.md` 持续办理。
 
 ## 视频任务的后台执行
 

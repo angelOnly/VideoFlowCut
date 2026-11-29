@@ -264,6 +264,9 @@ test("同一受管场面逐单元校验完整创意或主机制，局部借用�
       return { unitId: unit.id, use: "primary" as const, referenceKind: ref.kind, referenceId: ref.id,
         researchDecisionId: i === 3 ? motion.id : creative.id, startMs: ref.startMs, endMs: ref.endMs,
         targetRole: "主体", treatment: "沿用完整演出", preserveRelation: ref.observedRelation,
+        templateElements: [{ elementId: "graphic", kind: "graphic" as const, sourceRange: { startMs: ref.startMs, endMs: ref.endMs },
+          visualDescription: "主体建立", layout: "保持构图", required: true }],
+        substitutions: [{ elementId: "graphic", targetType: "retain" as const, targetRange: { startFrame: unit.startFrame, endFrame: unit.endFrame } }],
         targetRange: { startFrame: unit.startFrame, endFrame: unit.endFrame } };
     });
     const ids = ["draft", ...units.map(unit => unit.restage.resourceId)];
@@ -278,15 +281,22 @@ test("同一受管场面逐单元校验完整创意或主机制，局部借用�
       ...references.map(ref => ({ sourcePath: ref.video, deliveredPath: ref.video, sha256: "a".repeat(64), localReadable: true, localDecode: "verified" as const,
         uses: [{ kind: ref.kind, id: ref.id, usage: "adopted" as const, librarySourceSha256: ref.sourceSha256 }] }))] };
     report.unitHandoffs = units.flatMap((unit, i) => {
-      const { researchDecisionId, referenceId, referenceKind, startMs, endMs } = mappings[i]!;
+      const { researchDecisionId, referenceId, referenceKind, startMs, endMs, templateElements, substitutions } = mappings[i]!;
       const draft = { id: unit.id, sceneId: scene.id, unitId: unit.id, startFrame: unit.startFrame, endFrame: unit.endFrame,
-        mode: unit.mode, assignmentId: "creative", inputRevision: f.revision(), creativeDecisionId: creative.id,
+        mode: unit.mode, template: { templateElements, substitutions }, assignmentId: "creative", inputRevision: f.revision(), creativeDecisionId: creative.id,
         reference: { researchDecisionId, kind: referenceKind, id: referenceId, startMs, endMs,
           sourceSha256: references[i === 3 ? 1 : 0]!.sourceSha256 },
         assets: [{ assetId: material.id, sourceHash: material.sourceHash! }], path: "draft", sha256: "a".repeat(64) };
       return [
         { action: "submit_draft" as const, draft },
+        { action: "submit_comparison" as const, id: "comparison-" + i, draftId: unit.id, assignmentId: "visual",
+          inputRevision: f.revision(), comparisonPath: unit.restage.resourceId, comparisonSha256: "a".repeat(64),
+          stillRange: { startMs: 0, endMs: 100 },
+          timeMapping: [{ fileMs: 100, sourceMs: startMs, projectFrame: unit.startFrame }, { fileMs: 100 + 6000 / snapshot.timeline.fps, sourceMs: endMs, projectFrame: unit.endFrame }] },
+        { action: "review_comparison" as const, id: "review-" + i, draftId: unit.id, assignmentId: "creative", inputRevision: f.revision(),
+          comparisonId: "comparison-" + i, observedRange: { startMs: 100, endMs: 100 + 6000 / snapshot.timeline.fps }, outcome: "confirmed" as const, observation: "完整动态对照" },
         { action: "accept_draft" as const, id: unit.handoffReceiptId, draftId: unit.id, assignmentId: "visual",
+          comparisonId: "comparison-" + i, reviewId: "review-" + i,
           inputRevision: f.revision(), sourceMs: unit.restage.sourceMs, projectFrame: unit.restage.projectFrame,
           comparisonPath: unit.restage.resourceId, comparisonSha256: "a".repeat(64), observation: "试摆有交叠" }
       ];
@@ -841,8 +851,18 @@ test("真实 MCP 合同可接回研究，HTTP 与 MCP 返回同一待办", async
   };
   try {
     await client.connect(transport);
-    const run = await call("start_production_run", { project_id: f.projectId, base_revision_id: f.revision(), intent: "full_creation",
-      completion_scope: { kind: "project" }, operation_id: "mcp-run", loaded_skills: ["production-coordinator"] });
+    const explainer = f.app.createProject({ name: "空项目首轮分派", profile: "visual_explainer" });
+    const explainerInput = { project_id: explainer.snapshot.project.id, base_revision_id: explainer.revision.number, intent: "full_creation",
+      completion_scope: { kind: "project" }, operation_id: "mcp-explainer-run", loaded_skills: ["production-coordinator"] };
+    const started = await call("start_production_run", explainerInput);
+    assert.equal(started.progress.dispatchBriefs, undefined);
+    assert.equal((await call("start_production_run", explainerInput)).id, started.id);
+    const explainerHttp = await server.inject({ method: "GET", url: `/api/projects/${explainerInput.project_id}/production-status?runId=${started.id}` });
+    assert.equal(explainerHttp.statusCode, 200, explainerHttp.body);
+    assert.deepEqual(explainerHttp.json().progress, started.progress);
+    const startInput = { project_id: f.projectId, base_revision_id: f.revision(), intent: "full_creation",
+      completion_scope: { kind: "project" }, operation_id: "mcp-run", loaded_skills: ["production-coordinator"] };
+    const run = await call("start_production_run", startInput);
     await call("update_production_run", { project_id: f.projectId, run_id: run.id, expected_audit_version: run.auditVersion,
       operation_id: "mcp-assign", action: "add_assignment", assignment: { assignment_id: "creative", agent_id: "/fixture/creative",
         responsibilities: ["creative_research"], skill_ids: ["creative-sequence-design"], scope: { kind: "project" }, input_revision: f.revision() } });

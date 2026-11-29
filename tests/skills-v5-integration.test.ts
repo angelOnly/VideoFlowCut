@@ -20,12 +20,12 @@ test("制作入口保留工作台观察、修改、结果版复查与收口职�
     readFile(join(skillsRoot, "web-editor-operator/SKILL.md"), "utf8"),
     readFile(join(skillsRoot, "visual-treatment-planning/SKILL.md"), "utf8")
   ]);
-  assert.match(shared, /完整新制使用一部连续作品[\s\S]*导演稿采用后交 OD 制作首版/u);
+  assert.match(shared, /完整新制使用一部连续作品[\s\S]*原视觉作者直接制作[\s\S]*交 OpenDesign 实现/u);
   assert.match(shared, /工作台入口[\s\S]*冻结版本和根帧[\s\S]*交回原负责人/u);
-  assert.match(coordinator, /工作台入口及可查范围交回原作者/u);
-  assert.match(visual, /首版回来后[\s\S]*看实际合成[\s\S]*视觉返修并复查/u);
+  assert.match(coordinator, /回件交原视觉作者核看，采用参考交原创意作者复核/u);
+  assert.match(visual, /视觉作者都必须检查实际可播放作品[\s\S]*组织返修[\s\S]*同版实际作品的连续观看/u);
   assert.match(operator, /已有控件[\s\S]*三项判断[\s\S]*保存[\s\S]*复核/u);
-  assert.match(routing, /read_production_status[\s\S]*工作台检查[\s\S]*complete_production_run[\s\S]*final_revision/u);
+  assert.match(routing, /read_production_status[\s\S]*交原作者在对应版本检查声画[\s\S]*complete_production_run[\s\S]*final_revision/u);
   assert.doesNotMatch(operator, /正式剪辑只通过已发布 MCP 写入|子代理不操作 UI 修改正式项目/u);
 });
 
@@ -150,6 +150,13 @@ const compatibilityOnlyTools = new Set(["create_presenter_timeline"]);
 const hostCollaborationTools = new Set(["spawn_agent", "followup_task", "list_agents", "interrupt_agent"]);
 
 const ignoredToolLikeTokens = new Set([
+  // 以下由 update_production_run 的交件参数使用。
+  "record_unit_handoff",
+  "submit_draft",
+  "submit_comparison",
+  // 这两个名称是作者回件中 project_action 的 action 值，对应正式业务工具。
+  "acquire_asset",
+  "start_visual_authoring",
   // 这些是受管作品采用目标的 action 值，具体调用仍由正式工具提交。
   "create_cue",
   "replace_cue",
@@ -380,10 +387,13 @@ test("协调入口可到达全部专业方法，局部操作保留三项判断",
     assert.ok(reached.has(sharedContract), `${name} 无法读取同一份代理交接合同`);
   }
   const coordinator = await readSkill("production-coordinator");
-  assert.match(coordinator, /spawn_agent/u, "协调入口必须真实分派宿主子代理");
-  assert.match(coordinator, /followup_task/u, "实际预览必须能够回到原负责人继续修订");
-  assert.match(coordinator, /局部机械修改判断影响后沿现有控件执行/u, "局部修改应先判断三项职责影响");
-  assert.match(coordinator, /尚无 Project\/Revision/u, "空项目不能为了分派构造版本");
+  assert.match(coordinator, /source-dispatch\.md/u, "协调入口须指向源码派工操作");
+  const sourceDispatch = await readFile(join(skillsRoot, "production-coordinator/references/source-dispatch.md"), "utf8");
+  assert.match(sourceDispatch, /spawn_agent[\s\S]*followup_task[\s\S]*sent\(/u);
+  const editor = await readSkill("web-editor-operator");
+  assert.match(editor, /已有控件[^\n]*三项判断[^\n]*再由明确委派的操作者保存/u);
+  const routing = await readFile(join(skillsRoot, "production-coordinator/references/task-routing.md"), "utf8");
+  assert.match(routing, /尚无 Project\/Revision[^\n]*不为交接字段编造对象/u);
   for (const name of ["asset-import", "transcription", "export", "web-editor-operator"]) {
     const skill = await readSkill(name);
     assert.match(skill, /主任务/u, `${name} 应保留确定性执行或证据获取职责`);
@@ -409,12 +419,12 @@ test("宿主满额恢复有现有负责人接替路径，不依赖虚构名额�
   const handoff = await readFile(handoffPath, "utf8");
   const routingPath = resolve(skillsRoot, "production-coordinator/references/task-routing.md");
   const routing = await readFile(routingPath, "utf8");
-  assert.match(coordinator, /list_agents[\s\S]*上限是否包含主任务/u, "分派前须使用实际宿主范围核对名额");
-  assert.match(coordinator, /completed[^\n]*不证明[^\n]*释放/u, "完成一轮不能冒充关闭线程");
-  assert.match(coordinator, /interrupt_agent[^\n]*不[用把][^\n]*名额/u, "中断不能当作释放名额");
-  assert.match(coordinator, /原负责人仍在列表且空闲[\s\S]*followup_task/u);
-  assert.match(coordinator, /名额已满[\s\S]*现有、职责合适[\s\S]*只等待这一项依赖/u, "满额须复用现有负责人或等相关工作，不能再创建");
-  assert.match(coordinator, /列表未满仍被拒绝[\s\S]*调用前后列表[\s\S]*原始错误/u, "不能把宿主异常误判为正常满额");
+  assert.match(routing, /list_agents[\s\S]*上限是否包含主任务/u, "分派前须使用实际宿主范围核对名额");
+  assert.match(routing, /completed[^\n]*不证明[^\n]*释放/u, "完成一轮不能冒充关闭线程");
+  assert.match(routing, /interrupt_agent[^\n]*不[用把][^\n]*名额/u, "中断不能当作释放名额");
+  assert.match(routing, /原负责人仍在列表且空闲[\s\S]*followup_task/u);
+  assert.match(routing, /名额已满[\s\S]*现有、职责合适[\s\S]*只等待这一项依赖/u, "满额须复用现有负责人或等相关工作，不能再创建");
+  assert.match(routing, /列表未满仍被拒绝[\s\S]*调用前后列表[\s\S]*原始错误/u, "不能把宿主异常误判为正常满额");
   assert.match(handoff, /task-routing\.md#负责人接替与结果接收/u);
   assert.ok((await reachableMarkdown(handoffPath)).has(routingPath));
   assert.match(routing, /接任者先确认输入版本与范围[\s\S]*交接未确认不算/u);

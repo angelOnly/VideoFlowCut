@@ -53,8 +53,8 @@ test("主题路由把材料探索接入首轮，并保留导演采用与实际�
   assert.ok(director.includes("../_shared/TOPIC_TO_FILM.md"));
   assert.ok(director.includes("references/asset-briefing.md"));
   assert.ok(coordinator.includes("../_shared/TOPIC_TO_FILM.md"));
-  assert.match(coordinator, /spawn_agent/);
-  assert.match(coordinator, /followup_task/);
+  assert.match(coordinator, /宿主负责实际投递和送达登记/);
+  assert.match(read(".agents/skills/production-coordinator/references/source-dispatch.md"), /spawn_agent[\s\S]*followup_task[\s\S]*sent\(/);
   assert.doesNotMatch(coordinator, /导演提出专项范围后再派发/);
   assert.match(source, /网页线索不冒称已看过视频/);
   assert.match(topic, /用户指定的素材、演法和任务范围随稿保留/);
@@ -94,10 +94,10 @@ test("创意从实料和原片获得观看关系，视觉按同一本片稿交 O
   const library = read(".agents/skills/creative-case-library/SKILL.md");
   assert.match(library, /整片视觉研究先于逐场查询[\s\S]*根据当前内容和材料写查询[\s\S]*read_creative_case[\s\S]*原速连续看原片/u);
   assert.match(creative, /creative-case-library\/SKILL\.md#根据当前内容和材料写查询/u);
-  assert.match(creative, /先读取完整文案、主导演视觉基准和全片真实素材[\s\S]*选择能够承担完整视觉过程的参考[\s\S]*创意原稿交付/u);
+  assert.match(creative, /先阅读完整文案、主导演内容基准和本片真实素材[\s\S]*找到原片完整的视觉编排[\s\S]*创意原稿交付/u);
   assert.doesNotMatch(creative + library, /完整照排指令|原样取出.*各拍/u);
   assert.match(director, /准确文案及当前锁定状态、整片主线与场面作用[\s\S]*同版时间计划[\s\S]*真实旁白/u);
-  assert.match(visual, /整片。[\s\S]*场间。[\s\S]*场内。[\s\S]*同一范围的导演稿和时间计划/u);
+  assert.match(visual, /整片。[\s\S]*场间。[\s\S]*场内。[\s\S]*同一份冻结视觉设计、参考映射、素材绑定、时钟和审核标准/u);
   assert.match(visual, /explanation-design\.md#素材主导与图形规则/u);
   assert.match(visual, /「示例」「说明」「来源」「示意」等字样禁止出现在任何画面中/u);
   assert.match(visual, /换词后作用相同的标签/u);
@@ -126,10 +126,8 @@ test("独立派工、同稿回读和按任务逐步加载的教学入口均可�
   const visual = read(".agents/skills/visual-treatment-planning/SKILL.md");
   const creative = read(".agents/skills/creative-sequence-design/SKILL.md");
   const art = read(".agents/skills/visual-treatment-planning/references/art-direction.md");
-  assert.match(routing, /文案作者：[^\n]*narration-writing/u);
-  assert.match(routing, /素材作者：visual-asset-sourcing/u);
-  assert.match(routing, /整片视觉导演基准原样发给创意与视觉作者[\s\S]*给创意作者[\s\S]*给视觉作者/u);
-  assert.match(routing, /冻结的完整迁移稿[\s\S]*交给同一位视觉作者/u);
+  assert.match(routing, /主导演签发本轮专业委托[\s\S]*宿主按/u);
+  assert.match(routing, /主导演指定下游使用创意作者冻结的完整迁移稿/u);
   assert.match(writes, /submit_draft[\s\S]*mode、body 和 assets[\s\S]*accept_draft[\s\S]*unitHandoffs[\s\S]*visualPlan\.units/u);
   assert.match(creative, /创意研究必读案例[\s\S]*首次研究的原速对照/u);
   assert.match(visual, /视觉创意研究必读案例[\s\S]*首次研究的原速对照[\s\S]*动效编排必读案例[\s\S]*首次编排的原速练习/u);

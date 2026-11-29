@@ -1,5 +1,7 @@
 # 项目提交、读回与恢复
 
+主导演确定操作内容、范围和采用版本。宿主依据委托与原件提交并读回。作者回件与工程正式写入使用 reconcile 对账，写入错误及对象结果分别交回现任导演。
+
 主任务和受委派的工作台操作者，在执行对应正式操作前查本页。主任务安排写入范围和顺序，操作者按委派执行并交回保存结果。专业判断与完整交接沿[共同约定](../../_shared/PROJECT_REVISION_AND_HANDOFF.md)，各专项的具体字段以实时 MCP Schema和下方对应参考为准；这里不维护另一份完整工具清单。
 
 ## 一次提交的完整循环
@@ -60,7 +62,7 @@
 | 字幕生成与显示修改 | [字幕操作](../../captions/references/caption-operations.md) |
 | 视觉计划、场面与辅助镜头 | [场面写入](../../scene-planning/references/scene-operations.md#当前项目写入)、[辅助镜头](../../cutaway-planning/SKILL.md)；从已明确设计映射字段，计划保存不代替实际放置 |
 | 声音候选、轨道与混音 | [声音取得](../../sound-asset-sourcing/references/acquisition-and-analysis.md)、[声音操作](../../audio-finishing/references/audio-operations.md) |
-| 人物主线与人物生成 | [人物时间线](../../presenter-motion-director/references/timeline-operations.md)、[人物操作](../../avatar-performance/references/actor-operations.md) |
+| 人物主线与人物生成 | [人物时间线](../../presenter-motion-director/references/timeline-operations.md)、[人物表演](../../avatar-performance/SKILL.md)、[人物操作](../../avatar-performance/references/actor-operations.md) |
 | 项目帧率 | [项目模型的帧率变更](../../project-basics/references/project-model.md#改帧率时才读) |
 | 预览、导出与文件核验 | [技术交付](../../quality-verification/references/technical-delivery.md)、[导出](../../export/SKILL.md) |
 
@@ -86,7 +88,9 @@ ProductionRun与SkillExecutionReport记录实际工作过程，不参与动画�
 
 - 提交 submit_draft 填 assignmentId、inputRevision、sceneId、unitId、startFrame、endFrame、creativeDecisionId、mode、body 和 assets。body 是原作者的本片 Markdown 原文。assets 每项给 assetId，视频另填 sourceRange。普通解说新片用 `full_reference`，独立局部机制任务使用 `local_mechanism`。两种模式均填写 `reference` 的 researchDecisionId、kind、id、sourceSha256、startMs 和 endMs。原片观察范围和决定性变化另登记在研究决定中。
 
-- 实料试摆成立后，用 accept_draft 提交当前 draftId、本片 projectFrame、可打开的 comparisonPath、具体 observation、作者及输入版本。两种模式都填落在采用区间内的 sourceMs。完整参考须提交视频对照，独立机制可使用图片或视频。若视觉接件发现主要关系缺失，通过 return_draft 填同一稿、sourceMs、projectFrame、gap 和 impact。补稿后接新 draftId。
+- 完整参考随 `submit_draft` 冻结 template，包括 templateElements、substitutions 和已确认的 deviations。替换项填本片 targetRange，视频另填 assetId 与 sourceRange。正式 visualPlan.referenceMappings 复用同版清单。
+- 视觉作者以 `submit_comparison` 提交 draftId、comparisonPath、stillRange 和 timeMapping。timeMapping 每个锚点填写 fileMs、sourceMs、projectFrame，首末覆盖完整采用区间。原创意作者以 `review_comparison` 提交 comparisonId、observedRange、outcome 和 observation。issue 另填 finding，含 sourceMs、projectFrame、gap 和 impact。
+- 用 `accept_draft` 提交当前 draftId、projectFrame、sourceMs、observation 及作者和输入版本。完整参考引用 comparisonId、reviewId，独立机制提供 comparisonPath。原稿缺口用 `return_draft` 填稿件、位置、gap 和 impact。
 
 接收观察写出实际看了什么与该证据能证明什么。完整迁移以同一次变化的原片时刻和本片帧位为准。依赖持续、遮挡或交叠的判断附可连续复看的区间。
 

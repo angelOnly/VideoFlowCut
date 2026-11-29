@@ -639,6 +639,9 @@ export function App() {
             {activeRange && <button onClick={() => { playerRef.current?.pause(); setActiveRange(undefined); }}>恢复全片</button>}
             <span className="message" aria-live="polite">{message}</span>
           </div>
+          {productionRunId && snapshot.project.profile === "visual_explainer" &&
+            <ProductionDelivery key={JSON.stringify([snapshot.project.id, productionRunId])}
+              snapshot={snapshot} runId={productionRunId} />}
           <WorkbenchReviewPanel key={snapshot.project.id} projectId={snapshot.project.id} productionRunId={productionRunId} onRunChange={runId => {
             setProductionRunId(runId);
             const url = new URL(window.location.href); url.searchParams.set("productionRunId", runId); window.history.replaceState({}, "", url);
@@ -893,6 +896,32 @@ function PanelContent(props: PanelContentProps) {
       </article>)}</section>
     <section><h3>Revision</h3>{props.revisions.map((revision) => <div className="revision-row" key={revision.id} data-testid={`revision-${revision.number}`} data-object-id={revision.id}><div><strong>R{revision.number}</strong><span>{revision.summary}</span></div>{revision.number !== props.currentRevision && <button onClick={() => props.onRollback(revision.number)}>回退</button>}</div>)}</section>
   </>;
+}
+
+function ProductionDelivery({ snapshot, runId }: { snapshot: ProjectSnapshot; runId: string }) {
+  const [delivery, setDelivery] = useState<Awaited<ReturnType<typeof api.productionDelivery>>>();
+  const [error, setError] = useState("");
+  const load = useCallback(async () => {
+    setError("");
+    setDelivery(undefined);
+    try { setDelivery(await api.productionDelivery(snapshot.project.id, runId)); }
+    catch (failure) {
+      if ((failure as { code?: string }).code !== "PRODUCTION_DELIVERY_SCOPE_INVALID")
+        setError((failure as Error).message);
+    }
+  }, [snapshot.project.id, runId]);
+  useEffect(() => {
+    if (window.location.hash !== "#production-delivery") return;
+    document.getElementById("production-delivery")?.scrollIntoView();
+    void load();
+  }, [load]);
+  return <section id="production-delivery" aria-label="本次正式成片">
+    <button onClick={() => void load()}>查看本次正式成片</button>
+    {error && <span role="alert">{error}</span>}
+    {delivery && (delivery.status === "completed" && delivery.relativePath
+      ? <a href={mediaUrl(snapshot, API_BASE, delivery.relativePath)} target="_blank" rel="noreferrer">打开正式成片 R{delivery.finalRevision}</a>
+      : <span>{delivery.status === "active" ? "制作中，可查看阶段样片" : "当前制作已终止"}</span>)}
+  </section>;
 }
 
 const dialogueProcessingIssueLabels: Record<DialogueProcessingIssue, string> = {

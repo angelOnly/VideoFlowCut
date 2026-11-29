@@ -15,7 +15,7 @@ Export 读取一个不可变 Revision Snapshot，把它交给 Remotion Render Wo
 
 ## Draft 与 Delivery
 
-Draft 用于内部审阅、A/B 和技术调试；Delivery 用于对外交付。两者在技术条件满足后都可导出，不要求先有 AI 审阅、五轮覆盖或关闭全部 Findings。AI 未审或效果待复核如实提示，用户观看文件后决定是否定稿。
+Draft 用于内部审阅、A/B 和技术调试；Delivery 固定正式交付用途和目标版本，可先生成供独立审片的候选文件。两者按技术和用途条件导出。完整新制的正式交付由制作 Run 核对三阶段审核、必修问题复查和当前 Artifact 的版本。用户对实际文件的定稿单独记录。
 
 不要为了快速拿到文件把 Delivery 改成 Draft 后对外宣称完成。用途属于 Artifact 元数据和用户沟通的一部分。
 

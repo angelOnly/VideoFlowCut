@@ -21,7 +21,7 @@ export async function clearPrepared(output) {
   }
 }
 
-async function probe(path) {
+export async function probe(path) {
   const ext = extname(path).toLowerCase();
   if (['.jpg','.jpeg','.png','.webp'].includes(ext)) {
     await run('ffmpeg', ['-v','error','-xerror','-i',path,'-frames:v','1','-f','null','-'], {windowsHide:true,maxBuffer:2_000_000});
@@ -34,10 +34,12 @@ async function probe(path) {
   const data = JSON.parse(stdout), stream = data.streams?.find(item => item.codec_type === (videoFile ? 'video' : 'audio'));
   if (!stream) throw new Error(videoFile ? '没有视频流' : '没有音频流');
   const [n,d] = (stream.r_frame_rate ?? '').split('/').map(Number);
-  const durationMs = Math.round(Number(data.format?.duration) * 1000);
+  // 视频流的解码时钟不包含音频尾部，避免容器总长掩盖对照的画面缺口。
+  const {stdout: progress} = await run('ffmpeg', ['-v','error','-xerror','-i',path,'-map',videoFile ? '0:v:0' : '0:a:0',
+    ...(videoFile ? ['-progress','pipe:1','-nostats'] : []),'-f','null','-'], {windowsHide:true,maxBuffer:2_000_000});
+  const decodedVideoUs = [...progress.matchAll(/^out_time_us=(\d+)\r?$/gmu)].at(-1)?.[1];
+  const durationMs = Math.round(videoFile ? Number(decodedVideoUs) / 1000 : Number(data.format?.duration) * 1000);
   if (!Number.isFinite(durationMs) || durationMs <= 0) throw new Error('媒体时长不可用');
-  // 实际解码整段，ffprobe 成功本身不能证明视频完整可读。
-  await run('ffmpeg', ['-v','error','-xerror','-i',path,'-map',videoFile ? '0:v:0' : '0:a:0','-f','null','-'], {windowsHide:true,maxBuffer:2_000_000});
   return {durationMs, ...(n > 0 && d > 0 ? {fps:n/d} : {}), localDecode:'verified'};
 }
 
@@ -81,6 +83,55 @@ export function performanceErrors(unit, visualRoles) {
 }
 
 /** 结构化场面是导演稿的可核对摘录；检查字段和角色，不判断创意质量。 */
+// 同一映射用于原稿、正式交接及冻结包读回，实际演出由作者观看确认。
+export function templateReplicationIssues(mapping, assets) {
+  const elements = mapping.templateElements;
+  if (!Array.isArray(elements) || !elements.length) return ['缺少原片完整视觉元素清单'];
+  const substitutions = mapping.substitutions ?? [];
+  const deviations = mapping.deviations ?? [];
+  if (!Array.isArray(substitutions) || !Array.isArray(deviations)) return ['替换映射或差异记录必须为列表'];
+  const hasText = value => typeof value === 'string' && value.trim().length > 0;
+  if (elements.some(element => !hasText(element?.elementId))
+    || new Set(elements.map(element => element.elementId)).size !== elements.length) return ['模板元素编号缺失或重复'];
+  const ids = new Set(elements.map(element => element.elementId));
+  const errors = [];
+  for (const entries of [substitutions, deviations]) {
+    if (entries.some(item => !ids.has(item?.elementId))
+      || new Set(entries.map(item => item.elementId)).size !== entries.length) errors.push('替换或差异记录引用未知或重复元素');
+  }
+  if (errors.length) return errors;
+  const fits = (range, start, end, startKey, endKey) => range && Number.isFinite(range[startKey]) && Number.isFinite(range[endKey])
+    && range[startKey] >= start && range[endKey] <= end && range[endKey] > range[startKey];
+  for (const element of elements) {
+    const { elementId, kind, sourceRange } = element;
+    const replacement = substitutions.find(item => item.elementId === elementId);
+    const deviation = deviations.find(item => item.elementId === elementId);
+    const fail = message => errors.push(`原片元素 ${elementId} ${message}`);
+    if (!['video_slot', 'typography', 'graphic', 'background', 'camera', 'transition'].includes(kind)
+      || typeof element.required !== 'boolean' || !hasText(element.layout) || !hasText(element.visualDescription)
+      || !fits(sourceRange, mapping.startMs, mapping.endMs, 'startMs', 'endMs')) fail('缺少有效的原片结构或范围');
+    const confirmed = deviation?.confirmed === true && [deviation.original, deviation.reason, deviation.replacement].every(hasText);
+    if (deviation && !confirmed) fail('差异尚未确认或记录不完整');
+    if (!replacement) {
+      if (element.required && !confirmed) fail('缺少本片对应');
+      continue;
+    }
+    const { targetType, targetRange } = replacement;
+    if (!Number.isSafeInteger(targetRange?.startFrame) || !Number.isSafeInteger(targetRange?.endFrame)
+      || !fits(targetRange, mapping.targetRange?.startFrame, mapping.targetRange?.endFrame, 'startFrame', 'endFrame')) fail('目标帧段超出单元采用范围');
+    if (kind === 'video_slot') {
+      if (targetType !== 'asset' || !assets.some(asset => asset.assetId === replacement.assetId
+        && ['video', 'actor_video'].includes(asset.kind)
+        && asset.sourceRanges.some(range => fits(replacement.sourceRange, range.startMs, range.endMs, 'startMs', 'endMs')))) {
+        fail('需要已就绪的视频及已绑定的有效源段');
+      }
+    } else if (targetType !== 'retain' && !(kind === 'typography' && targetType === 'text' && hasText(replacement.replacementText))) {
+      fail('须记录明确保留或文字替换');
+    }
+  }
+  return errors;
+}
+
 function visualPlanErrors(plan, visualRoles, briefText) {
   const errors=[], excerpts=[];
   const fail=message=>errors.push(message);
@@ -147,11 +198,29 @@ function visualPlanErrors(plan, visualRoles, briefText) {
   for (const mapping of Array.isArray(plan.referenceMappings) ? plan.referenceMappings : []) {
     if (present(mapping?.treatment)) excerpts.push(['参考迁移方式',mapping.treatment.trim()]);
     if (present(mapping?.preserveRelation)) excerpts.push(['参考保持关系',mapping.preserveRelation.trim()]);
+    if (isFullReferenceTemplate(plan, mapping)) {
+      for (const value of templateRequestExcerpts(mapping)) excerpts.push(['完整参考模板', value]);
+      for (const error of templateReplicationIssues(mapping, visualRoles.flatMap(role => role.assets))) fail(error);
+    }
   }
   if (typeof briefText==='string') for (const [label,excerpt] of excerpts) {
     if (!briefText.includes(excerpt)) fail(`${label}与导演稿原文不一致：${excerpt}`);
   }
   return errors;
+}
+
+function isFullReferenceTemplate(plan, mapping) {
+  return mapping?.use === 'primary' && Array.isArray(plan.units)
+    && plan.units.some(unit => unit?.mode === 'full_reference' && unit.id === mapping.unitId);
+}
+
+function templateRequestExcerpts(mapping) {
+  const elements = Array.isArray(mapping.templateElements) ? mapping.templateElements : [];
+  const substitutions = Array.isArray(mapping.substitutions) ? mapping.substitutions : [];
+  const deviations = Array.isArray(mapping.deviations) ? mapping.deviations : [];
+  return [...elements.flatMap(element => [element?.visualDescription, element?.layout, element?.motion]),
+    ...substitutions.map(item => item?.replacementText), ...deviations.map(item => item?.replacement)]
+    .filter(value => typeof value === 'string' && value.trim()).map(value => value.trim());
 }
 
 /** 锁定项必须出现在实际派发的场面正文或共用段，避免仅留在导演稿的研究部分。 */
@@ -172,6 +241,12 @@ function lockedAuthorRequestErrors(plan, sceneId, briefText) {
   });
   for (const value of new Set(excerpts.filter(item=>typeof item==='string' && item.trim()))) {
     if (!request.text.includes(normalizeAuthorRequest(value))) errors.push('发给 OD 的场面请求缺少动态演出：' + value);
+  }
+  for (const mapping of Array.isArray(plan.referenceMappings) ? plan.referenceMappings : []) {
+    if (!isFullReferenceTemplate(plan, mapping)) continue;
+    for (const value of new Set(templateRequestExcerpts(mapping))) {
+      if (!request.text.includes(normalizeAuthorRequest(value))) errors.push('发给 OD 的场面请求缺少完整参考模板内容：' + value);
+    }
   }
   return errors;
 }
@@ -230,7 +305,7 @@ function prepareScenes(input, entries, creativeRecords, motionRecords, project, 
           return {startMs:range.startMs,endMs:range.endMs,timeCoordinates:'asset',...(Number.isFinite(offset) ? {originalStartMs:offset+range.startMs,originalEndMs:offset+range.endMs} : {})};
         });
         if (file?.durationMs && !ranges.length) fail(`素材 ${id} 缺少可核验的源时间范围`);
-        return {assetId:id,deliveredPath,sourceHash:actual?.sourceHash,sourceRanges:ranges};
+        return {assetId:id,deliveredPath,sourceHash:actual?.sourceHash,kind:actual?.kind,sourceRanges:ranges};
       });
       if (sourceRanges.some(range => !roleIds.includes(range.assetId ?? (roleIds.length === 1 ? roleIds[0] : undefined)))) fail('源时间范围未对应唯一的素材 ID');
       return {role:role.role,referenceFunction:role.referenceFunction,usage:role.usage,assets:mapped};

@@ -1,0 +1,51 @@
+# 源码 MCP 的导演派工和回件
+
+一部新片使用一个用户可见的制作聊天。主导演和作者都是这条聊天内的原生子代理，委托票保存在项目里。完整纯解说新片的任务文件含 `workspace`、稳定的 `operationId`、项目名、`authorInput` 用户原话与已知 `brief`。指定了源码 Runtime 时填 `runtimeOrigin`。恢复时在原制作聊天打开同一任务文件。
+
+## 制作聊天怎样持续投递
+
+首派和续派原样发送程序给出的收件人和消息。需要新增工作时，由导演签下一张票。催原票只提醒作者读取票号并处理当前欠项。在办共享消息传材料、观察及版本。
+
+在 Node REPL 从仓库的 `scripts/production-host.mjs` 导入 `startProduction`，执行 `const run = startProduction(taskFile)` 和 `let state = await run.next()`。驱动后台连接源码 MCP，建立或恢复同一项目及 Run。单独运行 `npm run production:run -- <任务 JSON>` 会返回这一轮相同的待办或正式结果。原生协作工具由发起制作的聊天执行。
+
+1. 在 `awaiting_host` 中读取 `state.dispatches`。第一张票交主导演。此后程序只按主导演的原件给专业作者出票。对每张 `hostAction=spawn_agent` 的票，宿主用原生 `spawn_agent`，把票的 `taskName` 原样传入 `task_name`，把 `message` 传入首条消息。不同作者可同时工作。同一委托首次消息随启动送出一次。
+2. `hostAction=followup_task` 的票，用原生 `followup_task` 向票中 `agentId` 发送 `message`。确认原生调用成功后执行 `state = await run.sent(ticket, agentId)`，使用宿主工具实际返回的标识或已确认的完整子代理路径。一批独立委托逐票登记。
+3. 宿主中断后先核对原聊天的派工记录和 `list_agents`。首派名称按原分派固定。已收到原票的子代理补登送达，尚未送出的才调用投递工具。`hostAction=confirm_delivery` 表示作者原件先于宿主回执到达，核对实际发送者和原票后补登 `sent`。续派须核对该票的实际投递记录，单凭作者存在不足以补登。
+4. `waiting` 时查看 `outstanding` 中在办作者与 `waiting` 中的工程 Job。作者结束时先用 `run.next()` 接回正式原件；原票仍在办且作者已空闲时，用 `followup_task` 请本人在同一票补交。只有 Job 在运行时短暂等待后再取状态；作者与 Job 并行时也要定期取状态。名额暂满的票保留待投递，其余可办委托继续。确认某位作者无法接续后，用 `run.unavailable(ticket, reason)` 把实际原因交回导演决定接替。
+5. 在每次返回的 `progressDispatches` 中，用原生 `send_message` 将阶段消息交实际子代理，调用 `run.progressSent(progressId, agentId)` 登记送达。阶段消息可以送进在办票。已结束且需要做新工作时，继续领取由导演签发的委托。带待决事项的进展在导演空闲时会续接原导演。投递中断时核对原聊天已经发送的进展编号，再补登送达。
+6. 每次 `next()` 或 `sent()` 返回后，继续办理待对账、待通知和待送达的原票，按第 1–5 条登记实际送达。作者附的 MP4、试剪和工程可供看片。正式成片使用 `completed` 返回的 `editorUrl、artifactId、finalRevision、filePath、fileHash`。在工作台打开“本次正式成片”。导演认可了聊天附件而 Run 仍在办时，把实际欠件及原作者通知继续交导演。`blocked` 交代本次无法续办的具体原因，`abandoned` 按已终止处理。用户暂停时可用 `run.cancel()`，再用原任务文件续办。欠稿通知回件可用 `handling` 指定每个 `sceneId、unitId` 的办理方式。其 `resolution` 可引用本次新委托 `{kind:"order",index}`、在办同范围原票 `{kind:"ticket",ticket}`、其实际在办任务 `{kind:"job",jobId}`，或记录确需外部输入的事项与已尝试办法 `{kind:"external",need,attempted}`。
+
+## 导演和作者怎样交件
+
+子代理从本票 `message` 取得 `task` 与 `ticket`。在 Node REPL 中从同一模块导入 `withSourceMcp`，用 `withSourceMcp(task, async client => { ... })` 访问本票的源码 MCP。可以用 `client.listTools()` 查实际 Schema，用 `client.callTool({name, arguments})` 取得完整工具回执和图片。用 `coordinate_production({task,command:{action:"read",ticket}})` 领原文、版本和输入，打开仓库 `.agents/skills/` 中票列技能和参考。交件身份取票上宿主确认的 `sentTo`；首读时该字段尚为空，可在交件前重读原票。
+
+主导演在自己的票用 `post_production_author_return` 提交 `deliveries`。专业委托使用 `{kind:"director_order",data:{responsibility,inputRevision,scope,body,expected}}`。续派填原 `assignmentId`。指定现任作者兼任相容岗位填 `recipientAgentId`。接替填 `replacementReason`。`inputRefs` 填可打开的真实对象、文件或回执。创意和整片视觉由不同作者承担。首轮视觉票只填写 `visualTask:{kind:"inspect_material",assetIds,checks}`。检查项为取景（`framing`）、可辨性（`readability`）、源内动作（`source_action`）及相邻实料（`adjacent_material`）。首批素材未到可填空素材列表，收到共享进展后再核看。最终回件用 `materialObservation:{items,needs}`，观察写素材编号、可用源段、观察正文和可选取景文件。迟加入的创意作者以新票的 `inputRefs` 领取现有素材编号或进展编号。
+
+创意正式照排票填写 `responsibility:"creative_research"`、`expectedHandoff:"submit_draft"`、`draftUnits`。逐单元填 `sceneId、unitId、startFrame、endFrame、assetIds`。`scope` 取 `objects`，用 `objectIds` 列出对应场的真实 ID。创意作者回本票交研究决定和各目标的正式 `submit_draft`，读回每个 `draftId`。正式照排同票可先交研究，再用 `researchIndex` 引用研究。视觉试剪票填 `expectedHandoff:"submit_comparison"` 和 `draftId`。在办时用 `coordinate_production` 的 `prepare_unit_trial` 提交 `ticket、agentId、operationId、rootStartFrame、work`。原 Job 成功后用 `coordinate_production(action: "render_unit_proof")` 传原准备任务出范围校样。校样成功后，用 `render_reference_comparison` 传该票、本人、操作号、校样 Job 和对照锚点。正式 `handoff.submit_comparison` 交 `draftId、comparisonReceiptId`，由项目工程读回同版对照和源。原创意复看票填 `expectedHandoff:"review_comparison"`、`draftId`、`comparisonId`。原视觉接件票填 `expectedHandoff:"accept_draft"`、`draftId`、`comparisonId`、`reviewId`。这三种票的 `scope` 都取该稿精确的 `frames`。视觉发现原稿自身无法成立，可在该稿的视觉票交 `return_draft` 并写明原片时刻、本片帧位、缺口和影响。
+
+正式编排使用 `visualTask.kind="arrange"`，`step` 从 `save_plan`、`prepare_handoff`、`visual_design` 中选一项，按选中场面签票，程序提供各单元同版原件。导演在本人票决定采用。首次整片开工使用 `visualTask.kind="produce"`，填 `manifestSha256` 并在 `method` 选 `direct` 或 `opendesign`，领取已采用的整片清单。已交回作品的观察或返修填 `visualTask.kind="follow_work"`，`step` 选 `inspect` 或 `revise`。返修填 `sourceJobId`，处理具体问题再填 `findingId`，引用本轮待办及其实际作品。用任务字段表示本次办理权限，正式交接票与 `visualTask` 择一填写。最终独立审片沿用 `responsibility:"review"`、选定的 `artifactId` 和整片范围。
+
+作者在原票提交 `ticket、agentId、reply、attachments、remaining、deliveries`。长篇 `story、scene、research、handoff` 可沿用绝对路径 JSON。`research.phase` 标明创意研究、动效研究、视觉设计或导演采用。程序 `issue` 出票，`reconcile` 办理工程写入，`notify` 将实交登记结果及各目标履约结果交回原导演。导演按欠件、登记错误、退稿、复看发现的问题或需补看的位置，签新票续原作者。原 Job 和阶段作品沿原记录接回。导演选择最终 Artifact、安排独立审片，再签正式交付，由程序核对 `complete_production_run` 和 `read_export_artifact`。
+
+## 在办进展与阶段审片
+
+主导演在委托的 `shareWithAssignmentIds` 写本轮共同收件人的现任分派编号。同一份导演回件里新派的作者用 `shareWithOrderIndexes` 引用其委托在 `deliveries` 中的位置，从 0 开始。程序在对方收到委托并登记分派后送达已有进展。导演在正文写清共同看片要解决的问题和原范围内可以提出的补充请求。作者用 `coordinate_production` 的 `progress` 在原票提交 `ticket、agentId、operationId、revision、body`，用 `refs` 附可打开的受管原件、源区间或同版预览。素材尚待取得时，素材作者可在原票填写 `acquisition: { candidateId, sourceRangeMs? }` 让程序提交任务。用原 Job 查结果，取得可用素材后以新阶段编号交 `assetId`、真实版本和可播放范围。导演收到全部在办进展。其他作者按票收到阶段消息，使用各自的在办委托，以 `replyToProgressId` 引用同一份原件并提交意见。要请导演作取舍时填 `needsDecision: true`。主导演在正式回件中用 `decidedProgressIds` 关联本次已处理的待决进展。已登记的问题可以附 `findingId`。用 `read` 读回 `sharedProgress` 和实际送达情况。阶段进展提交后继续原工作，结束时使用正式回件。
+
+阶段审片由主导演签发 `responsibility: review` 的帧段票，指定 `inputRevision` 和 `stageReview: { workbench: true }` 或 `stageReview: { previewJobId }`。程序在父制作 Run 内提供固定版本的工作台入口或已就绪预览。复查票在 `stageReview.findingIds` 指定原问题。审片作者依质量核验技能观看，以 `project_action` 的 `record_editorial_quality_review` 交观察和问题。程序绑定真实作者、版本及票上媒体，回读 `evidenceIds` 和 `findingIds` 交导演。复查时先用质量工具登记新版的实际观察，观察者填本票实际收件人。正式回件的 `resolutions` 引用这些证据编号和本票指定的原问题。最终独立审片继续使用导演选定的 Artifact。
+
+## 工程交件格式
+
+已办理的操作用 `{kind:"receipt",data:{objectType:"job",id:"实际 Job ID"}}`。素材和配音资产分别使用 `asset`、`speech_asset`。独立审片使用 `export_artifact_review`，`id` 填实际观察 ID，并给出本票选定的 `artifactId`。
+
+由程序办理的操作用 `{kind:"project_action",data:{action,revision,params}}`。参数沿对应的业务 MCP 工具。项目、制作 Run、分派与幂等编号从票据确定。写入依赖前一项的实际对象时，等导演或原作者收到读回，再引用真实 ID。
+
+| 动作 | 工具或提交字段 |
+| --- | --- |
+| `asset_request`、`acquire_asset` | `manage_asset_requirements`、`acquire_media_asset` |
+| `apply_authored_script`、`submit_voice_synthesis`、`submit_speech_placement`、`generate_speech_captions` | 使用同名工具的业务参数 |
+| `save_plan`、`prepare_handoff`、`adopt_visual` | `manage_visual_treatment` 保存候选、`prepare_motion_handoff` 固定同版稿和实料、`manage_visual_treatment` 写入导演采用 |
+| `register_visual_work`、`start_visual_authoring` | `register_visual_author_motion_work`、`start_motion_authoring`。视觉作者按同版导演稿的制作方式提交 |
+| `run_render_preflight`、`export_delivery` | `run_render_preflight`、`submit_export`。预检 Job 通过后把真实 `preflight_job_id` 交给正式导出 |
+| `select_artifact`、`deliver` | 放在 `data` 中的 `artifactId` 和 `revision` 指向同一文件。主导演先选文件，独立审片回件后再签交付 |
+
+创意原段、动态试剪和成片审核都记录实际观察方式与范围。作者能打开工作台及可播文件时按专业技能核看。只获得文本、分镜或抽帧时，如实交回该范围的实际证据及待核项。

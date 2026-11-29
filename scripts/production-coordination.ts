@@ -1,0 +1,937 @@
+import { createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
+import { appendFile, mkdir, readFile, realpath, stat } from "node:fs/promises";
+import { isAbsolute, join, relative, resolve } from "node:path";
+import { z } from "zod";
+import { motionWorkForCue } from "@videocut/contracts";
+import { ProductionConnectionError } from "./production-source-mcp.js";
+import type { ExportArtifact, JobRecord, ProductionResponsibility, SkillExecutionReport } from "@videocut/contracts";
+import { assignmentCoversScope, assignmentScopesOverlap } from "../packages/edit-application/src/production-coordination.js";
+import { missingReviewRanges } from "../packages/quality-system/src/editorial-review.js";
+import { unitDraftMatchesSnapshot } from "../packages/edit-application/src/production-unit-handoff.js";
+import type { productionCoordinationView } from "../apps/server/src/production-briefs.js";
+import { HostDispatchLog, type AuthorProgress, type HostOrder, type HostTicket } from "./production-host-dispatch.js";
+import { directorOrderSchema, deliverySchema, submitAuthorDelivery, type DirectorOrder } from "./production-author-deliveries.js";
+
+type View = Awaited<ReturnType<typeof productionCoordinationView>>;
+export type Call = <T>(name: string, args?: Record<string, unknown>) => Promise<T>;
+const textField = z.string().trim().min(1);
+const originalText = z.string().refine(value => value.trim().length > 0, "需要非空原文");
+const deliveryInput = z.union([directorOrderSchema, deliverySchema, z.object({
+  kind: z.enum(["story", "scene", "research", "handoff"]), path: textField, researchIndex: z.number().int().nonnegative().optional(),
+    phase: z.enum(["creative_research", "motion_research", "visual_design", "adoption"]).optional()
+}).strict()]);
+export const taskSchema = z.object({
+  workspace: textField, operationId: z.string().regex(/^[a-zA-Z0-9_-]{1,120}$/u).optional(),
+  name: textField.optional(), projectId: textField.optional(), runId: textField.optional(),
+  runtimeOrigin: z.string().url().optional(), brief: z.record(z.unknown()).optional(), authorInput: originalText.optional()
+});
+const materialObservationSchema = z.object({
+  items: z.array(z.object({ assetId: textField, sourceRangeMs: z.object({
+    startMs: z.number().nonnegative(), endMs: z.number().positive()
+  }).refine(range => range.endMs > range.startMs).optional(), observation: textField, viewPath: textField.optional() })),
+  needs: z.array(textField)
+}).refine(result => result.items.length + result.needs.length > 0, "交回素材观察或具体补材需求");
+const draftHandlingSchema = z.object({
+  sceneId: textField, unitId: textField,
+  resolution: z.discriminatedUnion("kind", [
+    z.object({ kind: z.literal("order"), index: z.number().int().nonnegative() }).strict(),
+    z.object({ kind: z.literal("ticket"), ticket: textField }).strict(),
+    z.object({ kind: z.literal("job"), jobId: textField }).strict(),
+    z.object({ kind: z.literal("external"), need: textField, attempted: textField }).strict()
+  ])
+}).strict();
+export const authorReturnSchema = z.object({ action: z.literal("returned"), ticket: textField, agentId: textField, reply: originalText,
+    deliveries: z.array(deliveryInput).optional(), remaining: z.array(textField).optional(),
+    attachments: z.array(textField).optional(), materialObservation: materialObservationSchema.optional(),
+    handling: z.array(draftHandlingSchema).optional(), decidedProgressIds: z.array(textField).optional() });
+export const commandSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("next") }),
+  z.object({ action: z.literal("prepare_unit_trial"), ticket: textField, agentId: textField,
+    operationId: textField, rootStartFrame: z.number().int().nonnegative(), work: z.record(z.unknown()) }).strict(),
+  z.object({ action: z.literal("render_unit_proof"), ticket: textField, agentId: textField,
+    operationId: textField, prepareJobId: textField }).strict(),
+  z.object({ action: z.literal("open"), replaceDirectorReason: textField.optional() }).strict(),
+  z.object({ action: z.literal("issue"), sourceTicket: textField, deliveryIndex: z.number().int().nonnegative() }).strict(),
+  z.object({ action: z.literal("reconcile"), ticket: textField }).strict(),
+  z.object({ action: z.literal("resume_director"), operationId: textField, result: z.unknown().optional() }).strict(),
+  z.object({ action: z.literal("notify"), sourceTicket: textField }).strict(),
+  z.object({ action: z.literal("read"), ticket: textField }),
+  z.object({ action: z.literal("progress"), ticket: textField, agentId: textField,
+    operationId: textField, revision: z.number().int().positive(), body: originalText,
+    refs: z.array(textField).optional(), replyToProgressId: textField.optional(),
+    findingId: textField.optional(), needsDecision: z.boolean().optional(), assetId: textField.optional(),
+    acquisition: z.object({ candidateId: textField, sourceRangeMs: z.object({
+      startMs: z.number().int().nonnegative(), endMs: z.number().int().positive()
+    }).strict().optional() }).strict().optional() }).strict(),
+  z.object({ action: z.literal("progress_sent"), progressId: textField, agentId: textField }).strict(),
+  z.object({ action: z.literal("watch_returned_job"), ticket: textField, jobId: textField }).strict(),
+  z.object({ action: z.literal("reject_order"), sourceTicket: textField, deliveryIndex: z.number().int().nonnegative(), reason: textField }).strict(),
+  z.object({ action: z.literal("sent"), ticket: textField, agentId: textField }).strict(),
+  z.object({ action: z.literal("unavailable"), ticket: textField, reason: textField }).strict(),
+  authorReturnSchema
+]);
+type Task = z.infer<typeof taskSchema> & { skillsRoot: string };
+type Command = z.infer<typeof commandSchema>;
+const roleSkills: Record<ProductionResponsibility, string[]> = {
+  director: ["project-basics", "production-director", "production-coordinator", "visual-explainer-director"], narration: ["narration-writing", "voice-production"],
+  creative_research: ["creative-sequence-design", "creative-case-library"], asset_sourcing: ["visual-asset-sourcing"],
+  visual_design: ["visual-treatment-planning", "creative-reference-to-sequence"],
+  motion_research: ["motion-case-library"], review: ["quality-verification"]
+};
+const digest = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 32);
+const wholeProject = { kind: "project" } as const;
+
+function toolScope(scope: HostOrder["scope"]) {
+  switch (scope.kind) {
+    case "objects": return { kind: scope.kind, object_ids: scope.objectIds };
+    case "beats": return { kind: scope.kind, beat_ids: scope.beatIds };
+    case "frames": return { kind: scope.kind, start_frame: scope.startFrame, end_frame: scope.endFrame };
+    case "project": return scope;
+  }
+}
+
+async function optionalFile(path: string) {
+  try { return await readFile(path, "utf8"); }
+  catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    return "";
+  }
+}
+
+async function productionRun(task: Task, directory: string, call: Call, open: boolean) {
+  if ((!task.projectId || !task.runId) && !task.operationId) throw new Error("提供项目和 Run，或提供开工操作编号");
+  const pointer = join(directory, `${task.operationId}.project`);
+  const savedId = task.operationId ? (await optionalFile(pointer)).trim() : "";
+  if (task.projectId && savedId && savedId !== task.projectId) throw new Error("operationId 已绑定其他项目");
+  let projectId = task.projectId ?? savedId;
+  if (!projectId) {
+    if (!open || !task.authorInput) throw new Error("请先用 open 建立制作任务并提供用户原话");
+    if (task.runId || !task.name) throw new Error("建项需要项目名称，续办需要原项目");
+    const project = await call<{ snapshot: { project: { id: string } } }>("create_production_project", {
+      name: task.name, brief: task.brief, profile: "visual_explainer"
+    });
+    projectId = project.snapshot.project.id;
+    await appendFile(pointer, projectId, { flag: "wx" });
+  }
+  const project = await call<{ projectRoot: string; revision: { number: number }; snapshot: { project: { profile: string; rootPath: string; brief: { aspectRatio: string } } } }>(
+    "read_project", { project_id: projectId });
+  if (project.snapshot.project.profile !== "visual_explainer") throw new Error("本入口用于完整纯解说新片");
+  if (task.brief?.aspectRatio && task.brief.aspectRatio !== project.snapshot.project.brief.aspectRatio)
+    throw new Error("实际项目画幅与任务规格不符");
+  // SQLite 快照可能保留原项目的绝对路径。运行报告和素材都必须落在本次任务的项目目录。
+  const projectDirectory = join(resolve(task.workspace), "projects", projectId);
+  const [expected, reportRoot, assetRoot] = await Promise.all([projectDirectory, project.projectRoot, project.snapshot.project.rootPath].map(path => realpath(path)));
+  if (relative(expected, reportRoot) || relative(expected, assetRoot)) {
+    throw new Error(`项目受管目录与任务工作区不一致。预期 ${expected}，报告 ${reportRoot}，素材 ${assetRoot}。请先核对项目位置。`);
+  }
+  const revisionPath = join(directory, `${task.operationId}.revision`);
+  let runId = task.runId;
+  if (!runId) {
+    const initial = (await optionalFile(revisionPath)).trim();
+    if (!open && !initial) throw new Error("请先用 open 建立制作任务");
+    if (!initial) await appendFile(revisionPath, String(project.revision.number), { flag: "wx" });
+    if (open) {
+      const run = await call<SkillExecutionReport>("start_production_run", { project_id: projectId,
+        base_revision_id: initial ? Number(initial) : project.revision.number, intent: "full_creation", completion_scope: wholeProject,
+        operation_id: task.operationId, loaded_skills: ["project-basics", "production-coordinator"], delivery_review_required: true });
+      runId = run.id;
+    } else {
+      runId = `production_run_${createHash("sha256").update(task.operationId!).digest("hex").slice(0, 32)}`;
+    }
+  }
+  const run = await call<SkillExecutionReport>("read_skill_execution_report", { project_id: projectId, run_id: runId });
+  if (run.intent !== "full_creation" || run.completionScope.kind !== "project") throw new Error("当前 Run 不是完整新制");
+  return run;
+}
+
+function saveAuthorReturn(cmd: Extract<Command, { action: "returned" }>, item: HostTicket, log: HostDispatchLog) {
+  if (item.unavailableReason || (item.sentTo && item.sentTo !== cmd.agentId) ||
+      (item.agentId && item.agentId !== cmd.agentId) || (item.returnedBy && item.returnedBy !== cmd.agentId)) {
+    throw new Error("回执与本次委托的实际收件人不符");
+  }
+  if (cmd.deliveries?.some(entry => entry.kind === "director_order") && item.responsibility !== "director") throw new Error("仅主导演可以签发专业委托");
+  if (cmd.decidedProgressIds?.length) {
+    const entries = progressEntries(log.related(item.ticket));
+    if (item.responsibility !== "director" || cmd.decidedProgressIds.some(id => !entries.some(entry => entry.progress.id === id && entry.progress.needsDecision)))
+      throw new Error("导演回件只能确认本次制作已登记的待决进展");
+  }
+  item.returnedBy = cmd.agentId;
+  if (item.reply && item.reply !== cmd.reply) throw new Error("同一回件号已有不同原文");
+  if (item.reply && (!isDeepStrictEqual(item.attachments, cmd.attachments) || !isDeepStrictEqual(item.remaining, cmd.remaining)
+    || !isDeepStrictEqual(item.materialObservation, cmd.materialObservation)
+    || !isDeepStrictEqual(item.handling, cmd.handling)
+    || !isDeepStrictEqual(item.deliveryInputs, cmd.deliveries) || !isDeepStrictEqual(item.decidedProgressIds, cmd.decidedProgressIds))) {
+    throw new Error("同一回件号已有不同原件。更正后从原作者的新委托接回");
+  }
+  item.reply = cmd.reply;
+  item.attachments = cmd.attachments;
+  item.materialObservation = cmd.materialObservation;
+  item.handling = cmd.handling;
+  item.deliveryInputs ??= cmd.deliveries;
+  item.remaining ??= cmd.remaining;
+  item.decidedProgressIds ??= cmd.decidedProgressIds;
+  log.save(item);
+  return { ticket: item.ticket, runId: item.runId, recorded: "returned" as const };
+}
+
+async function readAuthorDelivery(input: NonNullable<HostTicket["deliveryInputs"]>[number]) {
+  if (!("path" in input)) return input;
+  if (!isAbsolute(input.path)) throw new Error("作者原件需要绝对路径");
+  return deliverySchema.parse({ kind: input.kind, data: JSON.parse(await readFile(input.path, "utf8")),
+    ...(input.researchIndex === undefined ? {} : { researchIndex: input.researchIndex }),
+    ...(input.phase === undefined ? {} : { phase: input.phase }) });
+}
+
+type ReturnFacts = {
+  scenes: View["sceneHandoffs"];
+  jobs: Pick<JobRecord, "id" | "status">[];
+};
+async function freezeAuthorReturn(input: z.infer<typeof authorReturnSchema>, item: HostTicket, log: HostDispatchLog,
+  readFacts?: () => Promise<ReturnFacts>) {
+  const look = (item.context as DirectorOrder | undefined)?.visualTask;
+  if (look?.kind === "inspect_material" && look.checks) {
+    if (!input.materialObservation || input.deliveries?.length)
+      throw new Error("看料票只交素材观察、取景和补材需求");
+    const assets = new Set(look.assetIds);
+    for (const source of log.related(item.ticket)) {
+      for (const progress of source.progress ?? []) {
+        if (progress.assetId && progress.sentTo?.includes(input.agentId)) assets.add(progress.assetId);
+      }
+    }
+    if (input.materialObservation.items.some(entry => !assets.has(entry.assetId)))
+      throw new Error("观察须引用本票或共享进展中的素材");
+  }
+  const decision = item.context as { targetResults?: ReturnType<typeof targetResults>;
+    draftGaps?: Array<{ sceneId: string; startFrame: number; endFrame: number }> } | undefined;
+  const targets = decision?.targetResults;
+  if (!item.reply && item.responsibility === "director" && decision?.draftGaps?.length) {
+    for (const gap of decision.draftGaps) {
+      const refersToScene = (order: DirectorOrder) =>
+        (order.scope.kind === "objects" && order.scope.objectIds.includes(gap.sceneId))
+        || order.inputRefs?.includes(gap.sceneId);
+      const planned = input.deliveries?.some(delivery => delivery.kind === "director_order"
+        && ["creative_research", "asset_sourcing"].includes(delivery.data.responsibility) && refersToScene(delivery.data));
+      if (!planned && !input.handling?.some(entry => entry.sceneId === gap.sceneId && entry.resolution.kind === "external"))
+        throw new Error(`场面 ${gap.sceneId} 仍有可办理的照排欠件，请确认续派。`);
+    }
+  }
+  if (!item.reply && item.responsibility === "director" && targets) {
+    const related = log.related(item.ticket);
+    const facts = await readFacts?.();
+    const source = related.find(ticket => ticket.ticket === (item.context as { sourceTicket?: string }).sourceTicket);
+    const isFix = (order: DirectorOrder | undefined, sceneId: unknown, unitId: unknown) => !!order &&
+      (order.expectedHandoff === "submit_draft"
+        ? !!order.draftUnits?.some(unit => unit.sceneId === sceneId && unit.unitId === unitId)
+        : ["creative_research", "asset_sourcing"].includes(order.responsibility) &&
+          (order.scope.kind === "objects" && order.scope.objectIds.includes(String(sceneId))
+            || order.scope.kind === "project" && !!order.inputRefs?.includes(String(sceneId))));
+    for (const result of targets) {
+      if (result.expected !== "submit_draft" || !["missing", "registration_failed"].includes(result.status)) continue;
+      const { sceneId, unitId } = result.target;
+      const alreadyFiled = facts
+        ? facts.scenes.find(scene => scene.sceneId === sceneId)?.units.some(unit =>
+            unit.unitId === unitId && !!unit.draft && unit.status !== "returned" && unit.status !== "waiting_for_draft")
+        : related.some(ticket => ticket.assignmentId === source?.assignmentId &&
+            targetResults(ticket).some(row => row.expected === "submit_draft" && row.status === "fulfilled"
+              && row.target.sceneId === sceneId && row.target.unitId === unitId));
+      if (alreadyFiled) continue;
+      const handling = input.handling?.find(entry => entry.sceneId === sceneId && entry.unitId === unitId)?.resolution;
+      const order = handling?.kind === "order" ? input.deliveries?.[handling.index] : undefined;
+      if (order?.kind === "director_order" && isFix(order.data, sceneId, unitId)) continue;
+      if (handling?.kind === "ticket" && related.some(ticket => ticket.ticket === handling.ticket && !ticket.reply
+        && !ticket.unavailableReason && isFix(ticket.context as DirectorOrder | undefined, sceneId, unitId))) continue;
+      if (handling?.kind === "job" && facts?.jobs.some(job => job.id === handling.jobId
+        && ["queued", "running", "pending"].includes(job.status))) {
+        const feedsScene = related.some(ticket => {
+          const order = ticket.context as DirectorOrder | undefined;
+          return isFix(order, sceneId, unitId) && (ticket.deliveryResults?.some(entry => entry?.jobId === handling.jobId)
+            || ticket.progress?.some(entry => entry.acquisitionJobId === handling.jobId));
+        });
+        if (feedsScene) continue;
+      }
+      if (handling?.kind === "external") continue;
+      if (!handling && input.deliveries?.some(delivery => delivery.kind === "director_order"
+        && isFix(delivery.data, sceneId, unitId))) continue;
+      throw new Error(`照排仍有欠件（${sceneId}/${unitId}）。请在原票续派原创意补稿、补看或请素材作者补材`);
+    }
+  }
+  const replay = !!item.reply;
+  const receipt = saveAuthorReturn(input, item, log);
+  if (replay) return { ...receipt, deliveries: deliveryStatus(item), targetResults: targetResults(item) };
+  for (const [index, delivery] of (item.deliveryInputs ?? []).entries()) {
+    try {
+      (item.deliveries ??= [])[index] ??= await readAuthorDelivery(delivery);
+      if (item.deliveryErrors) delete item.deliveryErrors[index];
+    } catch (error) {
+      (item.deliveryErrors ??= {})[index] = error instanceof Error ? error.message : String(error);
+    }
+  }
+  log.save(item);
+  return { ...receipt, deliveries: deliveryStatus(item) };
+}
+
+export async function postAuthorReturn(workspace: string, input: z.infer<typeof authorReturnSchema>,
+  readFacts?: (projectId: string, runId: string) => Promise<ReturnFacts>) {
+  const log = new HostDispatchLog(join(workspace, "production-dispatch"));
+  try {
+    const item = log.read(input.ticket);
+    if (!item) throw new Error("当前工作区没有这张委托");
+    const runKey = log.keyFor(item.ticket);
+    const projectId = runKey && (JSON.parse(runKey) as [string, string])[0];
+    const result = await freezeAuthorReturn(input, item, log,
+      projectId && readFacts ? () => readFacts(projectId, item.runId) : undefined);
+    log.commit();
+    return result;
+  } finally { log.close(); }
+}
+
+async function recordReceipt(cmd: Extract<Command, { action: "unavailable" | "sent" }>, item: HostTicket, log: HostDispatchLog, run: SkillExecutionReport, call: Call) {
+  if (cmd.action === "unavailable") {
+    if (item.returnedBy) throw new Error("已有作者回件，请核对原委托");
+    if (item.unavailableReason && item.unavailableReason !== cmd.reason) throw new Error("原票已有无法接续的原因");
+    item.unavailableReason = cmd.reason;
+  } else {
+    if (item.unavailableReason || (item.returnedBy && item.returnedBy !== cmd.agentId) || (item.sentTo && item.sentTo !== cmd.agentId) || (item.agentId && item.agentId !== cmd.agentId)) {
+      throw new Error("回执与本次委托的实际收件人不符");
+    }
+    // 恢复过项目记录时，用同一真实送达回执核对岗位，已登记的分派不重复写入。
+    if (item.needsAssignment) {
+      const context = { project_id: run.projectId, run_id: item.runId };
+      const owner = await call<SkillExecutionReport>("read_skill_execution_report", context);
+      const saved = owner.assignments.find(entry => entry.assignmentId === item.assignmentId);
+      if (saved && saved.agentId !== cmd.agentId) throw new Error("该岗位委托已登记给另一位作者");
+      if (!saved) {
+        if (item.supersedes && owner.assignments.some(entry => entry.assignmentId === item.supersedes && entry.agentId === cmd.agentId)) {
+          throw new Error("原作者可续接时使用其现有分派");
+        }
+        const separateRole = item.responsibility === "creative_research" ? "visual_design" : item.responsibility === "visual_design" ? "creative_research" : undefined;
+        if (separateRole && owner.assignments.some(entry => entry.agentId === cmd.agentId && entry.responsibilities.includes(separateRole))) {
+          throw new Error("创意研究与整片视觉分别交给两位实际作者");
+        }
+        if (item.responsibility === "review" && run.assignments.some(entry => entry.agentId === cmd.agentId
+          && entry.responsibilities.includes("visual_design"))) throw new Error("独立审片需要独立于本片视觉作者的收件人");
+        await call("confirmed_host_assignment", { ...context, action: item.supersedes ? "replace_assignment" : "add_assignment",
+          expected_audit_version: owner.auditVersion, operation_id: item.assignmentId, assignment: {
+            assignment_id: item.assignmentId, agent_id: cmd.agentId, responsibilities: [item.responsibility], skill_ids: item.skills,
+            scope: toolScope(item.scope), input_revision: item.revision, supersedes_assignment_id: item.supersedes
+          } });
+      }
+    }
+    item.sentTo = cmd.agentId;
+    item.agentId = cmd.agentId;
+  }
+  log.save(item);
+  return { ticket: item.ticket, code: item.code, revision: item.revision, scope: item.scope, runId: item.runId, assignmentId: item.assignmentId, agentId: item.sentTo,
+    recorded: cmd.action, deliveries: deliveryStatus(item), remaining: item.remaining };
+}
+
+function deliveryStatus(item: HostTicket) {
+  return item.deliveryInputs?.map((entry, index) => ({ kind: entry.kind, index,
+    status: entry.kind === "director_order" ? "ready_to_issue" : item.deliveryResults?.[index] ? "registered" : item.deliveryErrors?.[index] ? "needs_attention" : "pending",
+    result: item.deliveryResults?.[index], error: item.deliveryErrors?.[index] }));
+}
+
+function expectedTargets(item: HostTicket) {
+  const order = item.context as DirectorOrder | undefined;
+  const expected = order?.expectedHandoff ?? (order?.visualTask?.kind === "arrange" ? order.visualTask.step
+    : order?.visualTask?.kind === "produce" ? order.visualTask.method === "direct" ? "register_visual_work" : "start_visual_authoring" : undefined);
+  if (!expected) return [];
+  const targets: Array<Record<string, unknown>> = order?.draftUnits?.map(({ sceneId, unitId, startFrame, endFrame }) =>
+    ({ sceneId, unitId, startFrame, endFrame })) ?? (order?.draftId ? [{ draftId: order.draftId }]
+    : order?.visualTask?.kind === "produce" ? [{ manifestSha256: order.visualTask.manifestSha256 }]
+    : item.scope.kind === "objects" ? item.scope.objectIds.map(sceneId => ({ sceneId })) : []);
+  return targets.map(target => ({
+    target, expected, indexes: (item.deliveries ?? []).flatMap((entry, index) => {
+      if (entry?.kind === "handoff") {
+        const { data } = entry;
+        if (order?.draftUnits) return data.action === expected && data.sceneId === target.sceneId && data.unitId === target.unitId ? [index] : [];
+        return order?.draftId && (data.action === expected || data.action === "return_draft") ? [index] : [];
+      }
+      if (entry?.kind === "research" && entry.phase === expected && Array.isArray(entry.data.object_ids)
+        && entry.data.object_ids.includes(target.sceneId)) return [index];
+      if (entry?.kind !== "project_action" || entry.data.action !== expected) return [];
+      const params = entry.data.params;
+      return (expected === "save_plan" ? params?.scene_id === target.sceneId
+        : expected === "prepare_handoff" ? Array.isArray(params?.selected_scene_ids) && params.selected_scene_ids.includes(target.sceneId) : true) ? [index] : [];
+    })
+  }));
+}
+
+function targetResults(item: HostTicket) {
+  return expectedTargets(item).map(({ target, expected, indexes }) => {
+    const index = indexes[0];
+    const result = index === undefined ? undefined : item.deliveryResults?.[index];
+    const error = index === undefined ? undefined : item.deliveryErrors?.[index];
+    const event = result?.readback as { action?: string; outcome?: string; gap?: string; sourceMs?: number;
+      projectFrame?: number; impact?: string; finding?: unknown; observation?: string } | undefined;
+    const status = !item.reply ? "in_progress" : error ? "registration_failed" : index === undefined ? "missing"
+      : !result ? "pending_registration" : event?.action === "return_draft" ? "returned"
+      : event?.outcome === "issue" ? "review_issue" : event?.outcome === "inconclusive" ? "review_inconclusive" : "fulfilled";
+    return { target, expected, status, actual: event?.action ?? (result ? expected : undefined), ids: result?.objectIds, error,
+      gap: event?.gap, sourceMs: event?.sourceMs, projectFrame: event?.projectFrame, impact: event?.impact,
+      finding: event?.finding, observation: event?.observation, jobId: result?.jobId };
+  });
+}
+
+function notificationKey(item: HostTicket, directorAssignment: string) {
+  return digest(["notify", item.ticket, directorAssignment, deliveryStatus(item), targetResults(item)]);
+}
+
+async function submitPendingDeliveries(item: HostTicket, log: HostDispatchLog, projectId: string, call: Call) {
+  for (const { indexes } of expectedTargets(item)) {
+    if (indexes.length > 1) for (const index of indexes)
+      (item.deliveryErrors ??= {})[index] ??= `同一目标提交了互斥交件：${indexes.join("、")}`;
+  }
+  log.save(item);
+  for (const [index, input] of (item.deliveryInputs ?? []).entries()) {
+    if (item.deliveryResults?.[index] || item.deliveryErrors?.[index] || input.kind === "director_order") continue;
+    try {
+      item.deliveries ??= [];
+      if (!item.deliveries[index]) {
+        item.deliveries[index] = await readAuthorDelivery(input);
+        log.save(item);
+        log.checkpoint();
+      }
+      (item.deliveryResults ??= [])[index] = await submitAuthorDelivery(call, projectId, item, index);
+      if (item.deliveryErrors) delete item.deliveryErrors[index];
+    } catch (error) {
+      if (error instanceof ProductionConnectionError) throw error;
+      (item.deliveryErrors ??= {})[index] = error instanceof Error ? error.message : String(error);
+    }
+    log.save(item);
+    log.checkpoint();
+  }
+}
+
+function envelope(item: HostTicket, projectId: string, productionRunId: string, task: Task) {
+  const sourceTask = { workspace: task.workspace, runtimeOrigin: task.runtimeOrigin, projectId, runId: productionRunId };
+  const agentId = item.sentTo ?? item.agentId ?? item.returnedBy;
+  // 首派名称取自持久分派。宿主在启动成功、尚未登记时中断，也能在原聊天找到同一个子代理。
+  const taskName = `${item.responsibility}_${(item.assignmentId ?? item.key).replace(/^author-/u, "").slice(0, 12)}`;
+  const hostAction = !item.sentTo && item.returnedBy ? "confirm_delivery" as const
+    : agentId ? "followup_task" as const : "spawn_agent" as const;
+  return { ticket: item.ticket, projectId, productionRunId, runId: item.runId, assignmentId: item.assignmentId,
+    responsibility: item.responsibility, taskName, agentId, hostAction, sent: !!item.sentTo, unavailableReason: item.unavailableReason,
+    message: `制作票 ${item.ticket}。你是发起制作聊天中的独立子代理。用仓库 scripts/production-host.mjs 导出的 withSourceMcp(task, async client => …) 连接本票源码 MCP。调用 coordinate_production，参数 ${JSON.stringify({task: sourceTask, command: {action:"read", ticket: item.ticket}})}。打开 .agents/skills 内票列技能及参考，按本票办理事项、授权范围、正式输入及票内说明执行。按 .agents/skills/production-coordinator/references/source-dispatch.md 办理阶段交件、同版回复或本票审片。原工作结束后用 post_production_author_return 交正式原件，agentId 取本票 sentTo 或宿主确认的实际子代理标识。父 Run 为 ${productionRunId}，交件 Run 为 ${item.runId}。` };
+}
+export type DispatchTicket = ReturnType<typeof envelope>;
+
+function progressEntries(tickets: HostTicket[]) {
+  return tickets.flatMap(item => (item.progress ?? []).map(progress => ({ item, progress })));
+}
+
+async function step(task: Task, cmd: Command, directory: string, log: HostDispatchLog, call: Call) {
+  const run = await productionRun(task, directory, call, cmd.action === "open");
+  const context = { project_id: run.projectId, run_id: run.id };
+  const runKey = JSON.stringify([run.projectId, run.id]);
+  const tickets = log.list(runKey);
+  const managed = tickets.filter(item => ["DIRECTOR_START", "DIRECTOR_ORDER", "AUTHOR_RETURN", "DIRECTOR_RESUME"].includes(item.code));
+  const send = (item: HostTicket) => envelope(item, run.projectId, run.id, task);
+  const current = (report: SkillExecutionReport) => report.assignments.filter(item =>
+    !report.assignments.some(next => next.supersedesAssignmentId === item.assignmentId));
+  const active = current(run);
+  const director = active.find(item => item.responsibilities.includes("director") && item.scope.kind === "project");
+  const lookup = (id: string) => {
+    const item = tickets.find(entry => entry.ticket === id);
+    if (!item) throw new Error("当前制作没有这张派工回执");
+    return item;
+  };
+  const entries = progressEntries(managed);
+  const draftGaps = (view: View) => view.sceneHandoffs.flatMap(scene => {
+    if (!view.actions.some(action => action.sceneId === scene.sceneId && action.inputs.assets?.some(asset => asset.path))) return [];
+    const underway = managed.flatMap(ticket => {
+      const order = ticket.context as DirectorOrder | undefined;
+      return !ticket.reply && !ticket.unavailableReason && order?.expectedHandoff === "submit_draft"
+        ? order.draftUnits?.filter(unit => unit.sceneId === scene.sceneId) ?? [] : [];
+    });
+    return scene.missingDraftRanges.flatMap(range => missingReviewRanges(underway, range.startFrame, range.endFrame)
+      .map(gap => ({ sceneId: scene.sceneId, ...gap })));
+  });
+  const decided = new Set(managed.filter(ticket => ticket.sentTo === ticket.returnedBy && ticket.reply && ticket.responsibility === "director")
+    .flatMap(ticket => ticket.decidedProgressIds ?? []));
+  const sharedWith = (item: HostTicket) => {
+    const sharing = item.context as { sourceTicket?: string; shareWithAssignmentIds?: string[]; shareWithOrderIndexes?: number[] } | undefined;
+    return [...(sharing?.shareWithAssignmentIds ?? []), ...(sharing?.shareWithOrderIndexes ?? []).map(index =>
+      tickets.find(ticket => ticket.key === digest([sharing?.sourceTicket, index]))?.assignmentId)];
+  };
+  const recipients = (item: HostTicket, progress: AuthorProgress) => {
+    const parent = entries.find(entry => entry.progress.id === progress.replyToProgressId)?.item;
+    const assignments = new Set([...sharedWith(item), ...(parent ? [...sharedWith(parent), parent.assignmentId] : []), director?.assignmentId]);
+    const authors = active.filter(author => assignments.has(author.assignmentId)).map(author => author.agentId);
+    return [...new Set(authors)].filter(agentId => agentId !== item.sentTo);
+  };
+  const describe = ({ item, progress }: (typeof entries)[number]) => {
+    const { sentTo, ...record } = progress;
+    return { ...record, ticket: item.ticket, assignmentId: item.assignmentId, agentId: item.sentTo, scope: item.scope,
+      notified: sentTo ?? [], decisionPending: !!record.needsDecision && !decided.has(record.id) };
+  };
+  if (cmd.action === "next") {
+    const view = await call<View>("read_production_status", { ...context, view: "coordination" });
+    return { ...view, draftGaps: draftGaps(view), projectId: run.projectId, runId: run.id, runStatus: run.status, finalRevision: run.finalRevision,
+      deliveryArtifactId: run.deliveryArtifactId, director, assignments: active,
+      progress: entries.map(describe),
+      progressDispatches: entries.flatMap(entry => recipients(entry.item, entry.progress)
+        .filter(agentId => !entry.progress.sentTo?.includes(agentId)).map(agentId => ({
+          progressId: entry.progress.id, agentId, needsDecision: agentId === director?.agentId && describe(entry).decisionPending,
+          message: `制作阶段进展 ${JSON.stringify(describe(entry))}。这是原委托内的共享原件或回复。请按原委托范围查阅。`
+        }))),
+      dispatches: managed.filter(item => !item.sentTo && !item.unavailableReason).map(send),
+      outstanding: managed.filter(item => item.sentTo && !item.reply && !item.unavailableReason).map(send),
+      unavailable: managed.filter(item => item.unavailableReason).map(send),
+      pendingReconciliations: managed.filter(item => item.sentTo && item.reply && deliveryStatus(item)?.some(d => d.status === "pending")).map(item => item.ticket),
+      pendingNotifications: managed.filter(item => director && item.sentTo && item.reply && item.responsibility !== "director"
+        && !deliveryStatus(item)?.some(d => d.status === "pending")
+        && !tickets.some(t => t.key === notificationKey(item, director.assignmentId))).map(item => item.ticket),
+      directorResults: managed.filter(item => item.sentTo && item.reply && item.responsibility === "director")
+        .flatMap(item => [...(deliveryStatus(item) ?? []).filter(d => d.status === "registered" || d.status === "needs_attention"),
+          ...Object.entries(item.orderErrors ?? {}).map(([index, error]) => ({ index, error }))].map(result => ({ ticket: item.ticket, result }))),
+      jobReceipts: managed.flatMap(item => (item.deliveryResults ?? []).flatMap(result =>
+        result?.jobId ? [{ jobId: result.jobId, ticket: item.ticket, scope: item.scope,
+          watched: item.watchedJobs?.includes(result.jobId) ?? false }] : [])),
+      stageSequences: managed.filter(item => item.code === "DIRECTOR_RESUME" && item.sentTo)
+        .reduce<Record<string, number>>((sequences, item) => {
+          const result = item.context as { jobId?: string; stageSequence?: number } | undefined;
+          if (result?.jobId && typeof result.stageSequence === "number")
+            sequences[result.jobId] = Math.max(sequences[result.jobId] ?? 0, result.stageSequence);
+          return sequences;
+        }, {}),
+      pendingOrders: managed.filter(item => director && item.sentTo && item.assignmentId === director.assignmentId)
+        .flatMap(item => (item.deliveries ?? []).flatMap((entry, index) => entry?.kind === "director_order"
+          && !item.orderErrors?.[index] && !tickets.some(issued => issued.key === digest([item.ticket, index]))
+          ? [{ sourceTicket: item.ticket, deliveryIndex: index }] : [])),
+      returns: tickets.filter(item => item.reply).map(item => ({ ticket: item.ticket, responsibility: item.responsibility,
+        reply: item.reply, materialObservation: item.materialObservation, attachments: item.attachments, remaining: item.remaining, deliveries: deliveryStatus(item), targetResults: targetResults(item) })) };
+  }
+  if (cmd.action === "read") {
+    const item = lookup(cmd.ticket);
+    const sharedProgress = entries.filter(entry => entry.item === item
+      || !!item.sentTo && recipients(entry.item, entry.progress).includes(item.sentTo)).map(describe);
+    const order = item.context as DirectorOrder & { inputs?: unknown } | undefined;
+    if (order?.visualTask?.kind === "inspect_material") {
+      return { ticket: item.ticket, runId: item.runId, revision: item.revision, scope: item.scope,
+        skills: item.skills, sentTo: item.sentTo, assignmentId: item.assignmentId, visualTask: order.visualTask,
+        instruction: "核看本票素材，交源段观察、取景和补材需求。按稿试剪由导演另派。",
+        inputs: order.inputs, sharedProgress: sharedProgress.map(({ body, ...progress }) => ({ ...progress, observation: body })) };
+    }
+    return { ...item, targetResults: targetResults(item), sharedProgress };
+  }
+  if (run.status === "completed" && cmd.action === "open") return { projectId: run.projectId, runId: run.id, dispatches: [] };
+  if (run.status === "completed" || run.status === "abandoned") throw new Error("该制作已结束");
+  if (cmd.action === "progress_sent") {
+    const entry = entries.find(({ progress }) => progress.id === cmd.progressId);
+    if (!entry || !recipients(entry.item, entry.progress).includes(cmd.agentId)) throw new Error("阶段进展收件人与导演委托不符");
+    if (!entry.progress.sentTo?.includes(cmd.agentId)) {
+      (entry.progress.sentTo ??= []).push(cmd.agentId);
+      log.save(entry.item);
+    }
+    return { progressId: cmd.progressId, agentId: cmd.agentId, recorded: "progress_sent" as const };
+  }
+  const findIssued = (key: string) => tickets.find(item => item.key === key);
+  const project = () => call<{ revision: { number: number }; snapshot: Parameters<typeof assignmentCoversScope>[0] }>(
+    "read_project", { project_id: run.projectId });
+  if (cmd.action === "open") {
+    const pending = tickets.find(item => item.code === "DIRECTOR_START" && !item.sentTo && !item.unavailableReason);
+    const failedStart = tickets.filter(item => item.code === "DIRECTOR_START" && item.unavailableReason).at(-1);
+    if (pending || !cmd.replaceDirectorReason && (director || failedStart)) return { projectId: run.projectId, runId: run.id,
+      director, dispatches: pending ? [send(pending)] : [] };
+    const original = tickets.find(item => item.code === "DIRECTOR_START");
+    const prompt = original?.prompt ?? task.authorInput;
+    if (!prompt) throw new Error("启动主导演需要用户原话");
+    const key = digest([run.id, "director", director?.assignmentId ?? failedStart?.ticket]);
+    const item = log.issue(runKey, { key, code: "DIRECTOR_START", runId: run.id,
+      revision: (await project()).revision.number, scope: wholeProject, responsibility: "director",
+      skills: roleSkills.director, assignmentId: `author-${key}`, needsAssignment: true, prompt,
+      context: { brief: task.brief ?? (original?.context as { brief?: unknown } | undefined)?.brief, replacementReason: cmd.replaceDirectorReason }
+    }, director?.assignmentId);
+    return { projectId: run.projectId, runId: run.id, dispatches: [send(item)] };
+  }
+  if (cmd.action === "resume_director") {
+    if (!director) throw new Error("请先启动主导演");
+    const key = digest(["resume-director", director.assignmentId, cmd.operationId]);
+    return send(findIssued(key) ?? log.issue(runKey, {
+      key, code: "DIRECTOR_RESUME", runId: run.id, revision: (await project()).revision.number, scope: wholeProject,
+      responsibility: "director", skills: director.skillIds, assignmentId: director.assignmentId, agentId: director.agentId,
+      needsAssignment: false, prompt: "请查阅当前制作状态和原件，协调当前待办并交回决定。", context: cmd.result
+    }));
+  }
+  if (cmd.action === "notify") {
+    const source = lookup(cmd.sourceTicket);
+    if (!director || !source.reply || !source.sentTo)
+      throw new Error("需要已送达的专业作者回件及现任导演");
+    const deliveries = deliveryStatus(source);
+    if (deliveries?.some(item => item.status === "pending")) throw new Error("请先对账正式交件");
+    const key = notificationKey(source, director.assignmentId);
+    return send(findIssued(key) ?? log.issue(runKey, {
+      key, code: "AUTHOR_RETURN", runId: run.id, revision: (await project()).revision.number, scope: source.scope,
+      responsibility: "director", skills: director.skillIds, assignmentId: director.assignmentId, agentId: director.agentId,
+      needsAssignment: false, prompt: "请领取原作者回件，查看正式登记结果并决定下一步。",
+      context: { sourceTicket: source.ticket, assignmentId: source.assignmentId, materialObservation: source.materialObservation, deliveries, targetResults: targetResults(source) }
+    }));
+  }
+  if (cmd.action === "reject_order") {
+    const source = lookup(cmd.sourceTicket);
+    if (source.assignmentId !== director?.assignmentId || source.deliveries?.[cmd.deliveryIndex]?.kind !== "director_order")
+      throw new Error("只能登记现任导演委托的办理失败");
+    (source.orderErrors ??= {})[cmd.deliveryIndex] ??= cmd.reason;
+    log.save(source);
+    return { ticket: source.ticket };
+  }
+  if (cmd.action === "issue") {
+    const source = lookup(cmd.sourceTicket);
+    const order = source.deliveries?.[cmd.deliveryIndex];
+    if (!director || source.assignmentId !== director.assignmentId || source.sentTo !== director.agentId
+      || source.returnedBy !== director.agentId || order?.kind !== "director_order")
+      throw new Error("出票需要现任主导演的已送达原件");
+    const key = digest([source.ticket, cmd.deliveryIndex]);
+    const existing = findIssued(key);
+    if (existing) return send(existing);
+    const data = order.data;
+    if (data.responsibility === "visual_design" && Boolean(data.expectedHandoff) === Boolean(data.visualTask)
+      || data.responsibility !== "visual_design" && data.visualTask) throw new Error("视觉票必须指定一种办理事项");
+    if (Boolean(data.draftUnits) !== (data.expectedHandoff === "submit_draft")
+      || !data.expectedHandoff && (data.draftId || data.comparisonId || data.reviewId)) throw new Error("正式交接字段与办理事项不符");
+    const handoffOwner = data.expectedHandoff === "review_comparison" || data.expectedHandoff === "submit_draft" ? "creative_research" : "visual_design";
+    if (data.expectedHandoff && data.responsibility !== handoffOwner) throw new Error("该交件动作与作者职责不符");
+    if (data.scope.kind === "frames" && data.scope.endFrame <= data.scope.startFrame) throw new Error("委托帧段为空");
+    const look = data.visualTask?.kind === "inspect_material" ? data.visualTask : undefined;
+    if (look && (data.body || data.expected || !look.checks?.length || !look.assetIds))
+      throw new Error("看料票填写素材编号和检查项。按旁白试剪须另派带正式稿号的票");
+    if (!look && (!data.body || !data.expected)) throw new Error("委托须填写正文及交件要求");
+    const latest = await project();
+    const { revision, snapshot } = data.stageReview && data.inputRevision !== latest.revision.number
+      ? await call<typeof latest>("read_project", { project_id: run.projectId, revision: data.inputRevision }) : latest;
+    if (data.inputRevision !== revision.number) {
+      const draftEvent = run.unitHandoffs?.find(event => event.action === "submit_draft" && event.draft.id === data.draftId);
+      if (!draftEvent || draftEvent.action !== "submit_draft" || !data.expectedHandoff || !unitDraftMatchesSnapshot(draftEvent.draft, snapshot))
+        throw new Error("输入版本已变化，请导演核对后重新签发");
+      const old = (await call<{ snapshot: typeof snapshot }>("read_project", { project_id: run.projectId, revision: data.inputRevision })).snapshot;
+      const sceneId = draftEvent.draft.sceneId;
+      const scenes = (state: typeof snapshot) => {
+        const mains = state.scenes.filter(s => s.type === "ExplainerScene").sort((a, b) => a.startFrame - b.startFrame);
+        const index = mains.findIndex(s => s.id === sceneId);
+        return index < 0 ? [] : mains.slice(Math.max(0, index - 1), index + 2);
+      };
+      if (!isDeepStrictEqual(scenes(old), scenes(snapshot)) || !isDeepStrictEqual(old.speechAsset, snapshot.speechAsset)
+        || old.timeline.fps !== snapshot.timeline.fps || old.timeline.width !== snapshot.timeline.width || old.timeline.height !== snapshot.timeline.height)
+        throw new Error("场面、相邻接点、声音或画布已有变化，请导演核对后重新签发");
+    }
+    if (!assignmentCoversScope(snapshot, run.completionScope, data.scope)) throw new Error("委托超出制作范围");
+    let targetRun = run;
+    const sourceDefinitionPath = (workId: string, definitionHash: string) => {
+      const entry = snapshot.motionWorks?.find(work => work.id === workId);
+      const work = entry && [entry, ...(entry.previousVersions ?? [])].find(version => version.definitionHash === definitionHash);
+      return work && resolve(snapshot.project.rootPath, work.definitionPath);
+    };
+    let inputs: unknown;
+    if (data.stageReview) {
+      if (data.responsibility !== "review" || data.artifactId || data.scope.kind !== "frames"
+        || data.scope.endFrame > snapshot.timeline.durationInFrames) throw new Error("阶段审片需要本 Run 的有效帧段和同版作品");
+      const findings = [...(run.editorialReview?.findings ?? []), ...(run.editorialReviewHistory ?? []).flatMap(review => review.findings)];
+      if (data.stageReview.findingIds?.some(id => !findings.some(finding => finding.id === id)))
+        throw new Error("复查须引用本次制作已登记的问题");
+      if ("previewJobId" in data.stageReview) {
+        const preview = await call<{ projectId: string; kind: string; status: string; result?: { revision: number; fromFrame: number; toFrame: number } }>("track_job", { job_id: data.stageReview.previewJobId });
+        if (preview.projectId !== run.projectId || preview.kind !== "preview" || preview.status !== "succeeded"
+          || preview.result?.revision !== data.inputRevision || preview.result.fromFrame > data.scope.startFrame || preview.result.toFrame < data.scope.endFrame)
+          throw new Error("阶段审片需要当前项目已就绪的预览");
+        inputs = { previewJobId: data.stageReview.previewJobId, preview: preview.result };
+      } else {
+        inputs = await call("get_editor_url", { ...context, production_run_id: run.id, revision: data.inputRevision,
+          from_frame: data.scope.startFrame, to_frame: data.scope.endFrame });
+      }
+    } else if (data.responsibility === "review") {
+      if (!data.artifactId || data.artifactId !== run.deliveryArtifactId || data.scope.kind !== "project")
+        throw new Error("独立审片须指定本次选定的整片交付文件");
+      targetRun = await call<SkillExecutionReport>("start_production_run", { project_id: run.projectId,
+        base_revision_id: data.inputRevision, intent: "review_only", completion_scope: wholeProject,
+        operation_id: `review-${digest([run.id, data.artifactId])}`, loaded_skills: roleSkills.review, delivery_production_run_id: run.id });
+    } else if (data.artifactId) throw new Error("交付文件仅用于独立审片委托");
+    const candidates = current(targetRun);
+    if (data.shareWithAssignmentIds?.some(id => !active.some(author => author.assignmentId === id)))
+      throw new Error("阶段原件只能送给导演指定的现任制作作者");
+    if (data.shareWithOrderIndexes?.some(index => index === cmd.deliveryIndex || source.deliveries?.[index]?.kind !== "director_order"))
+      throw new Error("共同收件人须引用本轮签发的其他委托");
+    const recipient = candidates.find(item => item.assignmentId === data.assignmentId);
+    // 问题复查的帧段可随新版接点移动，导演仍可把明确的新范围交给原质量作者。
+    const stageRecheck = data.stageReview?.findingIds?.length;
+    if (data.assignmentId && (!recipient?.responsibilities.includes(data.responsibility)
+      || (!stageRecheck && !assignmentCoversScope(snapshot, recipient.scope, data.scope)))) throw new Error("指定负责人或范围无效");
+    if (!data.assignmentId && candidates.some(item => item.responsibilities.includes(data.responsibility)
+      && assignmentScopesOverlap(snapshot, item.scope, data.scope))) throw new Error("该范围已有负责人，请指定原分派");
+    const namedAgent = data.recipientAgentId;
+    if (namedAgent && (data.replacementReason || recipient && recipient.agentId !== namedAgent
+      || ![...active, ...candidates].some(entry => entry.agentId === namedAgent))) throw new Error("指定会话须为当前制作的现任作者");
+    if (data.responsibility === "director" && !recipient) throw new Error("导演续办必须指定本 Run 的现任导演");
+    if (data.replacementReason && (!recipient || data.responsibility === "director")) throw new Error("接替需要原专业分派");
+    if ((!recipient || data.replacementReason) && managed.some(item => item.runId === targetRun.id && item.needsAssignment
+      && !item.sentTo && !item.unavailableReason && item.responsibility === data.responsibility
+      && assignmentScopesOverlap(snapshot, item.scope, data.scope))) throw new Error("该职责已有待确认送达的委托，请先核对原票");
+    if (data.responsibility === "review" && data.artifactId) {
+      const artifact = await call<ExportArtifact>("read_export_artifact", { project_id: run.projectId, artifact_id: data.artifactId });
+      const view = await call<View>("read_production_status", { ...context, view: "coordination" });
+      const review = view.actions.find(action => action.artifactId === artifact.id);
+      inputs = { ...review?.inputs, artifact: { ...artifact,
+        path: resolve(task.workspace, "projects", run.projectId, artifact.relativePath) } };
+    } else if (data.expectedHandoff === "submit_draft") {
+      const units = data.draftUnits!;
+      const sceneIds = [...new Set(units.map(unit => unit.sceneId))].sort();
+      if (data.scope.kind !== "objects" || !isDeepStrictEqual([...data.scope.objectIds].sort(), sceneIds))
+        throw new Error("正式照排票须列出目标场面");
+      const view = await call<View>("read_production_status", { ...context, view: "coordination" });
+      const scenes = view.sceneHandoffs.filter(scene => sceneIds.includes(scene.sceneId));
+      const assets = [];
+      for (const unit of units) {
+        const scene = scenes.find(scene => scene.sceneId === unit.sceneId);
+        if (!scene || unit.startFrame < scene.startFrame || unit.endFrame > scene.endFrame || unit.endFrame <= unit.startFrame
+          || units.some(other => other !== unit && other.sceneId === unit.sceneId && (other.unitId === unit.unitId
+            || other.startFrame < unit.endFrame && unit.startFrame < other.endFrame))
+          || scene.units.some(other => other.draft && other.unitId !== unit.unitId &&
+            other.draft.startFrame < unit.endFrame && unit.startFrame < other.draft.endFrame)) {
+          throw new Error(`照排目标 ${unit.sceneId}/${unit.unitId} 的帧段无效或重叠`);
+        }
+        const existing = scene.units.find(other => other.unitId === unit.unitId)?.draft;
+        if (existing && !data.inputRefs?.includes(existing.id)) throw new Error("重交正式稿须引用当前原稿编号");
+        for (const id of unit.assetIds) {
+          const asset = snapshot.assets.find(asset => asset.id === id && asset.status === "ready" && ["video", "image", "actor_video"].includes(asset.kind));
+          const path = asset && resolve(snapshot.project.rootPath, asset.managedPath);
+          if (!path || !(await stat(path).catch(() => undefined))?.isFile()) throw new Error(`代表素材不可读：${id}`);
+          assets.push({ id, path, metadata: asset!.metadata });
+        }
+      }
+      inputs = { draftUnits: units, scenes: snapshot.scenes.filter(scene => sceneIds.includes(scene.id)),
+        story: snapshot.story, speechAsset: snapshot.speechAsset, assets };
+    } else if (data.expectedHandoff) {
+      const states = { submit_comparison: "UNIT_WAITING_FOR_COMPARISON", review_comparison: "UNIT_WAITING_FOR_CREATIVE_REVIEW", accept_draft: "UNIT_WAITING_FOR_VISUAL" };
+      const view = await call<View>("read_production_status", { ...context, view: "coordination" });
+      const action = view.actions.find(item => data.draftId && item.draftId === data.draftId
+        && (!data.expectedHandoff || data.expectedHandoff !== "submit_draft" && item.code === states[data.expectedHandoff] && item.assignmentId === data.assignmentId)
+        && (!data.comparisonId || item.comparisonId === data.comparisonId)
+        && (!data.reviewId || item.reviewId === data.reviewId)
+        && isDeepStrictEqual(data.scope, item.scope));
+      if (!action || action.inputError || !action.inputs.original || action.inputs.assets?.some(asset => !asset.path)
+        || (data.expectedHandoff === "review_comparison" && !data.comparisonId)
+        || (data.expectedHandoff === "accept_draft" && (!data.comparisonId || !data.reviewId)))
+        throw new Error("指定的迁移稿、原段、实料或同版对照尚未就绪");
+      if (!(await stat(action.inputs.draft!.path).catch(() => undefined))?.isFile()
+        || !(await stat(action.inputs.original.path).catch(() => undefined))?.isFile()
+        || !(await Promise.all((action.inputs.assets ?? []).map(asset => stat(asset.path!).then(file => file.isFile()).catch(() => false)))).every(Boolean))
+        throw new Error("固定原稿、参考原段或本片素材不可读取");
+      const previous = (view.sceneHandoffs.find(scene => scene.sceneId === action.sceneId)?.units
+        .find(unit => unit.draft?.id === data.draftId)?.comparison)?.trialSource;
+      inputs = { ...action.inputs, previousTrial: previous && {
+        ...previous, definitionPath: sourceDefinitionPath(previous.workId, previous.definitionHash)
+      } };
+    } else if (data.visualTask?.kind === "inspect_material") {
+      const ids = new Set(data.visualTask.assetIds);
+      const assets = snapshot.assets.filter(asset => ids.has(asset.id) && asset.status === "ready" && ["video", "image", "actor_video"].includes(asset.kind));
+      if (assets.length !== ids.size || (await Promise.all(assets.map(asset =>
+        stat(resolve(snapshot.project.rootPath, asset.managedPath)).then(file => file.isFile(), () => false)))).includes(false))
+        throw new Error("看料票包含未就绪或不可读的素材");
+      inputs = { assets: assets.map(asset => ({
+        id: asset.id, path: resolve(snapshot.project.rootPath, asset.managedPath), metadata: asset.metadata
+      })) };
+    } else if (data.visualTask) {
+      const view = await call<View>("read_production_status", { ...context, view: "coordination" });
+      const visual = data.visualTask;
+      if (visual.kind === "arrange") {
+        if (data.scope.kind !== "objects") throw new Error("正式编排须指定场面");
+        const ids = data.scope.objectIds;
+        const scenes = view.sceneHandoffs.filter(scene => ids.includes(scene.sceneId));
+        if (scenes.length !== ids.length || scenes.some(scene => scene.acceptanceOverlaps || scene.missingAcceptanceRanges.length || scene.units.some(unit =>
+          unit.status !== "accepted" || unit.assignmentId !== data.assignmentId))) throw new Error("正式编排须先完成选中场的全部接件");
+        const acceptedUnits = scenes.flatMap(scene => scene.units);
+        inputs = { acceptedUnits, trials: acceptedUnits.flatMap(unit => {
+          const source = unit.comparison?.trialSource;
+          return source ? [{ ...source, definitionPath: sourceDefinitionPath(source.workId, source.definitionHash) }] : [];
+        }) };
+      } else if (visual.kind === "produce") {
+        const action = view.actions.find(action => action.code === "COLLECT_WHOLE_FILM_WORK" && action.assignmentId === data.assignmentId);
+        if (data.scope.kind !== "project" || !action?.inputs.delivery || action.inputs.delivery.manifestSha256 !== visual.manifestSha256)
+          throw new Error("正式制作须领取当前已采用的整片清单");
+        inputs = action.inputs;
+      } else {
+        const source = visual.sourceJobId ? await call<JobRecord>("track_job", { job_id: visual.sourceJobId }) : undefined;
+        const origin = source?.payload.productionOrigin as { runId?: string } | undefined;
+        const commission = source?.payload.input as { productionRunId?: string } | undefined;
+        const sourceRange = source?.payload.targetRange as { startFrame: number; endFrame: number } | undefined;
+        const authoring = source?.result?.authoring as { receipts?: Array<{ workId: string; definitionHash: string }> } | undefined;
+        const sourceCues = snapshot.effectCues.filter(cue => {
+          const work = motionWorkForCue(snapshot, cue);
+          return !!work && (work.jobId === source?.id || authoring?.receipts?.some(receipt =>
+            receipt.workId === work.id && receipt.definitionHash === work.definitionHash));
+        });
+        const takeover = source?.kind === "motion_authoring" && ["failed", "unknown", "cancelled"].includes(source.status);
+        const covered = data.scope.kind === "frames" && (sourceCues.some(cue =>
+          assignmentCoversScope(snapshot, { kind: "frames", startFrame: cue.startFrame, endFrame: cue.endFrame }, data.scope))
+          || takeover && sourceRange && assignmentCoversScope(snapshot, { kind: "frames", ...sourceRange }, data.scope));
+        const job = source?.projectId === run.projectId && (source.kind === "motion_generation" && origin?.runId === run.id
+          || source.kind === "motion_authoring" && commission?.productionRunId === run.id) && covered ? source : undefined;
+        const action = view.actions.find(action => action.assignmentId === data.assignmentId
+          && ["VISUAL_AUTHOR_REVIEW_PENDING", "VISUAL_AUTHOR_REVISION_REQUIRED", "FINDING_PENDING"].includes(action.code)
+          && assignmentCoversScope(snapshot, action.scope, data.scope)
+          && (!visual.findingId || action.relatedRefs?.includes(visual.findingId)));
+        if (visual.step === "revise" && !job || visual.findingId && !action || !action && !job)
+          throw new Error("作品复看或返修须引用本轮实际作品和问题");
+        inputs = { ...action?.inputs, sourceJob: job };
+      }
+    }
+    if (data.responsibility === "creative_research" && !data.expectedHandoff) {
+      const refs = new Set(data.inputRefs);
+      const observations = entries.filter(entry => refs.has(entry.progress.id) && entry.progress.assetId);
+      const assets = snapshot.assets.filter(asset => refs.has(asset.id) || observations.some(entry => entry.progress.assetId === asset.id));
+      const results = await Promise.all(assets.map(async asset => {
+        const path = resolve(snapshot.project.rootPath, asset.managedPath);
+        if (asset.status !== "ready" || !await stat(path).then(file => file.isFile(), () => false))
+          throw new Error(`创意研究素材 ${asset.id} 未就绪，请导演续原素材作者`);
+        return { id: asset.id, kind: asset.kind, path, metadata: asset.metadata,
+          observations: observations.filter(entry => entry.progress.assetId === asset.id).map(describe) };
+      }));
+      inputs = { story: snapshot.story, scenes: snapshot.scenes, assets: results };
+    }
+    const selectedAgent = recipient?.agentId ?? namedAgent;
+    if (selectedAgent && !data.replacementReason && ((data.responsibility === "review"
+      && run.assignments.some(entry => entry.agentId === selectedAgent && entry.responsibilities.includes("visual_design")))
+      || (["creative_research", "visual_design"].includes(data.responsibility) && active.some(entry => entry.agentId === selectedAgent
+        && entry.responsibilities.some(role => role !== data.responsibility && ["creative_research", "visual_design"].includes(role)))))) {
+      throw new Error("创意、视觉和独立审片须遵循对应的独立分派要求");
+    }
+    const item = log.issue(runKey, { key, code: "DIRECTOR_ORDER", runId: targetRun.id, revision: data.inputRevision,
+      scope: data.scope, responsibility: data.responsibility, skills: [...new Set([...roleSkills[data.responsibility], ...(data.skillIds ?? recipient?.skillIds ?? [])])],
+      assignmentId: recipient && !data.replacementReason ? recipient.assignmentId : `author-${key}`,
+      agentId: data.replacementReason ? undefined : recipient?.agentId ?? namedAgent, needsAssignment: !recipient || !!data.replacementReason,
+      prompt: look ? "核看本票素材，按检查项交观察、取景和补材需求。" : data.body!, context: { ...data, body: undefined, sourceTicket: source.ticket, deliveryIndex: cmd.deliveryIndex, inputs }
+    }, data.replacementReason ? recipient?.assignmentId : undefined);
+    return send(item);
+  }
+  const item = lookup(cmd.ticket);
+  if (cmd.action === "prepare_unit_trial" || cmd.action === "render_unit_proof") {
+    const order = item.context as DirectorOrder | undefined;
+    const scope = item.scope;
+    if (item.sentTo !== cmd.agentId || item.reply || item.unavailableReason || scope.kind !== "frames"
+      || order?.expectedHandoff !== "submit_comparison"
+      || !active.some(owner => owner.assignmentId === item.assignmentId && owner.agentId === cmd.agentId))
+      throw new Error("范围校样须由在办试剪票的原视觉作者提交");
+    const view = await call<View>("read_production_status", { ...context, view: "coordination" });
+    const action = view.actions.find(entry => entry.code === "UNIT_WAITING_FOR_COMPARISON" && entry.draftId === order.draftId
+      && entry.assignmentId === item.assignmentId && entry.inputs.original && entry.inputs.draft);
+    if (!action || action.inputError || !isDeepStrictEqual(action.scope, scope)) throw new Error("试剪原稿或范围已变化");
+    const { startFrame, endFrame } = scope;
+    const key = digest([item.ticket, cmd.action, cmd.operationId]);
+    if (cmd.action === "prepare_unit_trial") {
+      const { timeline } = (await project()).snapshot;
+      if (cmd.work.width !== timeline.width || cmd.work.height !== timeline.height || cmd.work.fps !== timeline.fps
+        || typeof cmd.work.durationInFrames !== "number" || cmd.work.durationInFrames < cmd.rootStartFrame + endFrame - startFrame)
+        throw new Error("试剪源码画幅、帧率或根范围与项目不符");
+      const job = await call<{ id: string }>("register_trial_motion_work", {
+        ...context, revision: view.revision, key, work: cmd.work
+      });
+      const preparation = { rootStartFrame: cmd.rootStartFrame, startFrame, endFrame };
+      if (item.trialPreparations?.[job.id] && !isDeepStrictEqual(item.trialPreparations[job.id], preparation))
+        throw new Error("试剪操作号已用于不同根帧");
+      (item.trialPreparations ??= {})[job.id] = preparation;
+      log.save(item);
+      return { prepareJobId: job.id };
+    }
+    const preparation = item.trialPreparations?.[cmd.prepareJobId];
+    if (!preparation) throw new Error("固定源码须来自本票");
+    const original = await call<JobRecord>("track_job", { job_id: cmd.prepareJobId });
+    if (original.status !== "succeeded" || original.result?.kind !== "motion_work")
+      throw new Error("固定源码尚未就绪，先读取原任务");
+    const job = await call<{ id: string }>("render_trial_motion_proof", {
+      ...context, revision: view.revision, key, workId: original.result.workId, definitionHash: original.result.definitionHash,
+      frameRange: { startFrame: preparation.rootStartFrame, endFrame: preparation.rootStartFrame + endFrame - startFrame }
+    });
+    (item.trialProofs ??= {})[job.id] = original.id;
+    log.save(item);
+    return { proofJobId: job.id };
+  }
+  if (cmd.action === "progress") {
+    const { action, ticket, agentId, ...input } = cmd;
+    const { operationId } = input;
+    const id = digest([ticket, operationId]);
+    if (item.sentTo !== agentId || item.unavailableReason) throw new Error("阶段进展须由原票实际收件人交回");
+    const existing = item.progress?.find(progress => progress.id === id);
+    let acquisitionJobId = existing?.acquisitionJobId;
+    if (existing) {
+      const { sentTo, acquisitionJobId: savedJob, ...record } = existing;
+      if (!isDeepStrictEqual(record, { ...input, id })) throw new Error("同一阶段编号已有不同原件");
+    } else {
+      if (item.reply || !managed.includes(item)) throw new Error("阶段进展需要正在办理的原票");
+      const owners = item.runId === run.id ? active : current(await call<SkillExecutionReport>("read_skill_execution_report", {
+        ...context, run_id: item.runId
+      }));
+      if (!owners.some(owner => owner.assignmentId === item.assignmentId && owner.agentId === agentId))
+        throw new Error("阶段进展须由现任作者提交");
+      const parent = entries.find(entry => entry.progress.id === input.replyToProgressId);
+      if (input.replyToProgressId && (!parent || !recipients(parent.item, parent.progress).includes(agentId)
+        || input.revision !== parent.progress.revision)) throw new Error("回复须引用本作者收到的同版进展");
+      if (input.findingId && ![...(run.editorialReview?.findings ?? []),
+        ...(run.editorialReviewHistory ?? []).flatMap(review => review.findings)].some(finding => finding.id === input.findingId))
+        throw new Error("阶段进展须引用本次制作已登记的问题");
+      if (!input.replyToProgressId || input.assetId) {
+        const { snapshot } = await call<{ snapshot: { assets: Array<{ id: string; status: string }> } }>("read_project", {
+          project_id: run.projectId, revision: input.revision
+        });
+        if (input.assetId && !snapshot.assets.some(asset => asset.id === input.assetId && asset.status === "ready"))
+          throw new Error("阶段素材必须在所报版本中可用");
+      }
+      if (input.acquisition) {
+        if (item.responsibility !== "asset_sourcing" || input.assetId) throw new Error("仅素材作者可在原票提交待获取素材");
+        const job = await call<{ id: string }>("acquire_media_asset", { project_id: run.projectId,
+          base_revision_id: input.revision, asset_candidate_id: input.acquisition.candidateId,
+          source_range_ms: input.acquisition.sourceRangeMs, idempotency_key: `progress-${id}` });
+        acquisitionJobId = job.id;
+        if (!acquisitionJobId) throw new Error("素材获取没有返回原 Job");
+      }
+      (item.progress ??= []).push({ ...input, id, acquisitionJobId });
+      log.save(item);
+    }
+    return { ticket, progressId: id, acquisitionJobId, recorded: "progress" as const };
+  }
+  if (cmd.action === "watch_returned_job") {
+    if (!item.deliveryResults?.some(result => result?.jobId === cmd.jobId)) throw new Error("作业须来自原票已登记的工程回件");
+    if (!(item.watchedJobs ?? []).includes(cmd.jobId)) {
+      const operationId = `watch-${digest([item.ticket, cmd.jobId])}`;
+      if (!run.watchedJobs?.some(job => job.jobId === cmd.jobId)) {
+        await call("update_production_run", { ...context, action: "watch_job", expected_audit_version: run.auditVersion,
+          operation_id: operationId, job_id: cmd.jobId, job_scope: toolScope(item.scope), assignment_id: item.assignmentId,
+          required: true, next_action: "把原作业结果交回主导演和原作者" });
+      }
+      (item.watchedJobs ??= []).push(cmd.jobId);
+      log.save(item);
+    }
+    return { ticket: item.ticket };
+  }
+  if (cmd.action === "sent" && !managed.includes(item) && !item.sentTo) throw new Error("旧自动委托仅供审计，请由现任导演签发");
+  if (cmd.action === "reconcile") {
+    if (!item.sentTo || !item.reply) throw new Error("先确认实际送达与作者回件");
+    await submitPendingDeliveries(item, log, run.projectId, call);
+    return { ticket: item.ticket, deliveries: deliveryStatus(item), targetResults: targetResults(item) };
+  }
+  if (cmd.action === "returned") return freezeAuthorReturn(cmd, item, log, async () => {
+    const view = await call<View>("read_production_status", { ...context, view: "coordination" });
+    const ids = cmd.handling?.flatMap(entry => entry.resolution.kind === "job" ? [entry.resolution.jobId] : []) ?? [];
+    const jobs = await Promise.all(ids.map(id => call<JobRecord>("track_job", { job_id: id })));
+    return { scenes: view.sceneHandoffs, jobs: jobs.filter(job => job.projectId === run.projectId) };
+  });
+  if (cmd.action === "sent" && !item.needsAssignment && !item.sentTo) {
+    const owner = item.runId === run.id ? active : current(await call<SkillExecutionReport>("read_skill_execution_report", {
+      ...context, run_id: item.runId
+    }));
+    if (!owner.some(entry => entry.assignmentId === item.assignmentId && entry.agentId === cmd.agentId)) throw new Error("委托收件人已接替");
+  }
+  return recordReceipt(cmd, item, log, run, call);
+}
+
+export async function advanceProduction(task: Task, command: Command, call: Call) {
+  const directory = join(resolve(task.workspace), "production-dispatch");
+  if (command.action === "open") await mkdir(directory, { recursive: true });
+  else if (!await stat(join(directory, "host-dispatch.sqlite")).catch(() => undefined)) throw new Error("请先用 open 建立制作任务");
+  const log = new HostDispatchLog(directory, command.action === "next" || command.action === "read");
+  try {
+    const result = await step(task, command, directory, log, call);
+    log.commit();
+    return result;
+  } finally { log.close(); }
+}

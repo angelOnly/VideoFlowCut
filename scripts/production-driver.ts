@@ -1,0 +1,119 @@
+import { createHash } from "node:crypto";
+import type { Call, DispatchTicket } from "./production-coordination.js";
+import { ProductionConnectionError } from "./production-source-mcp.js";
+
+type Queue = {
+  projectId: string; runId: string; runStatus: string; finalRevision?: number; deliveryArtifactId?: string;
+  dispatches: DispatchTicket[]; outstanding: DispatchTicket[]; unavailable: DispatchTicket[];
+  progressDispatches?: Array<{ progressId: string; agentId: string; message: string; needsDecision: boolean }>;
+  progress?: Array<{ id: string; decisionPending: boolean }>;
+  pendingOrders: Array<{ sourceTicket: string; deliveryIndex: number }>;
+  pendingReconciliations: string[]; pendingNotifications: string[];
+  directorResults: Array<{ ticket: string; result: unknown }>;
+  director?: { agentId: string; assignmentId: string };
+  jobReceipts: Array<{ jobId: string; ticket: string; scope: unknown; watched: boolean }>;
+  stageSequences: Record<string, number>;
+  waiting: Array<{ jobId: string; status: string }>;
+  draftGaps?: Array<{ sceneId: string; startFrame: number; endFrame: number }>;
+  actions: unknown[]; blocked: unknown[];
+};
+
+export async function driveProduction(call: Call, task: Record<string, unknown>, signal?: AbortSignal) {
+  const coordinate = <T>(command: Record<string, unknown>) => call<T>("coordinate_production", { task, command });
+  const resume = (result: unknown) => coordinate<DispatchTicket>({ action: "resume_director",
+    operationId: createHash("sha256").update(JSON.stringify(result)).digest("hex"), result });
+  for (;;) {
+    signal?.throwIfAborted();
+    const queue = await coordinate<Queue>({ action: "next" });
+    const target = { project_id: queue.projectId };
+    if (queue.runStatus === "completed") {
+      const delivery = await call<{ status: string; artifactId: string; finalRevision: number; filePath: string; fileHash: string }>(
+        "read_production_delivery", { ...target, run_id: queue.runId });
+      if (delivery.status !== "completed") throw new Error("制作成片状态已变化");
+      const { editorUrl } = await call<{ editorUrl: string }>("get_editor_url",
+        { ...target, production_run_id: queue.runId, revision: delivery.finalRevision });
+      return { ...delivery, status: "completed" as const, projectId: queue.projectId, runId: queue.runId,
+        editorUrl: editorUrl + "#production-delivery" };
+    }
+    if (queue.runStatus === "abandoned") return { status: "abandoned" as const, projectId: queue.projectId, runId: queue.runId };
+    const jobs = new Map(queue.waiting.map(job => [job.jobId, job]));
+    const jobResults = [];
+    for (const receipt of new Map(queue.jobReceipts.map(entry => [entry.jobId, entry])).values()) {
+      const job = await call<{ status: string; kind: string; result?: unknown; error?: string }>("track_job", { job_id: receipt.jobId });
+      jobs.set(receipt.jobId, { jobId: receipt.jobId, status: job.status });
+      if (!receipt.watched && ["queued", "running"].includes(job.status))
+        await coordinate({ action: "watch_returned_job", ticket: receipt.ticket, jobId: receipt.jobId });
+      if (job.kind === "motion_authoring") {
+        const afterSequence = queue.stageSequences[receipt.jobId] ?? 0;
+        const stage = await call<{ sequence: number; authoring?: { receipts?: unknown[] } }>("wait_motion_authoring",
+          { ...target, job_id: receipt.jobId, after_sequence: afterSequence, timeout_ms: 0 });
+        if (stage.sequence > afterSequence && stage.authoring?.receipts?.length)
+          jobResults.push({ jobId: receipt.jobId, ticket: receipt.ticket, scope: receipt.scope,
+            stageSequence: stage.sequence, authoring: stage.authoring });
+      }
+      if (!["queued", "running", "pending"].includes(job.status)) {
+        const readback = job.kind === "export" ? await call("track_export", { ...target, job_id: receipt.jobId })
+          : { status: job.status, kind: job.kind, result: job.result, error: job.error };
+        jobResults.push({ ...receipt, readback });
+      }
+    }
+    const targetRun = { projectId: queue.projectId, runId: queue.runId };
+    if (queue.pendingReconciliations.length) {
+      for (const ticket of queue.pendingReconciliations) await coordinate({ action: "reconcile", ticket });
+      continue;
+    }
+    for (const sourceTicket of queue.pendingNotifications) await coordinate({ action: "notify", sourceTicket });
+    for (const order of queue.pendingOrders) {
+      try { await coordinate({ action: "issue", ...order }); }
+      catch (error) {
+        if (error instanceof ProductionConnectionError) throw error;
+        await coordinate({ action: "reject_order", ...order, reason: error instanceof Error ? error.message : String(error) });
+      }
+    }
+    if (queue.pendingOrders.length || queue.pendingNotifications.length) continue;
+    // 同一作者一次只领一张票。不同作者的可投递委托在同一批返回给原制作聊天。
+    const busy = new Set(queue.outstanding.map(t => t.agentId));
+    const dispatches = queue.dispatches.filter(t => {
+      if (t.hostAction === "confirm_delivery" || !t.agentId) return true;
+      if (busy.has(t.agentId)) return false;
+      busy.add(t.agentId);
+      return true;
+    });
+    const progressDispatches = queue.progressDispatches ?? [];
+    // 共享原件不占业务委托席位。待决事项才在导演空闲时续接一张决策票。
+    const hostWork = { ...targetRun, dispatches, progressDispatches, outstanding: queue.outstanding, waiting: [...jobs.values()] };
+    const directorFailure = queue.unavailable.find(t => t.responsibility === "director"
+      && (!queue.director || t.assignmentId === queue.director.assignmentId));
+    if (directorFailure) {
+      // 宿主已办理导演接替时，先送新导演票，再由其接回项目中的原件。
+      const replacement = dispatches.find(t => t.responsibility === "director" && t.assignmentId !== directorFailure.assignmentId);
+      if (replacement) return { status: "awaiting_host" as const, ...hostWork, dispatches: [replacement] };
+      return { status: "blocked" as const, ...hostWork, reason: directorFailure.unavailableReason, ticket: directorFailure.ticket };
+    }
+    const pendingJob = [...jobs.values()].some(job => ["queued", "running", "pending"].includes(job.status));
+    if (queue.director && !busy.has(queue.director.agentId)) {
+      const settled = queue.waiting.filter(job => !["queued", "running", "pending"].includes(job.status));
+      const results: unknown[] = [...(queue.progress ?? []).filter(entry => entry.decisionPending).map(entry => ({
+        progressId: entry.id, instruction: "读回当前制作状态中的原件及各作者的回复，由你决定是否续派。"
+      })), ...queue.directorResults, ...jobResults,
+        ...queue.unavailable.filter(t => t.responsibility !== "director").map(t => ({
+          ticket: t.ticket, assignmentId: t.assignmentId, agentId: t.agentId, reason: t.unavailableReason
+        }))];
+      for (const job of settled.filter(job => !queue.jobReceipts.some(r => r.jobId === job.jobId)))
+        results.push({ job, readback: await call("track_job", { job_id: job.jobId }) });
+      const unsigned = queue.draftGaps ?? [];
+      if (unsigned.length) results.push({ draftGaps: unsigned });
+      const gaps = { actions: queue.actions, blocked: queue.blocked };
+      if (!queue.outstanding.length && !queue.dispatches.length && !pendingJob) results.push(gaps);
+      let scheduled = false;
+      for (const result of results) {
+        const ticket = await resume(result);
+        if (!ticket.sent && !ticket.unavailableReason) { scheduled = true; break; }
+      }
+      if (scheduled) continue;
+      if (results.includes(gaps) && !progressDispatches.length) return { status: "blocked" as const, ...hostWork, ...gaps };
+    }
+    return { status: dispatches.length || progressDispatches.length ? "awaiting_host" as const : "waiting" as const, ...hostWork };
+  }
+}
+export type ProductionState = Awaited<ReturnType<typeof driveProduction>>;

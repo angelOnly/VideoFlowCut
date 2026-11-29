@@ -22,6 +22,10 @@ export async function buildMcpCatalog({ repoRoot, distRoot }) {
     if (!result.tools.length || new Set(result.tools.map((tool) => tool.name)).size !== result.tools.length) {
       throw new Error("发行 MCP 未提供完整、唯一的工具目录");
     }
+    const names = new Set(result.tools.map(tool => tool.name));
+    for (const tool of ["coordinate_production", "post_production_author_return", "render_reference_comparison"]) {
+      if (!names.has(tool)) throw new Error(`发行 MCP 缺少制作工具 ${tool}`);
+    }
     await writeFile(join(distRoot, "mcp-tools.json"), JSON.stringify({ schemaVersion: 1, tools: result.tools }, null, 2) + "\n");
     return result.tools.length;
   } catch (error) {
