@@ -5,7 +5,7 @@ import { readLibraryMechanism } from "../../../references/motion-cases/skillry/t
 import { assignmentCoversObjects, assignmentCoversScope, assignmentScopesOverlap, evaluateProductionCoordination, productionMotionIssues, isCaptionTextOnlyChange, normalizeProductionScope, referenceResearchIssues, referenceResearchOwnerAccepted, researchComplete, missingResearchLayers, requiresFullVisualCoordination, requiresWholeFilmReferenceAdoption, responsibilityAssignmentRanges, responsibilityDecisionRanges, visualReferenceUnitCoverage, wholeFilmProductionScenes, wholeFilmVisualReviewIssue } from "./production-coordination.js";
 import { responsibilityReviewFindings, validateResponsibilityReviews } from "./responsibility-review.js";
 import { MotionAuthoringCoordinationError, ProductionReferenceResearchError } from "./motion-coordination-error.js";
-import { assertVisualDesign, readFrozenAuthorRequest, scopeReferenceManifest } from "./opendesign-reference-package.mjs";
+import { assertVisualDesign, probe, readFrozenAuthorRequest, scopeReferenceManifest } from "./opendesign-reference-package.mjs";
 import { readMotionDefinition, storeMotionDefinition } from "./motion-definition.js";
 import { motionWorkForCue, motionWorkVersion, type MotionWork } from "@videocut/contracts";
 import { PresenterLibraryService } from "./presenter-library.js";
@@ -2720,7 +2720,13 @@ export class EditingApplication {
         try {
           const root = resolve(process.cwd(), "references/motion-cases/skillry");
           const request = { id: reference.id, include_storyboard: false };
-          sourceSha256 = (reference.kind === "creative" ? readCreativeCase(root, request) : readLibraryMechanism(root, request)).result.source_sha256;
+          const result = (reference.kind === "creative" ? readCreativeCase(root, request) : readLibraryMechanism(root, request)).result;
+          sourceSha256 = result.source_sha256;
+          if (reference.endMs !== undefined) {
+            const { video } = result.resources as { video: { available: boolean; absolute_path?: string } };
+            const duration = video.available && video.absolute_path ? (await probe(video.absolute_path)).durationMs : undefined;
+            if (!duration || reference.endMs > duration + 1) throw new Error("原片区间超出实际视频时长或完整原片不可播放");
+          }
         } catch (error) {
           throw new DomainError(`参考 ${reference.id} 无法按 ${reference.kind} 读卡：${error instanceof Error ? error.message : String(error)}；请核对卡号后重新读取`, "PRODUCTION_RESEARCH_REFERENCE_INVALID");
         }

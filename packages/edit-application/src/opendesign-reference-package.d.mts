@@ -22,7 +22,7 @@ export interface ReferenceScene {
     primaryRoles?: string[];
     units?: Array<{ id: string; title: string; startFrame: number; endFrame: number; creativeDecisionId?: string;
       mode: import("../../contracts/src/production-unit-handoff.js").ProductionUnitMode;
-      creativeDraftId?: string; handoffReceiptId?: string; restage?: { resourceId: string; sourceMs?: number; projectFrame: number };
+      creativeDraftId?: string; manuscriptSha256?: string; handoffReceiptId?: string; restage?: { resourceId: string; sourceMs?: number; projectFrame: number };
       trialSource?: NonNullable<Extract<import("../../contracts/src/production-unit-handoff.js").ProductionUnitHandoffInput,
         { action: "submit_comparison" }>["trialSource"]> & { resourceId: string };
       performance?: VisualUnitPerformance }>;

@@ -36,8 +36,13 @@ export type HostOrder = {
 };
 
 export type HostTicket = HostOrder & {
+  manuscript?: import("zod").infer<typeof import("./production-manuscript.js").manuscriptSchema>;
   ticket: string;
   supersedes?: string;
+  replacesReviewTicketId?: string;
+  replacedByReviewTicketId?: string;
+  reviewReplacedAt?: string;
+  lateReviewReturnedAt?: string;
   sentTo?: string;
   orderErrors?: Record<number, string>;
   reply?: string;
@@ -100,6 +105,14 @@ export class HostDispatchLog {
   }
   save(item: HostTicket) {
     this.db.prepare("UPDATE dispatches SET data=? WHERE ticket=?").run(JSON.stringify(item), item.ticket);
+  }
+  replaceReview(runKey: string, order: HostOrder, previous: HostTicket): HostTicket {
+    const next = this.issue(runKey, order);
+    next.replacesReviewTicketId = previous.ticket;
+    this.save(next);
+    // 新票和旧票的有效状态在同一事务里提交。
+    this.save({ ...previous, replacedByReviewTicketId: next.ticket, reviewReplacedAt: new Date().toISOString() });
+    return next;
   }
   commit() { if (!this.readOnly) this.db.exec("COMMIT"); }
   checkpoint() { this.db.exec("COMMIT; BEGIN IMMEDIATE"); }

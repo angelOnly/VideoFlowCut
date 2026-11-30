@@ -5,6 +5,7 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 import { z } from "zod";
 import { motionWorkForCue } from "@videocut/contracts";
 import { ProductionConnectionError } from "./production-source-mcp.js";
+import { freezeManuscript, manuscriptSchema } from "./production-manuscript.js";
 import type { ExportArtifact, JobRecord, ProductionResponsibility, SkillExecutionReport } from "@videocut/contracts";
 import { assignmentCoversScope, assignmentScopesOverlap } from "../packages/edit-application/src/production-coordination.js";
 import { missingReviewRanges } from "../packages/quality-system/src/editorial-review.js";
@@ -42,6 +43,7 @@ const draftHandlingSchema = z.object({
   ])
 }).strict();
 export const authorReturnSchema = z.object({ action: z.literal("returned"), ticket: textField, agentId: textField, reply: originalText,
+    manuscript: manuscriptSchema.optional(),
     deliveries: z.array(deliveryInput).optional(), remaining: z.array(textField).optional(),
     attachments: z.array(textField).optional(), materialObservation: materialObservationSchema.optional(),
     handling: z.array(draftHandlingSchema).optional(), decidedProgressIds: z.array(textField).optional() });
@@ -189,7 +191,25 @@ type ReturnFacts = {
 };
 async function freezeAuthorReturn(input: z.infer<typeof authorReturnSchema>, item: HostTicket, log: HostDispatchLog,
   readFacts?: () => Promise<ReturnFacts>) {
-  const look = (item.context as DirectorOrder | undefined)?.visualTask;
+  if (item.replacedByReviewTicketId) {
+    if (item.sentTo !== input.agentId) throw new Error("回件人与旧票实际收件人不符");
+    if (!item.reply) log.save({ ...item, reply: input.reply, returnedBy: input.agentId, lateReviewReturnedAt: new Date().toISOString(),
+      attachments: input.attachments, deliveryInputs: input.deliveries });
+    return { ticket: item.ticket, replacedByReviewTicketId: item.replacedByReviewTicketId };
+  }
+  const order = item.context as (DirectorOrder & { manuscriptDirectory?: string }) | undefined;
+  if (input.manuscript) {
+    if (item.sentTo !== input.agentId || !item.assignmentId || !order?.manuscriptDirectory || input.deliveries?.length) {
+      throw new Error("正式创意原稿须由本票作者通过原稿入口交回");
+    }
+    if (item.reply && !isDeepStrictEqual(item.manuscript, input.manuscript)) throw new Error("同一回件号已有不同原稿");
+    const deliveries = item.reply ? item.deliveryInputs : await freezeManuscript(input.manuscript, order, order.manuscriptDirectory, item.assignmentId);
+    item.manuscript = input.manuscript;
+    input = { ...input, deliveries };
+  } else if (order?.manuscriptDirectory && input.deliveries?.some(delivery => delivery.kind === "handoff")) {
+    throw new Error("完整纯解说的正式创意稿请通过 manuscript 交回");
+  }
+  const look = order?.visualTask;
   if (look?.kind === "inspect_material" && look.checks) {
     if (!input.materialObservation || input.deliveries?.length)
       throw new Error("看料票只交素材观察、取景和补材需求");
@@ -346,7 +366,8 @@ function expectedTargets(item: HostTicket) {
       if (entry?.kind === "handoff") {
         const { data } = entry;
         if (order?.draftUnits) return data.action === expected && data.sceneId === target.sceneId && data.unitId === target.unitId ? [index] : [];
-        return order?.draftId && (data.action === expected || data.action === "return_draft") ? [index] : [];
+        return order?.draftId && (data.action === expected || data.action === "return_draft"
+          || expected === "accept_draft" && data.action === "revise_comparison") ? [index] : [];
       }
       if (entry?.kind === "research" && entry.phase === expected && Array.isArray(entry.data.object_ids)
         && entry.data.object_ids.includes(target.sceneId)) return [index];
@@ -367,6 +388,7 @@ function targetResults(item: HostTicket) {
       projectFrame?: number; impact?: string; finding?: unknown; observation?: string } | undefined;
     const status = !item.reply ? "in_progress" : error ? "registration_failed" : index === undefined ? "missing"
       : !result ? "pending_registration" : event?.action === "return_draft" ? "returned"
+      : event?.action === "revise_comparison" ? "review_issue"
       : event?.outcome === "issue" ? "review_issue" : event?.outcome === "inconclusive" ? "review_inconclusive" : "fulfilled";
     return { target, expected, status, actual: event?.action ?? (result ? expected : undefined), ids: result?.objectIds, error,
       gap: event?.gap, sourceMs: event?.sourceMs, projectFrame: event?.projectFrame, impact: event?.impact,
@@ -426,7 +448,8 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
   const context = { project_id: run.projectId, run_id: run.id };
   const runKey = JSON.stringify([run.projectId, run.id]);
   const tickets = log.list(runKey);
-  const managed = tickets.filter(item => ["DIRECTOR_START", "DIRECTOR_ORDER", "AUTHOR_RETURN", "DIRECTOR_RESUME"].includes(item.code));
+  const managed = tickets.filter(item => !item.replacedByReviewTicketId
+    && ["DIRECTOR_START", "DIRECTOR_ORDER", "AUTHOR_RETURN", "DIRECTOR_RESUME"].includes(item.code));
   const send = (item: HostTicket) => envelope(item, run.projectId, run.id, task);
   const current = (report: SkillExecutionReport) => report.assignments.filter(item =>
     !report.assignments.some(next => next.supersedesAssignmentId === item.assignmentId));
@@ -557,6 +580,7 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
   }
   if (cmd.action === "notify") {
     const source = lookup(cmd.sourceTicket);
+    if (source.replacedByReviewTicketId) throw new Error("这张审片票已由新版接替");
     if (!director || !source.reply || !source.sentTo)
       throw new Error("需要已送达的专业作者回件及现任导演");
     const deliveries = deliveryStatus(source);
@@ -587,6 +611,28 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
     const existing = findIssued(key);
     if (existing) return send(existing);
     const data = order.data;
+    const previousReview = data.replacesReviewTicketId ? lookup(data.replacesReviewTicketId) : undefined;
+    if (previousReview) {
+      const previous = previousReview.context as DirectorOrder | undefined;
+      const oldScope = previousReview.scope;
+      const newScope = data.scope;
+      if (data.responsibility !== "review" || previousReview.responsibility !== "review"
+        || !data.stageReview || !previous?.stageReview || data.replacementReason
+        || previousReview.replacedByReviewTicketId || previousReview.unavailableReason || previousReview.reply
+        || previousReview.runId !== run.id || !previousReview.agentId || !data.assignmentId
+        || data.assignmentId !== previousReview.assignmentId
+        || (data.recipientAgentId && data.recipientAgentId !== previousReview.agentId)
+        || !active.some(owner => owner.assignmentId === data.assignmentId && owner.agentId === previousReview.agentId)
+        || data.inputRevision < previousReview.revision
+        || (data.inputRevision === previousReview.revision
+          && (!("previewJobId" in data.stageReview) || !("previewJobId" in previous.stageReview)
+            || data.stageReview.previewJobId === previous.stageReview.previewJobId))
+        || oldScope.kind !== "frames" || newScope.kind !== "frames"
+        || newScope.startFrame > oldScope.startFrame || newScope.endFrame < oldScope.endFrame
+        || previous.stageReview.findingIds?.some(id => !data.stageReview?.findingIds?.includes(id))) {
+        throw new Error("新版须交同一原审片分派，覆盖旧票的待核范围与问题");
+      }
+    }
     if (data.responsibility === "visual_design" && Boolean(data.expectedHandoff) === Boolean(data.visualTask)
       || data.responsibility !== "visual_design" && data.visualTask) throw new Error("视觉票必须指定一种办理事项");
     if (Boolean(data.draftUnits) !== (data.expectedHandoff === "submit_draft")
@@ -699,8 +745,17 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
           assets.push({ id, path, metadata: asset!.metadata });
         }
       }
-      inputs = { draftUnits: units, scenes: snapshot.scenes.filter(scene => sceneIds.includes(scene.id)),
-        story: snapshot.story, speechAsset: snapshot.speechAsset, assets };
+      const orderedScenes = snapshot.scenes.filter(scene => scene.type === "ExplainerScene")
+        .sort((left, right) => left.startFrame - right.startFrame);
+      const nearby = new Set(sceneIds);
+      for (const [index, scene] of orderedScenes.entries()) {
+        if (!sceneIds.includes(scene.id)) continue;
+        if (orderedScenes[index - 1]) nearby.add(orderedScenes[index - 1]!.id);
+        if (orderedScenes[index + 1]) nearby.add(orderedScenes[index + 1]!.id);
+      }
+      inputs = { draftUnits: units, scenes: snapshot.scenes.filter(scene => nearby.has(scene.id)),
+        story: snapshot.story, speechAsset: snapshot.speechAsset, speechSegments: snapshot.speechSegments,
+        timeline: snapshot.timeline, references: data.inputRefs, assets };
     } else if (data.expectedHandoff) {
       const states = { submit_comparison: "UNIT_WAITING_FOR_COMPARISON", review_comparison: "UNIT_WAITING_FOR_CREATIVE_REVIEW", accept_draft: "UNIT_WAITING_FOR_VISUAL" };
       const view = await call<View>("read_production_status", { ...context, view: "coordination" });
@@ -787,7 +842,8 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
         return { id: asset.id, kind: asset.kind, path, metadata: asset.metadata,
           observations: observations.filter(entry => entry.progress.assetId === asset.id).map(describe) };
       }));
-      inputs = { story: snapshot.story, scenes: snapshot.scenes, assets: results };
+      inputs = { story: snapshot.story, scenes: snapshot.scenes, assets: results,
+        speechSegments: snapshot.speechSegments, speechAsset: snapshot.speechAsset, timeline: snapshot.timeline };
     }
     const selectedAgent = recipient?.agentId ?? namedAgent;
     if (selectedAgent && !data.replacementReason && ((data.responsibility === "review"
@@ -796,15 +852,29 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
         && entry.responsibilities.some(role => role !== data.responsibility && ["creative_research", "visual_design"].includes(role)))))) {
       throw new Error("创意、视觉和独立审片须遵循对应的独立分派要求");
     }
-    const item = log.issue(runKey, { key, code: "DIRECTOR_ORDER", runId: targetRun.id, revision: data.inputRevision,
+    const manuscriptDirectory = data.expectedHandoff === "submit_draft" && run.intent === "full_creation"
+      && snapshot.project.profile === "visual_explainer"
+      ? join(snapshot.project.rootPath, "reports", "unit-drafts", targetRun.id, "material-trials") : undefined;
+    const draftBaselines = data.draftUnits && Object.fromEntries(data.draftUnits.map(unit => [
+      JSON.stringify([unit.sceneId, unit.unitId]),
+      [...(run.unitHandoffs ?? [])].reverse().flatMap(event => event.action === "submit_draft"
+        && event.draft.sceneId === unit.sceneId && event.draft.unitId === unit.unitId ? [event.draft.id] : [])[0] ?? null
+    ]));
+    const hostOrder = { key, code: "DIRECTOR_ORDER", runId: targetRun.id, revision: data.inputRevision,
       scope: data.scope, responsibility: data.responsibility, skills: [...new Set([...roleSkills[data.responsibility], ...(data.skillIds ?? recipient?.skillIds ?? [])])],
       assignmentId: recipient && !data.replacementReason ? recipient.assignmentId : `author-${key}`,
       agentId: data.replacementReason ? undefined : recipient?.agentId ?? namedAgent, needsAssignment: !recipient || !!data.replacementReason,
-      prompt: look ? "核看本票素材，按检查项交观察、取景和补材需求。" : data.body!, context: { ...data, body: undefined, sourceTicket: source.ticket, deliveryIndex: cmd.deliveryIndex, inputs }
-    }, data.replacementReason ? recipient?.assignmentId : undefined);
+      prompt: look ? "核看本票素材，按检查项交观察、取景和补材需求。" : data.body!, context: { ...data, body: undefined, sourceTicket: source.ticket, deliveryIndex: cmd.deliveryIndex, inputs, manuscriptDirectory, draftBaselines }
+    };
+    const item = previousReview ? log.replaceReview(runKey, hostOrder, previousReview)
+      : log.issue(runKey, hostOrder, data.replacementReason ? recipient?.assignmentId : undefined);
     return send(item);
   }
   const item = lookup(cmd.ticket);
+  if (item.replacedByReviewTicketId) {
+    if (cmd.action === "returned") return freezeAuthorReturn(cmd, item, log);
+    throw new Error("这张审片票已由新版接替");
+  }
   if (cmd.action === "prepare_unit_trial" || cmd.action === "render_unit_proof") {
     const order = item.context as DirectorOrder | undefined;
     const scope = item.scope;

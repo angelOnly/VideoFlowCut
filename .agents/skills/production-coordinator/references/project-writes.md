@@ -88,7 +88,7 @@ ProductionRun与SkillExecutionReport记录实际工作过程，不参与动画�
 
 - 提交 submit_draft 填 assignmentId、inputRevision、sceneId、unitId、startFrame、endFrame、creativeDecisionId、mode、body 和 assets。body 是原作者的本片 Markdown 原文。assets 每项给 assetId，视频另填 sourceRange。普通解说新片用 `full_reference`，独立局部机制任务使用 `local_mechanism`。两种模式均填写 `reference` 的 researchDecisionId、kind、id、sourceSha256、startMs 和 endMs。原片观察范围和决定性变化另登记在研究决定中。
 
-- 完整参考随 `submit_draft` 冻结 template，包括 templateElements、substitutions 和已确认的 deviations。替换项填本片 targetRange，视频另填 assetId 与 sourceRange。正式 visualPlan.referenceMappings 复用同版清单。
+- 完整纯解说新制以 manuscript 回件冻结创意原文及素材试用。组包沿视觉接件回执自动补主参考身份、范围、观察和原稿。视觉作者补主参考的目标角色、当版实现及辅助机制。人物混合新制按其既有模板合同办理。
 - 视觉作者以 `submit_comparison` 提交 draftId、comparisonPath、stillRange 和 timeMapping。timeMapping 每个锚点填写 fileMs、sourceMs、projectFrame，首末覆盖完整采用区间。原创意作者以 `review_comparison` 提交 comparisonId、observedRange、outcome 和 observation。issue 另填 finding，含 sourceMs、projectFrame、gap 和 impact。
 - 用 `accept_draft` 提交当前 draftId、projectFrame、sourceMs、observation 及作者和输入版本。完整参考引用 comparisonId、reviewId，独立机制提供 comparisonPath。原稿缺口用 `return_draft` 填稿件、位置、gap 和 impact。
 

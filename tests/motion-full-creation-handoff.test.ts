@@ -18,6 +18,7 @@ import { registerMotionTools } from "../apps/server/src/motion-tools.js";
 import { productionCoordinationView, productionSkillsRoot } from "../apps/server/src/production-briefs.js";
 import { motionBundleHash } from "../packages/edit-application/src/motion-input.js";
 import { HostDispatchLog } from "../scripts/production-host-dispatch.js";
+import { freezeManuscript, manuscriptSchema } from "../scripts/production-manuscript.js";
 import { withMcpClient } from "../scripts/production-source-mcp.js";
 import { runMotionJob } from "../apps/render-worker/src/motion-job.js";
 import { RevisionRenderer, runExportJob, runPreviewJob } from "../apps/render-worker/src/exporter.js";
@@ -194,7 +195,22 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       reference: { researchDecisionId: research.id, kind: "creative", id: "002-c01", sourceSha256: fingerprint, startMs: 100, endMs: 900 }
     });
     const submit = async (item: typeof scene, caption = "继续运行") => {
-      const input = draftSubmission(item, caption);
+      let input = draftSubmission(item, caption);
+      if (scenario === "whole_film" && item.id === scene.id) {
+        const bodyPath = join(root, "原创意稿.md");
+        await writeFile(bodyPath, input.body);
+        const target = { sceneId: item.id, unitId: item.id, startFrame: item.startFrame, endFrame: item.endFrame, assetIds: [asset.id] };
+        const [delivery] = await freezeManuscript(manuscriptSchema.parse({ research: [], units: [{
+          sceneId: item.id, unitId: item.id, bodyPath, trialPath: restagePath, research: { decisionId: research.id },
+          primary: { referenceIndex: 0, startMs: 100, endMs: 900 },
+          assets: [{ assetId: asset.id, role: "主体", mediaUse: "still" }]
+        }] }), { responsibility: "creative_research", inputRevision: rev(), scope: { kind: "objects", objectIds: [item.id] },
+          draftUnits: [target], draftBaselines: { [JSON.stringify([item.id, item.id])]: null } },
+        join(app.getProjectRoot(projectId), "reports", "unit-drafts", run.id, "material-trials"), "creative");
+        if (delivery?.kind !== "handoff" || !delivery.data.materialTrial) throw new Error("创意原稿未冻结");
+        input = { ...input, template: undefined, assets: delivery.data.assets, materialTrial: delivery.data.materialTrial,
+          expectedBaseDraftId: delivery.data.expectedBaseDraftId };
+      }
       const result = await handoff(input);
       assert.equal(result.action, "submit_draft");
       assert.equal(result.draft.mode, input.mode);
@@ -311,14 +327,34 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       }
       const receiptInput = { action: "accept_draft" as const, draftId: draft.id, assignmentId: "authors", inputRevision: rev(),
         sourceMs: draft.reference.startMs, projectFrame: draft.startFrame, comparisonId: comparison.id,
-        observation: fullReferenceObservationSections.map(section => `## ${section}\n同版观察。`).join("\n\n") };
+        observation: draft.materialTrial ? "全幅主体保留到右窗接手，源片和本版都有可见停留。"
+          : fullReferenceObservationSections.map(section => `## ${section}\n同版观察。`).join("\n\n") };
       if (!drafts.has(draft.unitId)) {
         await assert.rejects(handoff({ ...receiptInput, reviewId: "missing" }), /原创意作者确认/u);
       }
       const review = await handoff({ action: "review_comparison", assignmentId: "creative", inputRevision: rev(), comparisonId: comparison.id,
         observedRange: { startMs: comparison.timeMapping[0]!.fileMs, endMs: comparison.timeMapping.at(-1)!.fileMs }, outcome: "confirmed", observation: "完整观察入口、接管和出口" });
       assert.equal(review.action, "review_comparison");
-      const result = await handoff({ ...receiptInput, reviewId: review.id });
+      let finalComparisonId = comparison.id;
+      let finalReviewId = review.id;
+      if (scenario === "general" && !drafts.has(draft.unitId)) {
+        const revision = { action: "revise_comparison" as const, draftId: draft.id, assignmentId: "authors",
+          inputRevision: rev(), comparisonId: comparison.id, reviewId: review.id, sourceMs: draft.reference.startMs,
+          projectFrame: draft.startFrame, gap: "主窗退早", impact: "花字经过时缺少同场素材" };
+        await handoff(revision);
+        assert.equal((await app.readProductionStatus(projectId, { runId: run.id })).unitHandoffs?.find(item => item.draft?.id === draft.id)?.status, "waiting_for_comparison");
+        await assert.rejects(handoff({ ...receiptInput, reviewId: review.id }), /原创意作者确认/u);
+        const updated = await handoff(comparisonInput(draft));
+        assert.equal(updated.action, "submit_comparison");
+        const rereview = await handoff({ action: "review_comparison", assignmentId: "creative", inputRevision: rev(),
+          comparisonId: updated.id, observedRange: { startMs: updated.timeMapping[0]!.fileMs, endMs: updated.timeMapping.at(-1)!.fileMs },
+          outcome: "confirmed", observation: "新版主窗持续到花字穿过画面" });
+        assert.equal(rereview.action, "review_comparison");
+        finalComparisonId = updated.id;
+        finalReviewId = rereview.id;
+        await assert.rejects(handoff(revision), /当前待接件/u);
+      }
+      const result = await handoff({ ...receiptInput, comparisonId: finalComparisonId, reviewId: finalReviewId });
       assert.equal(result.action, "accept_draft");
       drafts.set(draft.unitId, { draft, receipt: result.id });
       return result;
@@ -377,7 +413,9 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
         performance: { mode: "quiet_observation", openingState: "主体建立", primaryRole: "主体", retainedRoles: [], respondingRoles: [], quietPurpose: "观察主体" },
         mode: "full_reference", creativeDecisionId: research.id, creativeDraftId: "draft-" + item.id, handoffReceiptId: drafts.get(item.id)?.receipt,
         restage: { resourceId: "restage", sourceMs: 100, projectFrame: item.startFrame } }],
-      referenceMappings: zeroAdoption ? [] : [{ referenceId: "002-c01", referenceKind: "creative", researchDecisionId: research.id,
+      referenceMappings: zeroAdoption ? [] : scenario === "whole_film" && item.id === scene.id
+        ? [{ unitId: item.id, use: "primary", targetRole: "主体", treatment: "主体进入小窗" }]
+        : [{ referenceId: "002-c01", referenceKind: "creative", researchDecisionId: research.id,
         startMs: 100, endMs: 900, unitId: item.id, use: "primary", targetRole: "主体", treatment: "主体进入小窗",
         preserveRelation: "主体接管", ...draftSubmission(item).template, targetRange: { startFrame: item.startFrame, endFrame: item.endFrame } }],
       sequence: plan.sequence.map((step: { purpose: string }) => ({ ...step, unitId: item.id }))
@@ -435,10 +473,11 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       await accept(await submit(secondScene, "第二场继续运行"));
       scenePlans[1]!.units[0]!.handoffReceiptId = drafts.get(secondScene.id)!.receipt;
       const forged = payload();
-      forged.references[0]!.files[0]!.path = forgedDraftPath;
+      forged.references[scenario === "whole_film" ? 1 : 0]!.files[0]!.path = forgedDraftPath;
       assert.equal((await prepare(sceneIds, forged)).issues[0].code, "VISUAL_UNIT_HANDOFF_MISMATCH");
     } else {
       const mapping = scenePlans[0]!.referenceMappings[0]!;
+      if (!("researchDecisionId" in mapping) || !mapping.targetRange) throw new Error("旧映射测试缺少输入");
       mapping.targetRange.endFrame--;
       assert.match((await prepare()).issues[0].message, /目标帧段超出单元采用范围/u);
       mapping.targetRange.endFrame++;
@@ -460,7 +499,9 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
 
     const design = await record("visual_design", { inputDecisionIds: [research.id, motion.id], deliveryRef: { manifestPath, manifestSha256, sceneIds } });
     const candidate = await app.readProductionStatus(projectId, { runId: run.id, referenceDecisionId: design.id });
-    assert.ok("authorRequest" in candidate && candidate.authorRequest?.text === sceneRequest);
+    assert.ok("authorRequest" in candidate && (scenario === "whole_film"
+      ? candidate.authorRequest?.text.startsWith(sceneRequest + "\n\n")
+      : candidate.authorRequest?.text === sceneRequest));
     if (wholeFilm) {
       assert.ok("referenceUnitCoverage" in candidate);
       assert.deepEqual(candidate.referenceUnitCoverage?.map(unit => [unit.mode, unit.ready]), [["full_reference", true], ["full_reference", true]]);
@@ -472,7 +513,8 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
     const comparison = candidate.referenceComparisons![0]!;
     assert.deepEqual(comparison.observations.map(item => [item.startMs, item.endMs, item.observedRelation]),
       [[100, 500, firstBeat], [400, 900, secondBeat]]);
-    assert.equal(comparison.preserveRelation, "主体接管");
+    if (scenario === "whole_film") assert.ok(comparison.preserveRelation?.includes(firstBeat));
+    else assert.equal(comparison.preserveRelation, "主体接管");
     assert.equal(comparison.purpose, "主体进入小窗");
     assert.deepEqual(comparison.performance, scenePlans[0]!.units[0]!.performance);
     assert.deepEqual(comparison.sequence, scenePlans[0]?.sequence);
@@ -833,6 +875,7 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
     assert.equal(feedback?.frozenVersion, frozenVersion);
     assert.equal(starts, 1);
     assert.ok(prompt.startsWith(sceneRequest + "\n\n"), "实际送件首段保留本场冻结正文");
+    if (scenario === "whole_film") assert.ok(prompt.includes(draftSubmission(scene).body), "制作端收到同一份创意原文");
     assert.equal(prompt.includes("这段附注不发送为请求正文。"), false);
     assert.match(prompt, /002-c01/);
     assert.match(prompt, /真实主体/);

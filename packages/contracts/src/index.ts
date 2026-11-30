@@ -1934,7 +1934,9 @@ export interface ProductionUnitDraft {
   mode: import("./production-unit-handoff.js").ProductionUnitMode;
   template?: import("./production-unit-handoff.js").ReferenceTemplate;
   reference: { researchDecisionId: Id; kind: "creative" | "motion"; id: Id; sourceSha256: string; startMs: number; endMs: number };
-  assets: Array<{ assetId: Id; sourceHash: string; sourceRange?: { startMs: number; endMs: number } }>;
+  assets: Array<{ assetId: Id; sourceHash: string; role?: string; mediaUse?: "video_slot" | "still"; sourceRange?: { startMs: number; endMs: number } }>;
+  materialTrial?: { path: string; sha256: string; durationMs: number };
+  adoptedRelation?: string;
   path: string;
   sha256: string;
 }
@@ -1949,7 +1951,8 @@ export type ProductionUnitHandoffEvent = { operationId?: Id } & (
       sourceMs: number; projectFrame: number; comparisonPath: string; comparisonSha256: string; observation: string;
       comparisonId?: Id; reviewId?: Id }
   | { action: "return_draft"; draftId: Id; assignmentId: Id; inputRevision: number;
-      sourceMs: number; projectFrame: number; gap: string; impact: string });
+      sourceMs: number; projectFrame: number; gap: string; impact: string }
+  | (Extract<import("./production-unit-handoff.js").ProductionUnitHandoffInput, { action: "revise_comparison" }> & { id: Id }));
 
 /**
  * ProductionRun 是任务审计，不是 Project Snapshot 的副本；它持久化在项目 reports 目录，

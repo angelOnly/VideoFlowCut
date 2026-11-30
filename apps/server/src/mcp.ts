@@ -3329,7 +3329,7 @@ server.registerTool("coordinate_production", {
 
 server.registerTool("post_production_author_return", {
   title: "保存本票作者回件",
-  description: "将作者原话、原件与实际缺口持久保存到原委托。制作宿主读取回件并另行送达导演。",
+  description: "将作者原话、原件与实际缺口持久保存到原委托。完整纯解说的正式创意票使用 manuscript 提交原稿、实料试用和实际研究。制作宿主办理登记并将回件送达导演。",
   inputSchema: authorReturnSchema.omit({ action: true })
 }, async input => {
   const work = productionQueue.then(() => postAuthorReturn(workspaceRoot, { ...input, action: "returned" },

@@ -33,6 +33,7 @@ export const directorOrderSchema = z.object({
     assignmentId: text.optional(),
     recipientAgentId: text.optional(),
     replacementReason: text.optional(),
+    replacesReviewTicketId: text.optional(),
     inputRevision: z.number().int().positive(),
     scope: z.discriminatedUnion("kind", [
       z.object({ kind: z.literal("project") }),
@@ -376,6 +377,17 @@ export async function submitAuthorDelivery(call: Call, projectId: string, item: 
     throw new Error("原稿须引用本回件中先登记的研究决定");
   }
   let input = entry.data;
+  if (typeof input.manuscriptError === "string") throw new Error(input.manuscriptError);
+  if (input.action === "submit_draft" && input.manuscriptPrimary) {
+    const { manuscriptPrimary, ...draft } = input;
+    const selection = z.object({ referenceIndex: z.number().int().nonnegative(), startMs: z.number(), endMs: z.number() }).parse(manuscriptPrimary);
+    const decisionId = researchId ?? draft.creativeDecisionId;
+    const decision = report.creativeDecisions.find(item => item.id === decisionId);
+    const source = decision?.researchReferences?.[selection.referenceIndex];
+    if (!source) throw new Error("正式原稿引用的原片观察未登记");
+    input = { ...draft, creativeDecisionId: decisionId, reference: { researchDecisionId: decisionId, kind: source.kind,
+      id: source.id, sourceSha256: source.sourceSha256, startMs: selection.startMs, endMs: selection.endMs } };
+  }
   if (input.action === "submit_comparison") {
     const id = z.string().regex(/^[a-f0-9]{64}$/u).parse(input.comparisonReceiptId);
     const { projectRoot } = await call<{ projectRoot: string }>("read_project", { project_id: projectId });
@@ -387,7 +399,7 @@ export async function submitAuthorDelivery(call: Call, projectId: string, item: 
     input = { action: "submit_comparison", draftId: input.draftId, comparisonPath, stillRange, timeMapping, trialSource };
   }
   const handoff = productionUnitHandoffSchema.parse({ ...input, assignmentId: item.assignmentId, inputRevision: item.revision,
-    ...(researchId ? { creativeDecisionId: researchId, reference: { ...z.object({}).passthrough().parse(entry.data.reference),
+    ...(researchId ? { creativeDecisionId: researchId, reference: { ...z.object({}).passthrough().parse(input.reference),
       researchDecisionId: researchId } } : {}) });
   const role = handoff.action === "submit_draft" || handoff.action === "review_comparison" ? "creative_research" : "visual_design";
   if (item.responsibility !== role) throw new Error("交件动作与实际分派职责不符");
@@ -400,7 +412,9 @@ export async function submitAuthorDelivery(call: Call, projectId: string, item: 
     event.action === "submit_comparison" && event.id === handoff.comparisonId && event.draftId === requested?.draftId)) {
     throw new Error("复核对照不属于本票原稿");
   }
-  if (!requested?.expectedHandoff || (handoff.action !== requested.expectedHandoff && !(handoff.action === "return_draft" && ["submit_comparison", "accept_draft"].includes(requested.expectedHandoff))
+  if (!requested?.expectedHandoff || (handoff.action !== requested.expectedHandoff
+    && !(handoff.action === "revise_comparison" && requested.expectedHandoff === "accept_draft")
+    && !(handoff.action === "return_draft" && ["submit_comparison", "accept_draft"].includes(requested.expectedHandoff))
     || ("draftId" in handoff && handoff.draftId !== requested.draftId)
     || ("comparisonId" in handoff && requested.comparisonId && handoff.comparisonId !== requested.comparisonId)
     || ("reviewId" in handoff && requested.reviewId && handoff.reviewId !== requested.reviewId))) {

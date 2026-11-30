@@ -37,6 +37,20 @@ export async function productionCoordinationView(status: ProductionStatus, run: 
     const unit = status.unitHandoffs?.find(item => item.sceneId === action.sceneId && item.unitId === action.unitId);
     const draft = unit?.draft;
     const reference = draft?.reference;
+    const study = reference && run.creativeDecisions.find(item => item.id === reference.researchDecisionId);
+    const trial = unit?.comparison?.trialSource;
+    let proof;
+    if (trial) {
+      try {
+        const job = app.trackJob(trial.proofJobId);
+        if (job.status === "succeeded" && job.projectId === status.projectId && job.result?.previewHash === trial.previewHash
+          && typeof job.result.previewPath === "string") {
+          proof = { path: resolve(projectRoot, job.result.previewPath), projectRange: trial.projectRange, previewHash: trial.previewHash };
+        }
+      } catch {
+        // 历史校样未能读回时，保留当前对照与已固定的其他原件。
+      }
+    }
     // 完整创意主参考来自仓库案例库。指纹变化须回原作者核对。
     let original;
     let inputError: string | undefined;
@@ -107,12 +121,19 @@ export async function productionCoordinationView(status: ProductionStatus, run: 
       recipient: { agentId: assigned?.agentId, assignmentId: assigned?.assignmentId,
         responsibility: action.responsibility ?? assigned?.responsibilities[0] },
       inputError,
-      inputs: { draft, reference, original, assets, scene, ...sceneInputs, comparison: unit?.comparison, review: unit?.review,
+      inputs: { draft, reference, original, assets, scene, ...sceneInputs, comparison: unit?.comparison, review: unit?.review, proof,
+        ...(study && reference ? { selection: {
+          decision: study.decision, rationale: study.rationale,
+          observations: study.researchReferences?.filter(item => item.id === reference.id && item.kind === reference.kind
+            && item.sourceSha256 === reference.sourceSha256 && item.startMs !== undefined && item.endMs !== undefined
+            && item.startMs < reference.endMs && reference.startMs < item.endMs)
+        } } : {}),
         ...(inputError ? { referenceProblem: inputError } : {}),
         ...(["VISUAL_DESIGN_PENDING", "ADOPTION_PENDING"].includes(action.code) ? {
           acceptedUnits: status.unitHandoffs?.filter(item => item.status === "accepted" && (!scene || item.sceneId === scene.id))
         } : {}),
         ...(action.code === "COLLECT_WHOLE_FILM_WORK" ? { delivery: status.preparation?.directWholeFilm?.delivery,
+          creativeDrafts: status.unitHandoffs?.flatMap(item => item.status === "accepted" && item.draft ? [item.draft] : []),
           trials: status.unitHandoffs?.flatMap(item => {
             const source = item.status === "accepted" ? item.comparison?.trialSource : undefined;
             const work = source && project.motionWorks?.flatMap(work => [work, ...(work.previousVersions ?? [])])

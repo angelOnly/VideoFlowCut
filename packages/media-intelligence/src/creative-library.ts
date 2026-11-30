@@ -1,8 +1,8 @@
 import { digest } from "./index.js";
 
 export const CREATIVE_TEXT_VERSION = "creative-expression-v2";
-export const CREATIVE_INSTRUCTION_VERSION = "creative-query-v2";
-export const CREATIVE_QUERY_INSTRUCTION = "根据内容关系和实际材料检索可采用的完整视觉场面。比较素材怎样排列与切换，主体、文字和背景怎样共同构图，画面如何连续变化并承接内容。结合题材语境与材料条件判断适用性，保留跨题材的可用表达。";
+export const CREATIVE_INSTRUCTION_VERSION = "creative-query-v3";
+export const CREATIVE_QUERY_INSTRUCTION = "检索能够用当前素材照演的完整视觉场面。优先匹配画面的构图和发展、素材与文字怎样共同运动、视觉重心怎样转移、节奏与出口怎样形成。人物、数字、资料和现场影像提供对象线索，允许跨题材和不同源内动作。以整段的视觉编排与查询接近程度排序。";
 
 /** 语义检索使用原片观察、设计价值及适用条件，核对日志仍留在读卡正文。 */
 export function creativeSearchText(card: {title:string;summary:string;use_when:string;body:string}): string {

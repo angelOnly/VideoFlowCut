@@ -57,7 +57,7 @@ test("主题路由把材料探索接入首轮，并保留导演采用与实际�
   assert.match(read(".agents/skills/production-coordinator/references/source-dispatch.md"), /spawn_agent[\s\S]*followup_task[\s\S]*sent\(/);
   assert.doesNotMatch(coordinator, /导演提出专项范围后再派发/);
   assert.match(source, /网页线索不冒称已看过视频/);
-  assert.match(topic, /用户指定的素材、演法和任务范围随稿保留/);
+  assert.match(topic, /用户锁定的对象和演法、素材的事实身份和准确字段随稿保留/);
   assert.doesNotMatch(director, /直接进入对应 CASE/);
 });
 
@@ -115,7 +115,7 @@ test("完整原段的证据、实料试摆和出首版分别由原作者承接",
   const versions = read(".agents/skills/_shared/PROJECT_REVISION_AND_HANDOFF.md");
   assert.match(creative, /full-reference-transfer\.md[\s\S]*创意原稿交付/u);
   assert.match(transfer, /原速看完采用段[\s\S]*干净原帧[\s\S]*按本片动作和旁白[\s\S]*同状态与连续过程双重对照/u);
-  assert.match(visual, /首轮即打开本片已有实料[\s\S]*同版原稿[\s\S]*试最难的一次共存、接管或跨场接续/u);
+  assert.match(visual, /首轮看实料[\s\S]*从入口剪到出口[\s\S]*按原速观看并保留前后场接点/u);
   assert.match(production, /OD 是第一版可播放画面的制作作者/u);
   assert.match(versions, /第一次登记时记录真实 Work、Run、冻结版和根时钟/u);
 });

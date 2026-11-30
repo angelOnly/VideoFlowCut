@@ -156,6 +156,33 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
     assert.equal(checked.deliveries[0].status, "registered", JSON.stringify(checked.deliveries));
     const closed = await app.readSkillExecutionReport({ projectId, runId });
     assert.equal(closed.editorialReview?.resolutions?.[0]?.findingId, finding.id);
+    const oldReviewDirector = await invoke({ action: "resume_director", operationId: "review-before-replacement" });
+    assert.ok("ticket" in oldReviewDirector);
+    await invoke({ action: "sent", ticket: oldReviewDirector.ticket, agentId: directorAgent });
+    await postProductionAuthorReturn(resume, { ticket: oldReviewDirector.ticket, agentId: directorAgent, reply: "签发旧版复查",
+      deliveries: [{ ...reviewOrder, data: { ...reviewOrder.data, assignmentId: reviewTicket.assignmentId } }] });
+    const oldReview = await invoke({ action: "issue", sourceTicket: oldReviewDirector.ticket, deliveryIndex: 0 });
+    assert.ok("ticket" in oldReview);
+    await invoke({ action: "sent", ticket: oldReview.ticket, agentId: reviewer });
+    const replacementDirector = await invoke({ action: "resume_director", operationId: "replace-stage-review" });
+    assert.ok("ticket" in replacementDirector);
+    await invoke({ action: "sent", ticket: replacementDirector.ticket, agentId: directorAgent });
+    await postProductionAuthorReturn(resume, { ticket: replacementDirector.ticket, agentId: directorAgent, reply: "以新版接替旧票",
+      deliveries: [{ ...reviewOrder, data: { ...reviewOrder.data, assignmentId: reviewTicket.assignmentId,
+        inputRevision: repaired.revision.number, replacesReviewTicketId: oldReview.ticket } }] });
+    const replacementCommand = { action: "issue" as const, sourceTicket: replacementDirector.ticket, deliveryIndex: 0 };
+    const replacementReview = await invoke(replacementCommand);
+    assert.ok("ticket" in replacementReview && "agentId" in replacementReview);
+    assert.equal(replacementReview.agentId, reviewer);
+    assert.deepEqual(await invoke(replacementCommand), replacementReview);
+    const queueAfterReplacement = await invoke({ action: "next" });
+    assert.ok("outstanding" in queueAfterReplacement && "dispatches" in queueAfterReplacement);
+    assert.ok(!queueAfterReplacement.outstanding.some(item => item.ticket === oldReview.ticket));
+    assert.ok(queueAfterReplacement.dispatches.some(item => item.ticket === replacementReview.ticket));
+    await postProductionAuthorReturn(resume, { ticket: oldReview.ticket, agentId: reviewer, reply: "迟回旧版" });
+    await assert.rejects(invoke({ action: "reconcile", ticket: oldReview.ticket }), /已由新版接替/);
+    await invoke({ action: "sent", ticket: replacementReview.ticket, agentId: reviewer });
+    await postProductionAuthorReturn(resume, { ticket: replacementReview.ticket, agentId: reviewer, reply: "新版已收到" });
     const sourcePath = join(app.getProjectRoot(projectId), "assets", "source", "trial.png");
     await mkdir(dirname(sourcePath), { recursive: true });
     await writeFile(sourcePath, Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+nmZkAAAAASUVORK5CYII=", "base64"));

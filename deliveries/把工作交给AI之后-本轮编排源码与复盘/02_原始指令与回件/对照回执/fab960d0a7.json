@@ -1,0 +1,57 @@
+{
+  "comparisonPath": "../../04_素材与视频/正式并排对照/开场.mp4",
+  "stillRange": {
+    "startMs": 0,
+    "endMs": 2000
+  },
+  "timeMapping": [
+    {
+      "sourceMs": 16000,
+      "projectFrame": 0,
+      "fileMs": 2000
+    },
+    {
+      "sourceMs": 18900,
+      "projectFrame": 105,
+      "fileMs": 6375
+    },
+    {
+      "sourceMs": 23400,
+      "projectFrame": 150,
+      "fileMs": 8250
+    },
+    {
+      "sourceMs": 26000,
+      "projectFrame": 251,
+      "fileMs": 12458.333333333334
+    },
+    {
+      "sourceMs": 28400,
+      "projectFrame": 295,
+      "fileMs": 14291.666666666666
+    }
+  ],
+  "comparisonReceiptId": "fab960d0a7a3d5e5803757b321183b65b26ce9a6355384ada94b789c48c98f69",
+  "inputHash": "1886786cbfc75252a45fb07dc09d808629d5eb723edb20202b9f5031531a2e25",
+  "ticket": "44c72238-0713-4365-a652-0bdbd48334a7",
+  "proofJobId": "job_ece2395c-d180-4279-aa12-4d512c26e649",
+  "draftId": "unit_draft_d89292cb-2d1a-48e1-9978-3cf1e4a00119",
+  "fileHash": "7cf381d9de8cd48aaa79464e9a5ff8d02e3b5189ac546477d26626d8b679502f",
+  "trialSource": {
+    "comparisonReceiptId": "fab960d0a7a3d5e5803757b321183b65b26ce9a6355384ada94b789c48c98f69",
+    "ticket": "44c72238-0713-4365-a652-0bdbd48334a7",
+    "workId": "motion_work_217cd0ddd2cf6af9e3331eaa5f91b16801848f896026e2dfc2f5f7e1dfcbe3b5",
+    "definitionHash": "217cd0ddd2cf6af9e3331eaa5f91b16801848f896026e2dfc2f5f7e1dfcbe3b5",
+    "proofJobId": "job_ece2395c-d180-4279-aa12-4d512c26e649",
+    "previewHash": "f47988daf9eeb831f7436a851f0527c081de182e72f8f56f08eb2530cae345dc",
+    "projectRange": {
+      "kind": "frames",
+      "startFrame": 0,
+      "endFrame": 295
+    },
+    "rootRange": {
+      "startFrame": 0,
+      "endFrame": 295
+    }
+  }
+}

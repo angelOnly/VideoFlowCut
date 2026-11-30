@@ -1,0 +1,57 @@
+{
+  "comparisonPath": "../../04_素材与视频/正式并排对照/Google返修.mp4",
+  "stillRange": {
+    "startMs": 0,
+    "endMs": 2000
+  },
+  "timeMapping": [
+    {
+      "sourceMs": 18600,
+      "projectFrame": 295,
+      "fileMs": 2000
+    },
+    {
+      "sourceMs": 19270,
+      "projectFrame": 413,
+      "fileMs": 6916.666666666667
+    },
+    {
+      "sourceMs": 23270,
+      "projectFrame": 462,
+      "fileMs": 8958.333333333332
+    },
+    {
+      "sourceMs": 25270,
+      "projectFrame": 524,
+      "fileMs": 11541.666666666666
+    },
+    {
+      "sourceMs": 28400,
+      "projectFrame": 566,
+      "fileMs": 13291.666666666666
+    }
+  ],
+  "comparisonReceiptId": "24a78b1a72049f54ef4298b518e97111707d73c90d5d24e142af99a1ba601367",
+  "inputHash": "5e8aae3745da256c5c0fcd115e2e882e13ff44508cf663d8f86c9ef18cf66179",
+  "ticket": "44489d29-f84c-4e08-926e-e82e5576bf4a",
+  "proofJobId": "job_8b7030d4-5906-4be5-982d-92f5ca72429a",
+  "draftId": "unit_draft_b0f7c907-a6be-4541-bc6a-04eb10b069ea",
+  "fileHash": "dbc4fa337ff59a97ac6bb0dfc5d908e457c2b52365a0f35cc5e10be1e11a10e6",
+  "trialSource": {
+    "comparisonReceiptId": "24a78b1a72049f54ef4298b518e97111707d73c90d5d24e142af99a1ba601367",
+    "ticket": "44489d29-f84c-4e08-926e-e82e5576bf4a",
+    "workId": "motion_work_4a540bc2e67cca041538fc3bf1a13f3af2d2638273a3c32527da0b418b4d2c01",
+    "definitionHash": "4a540bc2e67cca041538fc3bf1a13f3af2d2638273a3c32527da0b418b4d2c01",
+    "proofJobId": "job_8b7030d4-5906-4be5-982d-92f5ca72429a",
+    "previewHash": "d97e565c30f3aa35b8a4e39e3ac3a715351c5e1dacfb65d6803afec6b4e3a137",
+    "projectRange": {
+      "kind": "frames",
+      "startFrame": 295,
+      "endFrame": 566
+    },
+    "rootRange": {
+      "startFrame": 295,
+      "endFrame": 566
+    }
+  }
+}

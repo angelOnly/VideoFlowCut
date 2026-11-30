@@ -18,7 +18,7 @@
 
 完整迁移稿引用同一研究决定，写明本片真实素材、目标范围、必须保留的关系及实际演出。
 
-视觉作者在 `referenceMappings` 中引用同一 `researchDecisionId`：
+纯解说新制每个单元用 `manuscript` 交一次原创意正文、实料试用和研究引用。组包根据 `handoffReceiptId` 带入冻结原文、主参考及原片观察。视觉作者写目标角色、当版实现和整片编排。辅助参考及其他片型在 `referenceMappings` 中引用同一 `researchDecisionId`：
 - `preserveRelation` 写必须保留的原片视觉关系。
 - `treatment` 写本片的具体实现方式。
 - `targetRange` 写本片目标帧范围。

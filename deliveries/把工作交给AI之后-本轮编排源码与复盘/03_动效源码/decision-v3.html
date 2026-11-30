@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><style>
+:root{--ink:#1a3832;--fern:#345a4a;--paper:#eeebe0;--accent:#b63f25;--soft:#c2c9b8}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+#decision{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
+#stage,.scene{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--paper)}
+#stage{transform:scale(1.5);transform-origin:top left}
+.scene{position:absolute;inset:0;opacity:0}.scene:first-child{opacity:1}
+.frame{position:absolute;overflow:hidden;box-shadow:0 8px 30px #0a2b1528;background:white;outline:1px solid #1a383230}
+.frame img{position:absolute;display:block;max-width:none}
+.video{object-fit:cover;width:100%;height:100%;inset:0}
+.source{position:absolute;top:32px;left:72px;font-size:22px;font-weight:700;letter-spacing:1px}
+.rule{position:absolute;top:75px;left:72px;width:1136px;height:2px;background:#1a383282}
+.inset{position:absolute;background:#e9eddf;border:1px solid #557464;border-radius:9px;padding:15px;font-size:20px;overflow:hidden}
+.rust{background:var(--accent);color:#fff9ef}.night{background:var(--ink);color:#fff9ef}
+.who{position:absolute;font-size:52px;font-weight:800}.small{font-size:18px;font-weight:650}
+.hilite{position:absolute;height:3px;background:var(--accent);transform-origin:left center}
+.caption-safe{height:82px;position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,#091b1774,transparent);pointer-events:none}
+</style></head><body>
+<main id="decision" data-composition-id="decision" data-width="1920" data-height="1080" data-start="0" data-duration="56.875" data-fps="24">
+<div id="stage">
+<section id="open" class="scene">
+  <div id="desk" class="frame" style="left:0;top:0;width:1280px;height:720px"><img id="typing" class="video" data-vfc-video-slot="typing"><span class="small" style="position:absolute;right:30px;top:22px;color:white;text-shadow:0 1px 5px black">工作场景示意</span></div>
+  <header class="source" id="source1">杭州新闻　/　算子开发</header><div class="rule"></div>
+  <div id="liuhead" class="frame" style="left:72px;top:108px;width:720px;height:170px"><img data-vfc-image-slot="liu_head" style="width:1580px;left:-428px;top:-275px"></div>
+  <div id="liubody" class="frame" style="left:555px;top:308px;width:653px;height:201px"><img data-vfc-image-slot="liu_body" style="width:940px;left:-142px;top:-268px"></div>
+  <div id="liumark" class="hilite" style="left:566px;top:349px;width:436px"></div>
+  <span id="liu" class="who" style="left:103px;top:330px">刘胜与</span>
+  <span id="liuring" style="position:absolute;left:74px;top:314px;width:237px;height:99px;border:3px solid #b63f25;border-radius:50%;transform:rotate(-9deg)"></span>
+  <div id="firstworkerAlt" class="frame" style="left:752px;top:462px;width:448px;height:140px"><img id="openAltClip" class="video" data-vfc-video-slot="open_alt"><span class="small" style="position:absolute;right:14px;top:8px;color:white;text-shadow:0 1px 4px black">工作场景示意</span></div>
+  <div id="roles" class="inset" style="left:74px;top:465px;width:390px;height:68px">亲手写代码 <span id="handoff" style="color:var(--accent);font-weight:850">　→　指挥 AI</span></div>
+  <div id="roleline" style="position:absolute;left:74px;top:554px;width:390px;height:4px;background:#b63f25;transform-origin:left"></div>
+</section>
+<section id="google" class="scene">
+  <header class="source">Google DeepMind　/　AlphaEvolve</header><div class="rule"></div>
+  <div id="ghead" class="frame" style="left:75px;top:102px;width:838px;height:220px"><img data-vfc-image-slot="google_head" style="width:1160px;left:-159px;top:-106px"></div>
+  <div id="gbody" class="frame" style="left:75px;top:327px;width:758px;height:212px"><img data-vfc-image-slot="google_body" style="width:1355px;left:-334px;top:-136px"></div>
+  <div id="gline" class="hilite" style="left:144px;top:480px;width:34px"></div>
+  <div id="gnum" class="inset rust" style="left:924px;top:303px;width:273px;height:152px;font-size:79px;font-weight:900;line-height:1">23%<div style="font-size:22px;margin-top:11px">单项计算提速</div></div>
+  <div id="glimit" class="small" style="position:absolute;left:926px;top:472px">Gemini 总训练用时缩短 1%</div>
+  <div id="card1" class="inset" style="left:110px;top:351px;width:275px;height:127px"><b>计算分块</b><div id="cells" style="margin-top:12px;display:grid;grid-template-columns:repeat(8,14px);gap:4px"></div></div>
+  <div id="card2" class="inset" style="left:493px;top:300px;width:275px;height:127px"><b>人设定任务</b><div style="margin-top:13px;color:#456b57">任务　━━━━　计算</div></div>
+  <div id="card3" class="inset" style="left:870px;top:243px;width:275px;height:127px"><b>人验证结果</b><div style="margin-top:13px;color:#456b57">结果　━━━━　核验</div></div>
+  <div id="strip" class="frame" style="left:425px;top:498px;width:677px;height:50px;transform:rotate(-5deg)"><img data-vfc-image-slot="google_body" style="width:1360px;left:-377px;top:-246px"></div>
+  <div id="turn" class="night" style="position:absolute;left:0;top:558px;width:1280px;height:84px;padding:22px 72px;font-size:28px;font-weight:750">能力进步，控制能跟上吗？</div>
+</section>
+<section id="bound" class="scene">
+  <header class="source">OpenAI　/　安全评估复盘</header><div class="rule"></div>
+  <div id="ohead" class="frame" style="left:74px;top:109px;width:1132px;height:131px"><img data-vfc-image-slot="openai_head" style="width:1406px;left:-123px;top:-82px"></div>
+  <div id="obody" class="frame" style="left:93px;top:271px;width:1093px;height:144px"><img data-vfc-image-slot="openai_body" style="width:1040px;left:22px;top:10px"></div>
+  <div id="oline" class="hilite" style="left:120px;top:386px;width:716px"></div>
+  <div id="month" class="inset rust" style="left:925px;top:427px;width:260px">事件发生于 2026 年 7 月</div>
+  <div id="edge" class="night" style="position:absolute;left:0;top:510px;width:1280px;height:127px;padding:23px 72px;font-size:29px">能完成任务 <span style="padding:0 30px;color:#e9a98d">│</span> 遵守边界</div>
+  <div id="edgepoint" style="position:absolute;left:266px;top:588px;width:25px;height:8px;background:#db7354"></div>
+</section>
+<section id="policy" class="scene">
+  <header class="source">Dario Amodei　/　前沿 AI 治理主张</header><div class="rule"></div>
+  <div id="secondworker" class="frame" style="left:755px;top:111px;width:450px;height:253px"><img id="secondtyping" class="video" data-vfc-video-slot="secondtyping"><span class="small" style="position:absolute;right:15px;top:13px;color:white;text-shadow:0 1px 4px black">工作场景示意</span></div>
+  <div id="rails" style="position:absolute;left:78px;top:150px;width:620px;height:160px"><b style="font-size:27px">竞争仍在继续</b><div style="margin-top:22px;display:grid;gap:19px"><i class="rail" style="height:3px;background:#567a6a;width:82%"></i><i class="rail" style="height:3px;background:#567a6a;width:92%"></i><i class="rail" style="height:3px;background:#b63f25;width:60%"></i></div></div>
+  <div id="phead" class="frame" style="left:75px;top:109px;width:620px;height:162px"><img data-vfc-image-slot="policy_head" style="width:840px;left:-103px;top:-33px"></div>
+  <div id="pbody" class="frame" style="left:75px;top:294px;width:620px;height:260px"><img data-vfc-image-slot="policy_body" style="width:1200px;left:-345px;top:-293px"></div>
+  <div id="pline1" class="hilite" style="left:114px;top:356px;width:391px"></div>
+  <div id="pline2" class="hilite" style="left:116px;top:491px;width:444px"></div>
+  <div id="gates" style="position:absolute;left:743px;top:168px;width:449px;height:380px">
+  <div id="gate1" class="inset" style="left:0;top:0;width:449px">达到算力门槛的前沿模型</div>
+  <div id="gate2" class="inset" style="left:0;top:93px;width:449px">合格第三方强制测试</div>
+  <div id="gate3" class="inset rust" style="left:0;top:186px;width:449px">政府可叫停不可接受的部署</div>
+  <div id="decisionLabel" style="position:absolute;top:280px;left:0;font-size:36px;font-weight:850">谁拥有部署决定权？</div>
+  </div>
+  <div id="closing" class="night" style="position:absolute;inset:0;padding:173px 82px 100px"><div id="closingPair" style="display:flex;gap:97px;font-size:25px"><span>技能被追上　/　职业问题</span><span>行动越界　/　控制问题</span></div><div id="closingRule" style="height:3px;background:#df886d;margin:39px 0"></div><div id="closingWords" style="font-size:63px;line-height:1.19;font-weight:850">工作可以交给 AI<br>决定权留在人手里</div></div>
+</section>
+<div class="caption-safe"></div>
+</div></main>
+<script>
+const root=document.getElementById("decision");
+const tl=gsap.timeline({paused:true,defaults:{immediateRender:false}});
+window.__timelines.decision=tl;
+const s=frame=>frame/24;
+const set=(id,props,frame)=>tl.set(id,props,s(frame));
+const move=(id,props,start,end)=>tl.to(id,{...props,duration:s(end-start),ease:props.ease||"power2.inOut"},s(start));
+const show=(id,start,end,offset=30)=>{
+  set(id,{opacity:0,y:offset},0);
+  move(id,{opacity:1,y:0},start,end);
+};
+const mark=(id,start,end)=>{
+  set(id,{scaleX:0},0);
+  move(id,{scaleX:1},start,end);
+};
+const switchScene=(previous,next,frame)=>{
+  set(previous,{opacity:0},frame);
+  set(next,{opacity:1},frame);
+};
+// 0–295：同一工作位置从打字到报道，再从预测切入岗位变化。
+show("#liuhead",36,84,56);show("#liubody",72,117,61);
+show("#liu",85,108,26);show("#liuring",124,150,6);show("#roles",178,199,16);
+show("#handoff",226,253,10);mark("#liumark",137,166);mark("#roleline",242,286);
+move("#desk",{x:-385,y:107,scale:.34},32,87);
+show("#firstworkerAlt",144,173,44);
+move("#firstworkerAlt",{x:-12,y:-69,scale:1.1},249,294);
+move("#desk",{opacity:0},286,294);
+move("#liuhead",{x:-50,y:22,scale:.9},247,294);
+move("#liubody",{x:45,scale:1.2},249,294);
+// 295–566：保持原页，数字从原句接到三窗与来源截条。
+switchScene("#open","#google",295);
+show("#ghead",295,318);show("#gbody",328,363,71);mark("#gline",375,397);
+set("#gnum",{opacity:0,x:-805,y:166,scale:.11,transformOrigin:"top left"},0);
+move("#gnum",{opacity:1,x:0,y:0,scale:1},400,440);
+show("#glimit",437,451);
+move("#ghead",{opacity:0,y:-89},453,475);
+move("#gbody",{opacity:0,y:-68},466,486);
+move("#gline",{opacity:0},467,482);
+move("#gnum",{x:-832,y:-208,scale:.77},453,482);
+move("#glimit",{x:-834,y:-188,opacity:.8},453,482);
+show("#card1",466,491,54);show("#card2",482,503,48);show("#card3",502,524,48);show("#strip",523,544,70);
+const c=document.getElementById("cells");
+for(let i=0;i<16;i++){
+  const node=document.createElement("i");
+  Object.assign(node.style,{width:"14px",height:"14px",background:i<12?"#397561":"#adbfaf"});
+  c.appendChild(node);
+  show(node,471+i*2,482+i*2,5);
+}
+show("#turn",565,613,81);
+// 566–937：先让上场末幅保留到提问结束，再让标题和事件日期接过阅读位置。
+switchScene("#google","#bound",624);
+show("#ohead",624,649);show("#obody",646,684,41);mark("#oline",676,752);show("#month",652,672);
+show("#edge",775,822,80);show("#edgepoint",822,845,14);
+move("#edgepoint",{x:301},838,890);
+move("#edgepoint",{x:596,backgroundColor:"#f9d0b9"},900,932);
+move("#obody",{y:-30,scale:.94},800,920);
+// 937–1365：边界横线变竞争轨道，证据与条款共存后落到决定权。
+switchScene("#bound","#policy",937);
+show("#rails",937,960,0);show("#secondworker",937,963,41);
+for(const [i,line] of Array.from(document.querySelectorAll(".rail")).entries())mark(line,944+i*7,973+i*9);
+move("#secondworker",{x:245,opacity:0},1009,1041);
+move("#rails",{opacity:0,y:-55},995,1024);
+show("#phead",1016,1040,32);show("#pbody",1030,1056,48);
+show("#gate1",1034,1057,44);show("#gate2",1063,1088,48);mark("#pline1",1062,1092);
+show("#gate3",1102,1129,43);mark("#pline2",1102,1136);
+show("#decisionLabel",1134,1175,35);show("#closing",1186,1208,48);
+mark("#closingRule",1219,1269);show("#closingWords",1269,1306,22);
+tl.set(root,{visibility:"visible"},s(1365));
+</script></body></html>

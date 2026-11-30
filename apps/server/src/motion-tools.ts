@@ -27,7 +27,7 @@ import { MotionAuthoringCoordinationError } from "../../../packages/edit-applica
 import { DomainError } from "@videocut/domain";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { extname, join, resolve } from "node:path";
 
 const handoffReferenceSchema = z.object({ id: z.string().min(1), sourceSha256: z.string().min(1),
   usage: z.enum(["study", "adopted"]), purpose: z.string().min(1) }).strict();
@@ -146,12 +146,47 @@ export function registerMotionTools(server: McpServer, application: EditingAppli
     const snapshotPath = join(output, "project-snapshot.json");
     await writeFile(snapshotPath, JSON.stringify(current), "utf8");
     const trialReferences: NonNullable<typeof references> = [];
+    const creativeReferences = new Map((creative ?? []).map(entry => [entry.id, entry]));
     const resolvedScenes = scenes.map(scene => {
       const units = scene.visualPlan?.units;
       if (!report || !units) return scene;
       const resourceIds = new Set(scene.resourceIds);
+      const sceneReferences = [...(scene.references ?? [])];
+      const mappings = [...(scene.visualPlan?.referenceMappings ?? [])];
       const resolvedUnits = units.map(unit => {
         const accepted = report.unitHandoffs?.find(event => event.action === "accept_draft" && event.id === unit.handoffReceiptId);
+        const submission = accepted?.action === "accept_draft" && report.unitHandoffs?.find(event =>
+          event.action === "submit_draft" && event.draft.id === accepted.draftId);
+        const draft = submission && submission.action === "submit_draft" ? submission.draft : undefined;
+        if (draft?.materialTrial) {
+          const source = draft.reference;
+          const decision = report.creativeDecisions.find(item => item.id === draft.creativeDecisionId);
+          if (!decision || source.kind !== "creative") throw new Error("单元缺少正式创意研究");
+          const observations = (decision.researchReferences ?? []).filter(item => item.id === source.id
+            && item.kind === source.kind && item.sourceSha256 === source.sourceSha256
+            && item.startMs !== undefined && item.endMs !== undefined
+            && item.startMs < source.endMs && source.startMs < item.endMs);
+          const preserveRelation = draft.adoptedRelation
+            ?? observations.map(item => `${item.startMs}–${item.endMs} 毫秒 ${item.observedRelation}`).join("\n");
+          const mappingIndex = mappings.findIndex(item => item.unitId === unit.id && item.use === "primary");
+          if (mappingIndex < 0) throw new Error("视觉稿缺少单元主参考的角色和实现");
+          const { targetRole, treatment } = mappings[mappingIndex]!;
+          mappings[mappingIndex] = { unitId: unit.id, use: "primary", targetRole, treatment, preserveRelation,
+            researchDecisionId: source.researchDecisionId, referenceId: source.id, referenceKind: source.kind,
+            startMs: source.startMs, endMs: source.endMs, targetRange: { startFrame: draft.startFrame, endFrame: draft.endFrame } };
+          if (!sceneReferences.some(item => item.id === source.id && item.kind === source.kind
+            && item.startMs === source.startMs && item.endMs === source.endMs)) {
+            sceneReferences.push({ ...source, purpose: decision.rationale });
+          }
+          creativeReferences.set(source.id, { id: source.id, sourceSha256: source.sourceSha256, usage: "adopted", purpose: decision.rationale });
+          resourceIds.add(draft.id);
+          trialReferences.push({ id: draft.id, usage: "adopted", purpose: "原创意作者的冻结原稿",
+            files: [
+              { path: draft.path, deliveredPath: `references/unit-drafts/${draft.id}.md` },
+              { path: draft.materialTrial.path, deliveredPath: `references/unit-drafts/${draft.id}-trial${extname(draft.materialTrial.path)}` }
+            ] });
+          unit = { ...unit, creativeDraftId: draft.id, creativeDecisionId: draft.creativeDecisionId };
+        }
         const comparison = accepted?.action === "accept_draft" && report.unitHandoffs?.find(event =>
           event.action === "submit_comparison" && event.id === accepted.comparisonId);
         if (!comparison || comparison.action !== "submit_comparison" || !comparison.trialSource) return unit;
@@ -170,14 +205,14 @@ export function registerMotionTools(server: McpServer, application: EditingAppli
           ] });
         resourceIds.add(resourceId);
         const acceptedReceipt = accepted?.action === "accept_draft" ? accepted : undefined;
-        return { ...unit, trialSource: { ...trial, resourceId }, restage: acceptedReceipt
+        return { ...unit, ...(draft?.materialTrial ? { manuscriptSha256: draft.sha256 } : {}), trialSource: { ...trial, resourceId }, restage: acceptedReceipt
           ? { resourceId, sourceMs: acceptedReceipt.sourceMs, projectFrame: acceptedReceipt.projectFrame } : unit.restage };
       });
-      return { ...scene, resourceIds: [...resourceIds], visualPlan: { ...scene.visualPlan, units: resolvedUnits } };
+      return { ...scene, references: sceneReferences, resourceIds: [...resourceIds], visualPlan: { ...scene.visualPlan, units: resolvedUnits, referenceMappings: mappings } };
     });
     const manifest = await prepareReferencePackage({ projectId, revision: base_revision_id, projectSnapshot: snapshotPath,
       brief: brief_path, timingPlan: timing_plan_path, deliveryPrefix: `handoffs/${handoffId}`, freezeInputs: true, selectedSceneIds: selected_scene_ids, assets,
-      creative, motion, references: [...(references ?? []), ...trialReferences], scenes: resolvedScenes }, output);
+      creative: [...creativeReferences.values()], motion, references: [...(references ?? []), ...trialReferences], scenes: resolvedScenes }, output);
     const manifestPath = join(output, "delivery-manifest.json");
     const manifestSha256 = createHash("sha256").update(await readFile(manifestPath)).digest("hex");
     if (report && (fullCreation || scenes.some(scene => scene.status === "ready" && scene.visualPlan?.units?.length))) {

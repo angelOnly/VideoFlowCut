@@ -43,9 +43,13 @@ export const productionUnitHandoffSchema = z.discriminatedUnion("action", [
     mode: productionUnitModeSchema.describe("完整参考迁移或独立委托的局部机制；完整解说新片使用完整参考迁移"),
     body: z.string().min(1).describe(`创意作者的固定 Markdown 正文。完整参考使用带正文的小节：${fullReferenceDraftSections.join("、")}`),
     assets: z.array(z.object({ assetId: identifier,
+      role: identifier.optional(), mediaUse: z.enum(["video_slot", "still"]).optional(),
       sourceRange: z.object({ startMs: sourceMs, endMs: sourceMs }).strict().optional()
     }).strict()).describe("本片实际使用的受管素材；视频填写源区间"),
     template: referenceTemplateSchema.optional(),
+    expectedBaseDraftId: identifier.nullable().optional(),
+    adoptedRelation: identifier.optional(),
+    materialTrial: z.object({ path: identifier, sha256: z.string().regex(/^[a-f0-9]{64}$/u), durationMs: z.number().positive() }).strict().optional(),
     reference: z.object({ researchDecisionId: identifier, kind: z.enum(["creative", "motion"]), id: identifier,
       sourceSha256: z.string().regex(/^[a-f0-9]{64}$/u), startMs: sourceMs, endMs: sourceMs }).strict()
       .describe("实际观看并采用的连续原片范围；独立局部机制使用 motion 来源"),
@@ -68,6 +72,11 @@ export const productionUnitHandoffSchema = z.discriminatedUnion("action", [
     projectFrame: frame, comparisonId: identifier.optional(), reviewId: identifier.optional(),
     comparisonPath: identifier.optional().describe("仅局部机制直接传入对照文件"),
     observation: identifier.describe(`完整参考使用带正文的小节：${fullReferenceObservationSections.join("、")}；前两项标明对照视频内的时间位置`)
+  }).strict(),
+  z.object({
+    action: z.literal("revise_comparison"), ...author, draftId: identifier,
+    comparisonId: identifier, reviewId: identifier, sourceMs, projectFrame: frame,
+    gap: identifier, impact: identifier
   }).strict(),
   z.object({
     action: z.literal("return_draft"), ...author, draftId: identifier, sourceMs,

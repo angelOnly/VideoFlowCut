@@ -20,7 +20,7 @@ const failure=(error:unknown,sideEffects:"none"|"unknown"="none")=>({isError:tru
 
 export function registerCreativeLibraryTools(server:McpServer,root=resolve(process.cwd(),"references/motion-cases/skillry"),app?:EditingApplication,projectIdFrom?:(id?:string)=>string) {
   server.registerTool("search_creative_cases",{
-    title:"检索完整创意案例",description:"创意作者用自然语言检索并观看候选。首次语义查询返回 Job，track_job 成功后按 readback 读取当前页并按分页信息继续。同查询分页复用排名。ids 精确定位，无 query/ids 时分页浏览。采用前读取完整卡和真实媒体，结合本片素材决定。",
+    title:"检索完整创意案例",description:"用本片实料查询跨题材的整场编排和发展。首次语义查询返回 Job，track_job 成功后按 readback 读取当前页并继续分页。同查询分页复用排名。ids 精确定位，无 query/ids 时分页浏览。采用前由作者原速看原段并试用实料。",
     annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:true},
     inputSchema:{project_id:z.string().optional(),query:z.string().max(1000).optional(),ids:z.array(id).min(1).max(50).optional(),offset:z.number().int().min(0).optional(),limit:z.number().int().min(1).max(50).optional(),source_sha256:fingerprint.optional()}
   },async({project_id,...request})=>{

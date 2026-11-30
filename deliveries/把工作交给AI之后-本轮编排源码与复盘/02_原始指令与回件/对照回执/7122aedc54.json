@@ -1,0 +1,57 @@
+{
+  "comparisonPath": "../../04_素材与视频/正式并排对照/Google首版.mp4",
+  "stillRange": {
+    "startMs": 0,
+    "endMs": 2000
+  },
+  "timeMapping": [
+    {
+      "sourceMs": 18600,
+      "projectFrame": 295,
+      "fileMs": 2000
+    },
+    {
+      "sourceMs": 19270,
+      "projectFrame": 413,
+      "fileMs": 6916.666666666667
+    },
+    {
+      "sourceMs": 23270,
+      "projectFrame": 462,
+      "fileMs": 8958.333333333332
+    },
+    {
+      "sourceMs": 25270,
+      "projectFrame": 524,
+      "fileMs": 11541.666666666666
+    },
+    {
+      "sourceMs": 28400,
+      "projectFrame": 566,
+      "fileMs": 13291.666666666666
+    }
+  ],
+  "comparisonReceiptId": "7122aedc54f53faadcec21fabe87b62c762d146ddbedaa749f4551b8f9576108",
+  "inputHash": "1a3b5286da69e175e58eda4a00229911b26c8740ec7b81dd193325addb4fd6cd",
+  "ticket": "25bd1d78-8974-4ecb-b43d-18014e2cec2b",
+  "proofJobId": "job_8c6fd72a-c0dc-4e7e-89a1-6c438f801b9e",
+  "draftId": "unit_draft_b0f7c907-a6be-4541-bc6a-04eb10b069ea",
+  "fileHash": "1daf298ade7c49df640f4886f140936951cc4359a3ca6e7d8ee392256d8d1855",
+  "trialSource": {
+    "comparisonReceiptId": "7122aedc54f53faadcec21fabe87b62c762d146ddbedaa749f4551b8f9576108",
+    "ticket": "25bd1d78-8974-4ecb-b43d-18014e2cec2b",
+    "workId": "motion_work_198ba9e06890c8bffef62fcc4a165adcbccc60c43344334ab788bcf19552e37a",
+    "definitionHash": "198ba9e06890c8bffef62fcc4a165adcbccc60c43344334ab788bcf19552e37a",
+    "proofJobId": "job_8c6fd72a-c0dc-4e7e-89a1-6c438f801b9e",
+    "previewHash": "150f318a1510a6ae379fd14607fff4037e89aac9cbbec3a14c06ce2bb6cfcb18",
+    "projectRange": {
+      "kind": "frames",
+      "startFrame": 295,
+      "endFrame": 566
+    },
+    "rootRange": {
+      "startFrame": 295,
+      "endFrame": 566
+    }
+  }
+}

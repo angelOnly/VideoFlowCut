@@ -197,7 +197,7 @@ function visualPlanErrors(plan, visualRoles, briefText) {
   }
   for (const mapping of Array.isArray(plan.referenceMappings) ? plan.referenceMappings : []) {
     if (present(mapping?.treatment)) excerpts.push(['参考迁移方式',mapping.treatment.trim()]);
-    if (present(mapping?.preserveRelation)) excerpts.push(['参考保持关系',mapping.preserveRelation.trim()]);
+    if (present(mapping?.preserveRelation) && !isManuscriptMapping(plan, mapping)) excerpts.push(['参考保持关系',mapping.preserveRelation.trim()]);
     if (isFullReferenceTemplate(plan, mapping)) {
       for (const value of templateRequestExcerpts(mapping)) excerpts.push(['完整参考模板', value]);
       for (const error of templateReplicationIssues(mapping, visualRoles.flatMap(role => role.assets))) fail(error);
@@ -211,7 +211,11 @@ function visualPlanErrors(plan, visualRoles, briefText) {
 
 function isFullReferenceTemplate(plan, mapping) {
   return mapping?.use === 'primary' && Array.isArray(plan.units)
-    && plan.units.some(unit => unit?.mode === 'full_reference' && unit.id === mapping.unitId);
+    && plan.units.some(unit => unit?.mode === 'full_reference' && unit.id === mapping.unitId && !unit.manuscriptSha256);
+}
+
+function isManuscriptMapping(plan, mapping) {
+  return mapping?.use === 'primary' && plan.units?.some(unit => unit.id === mapping.unitId && unit.manuscriptSha256);
 }
 
 function templateRequestExcerpts(mapping) {
@@ -601,7 +605,28 @@ export async function readFrozenAuthorRequest(manifest, manifestPath, sceneIds =
     const errors = lockedAuthorRequestErrors(scene.visualPlan, scene.sceneId, markdown);
     if (errors.length) throw new Error(errors.join('；'));
   }
-  return extractAuthorRequest(markdown,sceneIds);
+  const request = extractAuthorRequest(markdown,sceneIds);
+  if (!request) return undefined;
+  const appendices = [];
+  for (const scene of manifest.scenes ?? []) {
+    if (!sceneIds.includes(scene.sceneId) || scene.status !== 'ready') continue;
+    for (const unit of scene.visualPlan?.units ?? []) {
+      if (!unit.manuscriptSha256) continue;
+      const file = manifest.files.find(entry => entry.sha256 === unit.manuscriptSha256
+        && entry.uses.some(use => use.kind === 'reference' && use.id === unit.creativeDraftId));
+      if (!file) throw new Error('制作包缺少该单元的冻结创意原稿');
+      const original = await readFile(join(dirname(manifestPath),file.deliveredPath));
+      if (createHash('sha256').update(original).digest('hex') !== unit.manuscriptSha256) throw new Error('冻结创意原稿已变化');
+      const basis = scene.visualPlan.referenceMappings?.find(mapping => isManuscriptMapping(scene.visualPlan, mapping) && mapping.unitId === unit.id);
+      const reference = basis && scene.references?.find(item => item.id === basis.referenceId
+        && item.kind === basis.referenceKind && item.startMs === basis.startMs && item.endMs === basis.endMs);
+      const source = reference ? `${reference.id} 原片 ${reference.startMs}–${reference.endMs} 毫秒\n${reference.purpose ?? ''}` : '';
+      appendices.push(`#### 场面 ${scene.sceneId} 单元 ${unit.id} 的冻结创意原稿\n${file.deliveredPath}\n${source}\n${basis?.preserveRelation ?? ''}\n\n${original.toString('utf8')}`);
+    }
+  }
+  if (!appendices.length) return request;
+  const text = [request.text, ...appendices].join('\n\n');
+  return {text,sha256:createHash('sha256').update(text).digest('hex')};
 }
 
 export function assertVisualDesign(scenes, briefText) {

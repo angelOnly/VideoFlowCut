@@ -71,6 +71,8 @@ export async function readReferenceDecision(app: EditingApplication, report: Ski
         if (!observed || (observed.phase !== "creative_research" && observed.phase !== "motion_research")) continue;
         for (const source of observed.researchReferences ?? []) {
           if (source.kind !== reference.kind || source.id !== reference.id || source.sourceSha256 !== reference.sourceSha256) continue;
+          if (source.startMs !== undefined && source.endMs !== undefined
+            && (source.startMs >= reference.endMs || source.endMs <= reference.startMs)) continue;
           observations.push({ decisionId: id, decision: observed.decision, rationale: observed.rationale,
             startMs: source.startMs, endMs: source.endMs, observedRelation: source.observedRelation });
         }
@@ -83,10 +85,24 @@ export async function readReferenceDecision(app: EditingApplication, report: Ski
         ? "/media/" + [report.projectId, ...path.split(sep)].map(encodeURIComponent).join("/") : undefined;
       const card = manifest.files.find(entry => entry.localReadable && entry.uses?.some(use =>
         use.kind === reference.kind && use.id === reference.id && use.fileKind === "card"));
+      const unit = plan?.units?.find(unit => unit.id === mapping.unitId);
+      const resourceUrl = (id: string | undefined, matches: (path: string) => boolean) => {
+        if (!id) return undefined;
+        const resource = manifest.files.find(entry => entry.localReadable && matches(entry.deliveredPath)
+          && entry.uses.some(use => use.kind === "reference" && use.id === id));
+        if (!resource) return undefined;
+        const path = relative(projectRoot, resolve(dirname(delivery.manifestPath), resource.deliveredPath));
+        if (isAbsolute(path) || path === ".." || path.startsWith(".." + sep)) return undefined;
+        return "/media/" + [report.projectId, ...path.split(sep)].map(encodeURIComponent).join("/");
+      };
       const identity: ReferenceReviewRef = { productionRunId: report.id, decisionId, sceneId: scene.sceneId,
         referenceKind: reference.kind, referenceId: reference.id, sourceSha256: reference.sourceSha256,
         targetRole: mapping.targetRole, startMs: reference.startMs, endMs: reference.endMs };
       return [{ identity, observations, mediaUrl, mediaPath: localPath,
+        manuscriptUrl: resourceUrl(unit?.creativeDraftId, path => path.endsWith(".md")),
+        materialTrialUrl: resourceUrl(unit?.creativeDraftId, path => /-trial\.(mp4|mov|m4v|webm)$/iu.test(path)),
+        proofUrl: resourceUrl(unit?.trialSource?.resourceId, path => path.endsWith("/proof.mp4")),
+        comparisonUrl: resourceUrl(unit?.trialSource?.resourceId, path => path.endsWith("/comparison.mp4")),
         ...(mapping.unitId ? { unitId: mapping.unitId, use: mapping.use } : {}),
         cardPath: card && resolve(dirname(delivery.manifestPath), card.deliveredPath),
         purpose: reference.purpose, targetRange: mapping.targetRange ?? {

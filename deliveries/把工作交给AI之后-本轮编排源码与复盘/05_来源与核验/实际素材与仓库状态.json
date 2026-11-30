@@ -1,0 +1,205 @@
+{
+  "latestRevision": 75,
+  "runStatus": "active",
+  "managedExportArtifactCount": 0,
+  "jobs": [
+    [
+      "asset_acquisition",
+      "succeeded",
+      2
+    ],
+    [
+      "creative_library_search",
+      "succeeded",
+      1
+    ],
+    [
+      "media_analysis",
+      "succeeded",
+      10
+    ],
+    [
+      "motion_generation",
+      "failed",
+      4
+    ],
+    [
+      "motion_generation",
+      "succeeded",
+      12
+    ],
+    [
+      "motion_library_search",
+      "succeeded",
+      2
+    ],
+    [
+      "source_caption_alignment",
+      "succeeded",
+      1
+    ],
+    [
+      "speech_assembly",
+      "succeeded",
+      1
+    ],
+    [
+      "voice_synthesis",
+      "succeeded",
+      1
+    ]
+  ],
+  "assets": [
+    {
+      "id": "asset_65a66a19-aead-4ee5-88af-0ec67b8e256a",
+      "managedPath": "../04_素材与视频/入片素材/liu-head.png",
+      "slots": [
+        "liu_head"
+      ],
+      "provenance": {
+        "source": "local_import",
+        "provider": "原始页面截图",
+        "sourceUrl": "来源-05.txt",
+        "acquiredAt": "2026-11-30T08:57:10.366Z"
+      },
+      "sourceHash": "77f89ab71eed26e44221a733a68048e3850542f9ec8454ec82a0c5f7deb240e5"
+    },
+    {
+      "id": "asset_6d20f5c8-bfd5-45ac-9cb1-e3fb893f7310",
+      "managedPath": "../04_素材与视频/入片素材/liu-body.png",
+      "slots": [
+        "liu_body"
+      ],
+      "provenance": {
+        "source": "local_import",
+        "provider": "原始页面截图",
+        "sourceUrl": "来源-05.txt",
+        "acquiredAt": "2026-11-30T08:57:13.735Z"
+      },
+      "sourceHash": "cab11d65bd19bb7a5c47395d8212e24c9164e2fb1e352f391457108f55f27508"
+    },
+    {
+      "id": "asset_b148319c-40da-40f2-8309-5aa680132627",
+      "managedPath": "../04_素材与视频/入片素材/google-head.png",
+      "slots": [
+        "google_head"
+      ],
+      "provenance": {
+        "source": "local_import",
+        "provider": "原始页面截图",
+        "sourceUrl": "来源-06.txt",
+        "acquiredAt": "2026-11-30T08:57:16.976Z"
+      },
+      "sourceHash": "ba063cab9cbe1ba6c95d790c35a31c090edbf0ae9de5cd5a253410d9510bb619"
+    },
+    {
+      "id": "asset_2888e261-c42b-4c80-afac-fe975b2b675c",
+      "managedPath": "../04_素材与视频/入片素材/google-body.png",
+      "slots": [
+        "google_body"
+      ],
+      "provenance": {
+        "source": "local_import",
+        "provider": "原始页面截图",
+        "sourceUrl": "来源-06.txt",
+        "acquiredAt": "2026-11-30T08:57:20.123Z"
+      },
+      "sourceHash": "d426e9d65d2acfff27711cadc0ecb029daa41ebc1265a036390e19214c9d6340"
+    },
+    {
+      "id": "asset_414e1667-2c66-4972-8a7d-b98d130f5db8",
+      "managedPath": "../04_素材与视频/入片素材/policy-head.png",
+      "slots": [
+        "policy_head"
+      ],
+      "provenance": {
+        "source": "local_import",
+        "provider": "原始页面截图",
+        "sourceUrl": "来源-04.txt",
+        "acquiredAt": "2026-11-30T08:57:23.414Z"
+      },
+      "sourceHash": "42a565062869f10c9dc9c5ac43bfbac8864608f01314e2292c66f2dfb268f098"
+    },
+    {
+      "id": "asset_796c2639-de3f-427d-a455-6c462fa59c05",
+      "managedPath": "../04_素材与视频/入片素材/policy-body.png",
+      "slots": [
+        "policy_body"
+      ],
+      "provenance": {
+        "source": "local_import",
+        "provider": "原始页面截图",
+        "sourceUrl": "来源-04.txt",
+        "acquiredAt": "2026-11-30T08:57:26.718Z"
+      },
+      "sourceHash": "c047efec3cd0bfceb1cb17057d6b8c114de1052b801babc845c4067c3cbdd598"
+    },
+    {
+      "id": "asset_ec568913-f2f4-473f-ba17-04aede461849",
+      "managedPath": "../04_素材与视频/入片素材/openai-head.png",
+      "slots": [
+        "openai_head"
+      ],
+      "provenance": {
+        "source": "local_import",
+        "provider": "原始页面截图",
+        "sourceUrl": "来源-03.txt",
+        "acquiredAt": "2026-11-30T08:57:52.681Z"
+      },
+      "sourceHash": "d55bd36610885911c5974496dad2c8274eac30dfdeced527a301080c8077e933"
+    },
+    {
+      "id": "asset_d8f0ae65-c8aa-4ed2-a595-be11423db940",
+      "managedPath": "../04_素材与视频/入片素材/openai-body.png",
+      "slots": [
+        "openai_body"
+      ],
+      "provenance": {
+        "source": "local_import",
+        "provider": "原始页面截图",
+        "sourceUrl": "来源-03.txt",
+        "acquiredAt": "2026-11-30T08:57:55.995Z"
+      },
+      "sourceHash": "0984d1dc79d4f7dae1a8001dc6e396f2602f2ad5596673f3ea386cd0dc0b5306"
+    },
+    {
+      "id": "asset_76c7a454-544a-4012-b89a-227fe4b0042c",
+      "managedPath": "../04_素材与视频/入片素材/typing.mp4",
+      "slots": [
+        "typing"
+      ],
+      "provenance": {
+        "source": "provider",
+        "provider": "pexels",
+        "sourceUrl": "来源-11.txt",
+        "originalAssetId": "29474195",
+        "acquisition": {
+          "qualityHeight": 1080,
+          "candidateId": "asset_candidate_fc8d89b7-e073-4433-8cdb-a1c17140863b"
+        },
+        "acquiredAt": "2026-11-30T09:02:54.887Z"
+      },
+      "sourceHash": "d8c5bfe376838848daf2fe0557d46979c192ec204a15254e72a0e72a6416e99a"
+    },
+    {
+      "id": "asset_8de9df2d-ae0f-4eef-a1ab-6e2dd5155606",
+      "managedPath": "../04_素材与视频/入片素材/secondtyping.mp4",
+      "slots": [
+        "secondtyping",
+        "open_alt"
+      ],
+      "provenance": {
+        "source": "provider",
+        "provider": "pexels",
+        "sourceUrl": "来源-12.txt",
+        "originalAssetId": "7534244",
+        "acquisition": {
+          "qualityHeight": 1080,
+          "candidateId": "asset_candidate_e3b0a7ae-09eb-430c-ab5c-08926be34a38"
+        },
+        "acquiredAt": "2026-11-30T09:02:56.758Z"
+      },
+      "sourceHash": "e72f92d20b2f8ef074dd2485850986563d3ef28bd530265c1ce643a7a21ab34a"
+    }
+  ]
+}

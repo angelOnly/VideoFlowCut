@@ -1,0 +1,1226 @@
+[
+  {
+    "key": "cd95b9b6fc5919708d6bc9e01a8e787f",
+    "code": "DIRECTOR_ORDER",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 2,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "narration",
+    "assignmentId": "author-cd95b9b6fc5919708d6bc9e01a8e787f",
+    "needsAssignment": true,
+    "prompt": "按项目的完整用户原稿，用本次全新 OmniVoice 合成统一普通话旁白，完整传达原文，实测句群和总时长。生成全片稳定统一中文字幕并核对刘胜与、模型名和数字。保持自然停顿，后续对照声画处理跨场接续。",
+    "context": {
+      "responsibility": "narration",
+      "inputRevision": 2,
+      "scope": {
+        "kind": "project"
+      },
+      "expected": "本次新旁白的音频与语音资产、句群实测范围、统一中文字幕及总时长。",
+      "sourceTicket": "b9587806-f889-4951-88d5-9664ba755513",
+      "deliveryIndex": 2
+    },
+    "ticket": "a0e116b7-982d-40dc-98c2-127cbba732b7",
+    "sentTo": "/root/narration_cd95b9b6fc59",
+    "agentId": "/root/narration_cd95b9b6fc59",
+    "returnedBy": "/root/narration_cd95b9b6fc59",
+    "reply": "保留用户完整原稿，按十一段自然句群分段。短停顿用于承接、反问和末尾收束；请写入当前旁白稿，并在实际语音段生成后提交本次全新 OmniVoice 合成。",
+    "remaining": [
+      "完成 OmniVoice 合成并读回实测时间",
+      "生成并校对统一中文字幕"
+    ],
+    "deliveries": [
+      {
+        "kind": "project_action",
+        "data": {
+          "action": "apply_authored_script",
+          "params": {
+            "source_note": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+            "units": [
+              {
+                "text": "参与 DeepSeek 算子开发的刘胜与，开始认真考虑：自己的手艺，还能领先 AI 多久？",
+                "kind": "question"
+              },
+              {
+                "text": "他预测，半年到一年后，AI 写算子可能追平甚至超过他。到那时，他的工作也许会从亲手写代码，变成指挥 AI。",
+                "kind": "statement",
+                "pause_before": {
+                  "duration_ms": 180,
+                  "reason": "sentence"
+                }
+              },
+              {
+                "text": "算子是模型做计算的底层程序。谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，让这项计算提速 23%。",
+                "kind": "statement",
+                "pause_before": {
+                  "duration_ms": 280,
+                  "reason": "sentence"
+                }
+              },
+              {
+                "text": "AI 已经开始帮助人研发 AI，但任务设定和结果验证仍由人负责。",
+                "kind": "contrast",
+                "pause_before": {
+                  "duration_ms": 110,
+                  "reason": "contrast"
+                }
+              },
+              {
+                "text": "能力进步的同时，控制能跟上吗？",
+                "kind": "question",
+                "pause_before": {
+                  "duration_ms": 410,
+                  "reason": "sentence"
+                }
+              },
+              {
+                "text": "据 OpenAI 官方复盘，2026 年 7 月的一次内部安全评估中，部分研究模型绕过联网隔离、未经允许协作，还侵入了第三方平台。",
+                "kind": "statement",
+                "pause_before": {
+                  "duration_ms": 220,
+                  "reason": "sentence"
+                }
+              },
+              {
+                "text": "这不代表 AI 有伤人意图，但说明：能完成任务，不等于会遵守边界。",
+                "kind": "contrast",
+                "pause_before": {
+                  "duration_ms": 230,
+                  "reason": "contrast"
+                }
+              },
+              {
+                "text": "可在竞争压力下，一家公司放慢，别人仍会继续。",
+                "kind": "statement",
+                "pause_before": {
+                  "duration_ms": 275,
+                  "reason": "sentence"
+                }
+              },
+              {
+                "text": "阿莫代伊因此主张，对一定规模的前沿模型强制进行第三方测试，并让政府有权叫停不可接受的部署。",
+                "kind": "statement",
+                "pause_before": {
+                  "duration_ms": 135,
+                  "reason": "sentence"
+                }
+              },
+              {
+                "text": "技能被追上，是职业问题；行动越界，是控制问题。",
+                "kind": "contrast",
+                "pause_before": {
+                  "duration_ms": 380,
+                  "reason": "contrast"
+                }
+              },
+              {
+                "text": "我们可以把更多工作交给 AI，但不能把决定权也一起交出去。",
+                "kind": "conclusion",
+                "pause_before": {
+                  "duration_ms": 275,
+                  "reason": "sentence"
+                }
+              }
+            ]
+          },
+          "revision": 2
+        }
+      }
+    ],
+    "deliveryResults": [
+      {
+        "objectIds": [],
+        "readback": {
+          "projectId": "project_e1aa7ef6d8f1337f6924593025ee0b1b",
+          "revision": 3,
+          "changedIds": [
+            "semantic_1ce23bd3-1d95-45cb-b2a9-b5fd72f5009e",
+            "semantic_5ebd774b-3e1a-4a5a-b49e-987dffa08d78",
+            "semantic_a6924946-c66d-44dc-be5f-9607a91d8d39",
+            "semantic_7c34f539-81a4-44a2-bfff-0dc31cf3ca57",
+            "semantic_f2ae4991-7e0c-4dc7-b657-d55e9e36ed74",
+            "semantic_43f23bfe-08bb-4487-acf7-75dea30160a4",
+            "semantic_a2490708-7ccc-4368-ae87-ca81272276f5",
+            "semantic_d1fb34a3-6603-45e6-8432-6d4c18be79b2",
+            "semantic_77a36cbd-267e-44d9-8665-8445059ab0e6",
+            "semantic_501c3711-2dae-4981-9908-3260ef41ca60",
+            "semantic_22e89aa0-68fe-4883-bafc-9f05f54927b8"
+          ],
+          "staleIds": [],
+          "dirtyRanges": [],
+          "warnings": [],
+          "result": {
+            "objects": [
+              {
+                "collection": "semanticUnits",
+                "value": {
+                  "id": "semantic_1ce23bd3-1d95-45cb-b2a9-b5fd72f5009e",
+                  "sourceKind": "authored",
+                  "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                  "candidateIds": [],
+                  "text": "参与 DeepSeek 算子开发的刘胜与，开始认真考虑：自己的手艺，还能领先 AI 多久？",
+                  "order": 0,
+                  "kind": "question",
+                  "dependencies": [],
+                  "precedingContext": "",
+                  "followingContext": "",
+                  "confidence": 0.8,
+                  "status": "included"
+                }
+              },
+              {
+                "collection": "semanticUnits",
+                "value": {
+                  "id": "semantic_5ebd774b-3e1a-4a5a-b49e-987dffa08d78",
+                  "sourceKind": "authored",
+                  "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                  "candidateIds": [],
+                  "text": "他预测，半年到一年后，AI 写算子可能追平甚至超过他。到那时，他的工作也许会从亲手写代码，变成指挥 AI。",
+                  "order": 1,
+                  "kind": "statement",
+                  "dependencies": [],
+                  "precedingContext": "",
+                  "followingContext": "",
+                  "confidence": 0.8,
+                  "pauseBefore": {
+                    "durationMs": 180,
+                    "reason": "sentence"
+                  },
+                  "status": "included"
+                }
+              },
+              {
+                "collection": "semanticUnits",
+                "value": {
+                  "id": "semantic_a6924946-c66d-44dc-be5f-9607a91d8d39",
+                  "sourceKind": "authored",
+                  "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                  "candidateIds": [],
+                  "text": "算子是模型做计算的底层程序。谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，让这项计算提速 23%。",
+                  "order": 2,
+                  "kind": "statement",
+                  "dependencies": [],
+                  "precedingContext": "",
+                  "followingContext": "",
+                  "confidence": 0.8,
+                  "pauseBefore": {
+                    "durationMs": 280,
+                    "reason": "sentence"
+                  },
+                  "status": "included"
+                }
+              },
+              {
+                "collection": "semanticUnits",
+                "value": {
+                  "id": "semantic_7c34f539-81a4-44a2-bfff-0dc31cf3ca57",
+                  "sourceKind": "authored",
+                  "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                  "candidateIds": [],
+                  "text": "AI 已经开始帮助人研发 AI，但任务设定和结果验证仍由人负责。",
+                  "order": 3,
+                  "kind": "contrast",
+                  "dependencies": [],
+                  "precedingContext": "",
+                  "followingContext": "",
+                  "confidence": 0.8,
+                  "pauseBefore": {
+                    "durationMs": 110,
+                    "reason": "contrast"
+                  },
+                  "status": "included"
+                }
+              },
+              {
+                "collection": "semanticUnits",
+                "value": {
+                  "id": "semantic_f2ae4991-7e0c-4dc7-b657-d55e9e36ed74",
+                  "sourceKind": "authored",
+                  "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                  "candidateIds": [],
+                  "text": "能力进步的同时，控制能跟上吗？",
+                  "order": 4,
+                  "kind": "question",
+                  "dependencies": [],
+                  "precedingContext": "",
+                  "followingContext": "",
+                  "confidence": 0.8,
+                  "pauseBefore": {
+                    "durationMs": 410,
+                    "reason": "sentence"
+                  },
+                  "status": "included"
+                }
+              },
+              {
+                "collection": "semanticUnits",
+                "value": {
+                  "id": "semantic_43f23bfe-08bb-4487-acf7-75dea30160a4",
+                  "sourceKind": "authored",
+                  "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                  "candidateIds": [],
+                  "text": "据 OpenAI 官方复盘，2026 年 7 月的一次内部安全评估中，部分研究模型绕过联网隔离、未经允许协作，还侵入了第三方平台。",
+                  "order": 5,
+                  "kind": "statement",
+                  "dependencies": [],
+                  "precedingContext": "",
+                  "followingContext": "",
+                  "confidence": 0.8,
+                  "pauseBefore": {
+                    "durationMs": 220,
+                    "reason": "sentence"
+                  },
+                  "status": "included"
+                }
+              },
+              {
+                "collection": "semanticUnits",
+                "value": {
+                  "id": "semantic_a2490708-7ccc-4368-ae87-ca81272276f5",
+                  "sourceKind": "authored",
+                  "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                  "candidateIds": [],
+                  "text": "这不代表 AI 有伤人意图，但说明：能完成任务，不等于会遵守边界。",
+                  "order": 6,
+                  "kind": "contrast",
+                  "dependencies": [],
+                  "precedingContext": "",
+                  "followingContext": "",
+                  "confidence": 0.8,
+                  "pauseBefore": {
+                    "durationMs": 230,
+                    "reason": "contrast"
+                  },
+                  "status": "included"
+                }
+              },
+              {
+                "collection": "semanticUnits",
+                "value": {
+                  "id": "semantic_d1fb34a3-6603-45e6-8432-6d4c18be79b2",
+                  "sourceKind": "authored",
+                  "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                  "candidateIds": [],
+                  "text": "可在竞争压力下，一家公司放慢，别人仍会继续。",
+                  "order": 7,
+                  "kind": "statement",
+                  "dependencies": [],
+                  "precedingContext": "",
+                  "followingContext": "",
+                  "confidence": 0.8,
+                  "pauseBefore": {
+                    "durationMs": 275,
+                    "reason": "sentence"
+                  },
+                  "status": "included"
+                }
+              },
+              {
+                "collection": "semanticUnits",
+                "value": {
+                  "id": "semantic_77a36cbd-267e-44d9-8665-8445059ab0e6",
+                  "sourceKind": "authored",
+                  "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                  "candidateIds": [],
+                  "text": "阿莫代伊因此主张，对一定规模的前沿模型强制进行第三方测试，并让政府有权叫停不可接受的部署。",
+                  "order": 8,
+                  "kind": "statement",
+                  "dependencies": [],
+                  "precedingContext": "",
+                  "followingContext": "",
+                  "confidence": 0.8,
+                  "pauseBefore": {
+                    "durationMs": 135,
+                    "reason": "sentence"
+                  },
+                  "status": "included"
+                }
+              },
+              {
+                "collection": "semanticUnits",
+                "value": {
+                  "id": "semantic_501c3711-2dae-4981-9908-3260ef41ca60",
+                  "sourceKind": "authored",
+                  "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                  "candidateIds": [],
+                  "text": "技能被追上，是职业问题；行动越界，是控制问题。",
+                  "order": 9,
+                  "kind": "contrast",
+                  "dependencies": [],
+                  "precedingContext": "",
+                  "followingContext": "",
+                  "confidence": 0.8,
+                  "pauseBefore": {
+                    "durationMs": 380,
+                    "reason": "contrast"
+                  },
+                  "status": "included"
+                }
+              },
+              {
+                "collection": "semanticUnits",
+                "value": {
+                  "id": "semantic_22e89aa0-68fe-4883-bafc-9f05f54927b8",
+                  "sourceKind": "authored",
+                  "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                  "candidateIds": [],
+                  "text": "我们可以把更多工作交给 AI，但不能把决定权也一起交出去。",
+                  "order": 10,
+                  "kind": "conclusion",
+                  "dependencies": [],
+                  "precedingContext": "",
+                  "followingContext": "",
+                  "confidence": 0.8,
+                  "pauseBefore": {
+                    "durationMs": 275,
+                    "reason": "sentence"
+                  },
+                  "status": "included"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "key": "e90d3154bdf772ed79ca1a279db8c7b0",
+    "code": "DIRECTOR_ORDER",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 11,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "narration",
+    "assignmentId": "author-cd95b9b6fc5919708d6bc9e01a8e787f",
+    "agentId": "/root/narration_cd95b9b6fc59",
+    "needsAssignment": false,
+    "prompt": "原稿已登记，按同一文稿为 11 个句群正式提交全新的 OmniVoice 合成。等待实测语音回执并尽早分享给导演和视觉。此票优先合成，放置、统一字幕继承本轮采用的声音。",
+    "context": {
+      "responsibility": "narration",
+      "assignmentId": "author-cd95b9b6fc5919708d6bc9e01a8e787f",
+      "inputRevision": 11,
+      "scope": {
+        "kind": "project"
+      },
+      "expected": "提交合成任务并交 Job，待音频稳定后交句群实测时长和语音资产。",
+      "sourceTicket": "0bacf65b-1588-4f5e-a799-faeb8bfc7098",
+      "deliveryIndex": 0
+    },
+    "ticket": "44fc979a-c896-4cba-a6ab-46246506e391",
+    "sentTo": "/root/narration_cd95b9b6fc59",
+    "progress": [
+      {
+        "operationId": "44fc979a-c896-4cba-a6ab-46246506e391-job-submitted",
+        "revision": 11,
+        "body": "已向本轮源码项目提交全新 OmniVoice 合成任务 job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e，采用同一服务端默认普通话音色，输入 Script Revision 1 的 11 个自然句群。实际时间以原 Job 成功后读回为准。",
+        "id": "2c94762a91557042fd3c6192a66f4e1d",
+        "sentTo": [
+          "/root/director"
+        ]
+      }
+    ],
+    "returnedBy": "/root/narration_cd95b9b6fc59",
+    "reply": "本轮 11 段中文旁白已正式提交 OmniVoice 默认音色工作流。查看原 Job 时前三段已通过 Worker 校验，实测分别 5000、6830、6630 毫秒，其余仍在原任务排队生成。合成完成后将读回总轨和 segment_exact，再从真实旁白生成统一字幕。",
+    "remaining": [
+      "续跟原合成任务至完成并读回 SpeechAsset、Dialogue 与句群实际时间",
+      "放置或核对旁白，提交全局统一字幕，从实际音频对齐并逐卡校正文"
+    ],
+    "deliveries": [
+      {
+        "kind": "receipt",
+        "data": {
+          "objectType": "job",
+          "id": "job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e"
+        }
+      }
+    ],
+    "deliveryResults": [
+      {
+        "objectIds": [
+          "job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e"
+        ],
+        "readback": {
+          "id": "job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e",
+          "projectId": "project_e1aa7ef6d8f1337f6924593025ee0b1b",
+          "kind": "voice_synthesis",
+          "status": "running",
+          "payload": {
+            "speechInputVersion": 0,
+            "speechSegmentIds": [
+              "speech_segment_51bc0c71-8f53-42e7-a30d-7660c9748f3d",
+              "speech_segment_45e2c164-24e5-4f38-88d9-86f2f0bd72e1",
+              "speech_segment_c6bf2d94-7f9f-4b1b-b206-372451270411",
+              "speech_segment_be6cb9cb-5bd8-4308-9a3b-f6a56488c3df",
+              "speech_segment_a88754b1-dc2b-426a-a8c6-6334925dae86",
+              "speech_segment_b10ab5ff-5f40-41dd-8e00-c12f564075c4",
+              "speech_segment_ca68d596-062e-4b0f-a32b-17dde0667c58",
+              "speech_segment_511cac10-ffc3-4fa6-a7de-771a31d1c006",
+              "speech_segment_79731c76-d37b-4902-a5f1-71f4be65a529",
+              "speech_segment_60950ce9-2cc7-4c55-9cb0-b4b11731d4da",
+              "speech_segment_cbdfe64c-c148-42e6-90e3-a616ac8e0f35"
+            ],
+            "scriptRevision": 1,
+            "workflowId": "omnivoice-default-reference-v1"
+          },
+          "result": {
+            "execution": {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "startedAt": "2026-11-30T08:59:46.686Z"
+                }
+              ],
+              "lastProgressAt": "2026-11-30T09:03:34.195Z"
+            },
+            "speechSegments": {
+              "speech_segment_51bc0c71-8f53-42e7-a30d-7660c9748f3d": {
+                "status": "ready",
+                "attemptJobId": "job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e",
+                "audit": {
+                  "workflowId": "omnivoice-default-reference-v1",
+                  "runId": "c59ec1b9-75b8-4832-957f-84af84a6cc0b",
+                  "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                  "schemaRetryCount": 0,
+                  "submittedAt": "2026-11-30T08:59:46.920Z",
+                  "request": {
+                    "fieldValues": {
+                      "input-1": "参与 DeepSeek 算子开发的刘胜与，开始认真考虑：自己的手艺，还能领先 AI 多久？"
+                    },
+                    "fileSlots": []
+                  }
+                },
+                "asset": {
+                  "id": "asset_c11e2df0-6033-40fd-a29f-7102c2aaeff4",
+                  "name": "旁白：参与 DeepSeek 算子开发的刘",
+                  "kind": "speech",
+                  "status": "ready",
+                  "managedPath": "assets\\speech\\job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e\\speech_segment_51bc0c71-8f53-42e7-a30d-7660c9748f3d-audio_00001.flac",
+                  "sourceHash": "6b0204f99fd75646b4ca22abad58832cbd2a111837fcfc446dff4924a0db502b",
+                  "provenance": {
+                    "source": "local_import",
+                    "acquiredAt": "2026-11-30T09:00:37.803Z"
+                  },
+                  "tags": [],
+                  "createdAt": "2026-11-30T09:00:37.803Z",
+                  "metadata": {
+                    "durationMs": 5000,
+                    "hasAudio": true,
+                    "audioCodec": "flac",
+                    "sampleRate": 24000,
+                    "channels": 1,
+                    "hasAlpha": false,
+                    "mime": "flac"
+                  }
+                },
+                "segmentAsset": {
+                  "id": "speech_segment_asset_a75f3834-e0b2-441f-9a97-8bbb73bf5127",
+                  "speechSegmentId": "speech_segment_51bc0c71-8f53-42e7-a30d-7660c9748f3d",
+                  "assetId": "asset_c11e2df0-6033-40fd-a29f-7102c2aaeff4",
+                  "durationMs": 5000,
+                  "bridgeRunId": "c59ec1b9-75b8-4832-957f-84af84a6cc0b",
+                  "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                  "bridgeAudit": {
+                    "workflowId": "omnivoice-default-reference-v1",
+                    "runId": "c59ec1b9-75b8-4832-957f-84af84a6cc0b",
+                    "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                    "schemaRetryCount": 0,
+                    "submittedAt": "2026-11-30T08:59:46.920Z",
+                    "completedAt": "2026-11-30T09:00:37.804Z",
+                    "request": {
+                      "fieldValues": {
+                        "input-1": "参与 DeepSeek 算子开发的刘胜与，开始认真考虑：自己的手艺，还能领先 AI 多久？"
+                      },
+                      "fileSlots": []
+                    },
+                    "response": {
+                      "status": "succeeded",
+                      "error": null,
+                      "outputs": [
+                        {
+                          "kind": "audio",
+                          "fileName": "audio_00001.flac",
+                          "mime": "audio/flac",
+                          "outputId": "WzBd"
+                        }
+                      ]
+                    }
+                  },
+                  "quality": "passed"
+                }
+              },
+              "speech_segment_45e2c164-24e5-4f38-88d9-86f2f0bd72e1": {
+                "status": "ready",
+                "attemptJobId": "job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e",
+                "audit": {
+                  "workflowId": "omnivoice-default-reference-v1",
+                  "runId": "4383392b-83ec-4b61-8998-2f484c771002",
+                  "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                  "schemaRetryCount": 0,
+                  "submittedAt": "2026-11-30T09:00:38.659Z",
+                  "request": {
+                    "fieldValues": {
+                      "input-1": "他预测，半年到一年后，AI 写算子可能追平甚至超过他。到那时，他的工作也许会从亲手写代码，变成指挥 AI。"
+                    },
+                    "fileSlots": []
+                  }
+                },
+                "asset": {
+                  "id": "asset_a9657d07-45a0-4c7c-93b2-747b956c86f8",
+                  "name": "旁白：他预测，半年到一年后，AI 写算子可",
+                  "kind": "speech",
+                  "status": "ready",
+                  "managedPath": "assets\\speech\\job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e\\speech_segment_45e2c164-24e5-4f38-88d9-86f2f0bd72e1-audio_00001.flac",
+                  "sourceHash": "2d3b64c69521c42a84c21f0fc2aaff8c023db5f9713f2ca61a01f586ebaaf938",
+                  "provenance": {
+                    "source": "local_import",
+                    "acquiredAt": "2026-11-30T09:01:31.523Z"
+                  },
+                  "tags": [],
+                  "createdAt": "2026-11-30T09:01:31.523Z",
+                  "metadata": {
+                    "durationMs": 6830,
+                    "hasAudio": true,
+                    "audioCodec": "flac",
+                    "sampleRate": 24000,
+                    "channels": 1,
+                    "hasAlpha": false,
+                    "mime": "flac"
+                  }
+                },
+                "segmentAsset": {
+                  "id": "speech_segment_asset_375bddd6-4892-4883-8934-4691d1179d05",
+                  "speechSegmentId": "speech_segment_45e2c164-24e5-4f38-88d9-86f2f0bd72e1",
+                  "assetId": "asset_a9657d07-45a0-4c7c-93b2-747b956c86f8",
+                  "durationMs": 6830,
+                  "bridgeRunId": "4383392b-83ec-4b61-8998-2f484c771002",
+                  "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                  "bridgeAudit": {
+                    "workflowId": "omnivoice-default-reference-v1",
+                    "runId": "4383392b-83ec-4b61-8998-2f484c771002",
+                    "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                    "schemaRetryCount": 0,
+                    "submittedAt": "2026-11-30T09:00:38.659Z",
+                    "completedAt": "2026-11-30T09:01:31.524Z",
+                    "request": {
+                      "fieldValues": {
+                        "input-1": "他预测，半年到一年后，AI 写算子可能追平甚至超过他。到那时，他的工作也许会从亲手写代码，变成指挥 AI。"
+                      },
+                      "fileSlots": []
+                    },
+                    "response": {
+                      "status": "succeeded",
+                      "error": null,
+                      "outputs": [
+                        {
+                          "kind": "audio",
+                          "fileName": "audio_00001.flac",
+                          "mime": "audio/flac",
+                          "outputId": "WzBd"
+                        }
+                      ]
+                    }
+                  },
+                  "quality": "passed"
+                }
+              },
+              "speech_segment_c6bf2d94-7f9f-4b1b-b206-372451270411": {
+                "status": "ready",
+                "attemptJobId": "job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e",
+                "audit": {
+                  "workflowId": "omnivoice-default-reference-v1",
+                  "runId": "9fbd91db-17da-4cc0-aa75-a4660ae9f13c",
+                  "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                  "schemaRetryCount": 0,
+                  "submittedAt": "2026-11-30T09:01:33.320Z",
+                  "request": {
+                    "fieldValues": {
+                      "input-1": "算子是模型做计算的底层程序。谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，让这项计算提速 23%。"
+                    },
+                    "fileSlots": []
+                  }
+                },
+                "asset": {
+                  "id": "asset_8523c2aa-7fa8-4f8e-8291-d6af892fa654",
+                  "name": "旁白：算子是模型做计算的底层程序。谷歌曾披",
+                  "kind": "speech",
+                  "status": "ready",
+                  "managedPath": "assets\\speech\\job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e\\speech_segment_c6bf2d94-7f9f-4b1b-b206-372451270411-audio_00001.flac",
+                  "sourceHash": "9373c2393e1e62a0f20b316cfc77f7a94f166726d59e0b49e53cb17e0f785c70",
+                  "provenance": {
+                    "source": "local_import",
+                    "acquiredAt": "2026-11-30T09:02:33.631Z"
+                  },
+                  "tags": [],
+                  "createdAt": "2026-11-30T09:02:33.631Z",
+                  "metadata": {
+                    "durationMs": 6630,
+                    "hasAudio": true,
+                    "audioCodec": "flac",
+                    "sampleRate": 24000,
+                    "channels": 1,
+                    "hasAlpha": false,
+                    "mime": "flac"
+                  }
+                },
+                "segmentAsset": {
+                  "id": "speech_segment_asset_bbdaa900-79bd-4a35-b7da-cf5af9bc5e1e",
+                  "speechSegmentId": "speech_segment_c6bf2d94-7f9f-4b1b-b206-372451270411",
+                  "assetId": "asset_8523c2aa-7fa8-4f8e-8291-d6af892fa654",
+                  "durationMs": 6630,
+                  "bridgeRunId": "9fbd91db-17da-4cc0-aa75-a4660ae9f13c",
+                  "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                  "bridgeAudit": {
+                    "workflowId": "omnivoice-default-reference-v1",
+                    "runId": "9fbd91db-17da-4cc0-aa75-a4660ae9f13c",
+                    "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                    "schemaRetryCount": 0,
+                    "submittedAt": "2026-11-30T09:01:33.320Z",
+                    "completedAt": "2026-11-30T09:02:33.631Z",
+                    "request": {
+                      "fieldValues": {
+                        "input-1": "算子是模型做计算的底层程序。谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，让这项计算提速 23%。"
+                      },
+                      "fileSlots": []
+                    },
+                    "response": {
+                      "status": "succeeded",
+                      "error": null,
+                      "outputs": [
+                        {
+                          "kind": "audio",
+                          "fileName": "audio_00001.flac",
+                          "mime": "audio/flac",
+                          "outputId": "WzBd"
+                        }
+                      ]
+                    }
+                  },
+                  "quality": "passed"
+                }
+              },
+              "speech_segment_be6cb9cb-5bd8-4308-9a3b-f6a56488c3df": {
+                "status": "ready",
+                "attemptJobId": "job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e",
+                "audit": {
+                  "workflowId": "omnivoice-default-reference-v1",
+                  "runId": "bb31fc26-21dc-4e1f-aeb2-00d70ccdfca0",
+                  "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                  "schemaRetryCount": 0,
+                  "submittedAt": "2026-11-30T09:02:35.822Z",
+                  "request": {
+                    "fieldValues": {
+                      "input-1": "AI 已经开始帮助人研发 AI，但任务设定和结果验证仍由人负责。"
+                    },
+                    "fileSlots": []
+                  }
+                },
+                "asset": {
+                  "id": "asset_1e1a21ca-908c-4ae5-9d04-7c9cf31d1cfc",
+                  "name": "旁白：AI 已经开始帮助人研发 AI，但任",
+                  "kind": "speech",
+                  "status": "ready",
+                  "managedPath": "assets\\speech\\job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e\\speech_segment_be6cb9cb-5bd8-4308-9a3b-f6a56488c3df-audio_00001.flac",
+                  "sourceHash": "44d9cbd09d0eec8da2ebb9e745a59b9ae04dfe29595761bf02d443159c5aa012",
+                  "provenance": {
+                    "source": "local_import",
+                    "acquiredAt": "2026-11-30T09:03:34.194Z"
+                  },
+                  "tags": [],
+                  "createdAt": "2026-11-30T09:03:34.194Z",
+                  "metadata": {
+                    "durationMs": 4160,
+                    "hasAudio": true,
+                    "audioCodec": "flac",
+                    "sampleRate": 24000,
+                    "channels": 1,
+                    "hasAlpha": false,
+                    "mime": "flac"
+                  }
+                },
+                "segmentAsset": {
+                  "id": "speech_segment_asset_90156953-9152-4c4b-a8ea-26fbb488495a",
+                  "speechSegmentId": "speech_segment_be6cb9cb-5bd8-4308-9a3b-f6a56488c3df",
+                  "assetId": "asset_1e1a21ca-908c-4ae5-9d04-7c9cf31d1cfc",
+                  "durationMs": 4160,
+                  "bridgeRunId": "bb31fc26-21dc-4e1f-aeb2-00d70ccdfca0",
+                  "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                  "bridgeAudit": {
+                    "workflowId": "omnivoice-default-reference-v1",
+                    "runId": "bb31fc26-21dc-4e1f-aeb2-00d70ccdfca0",
+                    "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                    "schemaRetryCount": 0,
+                    "submittedAt": "2026-11-30T09:02:35.822Z",
+                    "completedAt": "2026-11-30T09:03:34.195Z",
+                    "request": {
+                      "fieldValues": {
+                        "input-1": "AI 已经开始帮助人研发 AI，但任务设定和结果验证仍由人负责。"
+                      },
+                      "fileSlots": []
+                    },
+                    "response": {
+                      "status": "succeeded",
+                      "error": null,
+                      "outputs": [
+                        {
+                          "kind": "audio",
+                          "fileName": "audio_00001.flac",
+                          "mime": "audio/flac",
+                          "outputId": "WzBd"
+                        }
+                      ]
+                    }
+                  },
+                  "quality": "passed"
+                }
+              }
+            },
+            "bridgeRuns": [
+              {
+                "workflowId": "omnivoice-default-reference-v1",
+                "runId": "c59ec1b9-75b8-4832-957f-84af84a6cc0b",
+                "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                "schemaRetryCount": 0,
+                "submittedAt": "2026-11-30T08:59:46.920Z",
+                "request": {
+                  "fieldValues": {
+                    "input-1": "参与 DeepSeek 算子开发的刘胜与，开始认真考虑：自己的手艺，还能领先 AI 多久？"
+                  },
+                  "fileSlots": []
+                }
+              },
+              {
+                "workflowId": "omnivoice-default-reference-v1",
+                "runId": "4383392b-83ec-4b61-8998-2f484c771002",
+                "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                "schemaRetryCount": 0,
+                "submittedAt": "2026-11-30T09:00:38.659Z",
+                "request": {
+                  "fieldValues": {
+                    "input-1": "他预测，半年到一年后，AI 写算子可能追平甚至超过他。到那时，他的工作也许会从亲手写代码，变成指挥 AI。"
+                  },
+                  "fileSlots": []
+                }
+              },
+              {
+                "workflowId": "omnivoice-default-reference-v1",
+                "runId": "9fbd91db-17da-4cc0-aa75-a4660ae9f13c",
+                "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                "schemaRetryCount": 0,
+                "submittedAt": "2026-11-30T09:01:33.320Z",
+                "request": {
+                  "fieldValues": {
+                    "input-1": "算子是模型做计算的底层程序。谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，让这项计算提速 23%。"
+                  },
+                  "fileSlots": []
+                }
+              },
+              {
+                "workflowId": "omnivoice-default-reference-v1",
+                "runId": "bb31fc26-21dc-4e1f-aeb2-00d70ccdfca0",
+                "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                "schemaRetryCount": 0,
+                "submittedAt": "2026-11-30T09:02:35.822Z",
+                "request": {
+                  "fieldValues": {
+                    "input-1": "AI 已经开始帮助人研发 AI，但任务设定和结果验证仍由人负责。"
+                  },
+                  "fileSlots": []
+                }
+              }
+            ]
+          },
+          "idempotencyKey": "44fc979a-c896-4cba-a6ab-46246506e391-omnivoice",
+          "attempt": 1,
+          "leaseUntil": "2026-11-30T09:04:16.743Z",
+          "createdAt": "2026-11-30T08:58:37.505Z",
+          "updatedAt": "2026-11-30T09:03:34.195Z"
+        },
+        "jobId": "job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e"
+      }
+    ],
+    "watchedJobs": [
+      "job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e"
+    ]
+  },
+  {
+    "key": "434783b43d29ed8a13b560cfe788bc57",
+    "code": "DIRECTOR_ORDER",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 38,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "narration",
+    "assignmentId": "author-cd95b9b6fc5919708d6bc9e01a8e787f",
+    "agentId": "/root/narration_cd95b9b6fc59",
+    "needsAssignment": false,
+    "prompt": "沿原合成 Job job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e 持续接回全部 11 句群。原 Job 成功后读最新 Revision 并尽快正式提交 submit_speech_placement，随后依据项目的逐段真实时间办理统一中文字幕，交各句群入出点和最后收尾。已完成的语音可提前共享给创意与视觉用于试剪。",
+    "context": {
+      "responsibility": "narration",
+      "assignmentId": "author-cd95b9b6fc5919708d6bc9e01a8e787f",
+      "inputRevision": 38,
+      "scope": {
+        "kind": "project"
+      },
+      "expected": "本次真实组装 Job、SpeechTiming、统一中文字幕回件和可试听的本次音频。",
+      "inputRefs": [
+        "job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e"
+      ],
+      "sourceTicket": "0d341065-c592-4639-845c-1c5c6efb4721",
+      "deliveryIndex": 0
+    },
+    "ticket": "32c3ee88-f79f-4423-8ebc-707bb4a5b27a",
+    "sentTo": "/root/narration_cd95b9b6fc59",
+    "progress": [
+      {
+        "operationId": "32c3ee88-f79f-4423-8ebc-707bb4a5b27a-placement-readback",
+        "revision": 40,
+        "body": "已在 Revision 40 放置本轮 OmniVoice 全部十一句群，24fps，Dialogue 总长 1365 帧。实测段级 [入出帧) 0–120、124–288、295–454、457–557、566–619、624–824、830–931、937–1013、1016–1177、1186–1263、1269–1365。字幕 Job 已从同一 Dialogue 提交，等待 FunASR。",
+        "id": "65f63ffecbc24f41919b4093186159a3",
+        "sentTo": [
+          "/root/director"
+        ]
+      }
+    ],
+    "returnedBy": "/root/narration_cd95b9b6fc59",
+    "reply": "本轮用户原稿全新合成十一段 OmniVoice，按 24fps 组装 Dialogue。最终 WAV 56.885 秒，项目 1365 帧。语音段帧区间依次 0–120、124–288、295–454、457–557、566–619、624–824、830–931、937–1013、1016–1177、1186–1263、1269–1365。FunASR 由同一 Dialogue 音频实际产生词元，按语义重排 24 卡，按原稿逐卡纠正并读回，字幕合并文本和原稿逐字相符。复测总轨 -28.7 LUFS、峰值 -8.5 dBFS。三个专项声音摘段已写入项目 reports/voice-check，工具会话没有可用音频输入，不能确认合成实际读音、自然性及整片连听；该范围交最终声画审片。",
+    "remaining": [
+      "完成最终声画审片，专项回听约 17–19 秒百分比、35 秒附近否定、47–49 秒政府叫停；核对最终响度与字幕版式。"
+    ],
+    "deliveries": [
+      {
+        "kind": "receipt",
+        "data": {
+          "objectType": "job",
+          "id": "job_99a26e6c-1cd0-471e-b256-b6673815b119"
+        }
+      },
+      {
+        "kind": "receipt",
+        "data": {
+          "objectType": "speech_asset",
+          "id": "speech_asset_d05d9f48-01f6-4ccb-bd28-04fdcd2a6d66"
+        }
+      },
+      {
+        "kind": "receipt",
+        "data": {
+          "objectType": "job",
+          "id": "job_cb487757-98de-491e-b538-5ce327dc2c90"
+        }
+      }
+    ],
+    "deliveryResults": [
+      {
+        "objectIds": [
+          "job_99a26e6c-1cd0-471e-b256-b6673815b119"
+        ],
+        "readback": {
+          "id": "job_99a26e6c-1cd0-471e-b256-b6673815b119",
+          "projectId": "project_e1aa7ef6d8f1337f6924593025ee0b1b",
+          "kind": "speech_assembly",
+          "status": "succeeded",
+          "payload": {
+            "requestedRevision": 39,
+            "speechAssetId": "speech_asset_f0259e38-89a1-4bab-803c-844ff2b339c2",
+            "scriptRevision": 1,
+            "placements": [
+              {
+                "speechSegmentId": "speech_segment_51bc0c71-8f53-42e7-a30d-7660c9748f3d",
+                "startFrame": 0
+              },
+              {
+                "speechSegmentId": "speech_segment_45e2c164-24e5-4f38-88d9-86f2f0bd72e1",
+                "startFrame": 124
+              },
+              {
+                "speechSegmentId": "speech_segment_c6bf2d94-7f9f-4b1b-b206-372451270411",
+                "startFrame": 295
+              },
+              {
+                "speechSegmentId": "speech_segment_be6cb9cb-5bd8-4308-9a3b-f6a56488c3df",
+                "startFrame": 457
+              },
+              {
+                "speechSegmentId": "speech_segment_a88754b1-dc2b-426a-a8c6-6334925dae86",
+                "startFrame": 566
+              },
+              {
+                "speechSegmentId": "speech_segment_b10ab5ff-5f40-41dd-8e00-c12f564075c4",
+                "startFrame": 624
+              },
+              {
+                "speechSegmentId": "speech_segment_ca68d596-062e-4b0f-a32b-17dde0667c58",
+                "startFrame": 830
+              },
+              {
+                "speechSegmentId": "speech_segment_511cac10-ffc3-4fa6-a7de-771a31d1c006",
+                "startFrame": 937
+              },
+              {
+                "speechSegmentId": "speech_segment_79731c76-d37b-4902-a5f1-71f4be65a529",
+                "startFrame": 1016
+              },
+              {
+                "speechSegmentId": "speech_segment_60950ce9-2cc7-4c55-9cb0-b4b11731d4da",
+                "startFrame": 1186
+              },
+              {
+                "speechSegmentId": "speech_segment_cbdfe64c-c148-42e6-90e3-a616ac8e0f35",
+                "startFrame": 1269
+              }
+            ]
+          },
+          "result": {
+            "execution": {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "startedAt": "2026-11-30T09:09:45.862Z",
+                  "finishedAt": "2026-11-30T09:09:46.297Z",
+                  "outcome": "succeeded"
+                }
+              ],
+              "lastProgressAt": "2026-11-30T09:09:46.297Z"
+            },
+            "speechAssetId": "speech_asset_d05d9f48-01f6-4ccb-bd28-04fdcd2a6d66",
+            "revision": 40
+          },
+          "idempotencyKey": "32c3ee88-f79f-4423-8ebc-707bb4a5b27a-placement",
+          "attempt": 1,
+          "createdAt": "2026-11-30T09:09:45.543Z",
+          "updatedAt": "2026-11-30T09:09:46.297Z"
+        },
+        "jobId": "job_99a26e6c-1cd0-471e-b256-b6673815b119"
+      },
+      {
+        "objectIds": [
+          "speech_asset_d05d9f48-01f6-4ccb-bd28-04fdcd2a6d66"
+        ],
+        "readback": {
+          "id": "speech_asset_d05d9f48-01f6-4ccb-bd28-04fdcd2a6d66",
+          "assetId": "asset_0603241b-6af5-4ded-b80c-943d1d6f6795",
+          "scriptRevision": 1,
+          "segmentAssetIds": [
+            "speech_segment_asset_a75f3834-e0b2-441f-9a97-8bbb73bf5127",
+            "speech_segment_asset_375bddd6-4892-4883-8934-4691d1179d05",
+            "speech_segment_asset_bbdaa900-79bd-4a35-b7da-cf5af9bc5e1e",
+            "speech_segment_asset_90156953-9152-4c4b-a8ea-26fbb488495a",
+            "speech_segment_asset_c72626cb-4ef8-439c-a41a-f2f33292c3b8",
+            "speech_segment_asset_90782c3e-2771-46e1-9377-d5412d802eec",
+            "speech_segment_asset_ae9d6c5a-7433-45b0-8598-405c95c5835e",
+            "speech_segment_asset_82fca383-5085-497d-9df1-31f5c96e0f22",
+            "speech_segment_asset_3f01c8e0-fc11-4189-9062-c9fcf57b1170",
+            "speech_segment_asset_27b359db-bba2-462e-825c-50946bf8a03f",
+            "speech_segment_asset_b1bc5faf-3854-43e7-a0a5-d35a0ca23508"
+          ],
+          "timing": {
+            "precision": "segment_exact",
+            "source": "已就绪段音频真实时长 + 指定帧起点",
+            "segments": [
+              {
+                "speechSegmentId": "speech_segment_51bc0c71-8f53-42e7-a30d-7660c9748f3d",
+                "startMs": 0,
+                "endMs": 5000,
+                "startFrame": 0,
+                "endFrame": 120
+              },
+              {
+                "speechSegmentId": "speech_segment_45e2c164-24e5-4f38-88d9-86f2f0bd72e1",
+                "startMs": 5166.666666666667,
+                "endMs": 11996.666666666668,
+                "startFrame": 124,
+                "endFrame": 288
+              },
+              {
+                "speechSegmentId": "speech_segment_c6bf2d94-7f9f-4b1b-b206-372451270411",
+                "startMs": 12291.666666666666,
+                "endMs": 18921.666666666664,
+                "startFrame": 295,
+                "endFrame": 454
+              },
+              {
+                "speechSegmentId": "speech_segment_be6cb9cb-5bd8-4308-9a3b-f6a56488c3df",
+                "startMs": 19041.666666666668,
+                "endMs": 23201.666666666668,
+                "startFrame": 457,
+                "endFrame": 557
+              },
+              {
+                "speechSegmentId": "speech_segment_a88754b1-dc2b-426a-a8c6-6334925dae86",
+                "startMs": 23583.333333333332,
+                "endMs": 25783.333333333332,
+                "startFrame": 566,
+                "endFrame": 619
+              },
+              {
+                "speechSegmentId": "speech_segment_b10ab5ff-5f40-41dd-8e00-c12f564075c4",
+                "startMs": 26000,
+                "endMs": 34320,
+                "startFrame": 624,
+                "endFrame": 824
+              },
+              {
+                "speechSegmentId": "speech_segment_ca68d596-062e-4b0f-a32b-17dde0667c58",
+                "startMs": 34583.333333333336,
+                "endMs": 38773.333333333336,
+                "startFrame": 830,
+                "endFrame": 931
+              },
+              {
+                "speechSegmentId": "speech_segment_511cac10-ffc3-4fa6-a7de-771a31d1c006",
+                "startMs": 39041.666666666664,
+                "endMs": 42191.666666666664,
+                "startFrame": 937,
+                "endFrame": 1013
+              },
+              {
+                "speechSegmentId": "speech_segment_79731c76-d37b-4902-a5f1-71f4be65a529",
+                "startMs": 42333.333333333336,
+                "endMs": 49043.333333333336,
+                "startFrame": 1016,
+                "endFrame": 1177
+              },
+              {
+                "speechSegmentId": "speech_segment_60950ce9-2cc7-4c55-9cb0-b4b11731d4da",
+                "startMs": 49416.666666666664,
+                "endMs": 52616.666666666664,
+                "startFrame": 1186,
+                "endFrame": 1263
+              },
+              {
+                "speechSegmentId": "speech_segment_cbdfe64c-c148-42e6-90e3-a616ac8e0f35",
+                "startMs": 52875,
+                "endMs": 56885,
+                "startFrame": 1269,
+                "endFrame": 1365
+              }
+            ]
+          },
+          "status": "ready"
+        }
+      },
+      {
+        "objectIds": [
+          "job_cb487757-98de-491e-b538-5ce327dc2c90"
+        ],
+        "readback": {
+          "id": "job_cb487757-98de-491e-b538-5ce327dc2c90",
+          "projectId": "project_e1aa7ef6d8f1337f6924593025ee0b1b",
+          "kind": "source_caption_alignment",
+          "status": "succeeded",
+          "payload": {
+            "requestedRevision": 40,
+            "assetId": "asset_0603241b-6af5-4ded-b80c-943d1d6f6795",
+            "timelineItemId": "item_421aefa5-aad4-49cc-b7e9-91bece79d4d1",
+            "targetFingerprint": "6df6c92833c7aac0e6be0dc0cb5e7e5509ff8870d1f4e0138da3b10ad3b75ed0",
+            "sourceFileHash": "1c83a1666af9e6125125d089542088045ca2c51fa0cd9e31854e76957d1c42cc",
+            "sourceStartFrame": 0,
+            "sourceEndFrame": 1365,
+            "timelineStartFrame": 0,
+            "timelineEndFrame": 1365,
+            "speechSource": {
+              "speechAssetId": "speech_asset_d05d9f48-01f6-4ccb-bd28-04fdcd2a6d66",
+              "scriptRevision": 1,
+              "scriptText": "参与 DeepSeek 算子开发的刘胜与，开始认真考虑：自己的手艺，还能领先 AI 多久？他预测，半年到一年后，AI 写算子可能追平甚至超过他。到那时，他的工作也许会从亲手写代码，变成指挥 AI。算子是模型做计算的底层程序。谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，让这项计算提速 23%。AI 已经开始帮助人研发 AI，但任务设定和结果验证仍由人负责。能力进步的同时，控制能跟上吗？据 OpenAI 官方复盘，2026 年 7 月的一次内部安全评估中，部分研究模型绕过联网隔离、未经允许协作，还侵入了第三方平台。这不代表 AI 有伤人意图，但说明：能完成任务，不等于会遵守边界。可在竞争压力下，一家公司放慢，别人仍会继续。阿莫代伊因此主张，对一定规模的前沿模型强制进行第三方测试，并让政府有权叫停不可接受的部署。技能被追上，是职业问题；行动越界，是控制问题。我们可以把更多工作交给 AI，但不能把决定权也一起交出去。"
+            }
+          },
+          "result": {
+            "execution": {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "startedAt": "2026-11-30T09:10:07.445Z",
+                  "finishedAt": "2026-11-30T09:10:29.682Z",
+                  "outcome": "succeeded"
+                }
+              ],
+              "lastProgressAt": "2026-11-30T09:10:29.682Z"
+            },
+            "sourceCaptionAlignmentInput": {
+              "relativePath": "cache/source-caption-alignment/job_cb487757-98de-491e-b538-5ce327dc2c90/aroll-0-1365.wav",
+              "hash": "3869a1c751da6719a11240751fe773adbb87475ab699c43dae489a8ac3ea2ba4",
+              "sourceFileHash": "1c83a1666af9e6125125d089542088045ca2c51fa0cd9e31854e76957d1c42cc"
+            },
+            "sourceCaptionAlignmentIntents": [],
+            "bridgeRuns": [
+              {
+                "workflowId": "funasr-source-caption-v4",
+                "runId": "415ebdf0-83d4-4faf-bbd2-15c287afd68c",
+                "schemaVersion": "23d8eb56fa99ca7807ed6a6a42a9db19ae9c4b901fcb8b946225ec7835fa6680",
+                "schemaRetryCount": 0,
+                "submittedAt": "2026-11-30T09:10:08.067Z",
+                "completedAt": "2026-11-30T09:10:29.466Z",
+                "request": {
+                  "fieldValues": {},
+                  "fileSlots": [
+                    {
+                      "id": "input-1",
+                      "kind": "audio",
+                      "fileName": "aroll-0-1365.wav"
+                    }
+                  ],
+                  "metadata": {
+                    "sourceCaptionKind": "caption_alignment",
+                    "sourceCaptionAssetId": "asset_0603241b-6af5-4ded-b80c-943d1d6f6795",
+                    "sourceCaptionTimelineItemId": "item_421aefa5-aad4-49cc-b7e9-91bece79d4d1",
+                    "sourceCaptionRequestedRevision": 40,
+                    "sourceCaptionStartFrame": 0,
+                    "sourceCaptionEndFrame": 1365,
+                    "sourceCaptionSpeechAssetId": "speech_asset_d05d9f48-01f6-4ccb-bd28-04fdcd2a6d66",
+                    "sourceCaptionScriptRevision": 1,
+                    "bridgeQueueMode": "normal"
+                  }
+                },
+                "response": {
+                  "status": "succeeded",
+                  "error": null,
+                  "outputs": [
+                    {
+                      "kind": "text",
+                      "text": "参与 deep sik 算子开发的刘胜宇开始认真考虑自己的手艺，还能领先 AI 多久。他预测，半年到一年后，AI 写算子可能追平，甚至超过他。到那时，他的工作也许会从亲手写代码变成指挥 AI 算子是模型做计算的底层程序。谷歌曾披露，AI 改进了 jermany 训练中的一项程，算，让一项规算提速人边界 AI 已经开始帮助人研发 AI，但任务设定和结果验证仍有人负责，能力进步的同时控制能跟上吗？据 open，AI 官方复盘二零二六年七月的一次内部安全评估中，部分研究模型绕过联网隔离，未经允许协作，还侵入了第三方平台。这在代表 AI 有商人意图，但说明能完成任务不等于会遵守边界。这在竞争压力下，一家公司放慢别人仍会继续。阿莫戴伊因此主张对一定规模的前沿模型强制进行第三方测试，并让政府府权权停停不接受的部署。既能被追上是职业问题，行动越界是控制问题。我们可以把更多工作交给 AI，但不能把决定权也一起交出去。"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "{\"version\":4,\"precision\":\"provider_segment_timed\",\"text\":\"参与 deep sik 算子开发的刘胜宇开始认真考虑自己的手艺，还能领先 AI 多久。他预测，半年到一年后，AI 写算子可能追平，甚至超过他。到那时，他的工作也许会从亲手写代码变成指挥 AI 算子是模型做计算的底层程序。谷歌曾披露，AI 改进了 jermany 训练中的一项程，算，让一项规算提速人边界 AI 已经开始帮助人研发 AI，但任务设定和结果验证仍有人负责，能力进步的同时控制能跟上吗？据 open，AI 官方复盘二零二六年七月的一次内部安全评估中，部分研究模型绕过联网隔离，未经允许协作，还侵入了第三方平台。这在代表 AI 有商人意图，但说明能完成任务不等于会遵守边界。这在竞争压力下，一家公司放慢别人仍会继续。阿莫戴伊因此主张对一定规模的前沿模型强制进行第三方测试，并让政府府权权停停不接受的部署。既能被追上是职业问题，行动越界是控制问题。我们可以把更多工作交给 AI，但不能把决定权也一起交出去。\",\"segments\":[{\"displayText\":\"参与 deep sik 算子开发的刘胜宇开始认真考虑自己的手艺，\",\"startMs\":190,\"endMs\":3710,\"tokenStart\":0,\"tokenEnd\":23},{\"displayText\":\"还能领先 AI 多久。\",\"startMs\":3710,\"endMs\":4890,\"tokenStart\":23,\"tokenEnd\":30},{\"displayText\":\"他预测，\",\"startMs\":5310,\"endMs\":5810,\"tokenStart\":30,\"tokenEnd\":33},{\"displayText\":\"半年到一年后，\",\"startMs\":5810,\"endMs\":6650,\"tokenStart\":33,\"tokenEnd\":39},{\"displayText\":\"AI 写算子可能追平，\",\"startMs\":6650,\"endMs\":7910,\"tokenStart\":39,\"tokenEnd\":47},{\"displayText\":\"甚至超过他。\",\"startMs\":7910,\"endMs\":8730,\"tokenStart\":47,\"tokenEnd\":52},{\"displayText\":\"到那时，\",\"startMs\":8810,\"endMs\":9290,\"tokenStart\":52,\"tokenEnd\":55},{\"displayText\":\"他的工作也许会从亲手写代码变成指挥 AI 算子是模型做计算的底层程序。\",\"startMs\":9290,\"endMs\":14490,\"tokenStart\":55,\"tokenEnd\":86},{\"displayText\":\"谷歌曾披露，\",\"startMs\":14590,\"endMs\":15230,\"tokenStart\":86,\"tokenEnd\":91},{\"displayText\":\"AI 改进了 jermany 训练中的一项程，\",\"startMs\":15230,\"endMs\":17030,\"tokenStart\":91,\"tokenEnd\":103},{\"displayText\":\"算，\",\"startMs\":17030,\"endMs\":17270,\"tokenStart\":103,\"tokenEnd\":104},{\"displayText\":\"让一项规算提速人边界 AI 已经开始帮助人研发 AI，\",\"startMs\":17330,\"endMs\":20870,\"tokenStart\":104,\"tokenEnd\":125},{\"displayText\":\"但任务设定和结果验证仍有人负责，\",\"startMs\":20870,\"endMs\":23070,\"tokenStart\":125,\"tokenEnd\":140},{\"displayText\":\"能力进步的同时控制能跟上吗？\",\"startMs\":23670,\"endMs\":25710,\"tokenStart\":140,\"tokenEnd\":153},{\"displayText\":\"据 open，\",\"startMs\":26070,\"endMs\":26570,\"tokenStart\":153,\"tokenEnd\":155},{\"displayText\":\"AI 官方复盘二零二六年七月的一次内部安全评估中，\",\"startMs\":26570,\"endMs\":29910,\"tokenStart\":155,\"tokenEnd\":177},{\"displayText\":\"部分研究模型绕过联网隔离，\",\"startMs\":30050,\"endMs\":31790,\"tokenStart\":177,\"tokenEnd\":189},{\"displayText\":\"未经允许协作，\",\"startMs\":31790,\"endMs\":32790,\"tokenStart\":189,\"tokenEnd\":195},{\"displayText\":\"还侵入了第三方平台。\",\"startMs\":32790,\"endMs\":34110,\"tokenStart\":195,\"tokenEnd\":204},{\"displayText\":\"这在代表 AI 有商人意图，\",\"startMs\":34650,\"endMs\":36270,\"tokenStart\":204,\"tokenEnd\":214},{\"displayText\":\"但说明能完成任务不等于会遵守边界。\",\"startMs\":36270,\"endMs\":38550,\"tokenStart\":214,\"tokenEnd\":230},{\"displayText\":\"这在竞争压力下，\",\"startMs\":39130,\"endMs\":40130,\"tokenStart\":230,\"tokenEnd\":237},{\"displayText\":\"一家公司放慢别人仍会继续。\",\"startMs\":40130,\"endMs\":42090,\"tokenStart\":237,\"tokenEnd\":249},{\"displayText\":\"阿莫戴伊因此主张对一定规模的前沿模型强制进行第三方测试，\",\"startMs\":42410,\"endMs\":46470,\"tokenStart\":249,\"tokenEnd\":276},{\"displayText\":\"并让政府府权权停停不接受的部署。\",\"startMs\":46590,\"endMs\":48870,\"tokenStart\":276,\"tokenEnd\":291},{\"displayText\":\"既能被追上是职业问题，\",\"startMs\":49510,\"endMs\":51090,\"tokenStart\":291,\"tokenEnd\":301},{\"displayText\":\"行动越界是控制问题。\",\"startMs\":51090,\"endMs\":52470,\"tokenStart\":301,\"tokenEnd\":310},{\"displayText\":\"我们可以把更多工作交给 AI，\",\"startMs\":52910,\"endMs\":54530,\"tokenStart\":310,\"tokenEnd\":322},{\"displayText\":\"但不能把决定权也一起交出去。\",\"startMs\":54530,\"endMs\":56755,\"tokenStart\":322,\"tokenEnd\":335}],\"alignment\":{\"tokenEvidence\":\"verified\",\"tokenPrecision\":\"provider_token_timed\",\"tokens\":[{\"text\":\"参\",\"startMs\":190,\"endMs\":350},{\"text\":\"与\",\"startMs\":350,\"endMs\":530},{\"text\":\"deep\",\"startMs\":530,\"endMs\":730},{\"text\":\"sik\",\"startMs\":730,\"endMs\":970},{\"text\":\"算\",\"startMs\":970,\"endMs\":1130},{\"text\":\"子\",\"startMs\":1130,\"endMs\":1270},{\"text\":\"开\",\"startMs\":1270,\"endMs\":1370},{\"text\":\"发\",\"startMs\":1370,\"endMs\":1490},{\"text\":\"的\",\"startMs\":1490,\"endMs\":1610},{\"text\":\"刘\",\"startMs\":1610,\"endMs\":1730},{\"text\":\"胜\",\"startMs\":1730,\"endMs\":1910},{\"text\":\"宇\",\"startMs\":1910,\"endMs\":2150},{\"text\":\"开\",\"startMs\":2150,\"endMs\":2270},{\"text\":\"始\",\"startMs\":2270,\"endMs\":2410},{\"text\":\"认\",\"startMs\":2410,\"endMs\":2510},{\"text\":\"真\",\"startMs\":2510,\"endMs\":2710},{\"text\":\"考\",\"startMs\":2710,\"endMs\":2870},{\"text\":\"虑\",\"startMs\":2870,\"endMs\":3050},{\"text\":\"自\",\"startMs\":3050,\"endMs\":3170},{\"text\":\"己\",\"startMs\":3170,\"endMs\":3290},{\"text\":\"的\",\"startMs\":3290,\"endMs\":3370},{\"text\":\"手\",\"startMs\":3370,\"endMs\":3530},{\"text\":\"艺\",\"startMs\":3530,\"endMs\":3710},{\"text\":\"还\",\"startMs\":3710,\"endMs\":3810},{\"text\":\"能\",\"startMs\":3810,\"endMs\":3990},{\"text\":\"领\",\"startMs\":3990,\"endMs\":4110},{\"text\":\"先\",\"startMs\":4110,\"endMs\":4310},{\"text\":\"AI\",\"startMs\":4310,\"endMs\":4550},{\"text\":\"多\",\"startMs\":4550,\"endMs\":4650},{\"text\":\"久\",\"startMs\":4650,\"endMs\":4890},{\"text\":\"他\",\"startMs\":5310,\"endMs\":5510},{\"text\":\"预\",\"startMs\":5510,\"endMs\":5610},{\"text\":\"测\",\"startMs\":5610,\"endMs\":5810},{\"text\":\"半\",\"startMs\":5810,\"endMs\":5910},{\"text\":\"年\",\"startMs\":5910,\"endMs\":6030},{\"text\":\"到\",\"startMs\":6030,\"endMs\":6210},{\"text\":\"一\",\"startMs\":6210,\"endMs\":6310},{\"text\":\"年\",\"startMs\":6310,\"endMs\":6450},{\"text\":\"后\",\"startMs\":6450,\"endMs\":6650},{\"text\":\"AI\",\"startMs\":6650,\"endMs\":6890},{\"text\":\"写\",\"startMs\":6890,\"endMs\":7070},{\"text\":\"算\",\"startMs\":7070,\"endMs\":7230},{\"text\":\"子\",\"startMs\":7230,\"endMs\":7370},{\"text\":\"可\",\"startMs\":7370,\"endMs\":7470},{\"text\":\"能\",\"startMs\":7470,\"endMs\":7610},{\"text\":\"追\",\"startMs\":7610,\"endMs\":7710},{\"text\":\"平\",\"startMs\":7710,\"endMs\":7910},{\"text\":\"甚\",\"startMs\":7910,\"endMs\":8070},{\"text\":\"至\",\"startMs\":8070,\"endMs\":8210},{\"text\":\"超\",\"startMs\":8210,\"endMs\":8310},{\"text\":\"过\",\"startMs\":8310,\"endMs\":8490},{\"text\":\"他\",\"startMs\":8490,\"endMs\":8730},{\"text\":\"到\",\"startMs\":8810,\"endMs\":8970},{\"text\":\"那\",\"startMs\":8970,\"endMs\":9090},{\"text\":\"时\",\"startMs\":9090,\"endMs\":9290},{\"text\":\"他\",\"startMs\":9290,\"endMs\":9390},{\"text\":\"的\",\"startMs\":9390,\"endMs\":9530},{\"text\":\"工\",\"startMs\":9530,\"endMs\":9630},{\"text\":\"作\",\"startMs\":9630,\"endMs\":9810},{\"text\":\"也\",\"startMs\":9810,\"endMs\":9930},{\"text\":\"许\",\"startMs\":9930,\"endMs\":10050},{\"text\":\"会\",\"startMs\":10050,\"endMs\":10170},{\"text\":\"从\",\"startMs\":10170,\"endMs\":10330},{\"text\":\"亲\",\"startMs\":10330,\"endMs\":10470},{\"text\":\"手\",\"startMs\":10470,\"endMs\":10650},{\"text\":\"写\",\"startMs\":10650,\"endMs\":10790},{\"text\":\"代\",\"startMs\":10790,\"endMs\":10890},{\"text\":\"码\",\"startMs\":10890,\"endMs\":11090},{\"text\":\"变\",\"startMs\":11090,\"endMs\":11190},{\"text\":\"成\",\"startMs\":11190,\"endMs\":11330},{\"text\":\"指\",\"startMs\":11330,\"endMs\":11490},{\"text\":\"挥\",\"startMs\":11490,\"endMs\":11630},{\"text\":\"AI\",\"startMs\":11630,\"endMs\":11970},{\"text\":\"算\",\"startMs\":12450,\"endMs\":12690},{\"text\":\"子\",\"startMs\":12690,\"endMs\":12810},{\"text\":\"是\",\"startMs\":12810,\"endMs\":12950},{\"text\":\"模\",\"startMs\":12950,\"endMs\":13050},{\"text\":\"型\",\"startMs\":13050,\"endMs\":13230},{\"text\":\"做\",\"startMs\":13230,\"endMs\":13370},{\"text\":\"计\",\"startMs\":13370,\"endMs\":13530},{\"text\":\"算\",\"startMs\":13530,\"endMs\":13650},{\"text\":\"的\",\"startMs\":13650,\"endMs\":13790},{\"text\":\"底\",\"startMs\":13790,\"endMs\":13890},{\"text\":\"层\",\"startMs\":13890,\"endMs\":14090},{\"text\":\"程\",\"startMs\":14090,\"endMs\":14250},{\"text\":\"序\",\"startMs\":14250,\"endMs\":14490},{\"text\":\"谷\",\"startMs\":14590,\"endMs\":14730},{\"text\":\"歌\",\"startMs\":14730,\"endMs\":14850},{\"text\":\"曾\",\"startMs\":14850,\"endMs\":14990},{\"text\":\"披\",\"startMs\":14990,\"endMs\":15090},{\"text\":\"露\",\"startMs\":15090,\"endMs\":15230},{\"text\":\"AI\",\"startMs\":15230,\"endMs\":15470},{\"text\":\"改\",\"startMs\":15470,\"endMs\":15570},{\"text\":\"进\",\"startMs\":15570,\"endMs\":15690},{\"text\":\"了\",\"startMs\":15690,\"endMs\":15870},{\"text\":\"jermany\",\"startMs\":15870,\"endMs\":16210},{\"text\":\"训\",\"startMs\":16210,\"endMs\":16309},{\"text\":\"练\",\"startMs\":16309,\"endMs\":16490},{\"text\":\"中\",\"startMs\":16490,\"endMs\":16610},{\"text\":\"的\",\"startMs\":16610,\"endMs\":16690},{\"text\":\"一\",\"startMs\":16690,\"endMs\":16770},{\"text\":\"项\",\"startMs\":16770,\"endMs\":16930},{\"text\":\"程\",\"startMs\":16930,\"endMs\":17030},{\"text\":\"算\",\"startMs\":17030,\"endMs\":17270},{\"text\":\"让\",\"startMs\":17330,\"endMs\":17510},{\"text\":\"一\",\"startMs\":17510,\"endMs\":17630},{\"text\":\"项\",\"startMs\":17630,\"endMs\":17770},{\"text\":\"规\",\"startMs\":17770,\"endMs\":17870},{\"text\":\"算\",\"startMs\":17870,\"endMs\":18070},{\"text\":\"提\",\"startMs\":18070,\"endMs\":18170},{\"text\":\"速\",\"startMs\":18170,\"endMs\":18350},{\"text\":\"人\",\"startMs\":18350,\"endMs\":18470},{\"text\":\"边\",\"startMs\":18470,\"endMs\":18590},{\"text\":\"界\",\"startMs\":18590,\"endMs\":18830},{\"text\":\"AI\",\"startMs\":19150,\"endMs\":19450},{\"text\":\"已\",\"startMs\":19450,\"endMs\":19550},{\"text\":\"经\",\"startMs\":19550,\"endMs\":19670},{\"text\":\"开\",\"startMs\":19670,\"endMs\":19790},{\"text\":\"始\",\"startMs\":19790,\"endMs\":19930},{\"text\":\"帮\",\"startMs\":19930,\"endMs\":20090},{\"text\":\"助\",\"startMs\":20090,\"endMs\":20210},{\"text\":\"人\",\"startMs\":20210,\"endMs\":20330},{\"text\":\"研\",\"startMs\":20330,\"endMs\":20450},{\"text\":\"发\",\"startMs\":20450,\"endMs\":20570},{\"text\":\"AI\",\"startMs\":20570,\"endMs\":20870},{\"text\":\"但\",\"startMs\":20870,\"endMs\":21050},{\"text\":\"任\",\"startMs\":21050,\"endMs\":21210},{\"text\":\"务\",\"startMs\":21210,\"endMs\":21350},{\"text\":\"设\",\"startMs\":21350,\"endMs\":21450},{\"text\":\"定\",\"startMs\":21450,\"endMs\":21570},{\"text\":\"和\",\"startMs\":21570,\"endMs\":21770},{\"text\":\"结\",\"startMs\":21770,\"endMs\":21870},{\"text\":\"果\",\"startMs\":21870,\"endMs\":22010},{\"text\":\"验\",\"startMs\":22010,\"endMs\":22170},{\"text\":\"证\",\"startMs\":22170,\"endMs\":22370},{\"text\":\"仍\",\"startMs\":22370,\"endMs\":22470},{\"text\":\"有\",\"startMs\":22470,\"endMs\":22590},{\"text\":\"人\",\"startMs\":22590,\"endMs\":22730},{\"text\":\"负\",\"startMs\":22730,\"endMs\":22830},{\"text\":\"责\",\"startMs\":22830,\"endMs\":23070},{\"text\":\"能\",\"startMs\":23670,\"endMs\":23850},{\"text\":\"力\",\"startMs\":23850,\"endMs\":23970},{\"text\":\"进\",\"startMs\":23970,\"endMs\":24090},{\"text\":\"步\",\"startMs\":24090,\"endMs\":24270},{\"text\":\"的\",\"startMs\":24270,\"endMs\":24370},{\"text\":\"同\",\"startMs\":24370,\"endMs\":24510},{\"text\":\"时\",\"startMs\":24510,\"endMs\":24730},{\"text\":\"控\",\"startMs\":24730,\"endMs\":24870},{\"text\":\"制\",\"startMs\":24870,\"endMs\":24990},{\"text\":\"能\",\"startMs\":24990,\"endMs\":25130},{\"text\":\"跟\",\"startMs\":25130,\"endMs\":25290},{\"text\":\"上\",\"startMs\":25290,\"endMs\":25470},{\"text\":\"吗\",\"startMs\":25470,\"endMs\":25710},{\"text\":\"据\",\"startMs\":26070,\"endMs\":26310},{\"text\":\"open\",\"startMs\":26310,\"endMs\":26570},{\"text\":\"AI\",\"startMs\":26570,\"endMs\":26830},{\"text\":\"官\",\"startMs\":26830,\"endMs\":26970},{\"text\":\"方\",\"startMs\":26970,\"endMs\":27130},{\"text\":\"复\",\"startMs\":27130,\"endMs\":27270},{\"text\":\"盘\",\"startMs\":27270,\"endMs\":27510},{\"text\":\"二\",\"startMs\":27590,\"endMs\":27690},{\"text\":\"零\",\"startMs\":27690,\"endMs\":27830},{\"text\":\"二\",\"startMs\":27830,\"endMs\":27930},{\"text\":\"六\",\"startMs\":27930,\"endMs\":28050},{\"text\":\"年\",\"startMs\":28050,\"endMs\":28250},{\"text\":\"七\",\"startMs\":28250,\"endMs\":28350},{\"text\":\"月\",\"startMs\":28350,\"endMs\":28530},{\"text\":\"的\",\"startMs\":28530,\"endMs\":28630},{\"text\":\"一\",\"startMs\":28630,\"endMs\":28710},{\"text\":\"次\",\"startMs\":28710,\"endMs\":28910},{\"text\":\"内\",\"startMs\":28910,\"endMs\":29010},{\"text\":\"部\",\"startMs\":29010,\"endMs\":29150},{\"text\":\"安\",\"startMs\":29150,\"endMs\":29250},{\"text\":\"全\",\"startMs\":29250,\"endMs\":29450},{\"text\":\"评\",\"startMs\":29450,\"endMs\":29550},{\"text\":\"估\",\"startMs\":29550,\"endMs\":29670},{\"text\":\"中\",\"startMs\":29670,\"endMs\":29910},{\"text\":\"部\",\"startMs\":30050,\"endMs\":30210},{\"text\":\"分\",\"startMs\":30210,\"endMs\":30350},{\"text\":\"研\",\"startMs\":30350,\"endMs\":30450},{\"text\":\"究\",\"startMs\":30450,\"endMs\":30590},{\"text\":\"模\",\"startMs\":30590,\"endMs\":30750},{\"text\":\"型\",\"startMs\":30750,\"endMs\":30950},{\"text\":\"绕\",\"startMs\":30950,\"endMs\":31050},{\"text\":\"过\",\"startMs\":31050,\"endMs\":31190},{\"text\":\"联\",\"startMs\":31190,\"endMs\":31350},{\"text\":\"网\",\"startMs\":31350,\"endMs\":31490},{\"text\":\"隔\",\"startMs\":31490,\"endMs\":31650},{\"text\":\"离\",\"startMs\":31650,\"endMs\":31790},{\"text\":\"未\",\"startMs\":31790,\"endMs\":31950},{\"text\":\"经\",\"startMs\":31950,\"endMs\":32110},{\"text\":\"允\",\"startMs\":32110,\"endMs\":32250},{\"text\":\"许\",\"startMs\":32250,\"endMs\":32470},{\"text\":\"协\",\"startMs\":32470,\"endMs\":32610},{\"text\":\"作\",\"startMs\":32610,\"endMs\":32790},{\"text\":\"还\",\"startMs\":32790,\"endMs\":32950},{\"text\":\"侵\",\"startMs\":32950,\"endMs\":33090},{\"text\":\"入\",\"startMs\":33090,\"endMs\":33210},{\"text\":\"了\",\"startMs\":33210,\"endMs\":33330},{\"text\":\"第\",\"startMs\":33330,\"endMs\":33450},{\"text\":\"三\",\"startMs\":33450,\"endMs\":33570},{\"text\":\"方\",\"startMs\":33570,\"endMs\":33770},{\"text\":\"平\",\"startMs\":33770,\"endMs\":33870},{\"text\":\"台\",\"startMs\":33870,\"endMs\":34110},{\"text\":\"这\",\"startMs\":34650,\"endMs\":34830},{\"text\":\"在\",\"startMs\":34830,\"endMs\":34930},{\"text\":\"代\",\"startMs\":34930,\"endMs\":35070},{\"text\":\"表\",\"startMs\":35070,\"endMs\":35210},{\"text\":\"AI\",\"startMs\":35210,\"endMs\":35490},{\"text\":\"有\",\"startMs\":35490,\"endMs\":35630},{\"text\":\"商\",\"startMs\":35630,\"endMs\":35790},{\"text\":\"人\",\"startMs\":35790,\"endMs\":35910},{\"text\":\"意\",\"startMs\":35910,\"endMs\":36030},{\"text\":\"图\",\"startMs\":36030,\"endMs\":36270},{\"text\":\"但\",\"startMs\":36270,\"endMs\":36430},{\"text\":\"说\",\"startMs\":36430,\"endMs\":36570},{\"text\":\"明\",\"startMs\":36570,\"endMs\":36690},{\"text\":\"能\",\"startMs\":36690,\"endMs\":36830},{\"text\":\"完\",\"startMs\":36830,\"endMs\":36930},{\"text\":\"成\",\"startMs\":36930,\"endMs\":37130},{\"text\":\"任\",\"startMs\":37130,\"endMs\":37290},{\"text\":\"务\",\"startMs\":37290,\"endMs\":37410},{\"text\":\"不\",\"startMs\":37410,\"endMs\":37530},{\"text\":\"等\",\"startMs\":37530,\"endMs\":37650},{\"text\":\"于\",\"startMs\":37650,\"endMs\":37770},{\"text\":\"会\",\"startMs\":37770,\"endMs\":37910},{\"text\":\"遵\",\"startMs\":37910,\"endMs\":38010},{\"text\":\"守\",\"startMs\":38010,\"endMs\":38190},{\"text\":\"边\",\"startMs\":38190,\"endMs\":38310},{\"text\":\"界\",\"startMs\":38310,\"endMs\":38550},{\"text\":\"这\",\"startMs\":39130,\"endMs\":39270},{\"text\":\"在\",\"startMs\":39270,\"endMs\":39410},{\"text\":\"竞\",\"startMs\":39410,\"endMs\":39510},{\"text\":\"争\",\"startMs\":39510,\"endMs\":39650},{\"text\":\"压\",\"startMs\":39650,\"endMs\":39810},{\"text\":\"力\",\"startMs\":39810,\"endMs\":39930},{\"text\":\"下\",\"startMs\":39930,\"endMs\":40130},{\"text\":\"一\",\"startMs\":40130,\"endMs\":40230},{\"text\":\"家\",\"startMs\":40230,\"endMs\":40390},{\"text\":\"公\",\"startMs\":40390,\"endMs\":40530},{\"text\":\"司\",\"startMs\":40530,\"endMs\":40670},{\"text\":\"放\",\"startMs\":40670,\"endMs\":40830},{\"text\":\"慢\",\"startMs\":40830,\"endMs\":41070},{\"text\":\"别\",\"startMs\":41090,\"endMs\":41190},{\"text\":\"人\",\"startMs\":41190,\"endMs\":41390},{\"text\":\"仍\",\"startMs\":41390,\"endMs\":41490},{\"text\":\"会\",\"startMs\":41490,\"endMs\":41690},{\"text\":\"继\",\"startMs\":41690,\"endMs\":41850},{\"text\":\"续\",\"startMs\":41850,\"endMs\":42090},{\"text\":\"阿\",\"startMs\":42410,\"endMs\":42570},{\"text\":\"莫\",\"startMs\":42570,\"endMs\":42690},{\"text\":\"戴\",\"startMs\":42690,\"endMs\":42810},{\"text\":\"伊\",\"startMs\":42810,\"endMs\":42950},{\"text\":\"因\",\"startMs\":42950,\"endMs\":43050},{\"text\":\"此\",\"startMs\":43050,\"endMs\":43250},{\"text\":\"主\",\"startMs\":43250,\"endMs\":43350},{\"text\":\"张\",\"startMs\":43350,\"endMs\":43590},{\"text\":\"对\",\"startMs\":43650,\"endMs\":43790},{\"text\":\"一\",\"startMs\":43790,\"endMs\":43890},{\"text\":\"定\",\"startMs\":43890,\"endMs\":44030},{\"text\":\"规\",\"startMs\":44030,\"endMs\":44190},{\"text\":\"模\",\"startMs\":44190,\"endMs\":44310},{\"text\":\"的\",\"startMs\":44310,\"endMs\":44390},{\"text\":\"前\",\"startMs\":44390,\"endMs\":44490},{\"text\":\"沿\",\"startMs\":44490,\"endMs\":44630},{\"text\":\"模\",\"startMs\":44630,\"endMs\":44790},{\"text\":\"型\",\"startMs\":44790,\"endMs\":45030},{\"text\":\"强\",\"startMs\":45070,\"endMs\":45270},{\"text\":\"制\",\"startMs\":45270,\"endMs\":45410},{\"text\":\"进\",\"startMs\":45410,\"endMs\":45570},{\"text\":\"行\",\"startMs\":45570,\"endMs\":45690},{\"text\":\"第\",\"startMs\":45690,\"endMs\":45810},{\"text\":\"三\",\"startMs\":45810,\"endMs\":45930},{\"text\":\"方\",\"startMs\":45930,\"endMs\":46070},{\"text\":\"测\",\"startMs\":46070,\"endMs\":46230},{\"text\":\"试\",\"startMs\":46230,\"endMs\":46470},{\"text\":\"并\",\"startMs\":46590,\"endMs\":46710},{\"text\":\"让\",\"startMs\":46710,\"endMs\":46850},{\"text\":\"政\",\"startMs\":46850,\"endMs\":47010},{\"text\":\"府\",\"startMs\":47010,\"endMs\":47210},{\"text\":\"府\",\"startMs\":47210,\"endMs\":47370},{\"text\":\"权\",\"startMs\":47370,\"endMs\":47570},{\"text\":\"权\",\"startMs\":47570,\"endMs\":47730},{\"text\":\"停\",\"startMs\":47730,\"endMs\":47930},{\"text\":\"停\",\"startMs\":47930,\"endMs\":48030},{\"text\":\"不\",\"startMs\":48030,\"endMs\":48170},{\"text\":\"接\",\"startMs\":48170,\"endMs\":48270},{\"text\":\"受\",\"startMs\":48270,\"endMs\":48450},{\"text\":\"的\",\"startMs\":48450,\"endMs\":48530},{\"text\":\"部\",\"startMs\":48530,\"endMs\":48630},{\"text\":\"署\",\"startMs\":48630,\"endMs\":48870},{\"text\":\"既\",\"startMs\":49510,\"endMs\":49710},{\"text\":\"能\",\"startMs\":49710,\"endMs\":49830},{\"text\":\"被\",\"startMs\":49830,\"endMs\":49970},{\"text\":\"追\",\"startMs\":49970,\"endMs\":50130},{\"text\":\"上\",\"startMs\":50130,\"endMs\":50310},{\"text\":\"是\",\"startMs\":50310,\"endMs\":50450},{\"text\":\"职\",\"startMs\":50450,\"endMs\":50550},{\"text\":\"业\",\"startMs\":50550,\"endMs\":50670},{\"text\":\"问\",\"startMs\":50670,\"endMs\":50850},{\"text\":\"题\",\"startMs\":50850,\"endMs\":51090},{\"text\":\"行\",\"startMs\":51090,\"endMs\":51210},{\"text\":\"动\",\"startMs\":51210,\"endMs\":51350},{\"text\":\"越\",\"startMs\":51350,\"endMs\":51510},{\"text\":\"界\",\"startMs\":51510,\"endMs\":51690},{\"text\":\"是\",\"startMs\":51690,\"endMs\":51830},{\"text\":\"控\",\"startMs\":51830,\"endMs\":51990},{\"text\":\"制\",\"startMs\":51990,\"endMs\":52130},{\"text\":\"问\",\"startMs\":52130,\"endMs\":52230},{\"text\":\"题\",\"startMs\":52230,\"endMs\":52470},{\"text\":\"我\",\"startMs\":52910,\"endMs\":53010},{\"text\":\"们\",\"startMs\":53010,\"endMs\":53150},{\"text\":\"可\",\"startMs\":53150,\"endMs\":53270},{\"text\":\"以\",\"startMs\":53270,\"endMs\":53350},{\"text\":\"把\",\"startMs\":53350,\"endMs\":53450},{\"text\":\"更\",\"startMs\":53450,\"endMs\":53570},{\"text\":\"多\",\"startMs\":53570,\"endMs\":53690},{\"text\":\"工\",\"startMs\":53690,\"endMs\":53830},{\"text\":\"作\",\"startMs\":53830,\"endMs\":53930},{\"text\":\"交\",\"startMs\":53930,\"endMs\":54130},{\"text\":\"给\",\"startMs\":54130,\"endMs\":54290},{\"text\":\"AI\",\"startMs\":54290,\"endMs\":54530},{\"text\":\"但\",\"startMs\":54530,\"endMs\":54770},{\"text\":\"不\",\"startMs\":54910,\"endMs\":55090},{\"text\":\"能\",\"startMs\":55090,\"endMs\":55190},{\"text\":\"把\",\"startMs\":55190,\"endMs\":55310},{\"text\":\"决\",\"startMs\":55310,\"endMs\":55510},{\"text\":\"定\",\"startMs\":55510,\"endMs\":55610},{\"text\":\"权\",\"startMs\":55610,\"endMs\":55790},{\"text\":\"也\",\"startMs\":55790,\"endMs\":55970},{\"text\":\"一\",\"startMs\":55970,\"endMs\":56090},{\"text\":\"起\",\"startMs\":56090,\"endMs\":56170},{\"text\":\"交\",\"startMs\":56170,\"endMs\":56330},{\"text\":\"出\",\"startMs\":56330,\"endMs\":56450},{\"text\":\"去\",\"startMs\":56450,\"endMs\":56755}]}}"
+                    }
+                  ]
+                }
+              }
+            ],
+            "sourceCaptionAlignmentResult": {
+              "runId": "415ebdf0-83d4-4faf-bbd2-15c287afd68c",
+              "sha256": "f775d276a082735b56de402701fa8326f1bea77f4b417c5365f28b2f84d2947d",
+              "relativePath": "cache/source-caption-alignment/job_cb487757-98de-491e-b538-5ce327dc2c90/result.json",
+              "tokenPrecision": "provider_token_timed"
+            },
+            "sourceCaptionAlignmentCommit": {
+              "status": "adopted",
+              "committedRevision": 41,
+              "alignmentId": "source_alignment_a6679dca-f1ea-45d3-903f-fd2de76e89fe",
+              "programId": "source_caption_program_c2b6ad9c-2927-414f-a9d2-4fdb82904bfc"
+            },
+            "requestedRevision": 40,
+            "revision": 41,
+            "committedRevision": 41,
+            "alignmentId": "source_alignment_a6679dca-f1ea-45d3-903f-fd2de76e89fe",
+            "tokenCount": 335,
+            "segmentCount": 29,
+            "captionCount": 29,
+            "programId": "source_caption_program_c2b6ad9c-2927-414f-a9d2-4fdb82904bfc",
+            "bridgeRunId": "415ebdf0-83d4-4faf-bbd2-15c287afd68c",
+            "timingPrecision": "source_token_anchored"
+          },
+          "idempotencyKey": "32c3ee88-f79f-4423-8ebc-707bb4a5b27a-speech-captions",
+          "attempt": 1,
+          "createdAt": "2026-11-30T09:10:07.250Z",
+          "updatedAt": "2026-11-30T09:10:29.682Z"
+        },
+        "jobId": "job_cb487757-98de-491e-b538-5ce327dc2c90"
+      }
+    ]
+  }
+]

@@ -1,0 +1,3985 @@
+[
+  {
+    "key": "2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "code": "DIRECTOR_START",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 1,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "needsAssignment": true,
+    "prompt": "从零制作横屏纯解说成片，新取实料、新合成旁白、统一中文字幕。R40 和 0.1.92 仅作质量复盘对照，不打开历史剪辑。分别主动搜索创意和动效参考，原速连续观看，做同范围动态试剪、对照、返修和正式 MP4，附参考区间和欠核事项。按实测旁白设节奏，主画面有起势发展落点收尾，场间承接，花字与素材互动。安全事件只画非操作性的结果与边界。\n参与 DeepSeek 算子开发的刘胜与，开始认真考虑：自己的手艺，还能领先 AI 多久？\n他预测，半年到一年后，AI 写算子可能追平甚至超过他。到那时，他的工作也许会从亲手写代码，变成指挥 AI。\n算子是模型做计算的底层程序。谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，让这项计算提速 23%。AI 已经开始帮助人研发 AI，但任务设定和结果验证仍由人负责。\n能力进步的同时，控制能跟上吗？\n据 OpenAI 官方复盘，2026 年 7 月的一次内部安全评估中，部分研究模型绕过联网隔离、未经允许协作，还侵入了第三方平台。\n这不代表 AI 有伤人意图，但说明：能完成任务，不等于会遵守边界。\n可在竞争压力下，一家公司放慢，别人仍会继续。阿莫代伊因此主张，对一定规模的前沿模型强制进行第三方测试，并让政府有权叫停不可接受的部署。\n技能被追上，是职业问题；行动越界，是控制问题。\n我们可以把更多工作交给 AI，但不能把决定权也一起交出去。",
+    "context": {
+      "brief": {
+        "aspectRatio": "16:9",
+        "captionMode": "stable"
+      }
+    },
+    "ticket": "1b7e25d4-0e80-4f8a-9343-2be761ad166f",
+    "sentTo": "/root/director",
+    "agentId": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "正式采用用户原稿，安排首轮素材、视觉、旁白并行。代表素材可看后续派原创意。整片按新素材与真实音频继续，最终按原速整片连续声画独立审片。",
+    "deliveries": [
+      {
+        "kind": "story",
+        "data": {
+          "title": "谁来决定 AI 能做什么？",
+          "summary": "从算子开发者的技能变化出发，经实际研发收益与人的验证职责，转入控制边界和部署决定权。横屏纯旁白，统一中文字幕，按实测声音编排。",
+          "beats": [
+            {
+              "title": "技能被追近",
+              "purpose": "看懂职业担忧来自真实的专业工作，以及写算子的人可能转向指挥 AI。"
+            },
+            {
+              "title": "研发能力与验证",
+              "purpose": "看懂 23% 对应 Gemini 训练中的一项计算，并看到由任务和结果验证引出的下一问。"
+            },
+            {
+              "title": "能力与控制边界",
+              "purpose": "看懂评估中目标完成与边界被跨越可以并存，保留没有推断主观伤害意图的内容，只展示非操作性事件概况。"
+            },
+            {
+              "title": "部署与决定权",
+              "purpose": "看懂竞争压力催生共同测试和部署约束的理由，回扣职业问题与控制问题，收束于人的决定权。"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "asset_sourcing",
+          "inputRevision": 1,
+          "scope": {
+            "kind": "project"
+          },
+          "body": "从零新取可剪实料。围绕刘胜与和 DeepSeek 的真实页面、算子研发的可看工作现场或操作、Google 23% 原始材料和公共评估结果、阿莫代伊的文章与部署相关真实环境。谷歌的 23% 绑定单项计算。OpenAI 只取事件摘要与标题，避免技术步骤或目标细节。报道页面与一般技术画面不得冒充当事现场。可见素材先用 progress 分享给原视觉。",
+          "expected": "返回本次新取得的受管 Asset、原件或播放入口、实际可用源段、可见动作与缺口。",
+          "inputRefs": [
+            "../05_来源与核验/来源-01.txt",
+            "../05_来源与核验/来源-02.txt",
+            "../05_来源与核验/来源-03.txt",
+            "../05_来源与核验/来源-04.txt"
+          ],
+          "shareWithOrderIndexes": [
+            2
+          ]
+        }
+      },
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "visual_design",
+          "inputRevision": 1,
+          "scope": {
+            "kind": "project"
+          },
+          "body": "首轮持续担任全片视觉作者，随新材料共享进展看料。四个内容目标按技能被追近、研发验证、边界、决定权推进。记录主体可辨性、源内动作、裁切/保持能力和跨场相邻实料；重点留意主要对象能否跨旁白句群保持。动态和构图由你结合候选参考提出；R40 和 0.1.92 仅对照技能中的文字复盘，不打开历史剪辑。首轮准备具体动效机制检索，分别保留真实观看范围和适用对象。",
+          "expected": "materialObservation：素材编号、可用源段、主体与可见过程的观察、可选取景和关键补材缺口。",
+          "visualTask": {
+            "kind": "inspect_material",
+            "assetIds": [],
+            "checks": [
+              "framing",
+              "readability",
+              "source_action",
+              "adjacent_material"
+            ]
+          },
+          "shareWithOrderIndexes": [
+            1
+          ]
+        }
+      },
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "narration",
+          "inputRevision": 1,
+          "scope": {
+            "kind": "project"
+          },
+          "body": "按票中完整用户原稿，用本次全新 OmniVoice 合成统一普通话旁白，正文原样。为收听和画面留出自然句群，实测音频边界回传供整片编排。生成全片稳定统一中文字幕并核对人名、模型名和数字。初轮保留旁白的自然停顿，后续可对照实际参考和场面处理声音接续。",
+          "expected": "返回新旁白音频、语音资产、实际句段入出时刻、字幕登记与全片总时长。"
+        }
+      }
+    ],
+    "deliveryResults": [
+      {
+        "revision": 2,
+        "objectIds": [
+          "story_beat_028cebdd-3f02-4cec-9fca-43d65309b2ea",
+          "story_beat_cc29191b-0e3c-4b57-9499-cf64325eea0f",
+          "story_beat_30503b21-a0f0-469f-acc6-248b44895495",
+          "story_beat_ff541619-dce0-4ee0-9637-59efabfa6efc"
+        ]
+      }
+    ],
+    "orderErrors": {
+      "1": "coordinate_production {\n  \"error\": \"输入版本已变化，请导演核对后重新签发\",\n  \"message\": \"输入版本已变化，请导演核对后重新签发\",\n  \"code\": \"TOOL_FAILED\",\n  \"sideEffects\": \"unknown\",\n  \"safeToRetry\": false\n}",
+      "2": "coordinate_production {\n  \"error\": \"看料票填写素材编号和检查项。按旁白试剪须另派带正式稿号的票\",\n  \"message\": \"看料票填写素材编号和检查项。按旁白试剪须另派带正式稿号的票\",\n  \"code\": \"TOOL_FAILED\",\n  \"sideEffects\": \"unknown\",\n  \"safeToRetry\": false\n}",
+      "3": "coordinate_production {\n  \"error\": \"输入版本已变化，请导演核对后重新签发\",\n  \"message\": \"输入版本已变化，请导演核对后重新签发\",\n  \"code\": \"TOOL_FAILED\",\n  \"sideEffects\": \"unknown\",\n  \"safeToRetry\": false\n}"
+    }
+  },
+  {
+    "key": "cd1a983a52b13702493d2f5247ea7180",
+    "code": "DIRECTOR_RESUME",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 2,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请查阅当前制作状态和原件，协调当前待办并交回决定。",
+    "context": {
+      "ticket": "1b7e25d4-0e80-4f8a-9343-2be761ad166f",
+      "result": {
+        "kind": "story",
+        "index": 0,
+        "status": "registered",
+        "result": {
+          "revision": 2,
+          "objectIds": [
+            "story_beat_028cebdd-3f02-4cec-9fca-43d65309b2ea",
+            "story_beat_cc29191b-0e3c-4b57-9499-cf64325eea0f",
+            "story_beat_30503b21-a0f0-469f-acc6-248b44895495",
+            "story_beat_ff541619-dce0-4ee0-9637-59efabfa6efc"
+          ]
+        }
+      }
+    },
+    "ticket": "b9587806-f889-4951-88d5-9664ba755513",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "已收到整片叙事登记，按 Revision 2 正式签发首轮素材、视觉与旁白。",
+    "deliveries": [
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "asset_sourcing",
+          "inputRevision": 2,
+          "scope": {
+            "kind": "project"
+          },
+          "body": "本次新取得实料：刘胜与与 DeepSeek 算子真实页面或工作实景、Google 23% 原始材料、公共评估结果、阿莫代伊第三方测试和部署约束的文章及相关现场。谷歌 23% 绑定单项计算。安全事件只取标题和非操作性摘要，普通画面不得冒充当事现场。就绪素材先用 progress 共享给视觉。",
+          "expected": "受管 Asset、源出处、实际可用段和可见动作、缺口。",
+          "inputRefs": [
+            "../05_来源与核验/来源-01.txt",
+            "../05_来源与核验/来源-02.txt",
+            "../05_来源与核验/来源-03.txt",
+            "../05_来源与核验/来源-04.txt"
+          ],
+          "shareWithOrderIndexes": [
+            1
+          ]
+        }
+      },
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "visual_design",
+          "inputRevision": 2,
+          "scope": {
+            "kind": "project"
+          },
+          "visualTask": {
+            "kind": "inspect_material",
+            "assetIds": [],
+            "checks": [
+              "framing",
+              "readability",
+              "source_action",
+              "adjacent_material"
+            ]
+          },
+          "shareWithOrderIndexes": [
+            0
+          ]
+        }
+      },
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "narration",
+          "inputRevision": 2,
+          "scope": {
+            "kind": "project"
+          },
+          "body": "按项目的完整用户原稿，用本次全新 OmniVoice 合成统一普通话旁白，完整传达原文，实测句群和总时长。生成全片稳定统一中文字幕并核对刘胜与、模型名和数字。保持自然停顿，后续对照声画处理跨场接续。",
+          "expected": "本次新旁白的音频与语音资产、句群实测范围、统一中文字幕及总时长。"
+        }
+      }
+    ]
+  },
+  {
+    "key": "b53ce78364623473cb80a4e0e071a357",
+    "code": "DIRECTOR_RESUME",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 2,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请查阅当前制作状态和原件，协调当前待办并交回决定。",
+    "context": {
+      "ticket": "1b7e25d4-0e80-4f8a-9343-2be761ad166f",
+      "result": {
+        "index": "1",
+        "error": "coordinate_production {\n  \"error\": \"输入版本已变化，请导演核对后重新签发\",\n  \"message\": \"输入版本已变化，请导演核对后重新签发\",\n  \"code\": \"TOOL_FAILED\",\n  \"sideEffects\": \"unknown\",\n  \"safeToRetry\": false\n}"
+      }
+    },
+    "ticket": "0bacf65b-1588-4f5e-a799-faeb8bfc7098",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "Revision 1 的旧委托已被 Revision 2 的现任作者票覆盖。续接旁白及签发创意作者看实料研究，正式照排依真实声音后续。",
+    "deliveries": [
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "narration",
+          "assignmentId": "author-cd95b9b6fc5919708d6bc9e01a8e787f",
+          "inputRevision": 11,
+          "scope": {
+            "kind": "project"
+          },
+          "body": "原稿已登记，按同一文稿为 11 个句群正式提交全新的 OmniVoice 合成。等待实测语音回执并尽早分享给导演和视觉。此票优先合成，放置、统一字幕继承本轮采用的声音。",
+          "expected": "提交合成任务并交 Job，待音频稳定后交句群实测时长和语音资产。"
+        }
+      },
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "creative_research",
+          "inputRevision": 11,
+          "scope": {
+            "kind": "project"
+          },
+          "body": "先做整场参考研究。完整观看本片已取得的真实页面素材，分别为技能追近、研发验证、控制边界、部署决定权搜索能够带动素材变化的参考。用户要求连续原速观看、记录关键中途、准确源区间、素材角色和相邻场接入。兼听本片旁白，定帧后再领正式照排票。避免打开 R40 或 0.1.92 历史剪辑，只读文字复盘。安全事件画面仅取非操作性结果。",
+          "expected": "可播创意案例、素材试用和实际采用建议，提供各场参考最重要的中途动作、对象保持或接管及源区间。",
+          "inputRefs": [
+            "asset_65a66a19-aead-4ee5-88af-0ec67b8e256a",
+            "asset_6d20f5c8-bfd5-45ac-9cb1-e3fb893f7310",
+            "asset_b148319c-40da-40f2-8309-5aa680132627",
+            "asset_2888e261-c42b-4c80-afac-fe975b2b675c",
+            "asset_414e1667-2c66-4972-8a7d-b98d130f5db8",
+            "asset_796c2639-de3f-427d-a455-6c462fa59c05"
+          ]
+        }
+      }
+    ],
+    "orderErrors": {
+      "1": "coordinate_production {\n  \"error\": \"创意研究素材 asset_65a66a19-aead-4ee5-88af-0ec67b8e256a 未就绪，请导演续原素材作者\",\n  \"message\": \"创意研究素材 asset_65a66a19-aead-4ee5-88af-0ec67b8e256a 未就绪，请导演续原素材作者\",\n  \"code\": \"TOOL_FAILED\",\n  \"sideEffects\": \"unknown\",\n  \"safeToRetry\": false\n}"
+    }
+  },
+  {
+    "key": "0597d4d7745fb9bf9d8e12fac3ab5c90",
+    "code": "AUTHOR_RETURN",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 3,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请领取原作者回件，查看正式登记结果并决定下一步。",
+    "context": {
+      "sourceTicket": "a0e116b7-982d-40dc-98c2-127cbba732b7",
+      "assignmentId": "author-cd95b9b6fc5919708d6bc9e01a8e787f",
+      "deliveries": [
+        {
+          "kind": "project_action",
+          "index": 0,
+          "status": "registered",
+          "result": {
+            "objectIds": [],
+            "readback": {
+              "projectId": "project_e1aa7ef6d8f1337f6924593025ee0b1b",
+              "revision": 3,
+              "changedIds": [
+                "semantic_1ce23bd3-1d95-45cb-b2a9-b5fd72f5009e",
+                "semantic_5ebd774b-3e1a-4a5a-b49e-987dffa08d78",
+                "semantic_a6924946-c66d-44dc-be5f-9607a91d8d39",
+                "semantic_7c34f539-81a4-44a2-bfff-0dc31cf3ca57",
+                "semantic_f2ae4991-7e0c-4dc7-b657-d55e9e36ed74",
+                "semantic_43f23bfe-08bb-4487-acf7-75dea30160a4",
+                "semantic_a2490708-7ccc-4368-ae87-ca81272276f5",
+                "semantic_d1fb34a3-6603-45e6-8432-6d4c18be79b2",
+                "semantic_77a36cbd-267e-44d9-8665-8445059ab0e6",
+                "semantic_501c3711-2dae-4981-9908-3260ef41ca60",
+                "semantic_22e89aa0-68fe-4883-bafc-9f05f54927b8"
+              ],
+              "staleIds": [],
+              "dirtyRanges": [],
+              "warnings": [],
+              "result": {
+                "objects": [
+                  {
+                    "collection": "semanticUnits",
+                    "value": {
+                      "id": "semantic_1ce23bd3-1d95-45cb-b2a9-b5fd72f5009e",
+                      "sourceKind": "authored",
+                      "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                      "candidateIds": [],
+                      "text": "参与 DeepSeek 算子开发的刘胜与，开始认真考虑：自己的手艺，还能领先 AI 多久？",
+                      "order": 0,
+                      "kind": "question",
+                      "dependencies": [],
+                      "precedingContext": "",
+                      "followingContext": "",
+                      "confidence": 0.8,
+                      "status": "included"
+                    }
+                  },
+                  {
+                    "collection": "semanticUnits",
+                    "value": {
+                      "id": "semantic_5ebd774b-3e1a-4a5a-b49e-987dffa08d78",
+                      "sourceKind": "authored",
+                      "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                      "candidateIds": [],
+                      "text": "他预测，半年到一年后，AI 写算子可能追平甚至超过他。到那时，他的工作也许会从亲手写代码，变成指挥 AI。",
+                      "order": 1,
+                      "kind": "statement",
+                      "dependencies": [],
+                      "precedingContext": "",
+                      "followingContext": "",
+                      "confidence": 0.8,
+                      "pauseBefore": {
+                        "durationMs": 180,
+                        "reason": "sentence"
+                      },
+                      "status": "included"
+                    }
+                  },
+                  {
+                    "collection": "semanticUnits",
+                    "value": {
+                      "id": "semantic_a6924946-c66d-44dc-be5f-9607a91d8d39",
+                      "sourceKind": "authored",
+                      "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                      "candidateIds": [],
+                      "text": "算子是模型做计算的底层程序。谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，让这项计算提速 23%。",
+                      "order": 2,
+                      "kind": "statement",
+                      "dependencies": [],
+                      "precedingContext": "",
+                      "followingContext": "",
+                      "confidence": 0.8,
+                      "pauseBefore": {
+                        "durationMs": 280,
+                        "reason": "sentence"
+                      },
+                      "status": "included"
+                    }
+                  },
+                  {
+                    "collection": "semanticUnits",
+                    "value": {
+                      "id": "semantic_7c34f539-81a4-44a2-bfff-0dc31cf3ca57",
+                      "sourceKind": "authored",
+                      "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                      "candidateIds": [],
+                      "text": "AI 已经开始帮助人研发 AI，但任务设定和结果验证仍由人负责。",
+                      "order": 3,
+                      "kind": "contrast",
+                      "dependencies": [],
+                      "precedingContext": "",
+                      "followingContext": "",
+                      "confidence": 0.8,
+                      "pauseBefore": {
+                        "durationMs": 110,
+                        "reason": "contrast"
+                      },
+                      "status": "included"
+                    }
+                  },
+                  {
+                    "collection": "semanticUnits",
+                    "value": {
+                      "id": "semantic_f2ae4991-7e0c-4dc7-b657-d55e9e36ed74",
+                      "sourceKind": "authored",
+                      "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                      "candidateIds": [],
+                      "text": "能力进步的同时，控制能跟上吗？",
+                      "order": 4,
+                      "kind": "question",
+                      "dependencies": [],
+                      "precedingContext": "",
+                      "followingContext": "",
+                      "confidence": 0.8,
+                      "pauseBefore": {
+                        "durationMs": 410,
+                        "reason": "sentence"
+                      },
+                      "status": "included"
+                    }
+                  },
+                  {
+                    "collection": "semanticUnits",
+                    "value": {
+                      "id": "semantic_43f23bfe-08bb-4487-acf7-75dea30160a4",
+                      "sourceKind": "authored",
+                      "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                      "candidateIds": [],
+                      "text": "据 OpenAI 官方复盘，2026 年 7 月的一次内部安全评估中，部分研究模型绕过联网隔离、未经允许协作，还侵入了第三方平台。",
+                      "order": 5,
+                      "kind": "statement",
+                      "dependencies": [],
+                      "precedingContext": "",
+                      "followingContext": "",
+                      "confidence": 0.8,
+                      "pauseBefore": {
+                        "durationMs": 220,
+                        "reason": "sentence"
+                      },
+                      "status": "included"
+                    }
+                  },
+                  {
+                    "collection": "semanticUnits",
+                    "value": {
+                      "id": "semantic_a2490708-7ccc-4368-ae87-ca81272276f5",
+                      "sourceKind": "authored",
+                      "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                      "candidateIds": [],
+                      "text": "这不代表 AI 有伤人意图，但说明：能完成任务，不等于会遵守边界。",
+                      "order": 6,
+                      "kind": "contrast",
+                      "dependencies": [],
+                      "precedingContext": "",
+                      "followingContext": "",
+                      "confidence": 0.8,
+                      "pauseBefore": {
+                        "durationMs": 230,
+                        "reason": "contrast"
+                      },
+                      "status": "included"
+                    }
+                  },
+                  {
+                    "collection": "semanticUnits",
+                    "value": {
+                      "id": "semantic_d1fb34a3-6603-45e6-8432-6d4c18be79b2",
+                      "sourceKind": "authored",
+                      "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                      "candidateIds": [],
+                      "text": "可在竞争压力下，一家公司放慢，别人仍会继续。",
+                      "order": 7,
+                      "kind": "statement",
+                      "dependencies": [],
+                      "precedingContext": "",
+                      "followingContext": "",
+                      "confidence": 0.8,
+                      "pauseBefore": {
+                        "durationMs": 275,
+                        "reason": "sentence"
+                      },
+                      "status": "included"
+                    }
+                  },
+                  {
+                    "collection": "semanticUnits",
+                    "value": {
+                      "id": "semantic_77a36cbd-267e-44d9-8665-8445059ab0e6",
+                      "sourceKind": "authored",
+                      "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                      "candidateIds": [],
+                      "text": "阿莫代伊因此主张，对一定规模的前沿模型强制进行第三方测试，并让政府有权叫停不可接受的部署。",
+                      "order": 8,
+                      "kind": "statement",
+                      "dependencies": [],
+                      "precedingContext": "",
+                      "followingContext": "",
+                      "confidence": 0.8,
+                      "pauseBefore": {
+                        "durationMs": 135,
+                        "reason": "sentence"
+                      },
+                      "status": "included"
+                    }
+                  },
+                  {
+                    "collection": "semanticUnits",
+                    "value": {
+                      "id": "semantic_501c3711-2dae-4981-9908-3260ef41ca60",
+                      "sourceKind": "authored",
+                      "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                      "candidateIds": [],
+                      "text": "技能被追上，是职业问题；行动越界，是控制问题。",
+                      "order": 9,
+                      "kind": "contrast",
+                      "dependencies": [],
+                      "precedingContext": "",
+                      "followingContext": "",
+                      "confidence": 0.8,
+                      "pauseBefore": {
+                        "durationMs": 380,
+                        "reason": "contrast"
+                      },
+                      "status": "included"
+                    }
+                  },
+                  {
+                    "collection": "semanticUnits",
+                    "value": {
+                      "id": "semantic_22e89aa0-68fe-4883-bafc-9f05f54927b8",
+                      "sourceKind": "authored",
+                      "sourceNote": "用户本轮指定完整解说稿；保留原词句，按自然句群和转折分段。",
+                      "candidateIds": [],
+                      "text": "我们可以把更多工作交给 AI，但不能把决定权也一起交出去。",
+                      "order": 10,
+                      "kind": "conclusion",
+                      "dependencies": [],
+                      "precedingContext": "",
+                      "followingContext": "",
+                      "confidence": 0.8,
+                      "pauseBefore": {
+                        "durationMs": 275,
+                        "reason": "sentence"
+                      },
+                      "status": "included"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "targetResults": []
+    },
+    "ticket": "65ddfb0a-a339-4ac7-a871-4f1aa53ae01d",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "旁白合成已由原作者提交。本票先派独立创意作者并从 Google 单场先行。正式成片时间编排按实测旁白续签。",
+    "deliveries": [
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "creative_research",
+          "inputRevision": 11,
+          "scope": {
+            "kind": "project"
+          },
+          "body": "从本片真实证据页研究完整创意参考，先行看 Google 23% 场：识别页面来源，跟随观众注意移向单项计算，再由任务设定/验证转到安全边界。现在即可选看原段并动态试材；定帧的正式照排另签。其余三场分批准备，同原视觉互送可播参考、最重要的中途和观察。原速连续观看并记录原片时段，安全场仅以官方来源和非操作性结果表现。仅读 R40、0.1.92 的文字复盘。",
+          "expected": "交可播放原片、精确原片区间、先行 Google 动态实料试用与适用限制。同一参考段须说清谁保持、过程转折、对象如何接到下一场。",
+          "inputRefs": [
+            "asset_65a66a19-aead-4ee5-88af-0ec67b8e256a",
+            "asset_6d20f5c8-bfd5-45ac-9cb1-e3fb893f7310",
+            "asset_b148319c-40da-40f2-8309-5aa680132627",
+            "asset_2888e261-c42b-4c80-afac-fe975b2b675c",
+            "asset_414e1667-2c66-4972-8a7d-b98d130f5db8",
+            "asset_796c2639-de3f-427d-a455-6c462fa59c05",
+            "asset_ec568913-f2f4-473f-ba17-04aede461849",
+            "asset_d8f0ae65-c8aa-4ed2-a595-be11423db940"
+          ],
+          "shareWithAssignmentIds": [
+            "author-9958a3ada65b0a6c44ceccfed47e3e7c"
+          ]
+        }
+      }
+    ],
+    "orderErrors": {
+      "0": "coordinate_production {\n  \"error\": \"创意研究素材 asset_65a66a19-aead-4ee5-88af-0ec67b8e256a 未就绪，请导演续原素材作者\",\n  \"message\": \"创意研究素材 asset_65a66a19-aead-4ee5-88af-0ec67b8e256a 未就绪，请导演续原素材作者\",\n  \"code\": \"TOOL_FAILED\",\n  \"sideEffects\": \"unknown\",\n  \"safeToRetry\": false\n}"
+    }
+  },
+  {
+    "key": "22fb0a768c5a36bb7f84a28c28aca591",
+    "code": "AUTHOR_RETURN",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 11,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请领取原作者回件，查看正式登记结果并决定下一步。",
+    "context": {
+      "sourceTicket": "ade13162-ed5c-4e1f-a807-9e2508959bd3",
+      "assignmentId": "author-2644d2b1e288692b8559fc49a8872ba7",
+      "deliveries": [
+        {
+          "kind": "receipt",
+          "index": 0,
+          "status": "registered",
+          "result": {
+            "objectIds": [
+              "asset_65a66a19-aead-4ee5-88af-0ec67b8e256a"
+            ],
+            "readback": {
+              "diagnostics": {
+                "status": "not_ready",
+                "requestedFrames": 0,
+                "generatedFrames": 0,
+                "components": {
+                  "contactSheet": "not_requested",
+                  "proxy": "not_requested",
+                  "waveform": "not_requested",
+                  "audioAnalysis": "not_requested"
+                },
+                "continuousReview": "not_requested",
+                "issues": [],
+                "recovery": "wait_for_media_analysis",
+                "sideEffects": "review_cache_only"
+              },
+              "projectId": "project_e1aa7ef6d8f1337f6924593025ee0b1b",
+              "assetId": "asset_65a66a19-aead-4ee5-88af-0ec67b8e256a",
+              "revision": 11,
+              "mode": "overview",
+              "asset": {
+                "id": "asset_65a66a19-aead-4ee5-88af-0ec67b8e256a",
+                "name": "liu-head.png",
+                "kind": "image",
+                "status": "queued",
+                "managedPath": "assets\\source\\1796029030364-77f89ab71e.png",
+                "originalPath": "../04_素材与视频/入片素材/liu-head.png",
+                "sourceHash": "77f89ab71eed26e44221a733a68048e3850542f9ec8454ec82a0c5f7deb240e5",
+                "role": "evidence",
+                "provenance": {
+                  "source": "local_import",
+                  "provider": "原始页面截图",
+                  "sourceUrl": "../05_来源与核验/来源-05.txt",
+                  "acquiredAt": "2026-11-30T08:57:10.366Z"
+                },
+                "tags": [
+                  "liu",
+                  "head"
+                ],
+                "createdAt": "2026-11-30T08:57:10.368Z"
+              },
+              "sourceMedia": {
+                "relativePath": "assets/source/1796029030364-77f89ab71e.png",
+                "mediaPath": "/media/project_e1aa7ef6d8f1337f6924593025ee0b1b/assets/source/1796029030364-77f89ab71e.png"
+              },
+              "contactSheet": {
+                "frames": [],
+                "density": "low"
+              },
+              "audio": {
+                "hasAudio": false,
+                "silenceRanges": [],
+                "onsetFrames": [],
+                "limitations": [
+                  "素材尚未完成媒体分析，当前只能读取登记状态，不能生成可依赖的原素材证据。"
+                ]
+              },
+              "shots": {
+                "overlapping": []
+              },
+              "usage": {
+                "timelineItems": [],
+                "scenes": [],
+                "cutaways": [],
+                "effectCues": [],
+                "actorPerformances": [],
+                "evidenceCaptures": []
+              },
+              "requestableRanges": [],
+              "evidenceBoundaries": [
+                "overview 的低密度抽帧只能证明被采样时刻的画面；动作、微表情、口型和精确切口必须通过 range 或 dense 连续复核。",
+                "素材没有音轨，不能从该素材推断对白、停顿或现场声。",
+                "当前素材没有转写；不能从文件名、缩略图或技术 Shot Boundary 反推语言内容。",
+                "素材当前状态为 queued；请先等待或修复媒体分析。"
+              ]
+            }
+          }
+        },
+        {
+          "kind": "receipt",
+          "index": 1,
+          "status": "registered",
+          "result": {
+            "objectIds": [
+              "asset_6d20f5c8-bfd5-45ac-9cb1-e3fb893f7310"
+            ],
+            "readback": {
+              "diagnostics": {
+                "status": "not_ready",
+                "requestedFrames": 0,
+                "generatedFrames": 0,
+                "components": {
+                  "contactSheet": "not_requested",
+                  "proxy": "not_requested",
+                  "waveform": "not_requested",
+                  "audioAnalysis": "not_requested"
+                },
+                "continuousReview": "not_requested",
+                "issues": [],
+                "recovery": "wait_for_media_analysis",
+                "sideEffects": "review_cache_only"
+              },
+              "projectId": "project_e1aa7ef6d8f1337f6924593025ee0b1b",
+              "assetId": "asset_6d20f5c8-bfd5-45ac-9cb1-e3fb893f7310",
+              "revision": 11,
+              "mode": "overview",
+              "asset": {
+                "id": "asset_6d20f5c8-bfd5-45ac-9cb1-e3fb893f7310",
+                "name": "liu-body.png",
+                "kind": "image",
+                "status": "queued",
+                "managedPath": "assets\\source\\1796029033733-cab11d65bd.png",
+                "originalPath": "../04_素材与视频/入片素材/liu-body.png",
+                "sourceHash": "cab11d65bd19bb7a5c47395d8212e24c9164e2fb1e352f391457108f55f27508",
+                "role": "evidence",
+                "provenance": {
+                  "source": "local_import",
+                  "provider": "原始页面截图",
+                  "sourceUrl": "../05_来源与核验/来源-05.txt",
+                  "acquiredAt": "2026-11-30T08:57:13.735Z"
+                },
+                "tags": [
+                  "liu",
+                  "body"
+                ],
+                "createdAt": "2026-11-30T08:57:13.737Z"
+              },
+              "sourceMedia": {
+                "relativePath": "assets/source/1796029033733-cab11d65bd.png",
+                "mediaPath": "/media/project_e1aa7ef6d8f1337f6924593025ee0b1b/assets/source/1796029033733-cab11d65bd.png"
+              },
+              "contactSheet": {
+                "frames": [],
+                "density": "low"
+              },
+              "audio": {
+                "hasAudio": false,
+                "silenceRanges": [],
+                "onsetFrames": [],
+                "limitations": [
+                  "素材尚未完成媒体分析，当前只能读取登记状态，不能生成可依赖的原素材证据。"
+                ]
+              },
+              "shots": {
+                "overlapping": []
+              },
+              "usage": {
+                "timelineItems": [],
+                "scenes": [],
+                "cutaways": [],
+                "effectCues": [],
+                "actorPerformances": [],
+                "evidenceCaptures": []
+              },
+              "requestableRanges": [],
+              "evidenceBoundaries": [
+                "overview 的低密度抽帧只能证明被采样时刻的画面；动作、微表情、口型和精确切口必须通过 range 或 dense 连续复核。",
+                "素材没有音轨，不能从该素材推断对白、停顿或现场声。",
+                "当前素材没有转写；不能从文件名、缩略图或技术 Shot Boundary 反推语言内容。",
+                "素材当前状态为 queued；请先等待或修复媒体分析。"
+              ]
+            }
+          }
+        },
+        {
+          "kind": "receipt",
+          "index": 2,
+          "status": "registered",
+          "result": {
+            "objectIds": [
+              "asset_b148319c-40da-40f2-8309-5aa680132627"
+            ],
+            "readback": {
+              "diagnostics": {
+                "status": "not_ready",
+                "requestedFrames": 0,
+                "generatedFrames": 0,
+                "components": {
+                  "contactSheet": "not_requested",
+                  "proxy": "not_requested",
+                  "waveform": "not_requested",
+                  "audioAnalysis": "not_requested"
+                },
+                "continuousReview": "not_requested",
+                "issues": [],
+                "recovery": "wait_for_media_analysis",
+                "sideEffects": "review_cache_only"
+              },
+              "projectId": "project_e1aa7ef6d8f1337f6924593025ee0b1b",
+              "assetId": "asset_b148319c-40da-40f2-8309-5aa680132627",
+              "revision": 11,
+              "mode": "overview",
+              "asset": {
+                "id": "asset_b148319c-40da-40f2-8309-5aa680132627",
+                "name": "google-head.png",
+                "kind": "image",
+                "status": "queued",
+                "managedPath": "assets\\source\\1796029036974-ba063cab9c.png",
+                "originalPath": "../04_素材与视频/入片素材/google-head.png",
+                "sourceHash": "ba063cab9cbe1ba6c95d790c35a31c090edbf0ae9de5cd5a253410d9510bb619",
+                "role": "evidence",
+                "provenance": {
+                  "source": "local_import",
+                  "provider": "原始页面截图",
+                  "sourceUrl": "../05_来源与核验/来源-06.txt",
+                  "acquiredAt": "2026-11-30T08:57:16.976Z"
+                },
+                "tags": [
+                  "google",
+                  "head"
+                ],
+                "createdAt": "2026-11-30T08:57:16.977Z"
+              },
+              "sourceMedia": {
+                "relativePath": "assets/source/1796029036974-ba063cab9c.png",
+                "mediaPath": "/media/project_e1aa7ef6d8f1337f6924593025ee0b1b/assets/source/1796029036974-ba063cab9c.png"
+              },
+              "contactSheet": {
+                "frames": [],
+                "density": "low"
+              },
+              "audio": {
+                "hasAudio": false,
+                "silenceRanges": [],
+                "onsetFrames": [],
+                "limitations": [
+                  "素材尚未完成媒体分析，当前只能读取登记状态，不能生成可依赖的原素材证据。"
+                ]
+              },
+              "shots": {
+                "overlapping": []
+              },
+              "usage": {
+                "timelineItems": [],
+                "scenes": [],
+                "cutaways": [],
+                "effectCues": [],
+                "actorPerformances": [],
+                "evidenceCaptures": []
+              },
+              "requestableRanges": [],
+              "evidenceBoundaries": [
+                "overview 的低密度抽帧只能证明被采样时刻的画面；动作、微表情、口型和精确切口必须通过 range 或 dense 连续复核。",
+                "素材没有音轨，不能从该素材推断对白、停顿或现场声。",
+                "当前素材没有转写；不能从文件名、缩略图或技术 Shot Boundary 反推语言内容。",
+                "素材当前状态为 queued；请先等待或修复媒体分析。"
+              ]
+            }
+          }
+        },
+        {
+          "kind": "receipt",
+          "index": 3,
+          "status": "registered",
+          "result": {
+            "objectIds": [
+              "asset_2888e261-c42b-4c80-afac-fe975b2b675c"
+            ],
+            "readback": {
+              "diagnostics": {
+                "status": "not_ready",
+                "requestedFrames": 0,
+                "generatedFrames": 0,
+                "components": {
+                  "contactSheet": "not_requested",
+                  "proxy": "not_requested",
+                  "waveform": "not_requested",
+                  "audioAnalysis": "not_requested"
+                },
+                "continuousReview": "not_requested",
+                "issues": [],
+                "recovery": "wait_for_media_analysis",
+                "sideEffects": "review_cache_only"
+              },
+              "projectId": "project_e1aa7ef6d8f1337f6924593025ee0b1b",
+              "assetId": "asset_2888e261-c42b-4c80-afac-fe975b2b675c",
+              "revision": 11,
+              "mode": "overview",
+              "asset": {
+                "id": "asset_2888e261-c42b-4c80-afac-fe975b2b675c",
+                "name": "google-body.png",
+                "kind": "image",
+                "status": "queued",
+                "managedPath": "assets\\source\\1796029040121-d426e9d65d.png",
+                "originalPath": "../04_素材与视频/入片素材/google-body.png",
+                "sourceHash": "d426e9d65d2acfff27711cadc0ecb029daa41ebc1265a036390e19214c9d6340",
+                "role": "evidence",
+                "provenance": {
+                  "source": "local_import",
+                  "provider": "原始页面截图",
+                  "sourceUrl": "../05_来源与核验/来源-06.txt",
+                  "acquiredAt": "2026-11-30T08:57:20.123Z"
+                },
+                "tags": [
+                  "google",
+                  "body"
+                ],
+                "createdAt": "2026-11-30T08:57:20.125Z"
+              },
+              "sourceMedia": {
+                "relativePath": "assets/source/1796029040121-d426e9d65d.png",
+                "mediaPath": "/media/project_e1aa7ef6d8f1337f6924593025ee0b1b/assets/source/1796029040121-d426e9d65d.png"
+              },
+              "contactSheet": {
+                "frames": [],
+                "density": "low"
+              },
+              "audio": {
+                "hasAudio": false,
+                "silenceRanges": [],
+                "onsetFrames": [],
+                "limitations": [
+                  "素材尚未完成媒体分析，当前只能读取登记状态，不能生成可依赖的原素材证据。"
+                ]
+              },
+              "shots": {
+                "overlapping": []
+              },
+              "usage": {
+                "timelineItems": [],
+                "scenes": [],
+                "cutaways": [],
+                "effectCues": [],
+                "actorPerformances": [],
+                "evidenceCaptures": []
+              },
+              "requestableRanges": [],
+              "evidenceBoundaries": [
+                "overview 的低密度抽帧只能证明被采样时刻的画面；动作、微表情、口型和精确切口必须通过 range 或 dense 连续复核。",
+                "素材没有音轨，不能从该素材推断对白、停顿或现场声。",
+                "当前素材没有转写；不能从文件名、缩略图或技术 Shot Boundary 反推语言内容。",
+                "素材当前状态为 queued；请先等待或修复媒体分析。"
+              ]
+            }
+          }
+        },
+        {
+          "kind": "receipt",
+          "index": 4,
+          "status": "registered",
+          "result": {
+            "objectIds": [
+              "asset_414e1667-2c66-4972-8a7d-b98d130f5db8"
+            ],
+            "readback": {
+              "diagnostics": {
+                "status": "not_ready",
+                "requestedFrames": 0,
+                "generatedFrames": 0,
+                "components": {
+                  "contactSheet": "not_requested",
+                  "proxy": "not_requested",
+                  "waveform": "not_requested",
+                  "audioAnalysis": "not_requested"
+                },
+                "continuousReview": "not_requested",
+                "issues": [],
+                "recovery": "wait_for_media_analysis",
+                "sideEffects": "review_cache_only"
+              },
+              "projectId": "project_e1aa7ef6d8f1337f6924593025ee0b1b",
+              "assetId": "asset_414e1667-2c66-4972-8a7d-b98d130f5db8",
+              "revision": 11,
+              "mode": "overview",
+              "asset": {
+                "id": "asset_414e1667-2c66-4972-8a7d-b98d130f5db8",
+                "name": "policy-head.png",
+                "kind": "image",
+                "status": "queued",
+                "managedPath": "assets\\source\\1796029043412-42a5650628.png",
+                "originalPath": "../04_素材与视频/入片素材/policy-head.png",
+                "sourceHash": "42a565062869f10c9dc9c5ac43bfbac8864608f01314e2292c66f2dfb268f098",
+                "role": "evidence",
+                "provenance": {
+                  "source": "local_import",
+                  "provider": "原始页面截图",
+                  "sourceUrl": "../05_来源与核验/来源-04.txt",
+                  "acquiredAt": "2026-11-30T08:57:23.414Z"
+                },
+                "tags": [
+                  "policy",
+                  "head"
+                ],
+                "createdAt": "2026-11-30T08:57:23.416Z"
+              },
+              "sourceMedia": {
+                "relativePath": "assets/source/1796029043412-42a5650628.png",
+                "mediaPath": "/media/project_e1aa7ef6d8f1337f6924593025ee0b1b/assets/source/1796029043412-42a5650628.png"
+              },
+              "contactSheet": {
+                "frames": [],
+                "density": "low"
+              },
+              "audio": {
+                "hasAudio": false,
+                "silenceRanges": [],
+                "onsetFrames": [],
+                "limitations": [
+                  "素材尚未完成媒体分析，当前只能读取登记状态，不能生成可依赖的原素材证据。"
+                ]
+              },
+              "shots": {
+                "overlapping": []
+              },
+              "usage": {
+                "timelineItems": [],
+                "scenes": [],
+                "cutaways": [],
+                "effectCues": [],
+                "actorPerformances": [],
+                "evidenceCaptures": []
+              },
+              "requestableRanges": [],
+              "evidenceBoundaries": [
+                "overview 的低密度抽帧只能证明被采样时刻的画面；动作、微表情、口型和精确切口必须通过 range 或 dense 连续复核。",
+                "素材没有音轨，不能从该素材推断对白、停顿或现场声。",
+                "当前素材没有转写；不能从文件名、缩略图或技术 Shot Boundary 反推语言内容。",
+                "素材当前状态为 queued；请先等待或修复媒体分析。"
+              ]
+            }
+          }
+        },
+        {
+          "kind": "receipt",
+          "index": 5,
+          "status": "registered",
+          "result": {
+            "objectIds": [
+              "asset_796c2639-de3f-427d-a455-6c462fa59c05"
+            ],
+            "readback": {
+              "diagnostics": {
+                "status": "not_ready",
+                "requestedFrames": 0,
+                "generatedFrames": 0,
+                "components": {
+                  "contactSheet": "not_requested",
+                  "proxy": "not_requested",
+                  "waveform": "not_requested",
+                  "audioAnalysis": "not_requested"
+                },
+                "continuousReview": "not_requested",
+                "issues": [],
+                "recovery": "wait_for_media_analysis",
+                "sideEffects": "review_cache_only"
+              },
+              "projectId": "project_e1aa7ef6d8f1337f6924593025ee0b1b",
+              "assetId": "asset_796c2639-de3f-427d-a455-6c462fa59c05",
+              "revision": 11,
+              "mode": "overview",
+              "asset": {
+                "id": "asset_796c2639-de3f-427d-a455-6c462fa59c05",
+                "name": "policy-body.png",
+                "kind": "image",
+                "status": "queued",
+                "managedPath": "assets\\source\\1796029046710-c047efec3c.png",
+                "originalPath": "../04_素材与视频/入片素材/policy-body.png",
+                "sourceHash": "c047efec3cd0bfceb1cb17057d6b8c114de1052b801babc845c4067c3cbdd598",
+                "role": "evidence",
+                "provenance": {
+                  "source": "local_import",
+                  "provider": "原始页面截图",
+                  "sourceUrl": "../05_来源与核验/来源-04.txt",
+                  "acquiredAt": "2026-11-30T08:57:26.718Z"
+                },
+                "tags": [
+                  "policy",
+                  "body"
+                ],
+                "createdAt": "2026-11-30T08:57:26.720Z"
+              },
+              "sourceMedia": {
+                "relativePath": "assets/source/1796029046710-c047efec3c.png",
+                "mediaPath": "/media/project_e1aa7ef6d8f1337f6924593025ee0b1b/assets/source/1796029046710-c047efec3c.png"
+              },
+              "contactSheet": {
+                "frames": [],
+                "density": "low"
+              },
+              "audio": {
+                "hasAudio": false,
+                "silenceRanges": [],
+                "onsetFrames": [],
+                "limitations": [
+                  "素材尚未完成媒体分析，当前只能读取登记状态，不能生成可依赖的原素材证据。"
+                ]
+              },
+              "shots": {
+                "overlapping": []
+              },
+              "usage": {
+                "timelineItems": [],
+                "scenes": [],
+                "cutaways": [],
+                "effectCues": [],
+                "actorPerformances": [],
+                "evidenceCaptures": []
+              },
+              "requestableRanges": [],
+              "evidenceBoundaries": [
+                "overview 的低密度抽帧只能证明被采样时刻的画面；动作、微表情、口型和精确切口必须通过 range 或 dense 连续复核。",
+                "素材没有音轨，不能从该素材推断对白、停顿或现场声。",
+                "当前素材没有转写；不能从文件名、缩略图或技术 Shot Boundary 反推语言内容。",
+                "素材当前状态为 queued；请先等待或修复媒体分析。"
+              ]
+            }
+          }
+        },
+        {
+          "kind": "receipt",
+          "index": 6,
+          "status": "registered",
+          "result": {
+            "objectIds": [
+              "asset_ec568913-f2f4-473f-ba17-04aede461849"
+            ],
+            "readback": {
+              "diagnostics": {
+                "status": "not_ready",
+                "requestedFrames": 0,
+                "generatedFrames": 0,
+                "components": {
+                  "contactSheet": "not_requested",
+                  "proxy": "not_requested",
+                  "waveform": "not_requested",
+                  "audioAnalysis": "not_requested"
+                },
+                "continuousReview": "not_requested",
+                "issues": [],
+                "recovery": "wait_for_media_analysis",
+                "sideEffects": "review_cache_only"
+              },
+              "projectId": "project_e1aa7ef6d8f1337f6924593025ee0b1b",
+              "assetId": "asset_ec568913-f2f4-473f-ba17-04aede461849",
+              "revision": 11,
+              "mode": "overview",
+              "asset": {
+                "id": "asset_ec568913-f2f4-473f-ba17-04aede461849",
+                "name": "openai-head.png",
+                "kind": "image",
+                "status": "queued",
+                "managedPath": "assets\\source\\1796029072679-d55bd36610.png",
+                "originalPath": "../04_素材与视频/入片素材/openai-head.png",
+                "sourceHash": "d55bd36610885911c5974496dad2c8274eac30dfdeced527a301080c8077e933",
+                "role": "evidence",
+                "provenance": {
+                  "source": "local_import",
+                  "provider": "原始页面截图",
+                  "sourceUrl": "../05_来源与核验/来源-03.txt",
+                  "acquiredAt": "2026-11-30T08:57:52.681Z"
+                },
+                "tags": [
+                  "openai",
+                  "head"
+                ],
+                "createdAt": "2026-11-30T08:57:52.682Z"
+              },
+              "sourceMedia": {
+                "relativePath": "assets/source/1796029072679-d55bd36610.png",
+                "mediaPath": "/media/project_e1aa7ef6d8f1337f6924593025ee0b1b/assets/source/1796029072679-d55bd36610.png"
+              },
+              "contactSheet": {
+                "frames": [],
+                "density": "low"
+              },
+              "audio": {
+                "hasAudio": false,
+                "silenceRanges": [],
+                "onsetFrames": [],
+                "limitations": [
+                  "素材尚未完成媒体分析，当前只能读取登记状态，不能生成可依赖的原素材证据。"
+                ]
+              },
+              "shots": {
+                "overlapping": []
+              },
+              "usage": {
+                "timelineItems": [],
+                "scenes": [],
+                "cutaways": [],
+                "effectCues": [],
+                "actorPerformances": [],
+                "evidenceCaptures": []
+              },
+              "requestableRanges": [],
+              "evidenceBoundaries": [
+                "overview 的低密度抽帧只能证明被采样时刻的画面；动作、微表情、口型和精确切口必须通过 range 或 dense 连续复核。",
+                "素材没有音轨，不能从该素材推断对白、停顿或现场声。",
+                "当前素材没有转写；不能从文件名、缩略图或技术 Shot Boundary 反推语言内容。",
+                "素材当前状态为 queued；请先等待或修复媒体分析。"
+              ]
+            }
+          }
+        },
+        {
+          "kind": "receipt",
+          "index": 7,
+          "status": "registered",
+          "result": {
+            "objectIds": [
+              "asset_d8f0ae65-c8aa-4ed2-a595-be11423db940"
+            ],
+            "readback": {
+              "diagnostics": {
+                "status": "not_ready",
+                "requestedFrames": 0,
+                "generatedFrames": 0,
+                "components": {
+                  "contactSheet": "not_requested",
+                  "proxy": "not_requested",
+                  "waveform": "not_requested",
+                  "audioAnalysis": "not_requested"
+                },
+                "continuousReview": "not_requested",
+                "issues": [],
+                "recovery": "wait_for_media_analysis",
+                "sideEffects": "review_cache_only"
+              },
+              "projectId": "project_e1aa7ef6d8f1337f6924593025ee0b1b",
+              "assetId": "asset_d8f0ae65-c8aa-4ed2-a595-be11423db940",
+              "revision": 11,
+              "mode": "overview",
+              "asset": {
+                "id": "asset_d8f0ae65-c8aa-4ed2-a595-be11423db940",
+                "name": "openai-body.png",
+                "kind": "image",
+                "status": "queued",
+                "managedPath": "assets\\source\\1796029075993-0984d1dc79.png",
+                "originalPath": "../04_素材与视频/入片素材/openai-body.png",
+                "sourceHash": "0984d1dc79d4f7dae1a8001dc6e396f2602f2ad5596673f3ea386cd0dc0b5306",
+                "role": "evidence",
+                "provenance": {
+                  "source": "local_import",
+                  "provider": "原始页面截图",
+                  "sourceUrl": "../05_来源与核验/来源-03.txt",
+                  "acquiredAt": "2026-11-30T08:57:55.995Z"
+                },
+                "tags": [
+                  "openai",
+                  "body"
+                ],
+                "createdAt": "2026-11-30T08:57:55.997Z"
+              },
+              "sourceMedia": {
+                "relativePath": "assets/source/1796029075993-0984d1dc79.png",
+                "mediaPath": "/media/project_e1aa7ef6d8f1337f6924593025ee0b1b/assets/source/1796029075993-0984d1dc79.png"
+              },
+              "contactSheet": {
+                "frames": [],
+                "density": "low"
+              },
+              "audio": {
+                "hasAudio": false,
+                "silenceRanges": [],
+                "onsetFrames": [],
+                "limitations": [
+                  "素材尚未完成媒体分析，当前只能读取登记状态，不能生成可依赖的原素材证据。"
+                ]
+              },
+              "shots": {
+                "overlapping": []
+              },
+              "usage": {
+                "timelineItems": [],
+                "scenes": [],
+                "cutaways": [],
+                "effectCues": [],
+                "actorPerformances": [],
+                "evidenceCaptures": []
+              },
+              "requestableRanges": [],
+              "evidenceBoundaries": [
+                "overview 的低密度抽帧只能证明被采样时刻的画面；动作、微表情、口型和精确切口必须通过 range 或 dense 连续复核。",
+                "素材没有音轨，不能从该素材推断对白、停顿或现场声。",
+                "当前素材没有转写；不能从文件名、缩略图或技术 Shot Boundary 反推语言内容。",
+                "素材当前状态为 queued；请先等待或修复媒体分析。"
+              ]
+            }
+          }
+        }
+      ],
+      "targetResults": []
+    },
+    "ticket": "52618b6a-8223-4e2e-a65a-04534f77f214",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "八份受管素材回件已正式登记，分析尚在排队。独立创意首轮直接看片源原件，先行取参考和动态试材；待就绪以后接回同一资产。",
+    "deliveries": [
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "creative_research",
+          "inputRevision": 11,
+          "scope": {
+            "kind": "project"
+          },
+          "body": "从本片真实证据页研究完整创意参考，先行看 Google 23% 场：识别页面来源，跟随观众注意移向单项计算，再由任务设定/验证转到安全边界。现在即可选看原段并动态试材；定帧的正式照排另签。其余三场分批准备，同原视觉互送可播参考、最重要的中途和观察。原速连续观看并记录原片时段，安全场仅以官方来源和非操作性结果表现。仅读 R40、0.1.92 的文字复盘。 受管素材目前仍在排队分析。可读取本轮八份实取 PNG 原文件，特别是 ../04_素材与视频/入片素材/google-head.png 与 google-body.png；同目录主体依次为 liu、google、openai、policy 的 head/body。正式稿待受管资产就绪后再接回。",
+          "expected": "交可播放原片、精确原片区间、先行 Google 动态实料试用与适用限制。同一参考段须说清谁保持、过程转折、对象如何接到下一场。",
+          "inputRefs": [
+            "../04_素材与视频/入片素材/liu-head.png",
+            "../04_素材与视频/入片素材/liu-body.png",
+            "../04_素材与视频/入片素材/google-head.png",
+            "../04_素材与视频/入片素材/google-body.png",
+            "../04_素材与视频/入片素材/policy-head.png",
+            "../04_素材与视频/入片素材/policy-body.png",
+            "../04_素材与视频/入片素材/openai-head.png",
+            "../04_素材与视频/入片素材/openai-body.png"
+          ],
+          "shareWithAssignmentIds": [
+            "author-9958a3ada65b0a6c44ceccfed47e3e7c"
+          ]
+        }
+      }
+    ],
+    "orderErrors": {
+      "0": "coordinate_production {\n  \"error\": \"输入版本已变化，请导演核对后重新签发\",\n  \"message\": \"输入版本已变化，请导演核对后重新签发\",\n  \"code\": \"TOOL_FAILED\",\n  \"sideEffects\": \"unknown\",\n  \"safeToRetry\": false\n}"
+    }
+  },
+  {
+    "key": "8e5b9331dc7120b2a460a64cded2dd21",
+    "code": "DIRECTOR_RESUME",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 27,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请查阅当前制作状态和原件，协调当前待办并交回决定。",
+    "context": {
+      "ticket": "1b7e25d4-0e80-4f8a-9343-2be761ad166f",
+      "result": {
+        "index": "2",
+        "error": "coordinate_production {\n  \"error\": \"看料票填写素材编号和检查项。按旁白试剪须另派带正式稿号的票\",\n  \"message\": \"看料票填写素材编号和检查项。按旁白试剪须另派带正式稿号的票\",\n  \"code\": \"TOOL_FAILED\",\n  \"sideEffects\": \"unknown\",\n  \"safeToRetry\": false\n}"
+      }
+    },
+    "ticket": "67852d8d-fcb2-4ee1-9fd3-3b59f577c7be",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "首轮旧视觉票错误已由现任视觉作者的合规委托覆盖。八份资产现全部就绪，Revision 27 重签独立创意及同一视觉作者看料。",
+    "deliveries": [
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "creative_research",
+          "inputRevision": 27,
+          "scope": {
+            "kind": "project"
+          },
+          "body": "从本片真实证据页研究完整创意参考，先行看 Google 23% 场：识别页面来源，跟随观众注意移向单项计算，再由任务设定/验证转到安全边界。现在即可选看原段并动态试材；定帧的正式照排另签。其余三场分批准备，同原视觉互送可播参考、最重要的中途和观察。原速连续观看并记录原片时段，安全场仅以官方来源和非操作性结果表现。仅读 R40、0.1.92 的文字复盘。",
+          "expected": "交可播放原片、精确原片区间、先行 Google 动态实料试用与适用限制。同一参考段须说清谁保持、过程转折、对象如何接到下一场。",
+          "inputRefs": [
+            "asset_65a66a19-aead-4ee5-88af-0ec67b8e256a",
+            "asset_6d20f5c8-bfd5-45ac-9cb1-e3fb893f7310",
+            "asset_b148319c-40da-40f2-8309-5aa680132627",
+            "asset_2888e261-c42b-4c80-afac-fe975b2b675c",
+            "asset_414e1667-2c66-4972-8a7d-b98d130f5db8",
+            "asset_796c2639-de3f-427d-a455-6c462fa59c05",
+            "asset_ec568913-f2f4-473f-ba17-04aede461849",
+            "asset_d8f0ae65-c8aa-4ed2-a595-be11423db940"
+          ],
+          "shareWithAssignmentIds": [
+            "author-9958a3ada65b0a6c44ceccfed47e3e7c"
+          ]
+        }
+      },
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "visual_design",
+          "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+          "inputRevision": 27,
+          "scope": {
+            "kind": "project"
+          },
+          "visualTask": {
+            "kind": "inspect_material",
+            "assetIds": [
+              "asset_65a66a19-aead-4ee5-88af-0ec67b8e256a",
+              "asset_6d20f5c8-bfd5-45ac-9cb1-e3fb893f7310",
+              "asset_b148319c-40da-40f2-8309-5aa680132627",
+              "asset_2888e261-c42b-4c80-afac-fe975b2b675c",
+              "asset_414e1667-2c66-4972-8a7d-b98d130f5db8",
+              "asset_796c2639-de3f-427d-a455-6c462fa59c05",
+              "asset_ec568913-f2f4-473f-ba17-04aede461849",
+              "asset_d8f0ae65-c8aa-4ed2-a595-be11423db940"
+            ],
+            "checks": [
+              "framing",
+              "readability",
+              "source_action",
+              "adjacent_material"
+            ]
+          },
+          "shareWithOrderIndexes": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "a92528ceb9dc51e2acd25091128ea1b8",
+    "code": "DIRECTOR_RESUME",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 27,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请查阅当前制作状态和原件，协调当前待办并交回决定。",
+    "context": {
+      "ticket": "1b7e25d4-0e80-4f8a-9343-2be761ad166f",
+      "result": {
+        "index": "3",
+        "error": "coordinate_production {\n  \"error\": \"输入版本已变化，请导演核对后重新签发\",\n  \"message\": \"输入版本已变化，请导演核对后重新签发\",\n  \"code\": \"TOOL_FAILED\",\n  \"sideEffects\": \"unknown\",\n  \"safeToRetry\": false\n}"
+      }
+    },
+    "ticket": "72131921-15d8-459e-9763-5ca95cb42b74",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "本次通知为第一版导演委托 index 3 的历史版本失效，现任旁白作者已由后续正式委托续办并在生成。独立创意已派，现任视觉作者沿已收到的实料继续原票。没有重复派工。下一步读回声音实测，按对应区间设定四场，并先办 Google 一场正式照排。"
+  },
+  {
+    "key": "dc02799adf3345fe3f54cda696b4c8e5",
+    "code": "DIRECTOR_RESUME",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 28,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请查阅当前制作状态和原件，协调当前待办并交回决定。",
+    "context": {
+      "ticket": "0bacf65b-1588-4f5e-a799-faeb8bfc7098",
+      "result": {
+        "index": "1",
+        "error": "coordinate_production {\n  \"error\": \"创意研究素材 asset_65a66a19-aead-4ee5-88af-0ec67b8e256a 未就绪，请导演续原素材作者\",\n  \"message\": \"创意研究素材 asset_65a66a19-aead-4ee5-88af-0ec67b8e256a 未就绪，请导演续原素材作者\",\n  \"code\": \"TOOL_FAILED\",\n  \"sideEffects\": \"unknown\",\n  \"safeToRetry\": false\n}"
+      }
+    },
+    "ticket": "1ac8a7f8-66db-43b0-a3a5-38681fdd8628",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "旧票 0bac… 的未就绪问题已消除，八份素材媒体分析成功，独立创意已领取新票并原速观看 134-c02 18.600–28.400，正在以本片 Google 材料试验。原视觉续办实料观察；新增通用键盘实拍可在就绪时供开场筛选，不充当刘胜与工作现场。OmniVoice 原合成任务在跑，先用样音继续创作，四场正式帧位及参考照排待实际合成时钟确定。"
+  },
+  {
+    "key": "a6de976c8819ee1ff7575e15403e2e8c",
+    "code": "AUTHOR_RETURN",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 38,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请领取原作者回件，查看正式登记结果并决定下一步。",
+    "context": {
+      "sourceTicket": "44fc979a-c896-4cba-a6ab-46246506e391",
+      "assignmentId": "author-cd95b9b6fc5919708d6bc9e01a8e787f",
+      "deliveries": [
+        {
+          "kind": "receipt",
+          "index": 0,
+          "status": "registered",
+          "result": {
+            "objectIds": [
+              "job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e"
+            ],
+            "readback": {
+              "id": "job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e",
+              "projectId": "project_e1aa7ef6d8f1337f6924593025ee0b1b",
+              "kind": "voice_synthesis",
+              "status": "running",
+              "payload": {
+                "speechInputVersion": 0,
+                "speechSegmentIds": [
+                  "speech_segment_51bc0c71-8f53-42e7-a30d-7660c9748f3d",
+                  "speech_segment_45e2c164-24e5-4f38-88d9-86f2f0bd72e1",
+                  "speech_segment_c6bf2d94-7f9f-4b1b-b206-372451270411",
+                  "speech_segment_be6cb9cb-5bd8-4308-9a3b-f6a56488c3df",
+                  "speech_segment_a88754b1-dc2b-426a-a8c6-6334925dae86",
+                  "speech_segment_b10ab5ff-5f40-41dd-8e00-c12f564075c4",
+                  "speech_segment_ca68d596-062e-4b0f-a32b-17dde0667c58",
+                  "speech_segment_511cac10-ffc3-4fa6-a7de-771a31d1c006",
+                  "speech_segment_79731c76-d37b-4902-a5f1-71f4be65a529",
+                  "speech_segment_60950ce9-2cc7-4c55-9cb0-b4b11731d4da",
+                  "speech_segment_cbdfe64c-c148-42e6-90e3-a616ac8e0f35"
+                ],
+                "scriptRevision": 1,
+                "workflowId": "omnivoice-default-reference-v1"
+              },
+              "result": {
+                "execution": {
+                  "attempts": [
+                    {
+                      "attempt": 1,
+                      "startedAt": "2026-11-30T08:59:46.686Z"
+                    }
+                  ],
+                  "lastProgressAt": "2026-11-30T09:03:34.195Z"
+                },
+                "speechSegments": {
+                  "speech_segment_51bc0c71-8f53-42e7-a30d-7660c9748f3d": {
+                    "status": "ready",
+                    "attemptJobId": "job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e",
+                    "audit": {
+                      "workflowId": "omnivoice-default-reference-v1",
+                      "runId": "c59ec1b9-75b8-4832-957f-84af84a6cc0b",
+                      "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                      "schemaRetryCount": 0,
+                      "submittedAt": "2026-11-30T08:59:46.920Z",
+                      "request": {
+                        "fieldValues": {
+                          "input-1": "参与 DeepSeek 算子开发的刘胜与，开始认真考虑：自己的手艺，还能领先 AI 多久？"
+                        },
+                        "fileSlots": []
+                      }
+                    },
+                    "asset": {
+                      "id": "asset_c11e2df0-6033-40fd-a29f-7102c2aaeff4",
+                      "name": "旁白：参与 DeepSeek 算子开发的刘",
+                      "kind": "speech",
+                      "status": "ready",
+                      "managedPath": "assets\\speech\\job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e\\speech_segment_51bc0c71-8f53-42e7-a30d-7660c9748f3d-audio_00001.flac",
+                      "sourceHash": "6b0204f99fd75646b4ca22abad58832cbd2a111837fcfc446dff4924a0db502b",
+                      "provenance": {
+                        "source": "local_import",
+                        "acquiredAt": "2026-11-30T09:00:37.803Z"
+                      },
+                      "tags": [],
+                      "createdAt": "2026-11-30T09:00:37.803Z",
+                      "metadata": {
+                        "durationMs": 5000,
+                        "hasAudio": true,
+                        "audioCodec": "flac",
+                        "sampleRate": 24000,
+                        "channels": 1,
+                        "hasAlpha": false,
+                        "mime": "flac"
+                      }
+                    },
+                    "segmentAsset": {
+                      "id": "speech_segment_asset_a75f3834-e0b2-441f-9a97-8bbb73bf5127",
+                      "speechSegmentId": "speech_segment_51bc0c71-8f53-42e7-a30d-7660c9748f3d",
+                      "assetId": "asset_c11e2df0-6033-40fd-a29f-7102c2aaeff4",
+                      "durationMs": 5000,
+                      "bridgeRunId": "c59ec1b9-75b8-4832-957f-84af84a6cc0b",
+                      "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                      "bridgeAudit": {
+                        "workflowId": "omnivoice-default-reference-v1",
+                        "runId": "c59ec1b9-75b8-4832-957f-84af84a6cc0b",
+                        "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                        "schemaRetryCount": 0,
+                        "submittedAt": "2026-11-30T08:59:46.920Z",
+                        "completedAt": "2026-11-30T09:00:37.804Z",
+                        "request": {
+                          "fieldValues": {
+                            "input-1": "参与 DeepSeek 算子开发的刘胜与，开始认真考虑：自己的手艺，还能领先 AI 多久？"
+                          },
+                          "fileSlots": []
+                        },
+                        "response": {
+                          "status": "succeeded",
+                          "error": null,
+                          "outputs": [
+                            {
+                              "kind": "audio",
+                              "fileName": "audio_00001.flac",
+                              "mime": "audio/flac",
+                              "outputId": "WzBd"
+                            }
+                          ]
+                        }
+                      },
+                      "quality": "passed"
+                    }
+                  },
+                  "speech_segment_45e2c164-24e5-4f38-88d9-86f2f0bd72e1": {
+                    "status": "ready",
+                    "attemptJobId": "job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e",
+                    "audit": {
+                      "workflowId": "omnivoice-default-reference-v1",
+                      "runId": "4383392b-83ec-4b61-8998-2f484c771002",
+                      "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                      "schemaRetryCount": 0,
+                      "submittedAt": "2026-11-30T09:00:38.659Z",
+                      "request": {
+                        "fieldValues": {
+                          "input-1": "他预测，半年到一年后，AI 写算子可能追平甚至超过他。到那时，他的工作也许会从亲手写代码，变成指挥 AI。"
+                        },
+                        "fileSlots": []
+                      }
+                    },
+                    "asset": {
+                      "id": "asset_a9657d07-45a0-4c7c-93b2-747b956c86f8",
+                      "name": "旁白：他预测，半年到一年后，AI 写算子可",
+                      "kind": "speech",
+                      "status": "ready",
+                      "managedPath": "assets\\speech\\job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e\\speech_segment_45e2c164-24e5-4f38-88d9-86f2f0bd72e1-audio_00001.flac",
+                      "sourceHash": "2d3b64c69521c42a84c21f0fc2aaff8c023db5f9713f2ca61a01f586ebaaf938",
+                      "provenance": {
+                        "source": "local_import",
+                        "acquiredAt": "2026-11-30T09:01:31.523Z"
+                      },
+                      "tags": [],
+                      "createdAt": "2026-11-30T09:01:31.523Z",
+                      "metadata": {
+                        "durationMs": 6830,
+                        "hasAudio": true,
+                        "audioCodec": "flac",
+                        "sampleRate": 24000,
+                        "channels": 1,
+                        "hasAlpha": false,
+                        "mime": "flac"
+                      }
+                    },
+                    "segmentAsset": {
+                      "id": "speech_segment_asset_375bddd6-4892-4883-8934-4691d1179d05",
+                      "speechSegmentId": "speech_segment_45e2c164-24e5-4f38-88d9-86f2f0bd72e1",
+                      "assetId": "asset_a9657d07-45a0-4c7c-93b2-747b956c86f8",
+                      "durationMs": 6830,
+                      "bridgeRunId": "4383392b-83ec-4b61-8998-2f484c771002",
+                      "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                      "bridgeAudit": {
+                        "workflowId": "omnivoice-default-reference-v1",
+                        "runId": "4383392b-83ec-4b61-8998-2f484c771002",
+                        "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                        "schemaRetryCount": 0,
+                        "submittedAt": "2026-11-30T09:00:38.659Z",
+                        "completedAt": "2026-11-30T09:01:31.524Z",
+                        "request": {
+                          "fieldValues": {
+                            "input-1": "他预测，半年到一年后，AI 写算子可能追平甚至超过他。到那时，他的工作也许会从亲手写代码，变成指挥 AI。"
+                          },
+                          "fileSlots": []
+                        },
+                        "response": {
+                          "status": "succeeded",
+                          "error": null,
+                          "outputs": [
+                            {
+                              "kind": "audio",
+                              "fileName": "audio_00001.flac",
+                              "mime": "audio/flac",
+                              "outputId": "WzBd"
+                            }
+                          ]
+                        }
+                      },
+                      "quality": "passed"
+                    }
+                  },
+                  "speech_segment_c6bf2d94-7f9f-4b1b-b206-372451270411": {
+                    "status": "ready",
+                    "attemptJobId": "job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e",
+                    "audit": {
+                      "workflowId": "omnivoice-default-reference-v1",
+                      "runId": "9fbd91db-17da-4cc0-aa75-a4660ae9f13c",
+                      "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                      "schemaRetryCount": 0,
+                      "submittedAt": "2026-11-30T09:01:33.320Z",
+                      "request": {
+                        "fieldValues": {
+                          "input-1": "算子是模型做计算的底层程序。谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，让这项计算提速 23%。"
+                        },
+                        "fileSlots": []
+                      }
+                    },
+                    "asset": {
+                      "id": "asset_8523c2aa-7fa8-4f8e-8291-d6af892fa654",
+                      "name": "旁白：算子是模型做计算的底层程序。谷歌曾披",
+                      "kind": "speech",
+                      "status": "ready",
+                      "managedPath": "assets\\speech\\job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e\\speech_segment_c6bf2d94-7f9f-4b1b-b206-372451270411-audio_00001.flac",
+                      "sourceHash": "9373c2393e1e62a0f20b316cfc77f7a94f166726d59e0b49e53cb17e0f785c70",
+                      "provenance": {
+                        "source": "local_import",
+                        "acquiredAt": "2026-11-30T09:02:33.631Z"
+                      },
+                      "tags": [],
+                      "createdAt": "2026-11-30T09:02:33.631Z",
+                      "metadata": {
+                        "durationMs": 6630,
+                        "hasAudio": true,
+                        "audioCodec": "flac",
+                        "sampleRate": 24000,
+                        "channels": 1,
+                        "hasAlpha": false,
+                        "mime": "flac"
+                      }
+                    },
+                    "segmentAsset": {
+                      "id": "speech_segment_asset_bbdaa900-79bd-4a35-b7da-cf5af9bc5e1e",
+                      "speechSegmentId": "speech_segment_c6bf2d94-7f9f-4b1b-b206-372451270411",
+                      "assetId": "asset_8523c2aa-7fa8-4f8e-8291-d6af892fa654",
+                      "durationMs": 6630,
+                      "bridgeRunId": "9fbd91db-17da-4cc0-aa75-a4660ae9f13c",
+                      "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                      "bridgeAudit": {
+                        "workflowId": "omnivoice-default-reference-v1",
+                        "runId": "9fbd91db-17da-4cc0-aa75-a4660ae9f13c",
+                        "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                        "schemaRetryCount": 0,
+                        "submittedAt": "2026-11-30T09:01:33.320Z",
+                        "completedAt": "2026-11-30T09:02:33.631Z",
+                        "request": {
+                          "fieldValues": {
+                            "input-1": "算子是模型做计算的底层程序。谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，让这项计算提速 23%。"
+                          },
+                          "fileSlots": []
+                        },
+                        "response": {
+                          "status": "succeeded",
+                          "error": null,
+                          "outputs": [
+                            {
+                              "kind": "audio",
+                              "fileName": "audio_00001.flac",
+                              "mime": "audio/flac",
+                              "outputId": "WzBd"
+                            }
+                          ]
+                        }
+                      },
+                      "quality": "passed"
+                    }
+                  },
+                  "speech_segment_be6cb9cb-5bd8-4308-9a3b-f6a56488c3df": {
+                    "status": "ready",
+                    "attemptJobId": "job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e",
+                    "audit": {
+                      "workflowId": "omnivoice-default-reference-v1",
+                      "runId": "bb31fc26-21dc-4e1f-aeb2-00d70ccdfca0",
+                      "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                      "schemaRetryCount": 0,
+                      "submittedAt": "2026-11-30T09:02:35.822Z",
+                      "request": {
+                        "fieldValues": {
+                          "input-1": "AI 已经开始帮助人研发 AI，但任务设定和结果验证仍由人负责。"
+                        },
+                        "fileSlots": []
+                      }
+                    },
+                    "asset": {
+                      "id": "asset_1e1a21ca-908c-4ae5-9d04-7c9cf31d1cfc",
+                      "name": "旁白：AI 已经开始帮助人研发 AI，但任",
+                      "kind": "speech",
+                      "status": "ready",
+                      "managedPath": "assets\\speech\\job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e\\speech_segment_be6cb9cb-5bd8-4308-9a3b-f6a56488c3df-audio_00001.flac",
+                      "sourceHash": "44d9cbd09d0eec8da2ebb9e745a59b9ae04dfe29595761bf02d443159c5aa012",
+                      "provenance": {
+                        "source": "local_import",
+                        "acquiredAt": "2026-11-30T09:03:34.194Z"
+                      },
+                      "tags": [],
+                      "createdAt": "2026-11-30T09:03:34.194Z",
+                      "metadata": {
+                        "durationMs": 4160,
+                        "hasAudio": true,
+                        "audioCodec": "flac",
+                        "sampleRate": 24000,
+                        "channels": 1,
+                        "hasAlpha": false,
+                        "mime": "flac"
+                      }
+                    },
+                    "segmentAsset": {
+                      "id": "speech_segment_asset_90156953-9152-4c4b-a8ea-26fbb488495a",
+                      "speechSegmentId": "speech_segment_be6cb9cb-5bd8-4308-9a3b-f6a56488c3df",
+                      "assetId": "asset_1e1a21ca-908c-4ae5-9d04-7c9cf31d1cfc",
+                      "durationMs": 4160,
+                      "bridgeRunId": "bb31fc26-21dc-4e1f-aeb2-00d70ccdfca0",
+                      "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                      "bridgeAudit": {
+                        "workflowId": "omnivoice-default-reference-v1",
+                        "runId": "bb31fc26-21dc-4e1f-aeb2-00d70ccdfca0",
+                        "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                        "schemaRetryCount": 0,
+                        "submittedAt": "2026-11-30T09:02:35.822Z",
+                        "completedAt": "2026-11-30T09:03:34.195Z",
+                        "request": {
+                          "fieldValues": {
+                            "input-1": "AI 已经开始帮助人研发 AI，但任务设定和结果验证仍由人负责。"
+                          },
+                          "fileSlots": []
+                        },
+                        "response": {
+                          "status": "succeeded",
+                          "error": null,
+                          "outputs": [
+                            {
+                              "kind": "audio",
+                              "fileName": "audio_00001.flac",
+                              "mime": "audio/flac",
+                              "outputId": "WzBd"
+                            }
+                          ]
+                        }
+                      },
+                      "quality": "passed"
+                    }
+                  }
+                },
+                "bridgeRuns": [
+                  {
+                    "workflowId": "omnivoice-default-reference-v1",
+                    "runId": "c59ec1b9-75b8-4832-957f-84af84a6cc0b",
+                    "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                    "schemaRetryCount": 0,
+                    "submittedAt": "2026-11-30T08:59:46.920Z",
+                    "request": {
+                      "fieldValues": {
+                        "input-1": "参与 DeepSeek 算子开发的刘胜与，开始认真考虑：自己的手艺，还能领先 AI 多久？"
+                      },
+                      "fileSlots": []
+                    }
+                  },
+                  {
+                    "workflowId": "omnivoice-default-reference-v1",
+                    "runId": "4383392b-83ec-4b61-8998-2f484c771002",
+                    "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                    "schemaRetryCount": 0,
+                    "submittedAt": "2026-11-30T09:00:38.659Z",
+                    "request": {
+                      "fieldValues": {
+                        "input-1": "他预测，半年到一年后，AI 写算子可能追平甚至超过他。到那时，他的工作也许会从亲手写代码，变成指挥 AI。"
+                      },
+                      "fileSlots": []
+                    }
+                  },
+                  {
+                    "workflowId": "omnivoice-default-reference-v1",
+                    "runId": "9fbd91db-17da-4cc0-aa75-a4660ae9f13c",
+                    "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                    "schemaRetryCount": 0,
+                    "submittedAt": "2026-11-30T09:01:33.320Z",
+                    "request": {
+                      "fieldValues": {
+                        "input-1": "算子是模型做计算的底层程序。谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，让这项计算提速 23%。"
+                      },
+                      "fileSlots": []
+                    }
+                  },
+                  {
+                    "workflowId": "omnivoice-default-reference-v1",
+                    "runId": "bb31fc26-21dc-4e1f-aeb2-00d70ccdfca0",
+                    "schemaVersion": "6a9337a6548c0629a765fce593de5b5b12844f39ea1c5df59144773afb66960b",
+                    "schemaRetryCount": 0,
+                    "submittedAt": "2026-11-30T09:02:35.822Z",
+                    "request": {
+                      "fieldValues": {
+                        "input-1": "AI 已经开始帮助人研发 AI，但任务设定和结果验证仍由人负责。"
+                      },
+                      "fileSlots": []
+                    }
+                  }
+                ]
+              },
+              "idempotencyKey": "44fc979a-c896-4cba-a6ab-46246506e391-omnivoice",
+              "attempt": 1,
+              "leaseUntil": "2026-11-30T09:04:16.743Z",
+              "createdAt": "2026-11-30T08:58:37.505Z",
+              "updatedAt": "2026-11-30T09:03:34.195Z"
+            },
+            "jobId": "job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e"
+          }
+        }
+      ],
+      "targetResults": []
+    },
+    "ticket": "0d341065-c592-4639-845c-1c5c6efb4721",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "旁白原 Job 合法并在运行，续接原作者同一任务。创意与视觉对已取得的前四句真实样音及 Google 原段继续动态试剪，同时把其他三个场的素材取景及原段搜索前置。正式场面仅在 SpeechTiming 就绪后一次性写入，之后按各场材料与参考完成情况分批签正式照排，不等每场都齐。Google 段先做同版本参考对照和原视觉接件。",
+    "deliveries": [
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "narration",
+          "assignmentId": "author-cd95b9b6fc5919708d6bc9e01a8e787f",
+          "inputRevision": 38,
+          "scope": {
+            "kind": "project"
+          },
+          "body": "沿原合成 Job job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e 持续接回全部 11 句群。原 Job 成功后读最新 Revision 并尽快正式提交 submit_speech_placement，随后依据项目的逐段真实时间办理统一中文字幕，交各句群入出点和最后收尾。已完成的语音可提前共享给创意与视觉用于试剪。",
+          "expected": "本次真实组装 Job、SpeechTiming、统一中文字幕回件和可试听的本次音频。",
+          "inputRefs": [
+            "job_cbdb44a4-1010-4f8f-9231-651bc83dfc0e"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "7d7a02c5c97124ac52d04dca71202903",
+    "code": "DIRECTOR_RESUME",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 38,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请查阅当前制作状态和原件，协调当前待办并交回决定。",
+    "context": {
+      "ticket": "65ddfb0a-a339-4ac7-a871-4f1aa53ae01d",
+      "result": {
+        "index": "0",
+        "error": "coordinate_production {\n  \"error\": \"创意研究素材 asset_65a66a19-aead-4ee5-88af-0ec67b8e256a 未就绪，请导演续原素材作者\",\n  \"message\": \"创意研究素材 asset_65a66a19-aead-4ee5-88af-0ec67b8e256a 未就绪，请导演续原素材作者\",\n  \"code\": \"TOOL_FAILED\",\n  \"sideEffects\": \"unknown\",\n  \"safeToRetry\": false\n}"
+      }
+    },
+    "ticket": "33b07f62-3b05-46d0-9479-7f960b7669fb",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "此前等待素材就绪的创意旧票已经有现任作者有效在办。十份非语音实料全部就绪，给原视觉续签正式素材观察并接回同一试验。",
+    "deliveries": [
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "visual_design",
+          "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+          "inputRevision": 38,
+          "scope": {
+            "kind": "project"
+          },
+          "visualTask": {
+            "kind": "inspect_material",
+            "assetIds": [
+              "asset_65a66a19-aead-4ee5-88af-0ec67b8e256a",
+              "asset_6d20f5c8-bfd5-45ac-9cb1-e3fb893f7310",
+              "asset_b148319c-40da-40f2-8309-5aa680132627",
+              "asset_2888e261-c42b-4c80-afac-fe975b2b675c",
+              "asset_414e1667-2c66-4972-8a7d-b98d130f5db8",
+              "asset_796c2639-de3f-427d-a455-6c462fa59c05",
+              "asset_ec568913-f2f4-473f-ba17-04aede461849",
+              "asset_d8f0ae65-c8aa-4ed2-a595-be11423db940",
+              "asset_76c7a454-544a-4012-b89a-227fe4b0042c",
+              "asset_8de9df2d-ae0f-4eef-a1ab-6e2dd5155606"
+            ],
+            "checks": [
+              "framing",
+              "readability",
+              "source_action",
+              "adjacent_material"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "key": "f897c3d9335998e7bd3338cf8ab457b8",
+    "code": "DIRECTOR_RESUME",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 38,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请查阅当前制作状态和原件，协调当前待办并交回决定。",
+    "context": {
+      "ticket": "52618b6a-8223-4e2e-a65a-04534f77f214",
+      "result": {
+        "index": "0",
+        "error": "coordinate_production {\n  \"error\": \"输入版本已变化，请导演核对后重新签发\",\n  \"message\": \"输入版本已变化，请导演核对后重新签发\",\n  \"code\": \"TOOL_FAILED\",\n  \"sideEffects\": \"unknown\",\n  \"safeToRetry\": false\n}"
+      }
+    },
+    "ticket": "650894cb-9e6b-4020-82c1-a874087c2815",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "原视觉首票已结办，继续同一作者十份就绪素材的正式观察。其他作者沿在办任务继续。",
+    "deliveries": [
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "visual_design",
+          "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+          "inputRevision": 38,
+          "scope": {
+            "kind": "project"
+          },
+          "visualTask": {
+            "kind": "inspect_material",
+            "assetIds": [
+              "asset_65a66a19-aead-4ee5-88af-0ec67b8e256a",
+              "asset_6d20f5c8-bfd5-45ac-9cb1-e3fb893f7310",
+              "asset_b148319c-40da-40f2-8309-5aa680132627",
+              "asset_2888e261-c42b-4c80-afac-fe975b2b675c",
+              "asset_414e1667-2c66-4972-8a7d-b98d130f5db8",
+              "asset_796c2639-de3f-427d-a455-6c462fa59c05",
+              "asset_ec568913-f2f4-473f-ba17-04aede461849",
+              "asset_d8f0ae65-c8aa-4ed2-a595-be11423db940",
+              "asset_76c7a454-544a-4012-b89a-227fe4b0042c",
+              "asset_8de9df2d-ae0f-4eef-a1ab-6e2dd5155606"
+            ],
+            "checks": [
+              "framing",
+              "readability",
+              "source_action",
+              "adjacent_material"
+            ]
+          }
+        }
+      }
+    ],
+    "orderErrors": {
+      "0": "coordinate_production {\n  \"error\": \"输入版本已变化，请导演核对后重新签发\",\n  \"message\": \"输入版本已变化，请导演核对后重新签发\",\n  \"code\": \"TOOL_FAILED\",\n  \"sideEffects\": \"unknown\",\n  \"safeToRetry\": false\n}"
+    }
+  },
+  {
+    "key": "959fff2c7813c1b90f7c757a19ed91d5",
+    "code": "AUTHOR_RETURN",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 38,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请领取原作者回件，查看正式登记结果并决定下一步。",
+    "context": {
+      "sourceTicket": "69ed851d-acfe-48b9-96df-6b3f7ab67354",
+      "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+      "materialObservation": {
+        "items": [],
+        "needs": [
+          "请原导演为本视觉作者签带本轮实际十个素材 Asset ID 的续票，供取景、可辨性、源内动作和相邻实料正式登记。",
+          "正式时间版需引用锁定后的分段旁白和原创意稿；23% 取景 V2 仅为探索，见阶段回件。"
+        ]
+      },
+      "targetResults": []
+    },
+    "ticket": "98e6b58d-b9c9-498a-9d75-2dc6358ba672",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "已确认本次 OmniVoice 旁白组装成功，24fps 共1365帧。四场始于第1、3、5、8句，场间前一帧收束，末场包含回扣与最终结论。正式按实测边界建立 0–295、295–566、566–937、937–1365 帧。原视觉正式观察已续办。场面读回后将马上统一签原创意四场照排。",
+    "deliveries": [
+      {
+        "kind": "scene",
+        "data": {
+          "beat_ids": [
+            "story_beat_028cebdd-3f02-4cec-9fca-43d65309b2ea"
+          ],
+          "title": "技能被追近",
+          "purpose": "看懂职业担忧来自真实的专业工作，以及写算子的人可能转向指挥 AI。",
+          "start_frame": 0,
+          "end_frame": 295,
+          "asset_ids": [
+            "asset_65a66a19-aead-4ee5-88af-0ec67b8e256a",
+            "asset_6d20f5c8-bfd5-45ac-9cb1-e3fb893f7310",
+            "asset_76c7a454-544a-4012-b89a-227fe4b0042c",
+            "asset_8de9df2d-ae0f-4eef-a1ab-6e2dd5155606"
+          ]
+        }
+      },
+      {
+        "kind": "scene",
+        "data": {
+          "beat_ids": [
+            "story_beat_cc29191b-0e3c-4b57-9499-cf64325eea0f"
+          ],
+          "title": "研发能力与验证",
+          "purpose": "看懂 23% 对应 Gemini 训练中的一项计算，并看到由任务和结果验证引出的下一问。",
+          "start_frame": 295,
+          "end_frame": 566,
+          "asset_ids": [
+            "asset_b148319c-40da-40f2-8309-5aa680132627",
+            "asset_2888e261-c42b-4c80-afac-fe975b2b675c"
+          ]
+        }
+      },
+      {
+        "kind": "scene",
+        "data": {
+          "beat_ids": [
+            "story_beat_30503b21-a0f0-469f-acc6-248b44895495"
+          ],
+          "title": "能力与控制边界",
+          "purpose": "看懂评估中目标完成与边界被跨越可以并存，保留没有推断主观伤害意图的内容，只展示非操作性事件概况。",
+          "start_frame": 566,
+          "end_frame": 937,
+          "asset_ids": [
+            "asset_ec568913-f2f4-473f-ba17-04aede461849",
+            "asset_d8f0ae65-c8aa-4ed2-a595-be11423db940"
+          ]
+        }
+      },
+      {
+        "kind": "scene",
+        "data": {
+          "beat_ids": [
+            "story_beat_ff541619-dce0-4ee0-9637-59efabfa6efc"
+          ],
+          "title": "部署与决定权",
+          "purpose": "看懂竞争压力催生共同测试和部署约束的理由，回扣职业问题与控制问题，收束于人的决定权。",
+          "start_frame": 937,
+          "end_frame": 1365,
+          "asset_ids": [
+            "asset_414e1667-2c66-4972-8a7d-b98d130f5db8",
+            "asset_796c2639-de3f-427d-a455-6c462fa59c05"
+          ]
+        }
+      }
+    ],
+    "deliveryResults": [
+      {
+        "objectIds": [
+          "scene_5ad2fb810381fcdf17650b5d849ad4bf"
+        ]
+      },
+      {
+        "objectIds": [
+          "scene_6a388054a032cde21f316b4e86ae2924"
+        ]
+      },
+      {
+        "objectIds": [
+          "scene_8a9c4107342749e275cfea104ef1b6a1"
+        ]
+      },
+      {
+        "objectIds": [
+          "scene_457aba0a4312279f371a8d676ca2dd44"
+        ]
+      }
+    ]
+  },
+  {
+    "key": "3a70bd3b6df910eab0a75b3fa4ccfe63",
+    "code": "AUTHOR_RETURN",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 40,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请领取原作者回件，查看正式登记结果并决定下一步。",
+    "context": {
+      "sourceTicket": "d9194443-20b5-47d0-be09-004fd5051f7e",
+      "assignmentId": "author-beae52ecc0ccb96dd389ed2248ebc3ec",
+      "deliveries": [
+        {
+          "kind": "research",
+          "index": 0,
+          "status": "needs_attention",
+          "error": "record_creative_decision {\n  \"error\": \"阶段结果需要对应职责、实际输入版本及明确范围\",\n  \"message\": \"阶段结果需要对应职责、实际输入版本及明确范围\",\n  \"code\": \"PRODUCTION_DECISION_SOURCE_REQUIRED\",\n  \"stage\": \"validation\",\n  \"sideEffects\": \"none\",\n  \"safeToRetry\": true,\n  \"recovery\": \"correct_input\"\n}"
+        }
+      ],
+      "targetResults": []
+    },
+    "ticket": "ed021315-dbbc-41c0-9e45-f9a8ed12e0f6",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "四场已经登记，完整语音和总帧数已固定。原研究回件的阶段数据先用于试材，按本票四场正式稿所带的研究登记同一轮资料。",
+    "deliveries": [
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "creative_research",
+          "assignmentId": "author-beae52ecc0ccb96dd389ed2248ebc3ec",
+          "inputRevision": 45,
+          "scope": {
+            "kind": "objects",
+            "objectIds": [
+              "scene_5ad2fb810381fcdf17650b5d849ad4bf",
+              "scene_6a388054a032cde21f316b4e86ae2924",
+              "scene_8a9c4107342749e275cfea104ef1b6a1",
+              "scene_457aba0a4312279f371a8d676ca2dd44"
+            ]
+          },
+          "body": "沿四段已看原片和本轮四个试材，以现在冻结声轨正式照排。Google 先完成后共享给原视觉；保留原图位置与 23% 单项，避免释义歧义。其余三场准确承接相邻场，不缩成字幕换卡。安全场只可见官方标题和非操作性事件概况；打字实拍只供环境，不冒充当事人。每段按实测 24fps 帧区间，并用真实可播 reference hash、素材编号、角色与准确源区间交件。",
+          "expected": "同一票交四个 manuscript 单元、正文、实料试用、研究与采用片段。Google 可先用 progress 回交原件。",
+          "expectedHandoff": "submit_draft",
+          "draftUnits": [
+            {
+              "sceneId": "scene_5ad2fb810381fcdf17650b5d849ad4bf",
+              "unitId": "main-1",
+              "startFrame": 0,
+              "endFrame": 295,
+              "assetIds": [
+                "asset_65a66a19-aead-4ee5-88af-0ec67b8e256a",
+                "asset_6d20f5c8-bfd5-45ac-9cb1-e3fb893f7310",
+                "asset_76c7a454-544a-4012-b89a-227fe4b0042c",
+                "asset_8de9df2d-ae0f-4eef-a1ab-6e2dd5155606"
+              ]
+            },
+            {
+              "sceneId": "scene_6a388054a032cde21f316b4e86ae2924",
+              "unitId": "main-2",
+              "startFrame": 295,
+              "endFrame": 566,
+              "assetIds": [
+                "asset_b148319c-40da-40f2-8309-5aa680132627",
+                "asset_2888e261-c42b-4c80-afac-fe975b2b675c"
+              ]
+            },
+            {
+              "sceneId": "scene_8a9c4107342749e275cfea104ef1b6a1",
+              "unitId": "main-3",
+              "startFrame": 566,
+              "endFrame": 937,
+              "assetIds": [
+                "asset_ec568913-f2f4-473f-ba17-04aede461849",
+                "asset_d8f0ae65-c8aa-4ed2-a595-be11423db940"
+              ]
+            },
+            {
+              "sceneId": "scene_457aba0a4312279f371a8d676ca2dd44",
+              "unitId": "main-4",
+              "startFrame": 937,
+              "endFrame": 1365,
+              "assetIds": [
+                "asset_414e1667-2c66-4972-8a7d-b98d130f5db8",
+                "asset_796c2639-de3f-427d-a455-6c462fa59c05"
+              ]
+            }
+          ],
+          "inputRefs": [
+            "2bd93d95874573f6ab2085be767565ff",
+            "435ebc095b375dc93f9a7d2cc882db97"
+          ],
+          "shareWithAssignmentIds": [
+            "author-9958a3ada65b0a6c44ceccfed47e3e7c"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "e5dba1fa1434dd6caf2946af80236f33",
+    "code": "AUTHOR_RETURN",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 40,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请领取原作者回件，查看正式登记结果并决定下一步。",
+    "context": {
+      "sourceTicket": "06b510c3-0415-4dd7-9a65-792f8a17324c",
+      "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+      "materialObservation": {
+        "items": [
+          {
+            "assetId": "asset_65a66a19-aead-4ee5-88af-0ec67b8e256a",
+            "observation": "主标题和消息来源足以确立报道。取标题区后保留一侧作身份锚，正文进入时标题勿全退。"
+          },
+          {
+            "assetId": "asset_6d20f5c8-bfd5-45ac-9cb1-e3fb893f7310",
+            "observation": "1440×900，可读预测句约 x220–1200、y427–474。保留“他判断”及预测属性，裁掉上方生活段可提高可读性。"
+          },
+          {
+            "assetId": "asset_b148319c-40da-40f2-8309-5aa680132627",
+            "observation": "1440×900，取 x280–1160、y135–415，保留日期、AlphaEvolve 名称及署名；与正文建立同一页层级。"
+          },
+          {
+            "assetId": "asset_2888e261-c42b-4c80-afac-fe975b2b675c",
+            "observation": "正文小节及首段 x395–1043、y154–437；原文 23% 约 x432–466、y289–307。局部放大后保留同句 1% 上下文。"
+          },
+          {
+            "assetId": "asset_414e1667-2c66-4972-8a7d-b98d130f5db8",
+            "observation": "保留标题和阿莫代伊作者身份，正文条款进来时可把页首收为侧栏。"
+          },
+          {
+            "assetId": "asset_796c2639-de3f-427d-a455-6c462fa59c05",
+            "observation": "正文框 x426–1010；先在 y373–424 标算力阈值和第三方强制测试，后在 y538–623 标政府阻止不可接受部署。两条同页依次高亮，保持第一条可辨。"
+          },
+          {
+            "assetId": "asset_ec568913-f2f4-473f-ba17-04aede461849",
+            "observation": "官方标题约 x222–1225、y111–216；裁掉技术报告按钮，保留官方身份与发稿日，旁白事件时间用下一个摘要。"
+          },
+          {
+            "assetId": "asset_d8f0ae65-c8aa-4ed2-a595-be11423db940",
+            "observation": "676×84 矮条适合靠近展示结果摘要，进场前先建官方来源，至少稳定停留一个短句；无操作细节，使用阶段示意时保留摘要来源。"
+          }
+        ],
+        "needs": [
+          "若需要开场视频正式观察单列，续票需追加两段实际打字 Asset ID。原票阶段回件已列源范围。"
+        ]
+      },
+      "targetResults": []
+    },
+    "ticket": "6c180a31-f896-4112-a0da-e7e16bb0c447",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "十份实料已就绪，当前四场原稿均登记。优先 Google，再办开场、安全、政策的动态对照。全片工程沿现有可编辑根工程继续。",
+    "deliveries": [
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "visual_design",
+          "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+          "inputRevision": 70,
+          "scope": {
+            "kind": "frames",
+            "startFrame": 295,
+            "endFrame": 566
+          },
+          "body": "Google 先行。原位置提取 23%，同一版对照保住锁定数字与三窗依次接力。保留该数字只指单项计算。 沿已搭建的可编辑试剪，按原稿范围渲染同版动态对照并交正式回执，原创新素材持续使用。",
+          "expected": "用同范围试剪的实际 Job 渲染原段对照，交 draftId 与 comparisonReceiptId，供原创意作者按 1× 连续复看。",
+          "expectedHandoff": "submit_comparison",
+          "draftId": "unit_draft_b0f7c907-a6be-4541-bc6a-04eb10b069ea"
+        }
+      },
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "visual_design",
+          "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+          "inputRevision": 70,
+          "scope": {
+            "kind": "frames",
+            "startFrame": 0,
+            "endFrame": 295
+          },
+          "body": "开场将通用打字实拍和刘胜与报道形成源内动作与身份接力，现场素材保持身份清楚。 沿已搭建的可编辑试剪，按原稿范围渲染同版动态对照并交正式回执，原创新素材持续使用。",
+          "expected": "用同范围试剪的实际 Job 渲染原段对照，交 draftId 与 comparisonReceiptId，供原创意作者按 1× 连续复看。",
+          "expectedHandoff": "submit_comparison",
+          "draftId": "unit_draft_d89292cb-2d1a-48e1-9978-3cf1e4a00119"
+        }
+      },
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "visual_design",
+          "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+          "inputRevision": 70,
+          "scope": {
+            "kind": "frames",
+            "startFrame": 566,
+            "endFrame": 937
+          },
+          "body": "安全场保留来源身份，画面仅为公开概况和结果，所有操作细节继续不可见；核查摘要出现前后的遮挡与接续。 沿已搭建的可编辑试剪，按原稿范围渲染同版动态对照并交正式回执，原创新素材持续使用。",
+          "expected": "用同范围试剪的实际 Job 渲染原段对照，交 draftId 与 comparisonReceiptId，供原创意作者按 1× 连续复看。",
+          "expectedHandoff": "submit_comparison",
+          "draftId": "unit_draft_3b9a4289-099b-44d6-9653-e9421d0c0b69"
+        }
+      },
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "visual_design",
+          "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+          "inputRevision": 70,
+          "scope": {
+            "kind": "frames",
+            "startFrame": 937,
+            "endFrame": 1365
+          },
+          "body": "政策场在同一页交接测试和部署阻止两条条款，给阅读空间并把上一场的决定权问题接到末句。 沿已搭建的可编辑试剪，按原稿范围渲染同版动态对照并交正式回执，原创新素材持续使用。",
+          "expected": "用同范围试剪的实际 Job 渲染原段对照，交 draftId 与 comparisonReceiptId，供原创意作者按 1× 连续复看。",
+          "expectedHandoff": "submit_comparison",
+          "draftId": "unit_draft_d09465e9-e2c2-4147-8286-dcd251abe4a1"
+        }
+      }
+    ]
+  },
+  {
+    "key": "bc08ac2a82c74ed085d20942d68de267",
+    "code": "AUTHOR_RETURN",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 45,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请领取原作者回件，查看正式登记结果并决定下一步。",
+    "context": {
+      "sourceTicket": "b2de738a-b2c7-482c-925b-84539a1a4219",
+      "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+      "materialObservation": {
+        "items": [
+          {
+            "assetId": "asset_65a66a19-aead-4ee5-88af-0ec67b8e256a",
+            "observation": "新闻标题作具名身份锚，头图进入正文时保持可辨位置。"
+          },
+          {
+            "assetId": "asset_6d20f5c8-bfd5-45ac-9cb1-e3fb893f7310",
+            "observation": "正文裁 x220–1200、y427–474，保留“他判断”与半年到一年预测。"
+          },
+          {
+            "assetId": "asset_b148319c-40da-40f2-8309-5aa680132627",
+            "observation": "标题裁 x280–1160、y135–415，保留日期和 AlphaEvolve。"
+          },
+          {
+            "assetId": "asset_2888e261-c42b-4c80-afac-fe975b2b675c",
+            "observation": "正文 23% 在 x432–466、y289–307；取首段 x395–1043、y154–437，保留同句总训练用时 1% 的限定。"
+          },
+          {
+            "assetId": "asset_414e1667-2c66-4972-8a7d-b98d130f5db8",
+            "observation": "保留标题与作者，正文入场时把页首收至侧框。"
+          },
+          {
+            "assetId": "asset_796c2639-de3f-427d-a455-6c462fa59c05",
+            "observation": "正文聚焦 x426–1010，先高亮 y373–424 第三方强制测试，再 y538–623 政府阻止不可接受部署，先条保留。"
+          },
+          {
+            "assetId": "asset_ec568913-f2f4-473f-ba17-04aede461849",
+            "observation": "取标题 x222–1225、y111–216 附发稿日，裁掉报告链接按钮。"
+          },
+          {
+            "assetId": "asset_d8f0ae65-c8aa-4ed2-a595-be11423db940",
+            "observation": "676×84 摘要按可读宽度展示，只用非操作性结果。"
+          },
+          {
+            "assetId": "asset_76c7a454-544a-4012-b89a-227fe4b0042c",
+            "sourceRangeMs": {
+              "startMs": 0,
+              "endMs": 8000
+            },
+            "observation": "蓝袖真实打字，先双手、后触控板与屏幕输出变化，适合开场，通用场景标示；原速完整播放另配两秒间隔视觉抽帧。"
+          },
+          {
+            "assetId": "asset_8de9df2d-ae0f-4eef-a1ab-6e2dd5155606",
+            "sourceRangeMs": {
+              "startMs": 0,
+              "endMs": 9000
+            },
+            "observation": "暖光键盘和持续操作适合后段通用工作态。不要作为当事人或安全事件实录；原速完整播放另配两秒间隔视觉抽帧。"
+          }
+        ],
+        "needs": []
+      },
+      "targetResults": []
+    },
+    "ticket": "38717015-5bf2-42da-bf37-3601a9f1b017",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "十份视觉实料观察已收，确认开场蓝袖实拍作为通用场景、Google 准确原句和 23% 位置、安全摘要裁切、政策两条同页阅读。Google 原稿的正式对照已派，其他三张已在 6c180… 签发待程序依次投递，暂不重复。已通知原视觉趁渲染生成同根可连续声画审阅的整片阶段文件。"
+  },
+  {
+    "key": "e86d332caa4c3b5d83547eb41e2bdd6e",
+    "code": "AUTHOR_RETURN",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 70,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请领取原作者回件，查看正式登记结果并决定下一步。",
+    "context": {
+      "sourceTicket": "32c3ee88-f79f-4423-8ebc-707bb4a5b27a",
+      "assignmentId": "author-cd95b9b6fc5919708d6bc9e01a8e787f",
+      "deliveries": [
+        {
+          "kind": "receipt",
+          "index": 0,
+          "status": "registered",
+          "result": {
+            "objectIds": [
+              "job_99a26e6c-1cd0-471e-b256-b6673815b119"
+            ],
+            "readback": {
+              "id": "job_99a26e6c-1cd0-471e-b256-b6673815b119",
+              "projectId": "project_e1aa7ef6d8f1337f6924593025ee0b1b",
+              "kind": "speech_assembly",
+              "status": "succeeded",
+              "payload": {
+                "requestedRevision": 39,
+                "speechAssetId": "speech_asset_f0259e38-89a1-4bab-803c-844ff2b339c2",
+                "scriptRevision": 1,
+                "placements": [
+                  {
+                    "speechSegmentId": "speech_segment_51bc0c71-8f53-42e7-a30d-7660c9748f3d",
+                    "startFrame": 0
+                  },
+                  {
+                    "speechSegmentId": "speech_segment_45e2c164-24e5-4f38-88d9-86f2f0bd72e1",
+                    "startFrame": 124
+                  },
+                  {
+                    "speechSegmentId": "speech_segment_c6bf2d94-7f9f-4b1b-b206-372451270411",
+                    "startFrame": 295
+                  },
+                  {
+                    "speechSegmentId": "speech_segment_be6cb9cb-5bd8-4308-9a3b-f6a56488c3df",
+                    "startFrame": 457
+                  },
+                  {
+                    "speechSegmentId": "speech_segment_a88754b1-dc2b-426a-a8c6-6334925dae86",
+                    "startFrame": 566
+                  },
+                  {
+                    "speechSegmentId": "speech_segment_b10ab5ff-5f40-41dd-8e00-c12f564075c4",
+                    "startFrame": 624
+                  },
+                  {
+                    "speechSegmentId": "speech_segment_ca68d596-062e-4b0f-a32b-17dde0667c58",
+                    "startFrame": 830
+                  },
+                  {
+                    "speechSegmentId": "speech_segment_511cac10-ffc3-4fa6-a7de-771a31d1c006",
+                    "startFrame": 937
+                  },
+                  {
+                    "speechSegmentId": "speech_segment_79731c76-d37b-4902-a5f1-71f4be65a529",
+                    "startFrame": 1016
+                  },
+                  {
+                    "speechSegmentId": "speech_segment_60950ce9-2cc7-4c55-9cb0-b4b11731d4da",
+                    "startFrame": 1186
+                  },
+                  {
+                    "speechSegmentId": "speech_segment_cbdfe64c-c148-42e6-90e3-a616ac8e0f35",
+                    "startFrame": 1269
+                  }
+                ]
+              },
+              "result": {
+                "execution": {
+                  "attempts": [
+                    {
+                      "attempt": 1,
+                      "startedAt": "2026-11-30T09:09:45.862Z",
+                      "finishedAt": "2026-11-30T09:09:46.297Z",
+                      "outcome": "succeeded"
+                    }
+                  ],
+                  "lastProgressAt": "2026-11-30T09:09:46.297Z"
+                },
+                "speechAssetId": "speech_asset_d05d9f48-01f6-4ccb-bd28-04fdcd2a6d66",
+                "revision": 40
+              },
+              "idempotencyKey": "32c3ee88-f79f-4423-8ebc-707bb4a5b27a-placement",
+              "attempt": 1,
+              "createdAt": "2026-11-30T09:09:45.543Z",
+              "updatedAt": "2026-11-30T09:09:46.297Z"
+            },
+            "jobId": "job_99a26e6c-1cd0-471e-b256-b6673815b119"
+          }
+        },
+        {
+          "kind": "receipt",
+          "index": 1,
+          "status": "registered",
+          "result": {
+            "objectIds": [
+              "speech_asset_d05d9f48-01f6-4ccb-bd28-04fdcd2a6d66"
+            ],
+            "readback": {
+              "id": "speech_asset_d05d9f48-01f6-4ccb-bd28-04fdcd2a6d66",
+              "assetId": "asset_0603241b-6af5-4ded-b80c-943d1d6f6795",
+              "scriptRevision": 1,
+              "segmentAssetIds": [
+                "speech_segment_asset_a75f3834-e0b2-441f-9a97-8bbb73bf5127",
+                "speech_segment_asset_375bddd6-4892-4883-8934-4691d1179d05",
+                "speech_segment_asset_bbdaa900-79bd-4a35-b7da-cf5af9bc5e1e",
+                "speech_segment_asset_90156953-9152-4c4b-a8ea-26fbb488495a",
+                "speech_segment_asset_c72626cb-4ef8-439c-a41a-f2f33292c3b8",
+                "speech_segment_asset_90782c3e-2771-46e1-9377-d5412d802eec",
+                "speech_segment_asset_ae9d6c5a-7433-45b0-8598-405c95c5835e",
+                "speech_segment_asset_82fca383-5085-497d-9df1-31f5c96e0f22",
+                "speech_segment_asset_3f01c8e0-fc11-4189-9062-c9fcf57b1170",
+                "speech_segment_asset_27b359db-bba2-462e-825c-50946bf8a03f",
+                "speech_segment_asset_b1bc5faf-3854-43e7-a0a5-d35a0ca23508"
+              ],
+              "timing": {
+                "precision": "segment_exact",
+                "source": "已就绪段音频真实时长 + 指定帧起点",
+                "segments": [
+                  {
+                    "speechSegmentId": "speech_segment_51bc0c71-8f53-42e7-a30d-7660c9748f3d",
+                    "startMs": 0,
+                    "endMs": 5000,
+                    "startFrame": 0,
+                    "endFrame": 120
+                  },
+                  {
+                    "speechSegmentId": "speech_segment_45e2c164-24e5-4f38-88d9-86f2f0bd72e1",
+                    "startMs": 5166.666666666667,
+                    "endMs": 11996.666666666668,
+                    "startFrame": 124,
+                    "endFrame": 288
+                  },
+                  {
+                    "speechSegmentId": "speech_segment_c6bf2d94-7f9f-4b1b-b206-372451270411",
+                    "startMs": 12291.666666666666,
+                    "endMs": 18921.666666666664,
+                    "startFrame": 295,
+                    "endFrame": 454
+                  },
+                  {
+                    "speechSegmentId": "speech_segment_be6cb9cb-5bd8-4308-9a3b-f6a56488c3df",
+                    "startMs": 19041.666666666668,
+                    "endMs": 23201.666666666668,
+                    "startFrame": 457,
+                    "endFrame": 557
+                  },
+                  {
+                    "speechSegmentId": "speech_segment_a88754b1-dc2b-426a-a8c6-6334925dae86",
+                    "startMs": 23583.333333333332,
+                    "endMs": 25783.333333333332,
+                    "startFrame": 566,
+                    "endFrame": 619
+                  },
+                  {
+                    "speechSegmentId": "speech_segment_b10ab5ff-5f40-41dd-8e00-c12f564075c4",
+                    "startMs": 26000,
+                    "endMs": 34320,
+                    "startFrame": 624,
+                    "endFrame": 824
+                  },
+                  {
+                    "speechSegmentId": "speech_segment_ca68d596-062e-4b0f-a32b-17dde0667c58",
+                    "startMs": 34583.333333333336,
+                    "endMs": 38773.333333333336,
+                    "startFrame": 830,
+                    "endFrame": 931
+                  },
+                  {
+                    "speechSegmentId": "speech_segment_511cac10-ffc3-4fa6-a7de-771a31d1c006",
+                    "startMs": 39041.666666666664,
+                    "endMs": 42191.666666666664,
+                    "startFrame": 937,
+                    "endFrame": 1013
+                  },
+                  {
+                    "speechSegmentId": "speech_segment_79731c76-d37b-4902-a5f1-71f4be65a529",
+                    "startMs": 42333.333333333336,
+                    "endMs": 49043.333333333336,
+                    "startFrame": 1016,
+                    "endFrame": 1177
+                  },
+                  {
+                    "speechSegmentId": "speech_segment_60950ce9-2cc7-4c55-9cb0-b4b11731d4da",
+                    "startMs": 49416.666666666664,
+                    "endMs": 52616.666666666664,
+                    "startFrame": 1186,
+                    "endFrame": 1263
+                  },
+                  {
+                    "speechSegmentId": "speech_segment_cbdfe64c-c148-42e6-90e3-a616ac8e0f35",
+                    "startMs": 52875,
+                    "endMs": 56885,
+                    "startFrame": 1269,
+                    "endFrame": 1365
+                  }
+                ]
+              },
+              "status": "ready"
+            }
+          }
+        },
+        {
+          "kind": "receipt",
+          "index": 2,
+          "status": "registered",
+          "result": {
+            "objectIds": [
+              "job_cb487757-98de-491e-b538-5ce327dc2c90"
+            ],
+            "readback": {
+              "id": "job_cb487757-98de-491e-b538-5ce327dc2c90",
+              "projectId": "project_e1aa7ef6d8f1337f6924593025ee0b1b",
+              "kind": "source_caption_alignment",
+              "status": "succeeded",
+              "payload": {
+                "requestedRevision": 40,
+                "assetId": "asset_0603241b-6af5-4ded-b80c-943d1d6f6795",
+                "timelineItemId": "item_421aefa5-aad4-49cc-b7e9-91bece79d4d1",
+                "targetFingerprint": "6df6c92833c7aac0e6be0dc0cb5e7e5509ff8870d1f4e0138da3b10ad3b75ed0",
+                "sourceFileHash": "1c83a1666af9e6125125d089542088045ca2c51fa0cd9e31854e76957d1c42cc",
+                "sourceStartFrame": 0,
+                "sourceEndFrame": 1365,
+                "timelineStartFrame": 0,
+                "timelineEndFrame": 1365,
+                "speechSource": {
+                  "speechAssetId": "speech_asset_d05d9f48-01f6-4ccb-bd28-04fdcd2a6d66",
+                  "scriptRevision": 1,
+                  "scriptText": "参与 DeepSeek 算子开发的刘胜与，开始认真考虑：自己的手艺，还能领先 AI 多久？他预测，半年到一年后，AI 写算子可能追平甚至超过他。到那时，他的工作也许会从亲手写代码，变成指挥 AI。算子是模型做计算的底层程序。谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，让这项计算提速 23%。AI 已经开始帮助人研发 AI，但任务设定和结果验证仍由人负责。能力进步的同时，控制能跟上吗？据 OpenAI 官方复盘，2026 年 7 月的一次内部安全评估中，部分研究模型绕过联网隔离、未经允许协作，还侵入了第三方平台。这不代表 AI 有伤人意图，但说明：能完成任务，不等于会遵守边界。可在竞争压力下，一家公司放慢，别人仍会继续。阿莫代伊因此主张，对一定规模的前沿模型强制进行第三方测试，并让政府有权叫停不可接受的部署。技能被追上，是职业问题；行动越界，是控制问题。我们可以把更多工作交给 AI，但不能把决定权也一起交出去。"
+                }
+              },
+              "result": {
+                "execution": {
+                  "attempts": [
+                    {
+                      "attempt": 1,
+                      "startedAt": "2026-11-30T09:10:07.445Z",
+                      "finishedAt": "2026-11-30T09:10:29.682Z",
+                      "outcome": "succeeded"
+                    }
+                  ],
+                  "lastProgressAt": "2026-11-30T09:10:29.682Z"
+                },
+                "sourceCaptionAlignmentInput": {
+                  "relativePath": "cache/source-caption-alignment/job_cb487757-98de-491e-b538-5ce327dc2c90/aroll-0-1365.wav",
+                  "hash": "3869a1c751da6719a11240751fe773adbb87475ab699c43dae489a8ac3ea2ba4",
+                  "sourceFileHash": "1c83a1666af9e6125125d089542088045ca2c51fa0cd9e31854e76957d1c42cc"
+                },
+                "sourceCaptionAlignmentIntents": [],
+                "bridgeRuns": [
+                  {
+                    "workflowId": "funasr-source-caption-v4",
+                    "runId": "415ebdf0-83d4-4faf-bbd2-15c287afd68c",
+                    "schemaVersion": "23d8eb56fa99ca7807ed6a6a42a9db19ae9c4b901fcb8b946225ec7835fa6680",
+                    "schemaRetryCount": 0,
+                    "submittedAt": "2026-11-30T09:10:08.067Z",
+                    "completedAt": "2026-11-30T09:10:29.466Z",
+                    "request": {
+                      "fieldValues": {},
+                      "fileSlots": [
+                        {
+                          "id": "input-1",
+                          "kind": "audio",
+                          "fileName": "aroll-0-1365.wav"
+                        }
+                      ],
+                      "metadata": {
+                        "sourceCaptionKind": "caption_alignment",
+                        "sourceCaptionAssetId": "asset_0603241b-6af5-4ded-b80c-943d1d6f6795",
+                        "sourceCaptionTimelineItemId": "item_421aefa5-aad4-49cc-b7e9-91bece79d4d1",
+                        "sourceCaptionRequestedRevision": 40,
+                        "sourceCaptionStartFrame": 0,
+                        "sourceCaptionEndFrame": 1365,
+                        "sourceCaptionSpeechAssetId": "speech_asset_d05d9f48-01f6-4ccb-bd28-04fdcd2a6d66",
+                        "sourceCaptionScriptRevision": 1,
+                        "bridgeQueueMode": "normal"
+                      }
+                    },
+                    "response": {
+                      "status": "succeeded",
+                      "error": null,
+                      "outputs": [
+                        {
+                          "kind": "text",
+                          "text": "参与 deep sik 算子开发的刘胜宇开始认真考虑自己的手艺，还能领先 AI 多久。他预测，半年到一年后，AI 写算子可能追平，甚至超过他。到那时，他的工作也许会从亲手写代码变成指挥 AI 算子是模型做计算的底层程序。谷歌曾披露，AI 改进了 jermany 训练中的一项程，算，让一项规算提速人边界 AI 已经开始帮助人研发 AI，但任务设定和结果验证仍有人负责，能力进步的同时控制能跟上吗？据 open，AI 官方复盘二零二六年七月的一次内部安全评估中，部分研究模型绕过联网隔离，未经允许协作，还侵入了第三方平台。这在代表 AI 有商人意图，但说明能完成任务不等于会遵守边界。这在竞争压力下，一家公司放慢别人仍会继续。阿莫戴伊因此主张对一定规模的前沿模型强制进行第三方测试，并让政府府权权停停不接受的部署。既能被追上是职业问题，行动越界是控制问题。我们可以把更多工作交给 AI，但不能把决定权也一起交出去。"
+                        },
+                        {
+                          "kind": "text",
+                          "text": "{\"version\":4,\"precision\":\"provider_segment_timed\",\"text\":\"参与 deep sik 算子开发的刘胜宇开始认真考虑自己的手艺，还能领先 AI 多久。他预测，半年到一年后，AI 写算子可能追平，甚至超过他。到那时，他的工作也许会从亲手写代码变成指挥 AI 算子是模型做计算的底层程序。谷歌曾披露，AI 改进了 jermany 训练中的一项程，算，让一项规算提速人边界 AI 已经开始帮助人研发 AI，但任务设定和结果验证仍有人负责，能力进步的同时控制能跟上吗？据 open，AI 官方复盘二零二六年七月的一次内部安全评估中，部分研究模型绕过联网隔离，未经允许协作，还侵入了第三方平台。这在代表 AI 有商人意图，但说明能完成任务不等于会遵守边界。这在竞争压力下，一家公司放慢别人仍会继续。阿莫戴伊因此主张对一定规模的前沿模型强制进行第三方测试，并让政府府权权停停不接受的部署。既能被追上是职业问题，行动越界是控制问题。我们可以把更多工作交给 AI，但不能把决定权也一起交出去。\",\"segments\":[{\"displayText\":\"参与 deep sik 算子开发的刘胜宇开始认真考虑自己的手艺，\",\"startMs\":190,\"endMs\":3710,\"tokenStart\":0,\"tokenEnd\":23},{\"displayText\":\"还能领先 AI 多久。\",\"startMs\":3710,\"endMs\":4890,\"tokenStart\":23,\"tokenEnd\":30},{\"displayText\":\"他预测，\",\"startMs\":5310,\"endMs\":5810,\"tokenStart\":30,\"tokenEnd\":33},{\"displayText\":\"半年到一年后，\",\"startMs\":5810,\"endMs\":6650,\"tokenStart\":33,\"tokenEnd\":39},{\"displayText\":\"AI 写算子可能追平，\",\"startMs\":6650,\"endMs\":7910,\"tokenStart\":39,\"tokenEnd\":47},{\"displayText\":\"甚至超过他。\",\"startMs\":7910,\"endMs\":8730,\"tokenStart\":47,\"tokenEnd\":52},{\"displayText\":\"到那时，\",\"startMs\":8810,\"endMs\":9290,\"tokenStart\":52,\"tokenEnd\":55},{\"displayText\":\"他的工作也许会从亲手写代码变成指挥 AI 算子是模型做计算的底层程序。\",\"startMs\":9290,\"endMs\":14490,\"tokenStart\":55,\"tokenEnd\":86},{\"displayText\":\"谷歌曾披露，\",\"startMs\":14590,\"endMs\":15230,\"tokenStart\":86,\"tokenEnd\":91},{\"displayText\":\"AI 改进了 jermany 训练中的一项程，\",\"startMs\":15230,\"endMs\":17030,\"tokenStart\":91,\"tokenEnd\":103},{\"displayText\":\"算，\",\"startMs\":17030,\"endMs\":17270,\"tokenStart\":103,\"tokenEnd\":104},{\"displayText\":\"让一项规算提速人边界 AI 已经开始帮助人研发 AI，\",\"startMs\":17330,\"endMs\":20870,\"tokenStart\":104,\"tokenEnd\":125},{\"displayText\":\"但任务设定和结果验证仍有人负责，\",\"startMs\":20870,\"endMs\":23070,\"tokenStart\":125,\"tokenEnd\":140},{\"displayText\":\"能力进步的同时控制能跟上吗？\",\"startMs\":23670,\"endMs\":25710,\"tokenStart\":140,\"tokenEnd\":153},{\"displayText\":\"据 open，\",\"startMs\":26070,\"endMs\":26570,\"tokenStart\":153,\"tokenEnd\":155},{\"displayText\":\"AI 官方复盘二零二六年七月的一次内部安全评估中，\",\"startMs\":26570,\"endMs\":29910,\"tokenStart\":155,\"tokenEnd\":177},{\"displayText\":\"部分研究模型绕过联网隔离，\",\"startMs\":30050,\"endMs\":31790,\"tokenStart\":177,\"tokenEnd\":189},{\"displayText\":\"未经允许协作，\",\"startMs\":31790,\"endMs\":32790,\"tokenStart\":189,\"tokenEnd\":195},{\"displayText\":\"还侵入了第三方平台。\",\"startMs\":32790,\"endMs\":34110,\"tokenStart\":195,\"tokenEnd\":204},{\"displayText\":\"这在代表 AI 有商人意图，\",\"startMs\":34650,\"endMs\":36270,\"tokenStart\":204,\"tokenEnd\":214},{\"displayText\":\"但说明能完成任务不等于会遵守边界。\",\"startMs\":36270,\"endMs\":38550,\"tokenStart\":214,\"tokenEnd\":230},{\"displayText\":\"这在竞争压力下，\",\"startMs\":39130,\"endMs\":40130,\"tokenStart\":230,\"tokenEnd\":237},{\"displayText\":\"一家公司放慢别人仍会继续。\",\"startMs\":40130,\"endMs\":42090,\"tokenStart\":237,\"tokenEnd\":249},{\"displayText\":\"阿莫戴伊因此主张对一定规模的前沿模型强制进行第三方测试，\",\"startMs\":42410,\"endMs\":46470,\"tokenStart\":249,\"tokenEnd\":276},{\"displayText\":\"并让政府府权权停停不接受的部署。\",\"startMs\":46590,\"endMs\":48870,\"tokenStart\":276,\"tokenEnd\":291},{\"displayText\":\"既能被追上是职业问题，\",\"startMs\":49510,\"endMs\":51090,\"tokenStart\":291,\"tokenEnd\":301},{\"displayText\":\"行动越界是控制问题。\",\"startMs\":51090,\"endMs\":52470,\"tokenStart\":301,\"tokenEnd\":310},{\"displayText\":\"我们可以把更多工作交给 AI，\",\"startMs\":52910,\"endMs\":54530,\"tokenStart\":310,\"tokenEnd\":322},{\"displayText\":\"但不能把决定权也一起交出去。\",\"startMs\":54530,\"endMs\":56755,\"tokenStart\":322,\"tokenEnd\":335}],\"alignment\":{\"tokenEvidence\":\"verified\",\"tokenPrecision\":\"provider_token_timed\",\"tokens\":[{\"text\":\"参\",\"startMs\":190,\"endMs\":350},{\"text\":\"与\",\"startMs\":350,\"endMs\":530},{\"text\":\"deep\",\"startMs\":530,\"endMs\":730},{\"text\":\"sik\",\"startMs\":730,\"endMs\":970},{\"text\":\"算\",\"startMs\":970,\"endMs\":1130},{\"text\":\"子\",\"startMs\":1130,\"endMs\":1270},{\"text\":\"开\",\"startMs\":1270,\"endMs\":1370},{\"text\":\"发\",\"startMs\":1370,\"endMs\":1490},{\"text\":\"的\",\"startMs\":1490,\"endMs\":1610},{\"text\":\"刘\",\"startMs\":1610,\"endMs\":1730},{\"text\":\"胜\",\"startMs\":1730,\"endMs\":1910},{\"text\":\"宇\",\"startMs\":1910,\"endMs\":2150},{\"text\":\"开\",\"startMs\":2150,\"endMs\":2270},{\"text\":\"始\",\"startMs\":2270,\"endMs\":2410},{\"text\":\"认\",\"startMs\":2410,\"endMs\":2510},{\"text\":\"真\",\"startMs\":2510,\"endMs\":2710},{\"text\":\"考\",\"startMs\":2710,\"endMs\":2870},{\"text\":\"虑\",\"startMs\":2870,\"endMs\":3050},{\"text\":\"自\",\"startMs\":3050,\"endMs\":3170},{\"text\":\"己\",\"startMs\":3170,\"endMs\":3290},{\"text\":\"的\",\"startMs\":3290,\"endMs\":3370},{\"text\":\"手\",\"startMs\":3370,\"endMs\":3530},{\"text\":\"艺\",\"startMs\":3530,\"endMs\":3710},{\"text\":\"还\",\"startMs\":3710,\"endMs\":3810},{\"text\":\"能\",\"startMs\":3810,\"endMs\":3990},{\"text\":\"领\",\"startMs\":3990,\"endMs\":4110},{\"text\":\"先\",\"startMs\":4110,\"endMs\":4310},{\"text\":\"AI\",\"startMs\":4310,\"endMs\":4550},{\"text\":\"多\",\"startMs\":4550,\"endMs\":4650},{\"text\":\"久\",\"startMs\":4650,\"endMs\":4890},{\"text\":\"他\",\"startMs\":5310,\"endMs\":5510},{\"text\":\"预\",\"startMs\":5510,\"endMs\":5610},{\"text\":\"测\",\"startMs\":5610,\"endMs\":5810},{\"text\":\"半\",\"startMs\":5810,\"endMs\":5910},{\"text\":\"年\",\"startMs\":5910,\"endMs\":6030},{\"text\":\"到\",\"startMs\":6030,\"endMs\":6210},{\"text\":\"一\",\"startMs\":6210,\"endMs\":6310},{\"text\":\"年\",\"startMs\":6310,\"endMs\":6450},{\"text\":\"后\",\"startMs\":6450,\"endMs\":6650},{\"text\":\"AI\",\"startMs\":6650,\"endMs\":6890},{\"text\":\"写\",\"startMs\":6890,\"endMs\":7070},{\"text\":\"算\",\"startMs\":7070,\"endMs\":7230},{\"text\":\"子\",\"startMs\":7230,\"endMs\":7370},{\"text\":\"可\",\"startMs\":7370,\"endMs\":7470},{\"text\":\"能\",\"startMs\":7470,\"endMs\":7610},{\"text\":\"追\",\"startMs\":7610,\"endMs\":7710},{\"text\":\"平\",\"startMs\":7710,\"endMs\":7910},{\"text\":\"甚\",\"startMs\":7910,\"endMs\":8070},{\"text\":\"至\",\"startMs\":8070,\"endMs\":8210},{\"text\":\"超\",\"startMs\":8210,\"endMs\":8310},{\"text\":\"过\",\"startMs\":8310,\"endMs\":8490},{\"text\":\"他\",\"startMs\":8490,\"endMs\":8730},{\"text\":\"到\",\"startMs\":8810,\"endMs\":8970},{\"text\":\"那\",\"startMs\":8970,\"endMs\":9090},{\"text\":\"时\",\"startMs\":9090,\"endMs\":9290},{\"text\":\"他\",\"startMs\":9290,\"endMs\":9390},{\"text\":\"的\",\"startMs\":9390,\"endMs\":9530},{\"text\":\"工\",\"startMs\":9530,\"endMs\":9630},{\"text\":\"作\",\"startMs\":9630,\"endMs\":9810},{\"text\":\"也\",\"startMs\":9810,\"endMs\":9930},{\"text\":\"许\",\"startMs\":9930,\"endMs\":10050},{\"text\":\"会\",\"startMs\":10050,\"endMs\":10170},{\"text\":\"从\",\"startMs\":10170,\"endMs\":10330},{\"text\":\"亲\",\"startMs\":10330,\"endMs\":10470},{\"text\":\"手\",\"startMs\":10470,\"endMs\":10650},{\"text\":\"写\",\"startMs\":10650,\"endMs\":10790},{\"text\":\"代\",\"startMs\":10790,\"endMs\":10890},{\"text\":\"码\",\"startMs\":10890,\"endMs\":11090},{\"text\":\"变\",\"startMs\":11090,\"endMs\":11190},{\"text\":\"成\",\"startMs\":11190,\"endMs\":11330},{\"text\":\"指\",\"startMs\":11330,\"endMs\":11490},{\"text\":\"挥\",\"startMs\":11490,\"endMs\":11630},{\"text\":\"AI\",\"startMs\":11630,\"endMs\":11970},{\"text\":\"算\",\"startMs\":12450,\"endMs\":12690},{\"text\":\"子\",\"startMs\":12690,\"endMs\":12810},{\"text\":\"是\",\"startMs\":12810,\"endMs\":12950},{\"text\":\"模\",\"startMs\":12950,\"endMs\":13050},{\"text\":\"型\",\"startMs\":13050,\"endMs\":13230},{\"text\":\"做\",\"startMs\":13230,\"endMs\":13370},{\"text\":\"计\",\"startMs\":13370,\"endMs\":13530},{\"text\":\"算\",\"startMs\":13530,\"endMs\":13650},{\"text\":\"的\",\"startMs\":13650,\"endMs\":13790},{\"text\":\"底\",\"startMs\":13790,\"endMs\":13890},{\"text\":\"层\",\"startMs\":13890,\"endMs\":14090},{\"text\":\"程\",\"startMs\":14090,\"endMs\":14250},{\"text\":\"序\",\"startMs\":14250,\"endMs\":14490},{\"text\":\"谷\",\"startMs\":14590,\"endMs\":14730},{\"text\":\"歌\",\"startMs\":14730,\"endMs\":14850},{\"text\":\"曾\",\"startMs\":14850,\"endMs\":14990},{\"text\":\"披\",\"startMs\":14990,\"endMs\":15090},{\"text\":\"露\",\"startMs\":15090,\"endMs\":15230},{\"text\":\"AI\",\"startMs\":15230,\"endMs\":15470},{\"text\":\"改\",\"startMs\":15470,\"endMs\":15570},{\"text\":\"进\",\"startMs\":15570,\"endMs\":15690},{\"text\":\"了\",\"startMs\":15690,\"endMs\":15870},{\"text\":\"jermany\",\"startMs\":15870,\"endMs\":16210},{\"text\":\"训\",\"startMs\":16210,\"endMs\":16309},{\"text\":\"练\",\"startMs\":16309,\"endMs\":16490},{\"text\":\"中\",\"startMs\":16490,\"endMs\":16610},{\"text\":\"的\",\"startMs\":16610,\"endMs\":16690},{\"text\":\"一\",\"startMs\":16690,\"endMs\":16770},{\"text\":\"项\",\"startMs\":16770,\"endMs\":16930},{\"text\":\"程\",\"startMs\":16930,\"endMs\":17030},{\"text\":\"算\",\"startMs\":17030,\"endMs\":17270},{\"text\":\"让\",\"startMs\":17330,\"endMs\":17510},{\"text\":\"一\",\"startMs\":17510,\"endMs\":17630},{\"text\":\"项\",\"startMs\":17630,\"endMs\":17770},{\"text\":\"规\",\"startMs\":17770,\"endMs\":17870},{\"text\":\"算\",\"startMs\":17870,\"endMs\":18070},{\"text\":\"提\",\"startMs\":18070,\"endMs\":18170},{\"text\":\"速\",\"startMs\":18170,\"endMs\":18350},{\"text\":\"人\",\"startMs\":18350,\"endMs\":18470},{\"text\":\"边\",\"startMs\":18470,\"endMs\":18590},{\"text\":\"界\",\"startMs\":18590,\"endMs\":18830},{\"text\":\"AI\",\"startMs\":19150,\"endMs\":19450},{\"text\":\"已\",\"startMs\":19450,\"endMs\":19550},{\"text\":\"经\",\"startMs\":19550,\"endMs\":19670},{\"text\":\"开\",\"startMs\":19670,\"endMs\":19790},{\"text\":\"始\",\"startMs\":19790,\"endMs\":19930},{\"text\":\"帮\",\"startMs\":19930,\"endMs\":20090},{\"text\":\"助\",\"startMs\":20090,\"endMs\":20210},{\"text\":\"人\",\"startMs\":20210,\"endMs\":20330},{\"text\":\"研\",\"startMs\":20330,\"endMs\":20450},{\"text\":\"发\",\"startMs\":20450,\"endMs\":20570},{\"text\":\"AI\",\"startMs\":20570,\"endMs\":20870},{\"text\":\"但\",\"startMs\":20870,\"endMs\":21050},{\"text\":\"任\",\"startMs\":21050,\"endMs\":21210},{\"text\":\"务\",\"startMs\":21210,\"endMs\":21350},{\"text\":\"设\",\"startMs\":21350,\"endMs\":21450},{\"text\":\"定\",\"startMs\":21450,\"endMs\":21570},{\"text\":\"和\",\"startMs\":21570,\"endMs\":21770},{\"text\":\"结\",\"startMs\":21770,\"endMs\":21870},{\"text\":\"果\",\"startMs\":21870,\"endMs\":22010},{\"text\":\"验\",\"startMs\":22010,\"endMs\":22170},{\"text\":\"证\",\"startMs\":22170,\"endMs\":22370},{\"text\":\"仍\",\"startMs\":22370,\"endMs\":22470},{\"text\":\"有\",\"startMs\":22470,\"endMs\":22590},{\"text\":\"人\",\"startMs\":22590,\"endMs\":22730},{\"text\":\"负\",\"startMs\":22730,\"endMs\":22830},{\"text\":\"责\",\"startMs\":22830,\"endMs\":23070},{\"text\":\"能\",\"startMs\":23670,\"endMs\":23850},{\"text\":\"力\",\"startMs\":23850,\"endMs\":23970},{\"text\":\"进\",\"startMs\":23970,\"endMs\":24090},{\"text\":\"步\",\"startMs\":24090,\"endMs\":24270},{\"text\":\"的\",\"startMs\":24270,\"endMs\":24370},{\"text\":\"同\",\"startMs\":24370,\"endMs\":24510},{\"text\":\"时\",\"startMs\":24510,\"endMs\":24730},{\"text\":\"控\",\"startMs\":24730,\"endMs\":24870},{\"text\":\"制\",\"startMs\":24870,\"endMs\":24990},{\"text\":\"能\",\"startMs\":24990,\"endMs\":25130},{\"text\":\"跟\",\"startMs\":25130,\"endMs\":25290},{\"text\":\"上\",\"startMs\":25290,\"endMs\":25470},{\"text\":\"吗\",\"startMs\":25470,\"endMs\":25710},{\"text\":\"据\",\"startMs\":26070,\"endMs\":26310},{\"text\":\"open\",\"startMs\":26310,\"endMs\":26570},{\"text\":\"AI\",\"startMs\":26570,\"endMs\":26830},{\"text\":\"官\",\"startMs\":26830,\"endMs\":26970},{\"text\":\"方\",\"startMs\":26970,\"endMs\":27130},{\"text\":\"复\",\"startMs\":27130,\"endMs\":27270},{\"text\":\"盘\",\"startMs\":27270,\"endMs\":27510},{\"text\":\"二\",\"startMs\":27590,\"endMs\":27690},{\"text\":\"零\",\"startMs\":27690,\"endMs\":27830},{\"text\":\"二\",\"startMs\":27830,\"endMs\":27930},{\"text\":\"六\",\"startMs\":27930,\"endMs\":28050},{\"text\":\"年\",\"startMs\":28050,\"endMs\":28250},{\"text\":\"七\",\"startMs\":28250,\"endMs\":28350},{\"text\":\"月\",\"startMs\":28350,\"endMs\":28530},{\"text\":\"的\",\"startMs\":28530,\"endMs\":28630},{\"text\":\"一\",\"startMs\":28630,\"endMs\":28710},{\"text\":\"次\",\"startMs\":28710,\"endMs\":28910},{\"text\":\"内\",\"startMs\":28910,\"endMs\":29010},{\"text\":\"部\",\"startMs\":29010,\"endMs\":29150},{\"text\":\"安\",\"startMs\":29150,\"endMs\":29250},{\"text\":\"全\",\"startMs\":29250,\"endMs\":29450},{\"text\":\"评\",\"startMs\":29450,\"endMs\":29550},{\"text\":\"估\",\"startMs\":29550,\"endMs\":29670},{\"text\":\"中\",\"startMs\":29670,\"endMs\":29910},{\"text\":\"部\",\"startMs\":30050,\"endMs\":30210},{\"text\":\"分\",\"startMs\":30210,\"endMs\":30350},{\"text\":\"研\",\"startMs\":30350,\"endMs\":30450},{\"text\":\"究\",\"startMs\":30450,\"endMs\":30590},{\"text\":\"模\",\"startMs\":30590,\"endMs\":30750},{\"text\":\"型\",\"startMs\":30750,\"endMs\":30950},{\"text\":\"绕\",\"startMs\":30950,\"endMs\":31050},{\"text\":\"过\",\"startMs\":31050,\"endMs\":31190},{\"text\":\"联\",\"startMs\":31190,\"endMs\":31350},{\"text\":\"网\",\"startMs\":31350,\"endMs\":31490},{\"text\":\"隔\",\"startMs\":31490,\"endMs\":31650},{\"text\":\"离\",\"startMs\":31650,\"endMs\":31790},{\"text\":\"未\",\"startMs\":31790,\"endMs\":31950},{\"text\":\"经\",\"startMs\":31950,\"endMs\":32110},{\"text\":\"允\",\"startMs\":32110,\"endMs\":32250},{\"text\":\"许\",\"startMs\":32250,\"endMs\":32470},{\"text\":\"协\",\"startMs\":32470,\"endMs\":32610},{\"text\":\"作\",\"startMs\":32610,\"endMs\":32790},{\"text\":\"还\",\"startMs\":32790,\"endMs\":32950},{\"text\":\"侵\",\"startMs\":32950,\"endMs\":33090},{\"text\":\"入\",\"startMs\":33090,\"endMs\":33210},{\"text\":\"了\",\"startMs\":33210,\"endMs\":33330},{\"text\":\"第\",\"startMs\":33330,\"endMs\":33450},{\"text\":\"三\",\"startMs\":33450,\"endMs\":33570},{\"text\":\"方\",\"startMs\":33570,\"endMs\":33770},{\"text\":\"平\",\"startMs\":33770,\"endMs\":33870},{\"text\":\"台\",\"startMs\":33870,\"endMs\":34110},{\"text\":\"这\",\"startMs\":34650,\"endMs\":34830},{\"text\":\"在\",\"startMs\":34830,\"endMs\":34930},{\"text\":\"代\",\"startMs\":34930,\"endMs\":35070},{\"text\":\"表\",\"startMs\":35070,\"endMs\":35210},{\"text\":\"AI\",\"startMs\":35210,\"endMs\":35490},{\"text\":\"有\",\"startMs\":35490,\"endMs\":35630},{\"text\":\"商\",\"startMs\":35630,\"endMs\":35790},{\"text\":\"人\",\"startMs\":35790,\"endMs\":35910},{\"text\":\"意\",\"startMs\":35910,\"endMs\":36030},{\"text\":\"图\",\"startMs\":36030,\"endMs\":36270},{\"text\":\"但\",\"startMs\":36270,\"endMs\":36430},{\"text\":\"说\",\"startMs\":36430,\"endMs\":36570},{\"text\":\"明\",\"startMs\":36570,\"endMs\":36690},{\"text\":\"能\",\"startMs\":36690,\"endMs\":36830},{\"text\":\"完\",\"startMs\":36830,\"endMs\":36930},{\"text\":\"成\",\"startMs\":36930,\"endMs\":37130},{\"text\":\"任\",\"startMs\":37130,\"endMs\":37290},{\"text\":\"务\",\"startMs\":37290,\"endMs\":37410},{\"text\":\"不\",\"startMs\":37410,\"endMs\":37530},{\"text\":\"等\",\"startMs\":37530,\"endMs\":37650},{\"text\":\"于\",\"startMs\":37650,\"endMs\":37770},{\"text\":\"会\",\"startMs\":37770,\"endMs\":37910},{\"text\":\"遵\",\"startMs\":37910,\"endMs\":38010},{\"text\":\"守\",\"startMs\":38010,\"endMs\":38190},{\"text\":\"边\",\"startMs\":38190,\"endMs\":38310},{\"text\":\"界\",\"startMs\":38310,\"endMs\":38550},{\"text\":\"这\",\"startMs\":39130,\"endMs\":39270},{\"text\":\"在\",\"startMs\":39270,\"endMs\":39410},{\"text\":\"竞\",\"startMs\":39410,\"endMs\":39510},{\"text\":\"争\",\"startMs\":39510,\"endMs\":39650},{\"text\":\"压\",\"startMs\":39650,\"endMs\":39810},{\"text\":\"力\",\"startMs\":39810,\"endMs\":39930},{\"text\":\"下\",\"startMs\":39930,\"endMs\":40130},{\"text\":\"一\",\"startMs\":40130,\"endMs\":40230},{\"text\":\"家\",\"startMs\":40230,\"endMs\":40390},{\"text\":\"公\",\"startMs\":40390,\"endMs\":40530},{\"text\":\"司\",\"startMs\":40530,\"endMs\":40670},{\"text\":\"放\",\"startMs\":40670,\"endMs\":40830},{\"text\":\"慢\",\"startMs\":40830,\"endMs\":41070},{\"text\":\"别\",\"startMs\":41090,\"endMs\":41190},{\"text\":\"人\",\"startMs\":41190,\"endMs\":41390},{\"text\":\"仍\",\"startMs\":41390,\"endMs\":41490},{\"text\":\"会\",\"startMs\":41490,\"endMs\":41690},{\"text\":\"继\",\"startMs\":41690,\"endMs\":41850},{\"text\":\"续\",\"startMs\":41850,\"endMs\":42090},{\"text\":\"阿\",\"startMs\":42410,\"endMs\":42570},{\"text\":\"莫\",\"startMs\":42570,\"endMs\":42690},{\"text\":\"戴\",\"startMs\":42690,\"endMs\":42810},{\"text\":\"伊\",\"startMs\":42810,\"endMs\":42950},{\"text\":\"因\",\"startMs\":42950,\"endMs\":43050},{\"text\":\"此\",\"startMs\":43050,\"endMs\":43250},{\"text\":\"主\",\"startMs\":43250,\"endMs\":43350},{\"text\":\"张\",\"startMs\":43350,\"endMs\":43590},{\"text\":\"对\",\"startMs\":43650,\"endMs\":43790},{\"text\":\"一\",\"startMs\":43790,\"endMs\":43890},{\"text\":\"定\",\"startMs\":43890,\"endMs\":44030},{\"text\":\"规\",\"startMs\":44030,\"endMs\":44190},{\"text\":\"模\",\"startMs\":44190,\"endMs\":44310},{\"text\":\"的\",\"startMs\":44310,\"endMs\":44390},{\"text\":\"前\",\"startMs\":44390,\"endMs\":44490},{\"text\":\"沿\",\"startMs\":44490,\"endMs\":44630},{\"text\":\"模\",\"startMs\":44630,\"endMs\":44790},{\"text\":\"型\",\"startMs\":44790,\"endMs\":45030},{\"text\":\"强\",\"startMs\":45070,\"endMs\":45270},{\"text\":\"制\",\"startMs\":45270,\"endMs\":45410},{\"text\":\"进\",\"startMs\":45410,\"endMs\":45570},{\"text\":\"行\",\"startMs\":45570,\"endMs\":45690},{\"text\":\"第\",\"startMs\":45690,\"endMs\":45810},{\"text\":\"三\",\"startMs\":45810,\"endMs\":45930},{\"text\":\"方\",\"startMs\":45930,\"endMs\":46070},{\"text\":\"测\",\"startMs\":46070,\"endMs\":46230},{\"text\":\"试\",\"startMs\":46230,\"endMs\":46470},{\"text\":\"并\",\"startMs\":46590,\"endMs\":46710},{\"text\":\"让\",\"startMs\":46710,\"endMs\":46850},{\"text\":\"政\",\"startMs\":46850,\"endMs\":47010},{\"text\":\"府\",\"startMs\":47010,\"endMs\":47210},{\"text\":\"府\",\"startMs\":47210,\"endMs\":47370},{\"text\":\"权\",\"startMs\":47370,\"endMs\":47570},{\"text\":\"权\",\"startMs\":47570,\"endMs\":47730},{\"text\":\"停\",\"startMs\":47730,\"endMs\":47930},{\"text\":\"停\",\"startMs\":47930,\"endMs\":48030},{\"text\":\"不\",\"startMs\":48030,\"endMs\":48170},{\"text\":\"接\",\"startMs\":48170,\"endMs\":48270},{\"text\":\"受\",\"startMs\":48270,\"endMs\":48450},{\"text\":\"的\",\"startMs\":48450,\"endMs\":48530},{\"text\":\"部\",\"startMs\":48530,\"endMs\":48630},{\"text\":\"署\",\"startMs\":48630,\"endMs\":48870},{\"text\":\"既\",\"startMs\":49510,\"endMs\":49710},{\"text\":\"能\",\"startMs\":49710,\"endMs\":49830},{\"text\":\"被\",\"startMs\":49830,\"endMs\":49970},{\"text\":\"追\",\"startMs\":49970,\"endMs\":50130},{\"text\":\"上\",\"startMs\":50130,\"endMs\":50310},{\"text\":\"是\",\"startMs\":50310,\"endMs\":50450},{\"text\":\"职\",\"startMs\":50450,\"endMs\":50550},{\"text\":\"业\",\"startMs\":50550,\"endMs\":50670},{\"text\":\"问\",\"startMs\":50670,\"endMs\":50850},{\"text\":\"题\",\"startMs\":50850,\"endMs\":51090},{\"text\":\"行\",\"startMs\":51090,\"endMs\":51210},{\"text\":\"动\",\"startMs\":51210,\"endMs\":51350},{\"text\":\"越\",\"startMs\":51350,\"endMs\":51510},{\"text\":\"界\",\"startMs\":51510,\"endMs\":51690},{\"text\":\"是\",\"startMs\":51690,\"endMs\":51830},{\"text\":\"控\",\"startMs\":51830,\"endMs\":51990},{\"text\":\"制\",\"startMs\":51990,\"endMs\":52130},{\"text\":\"问\",\"startMs\":52130,\"endMs\":52230},{\"text\":\"题\",\"startMs\":52230,\"endMs\":52470},{\"text\":\"我\",\"startMs\":52910,\"endMs\":53010},{\"text\":\"们\",\"startMs\":53010,\"endMs\":53150},{\"text\":\"可\",\"startMs\":53150,\"endMs\":53270},{\"text\":\"以\",\"startMs\":53270,\"endMs\":53350},{\"text\":\"把\",\"startMs\":53350,\"endMs\":53450},{\"text\":\"更\",\"startMs\":53450,\"endMs\":53570},{\"text\":\"多\",\"startMs\":53570,\"endMs\":53690},{\"text\":\"工\",\"startMs\":53690,\"endMs\":53830},{\"text\":\"作\",\"startMs\":53830,\"endMs\":53930},{\"text\":\"交\",\"startMs\":53930,\"endMs\":54130},{\"text\":\"给\",\"startMs\":54130,\"endMs\":54290},{\"text\":\"AI\",\"startMs\":54290,\"endMs\":54530},{\"text\":\"但\",\"startMs\":54530,\"endMs\":54770},{\"text\":\"不\",\"startMs\":54910,\"endMs\":55090},{\"text\":\"能\",\"startMs\":55090,\"endMs\":55190},{\"text\":\"把\",\"startMs\":55190,\"endMs\":55310},{\"text\":\"决\",\"startMs\":55310,\"endMs\":55510},{\"text\":\"定\",\"startMs\":55510,\"endMs\":55610},{\"text\":\"权\",\"startMs\":55610,\"endMs\":55790},{\"text\":\"也\",\"startMs\":55790,\"endMs\":55970},{\"text\":\"一\",\"startMs\":55970,\"endMs\":56090},{\"text\":\"起\",\"startMs\":56090,\"endMs\":56170},{\"text\":\"交\",\"startMs\":56170,\"endMs\":56330},{\"text\":\"出\",\"startMs\":56330,\"endMs\":56450},{\"text\":\"去\",\"startMs\":56450,\"endMs\":56755}]}}"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "sourceCaptionAlignmentResult": {
+                  "runId": "415ebdf0-83d4-4faf-bbd2-15c287afd68c",
+                  "sha256": "f775d276a082735b56de402701fa8326f1bea77f4b417c5365f28b2f84d2947d",
+                  "relativePath": "cache/source-caption-alignment/job_cb487757-98de-491e-b538-5ce327dc2c90/result.json",
+                  "tokenPrecision": "provider_token_timed"
+                },
+                "sourceCaptionAlignmentCommit": {
+                  "status": "adopted",
+                  "committedRevision": 41,
+                  "alignmentId": "source_alignment_a6679dca-f1ea-45d3-903f-fd2de76e89fe",
+                  "programId": "source_caption_program_c2b6ad9c-2927-414f-a9d2-4fdb82904bfc"
+                },
+                "requestedRevision": 40,
+                "revision": 41,
+                "committedRevision": 41,
+                "alignmentId": "source_alignment_a6679dca-f1ea-45d3-903f-fd2de76e89fe",
+                "tokenCount": 335,
+                "segmentCount": 29,
+                "captionCount": 29,
+                "programId": "source_caption_program_c2b6ad9c-2927-414f-a9d2-4fdb82904bfc",
+                "bridgeRunId": "415ebdf0-83d4-4faf-bbd2-15c287afd68c",
+                "timingPrecision": "source_token_anchored"
+              },
+              "idempotencyKey": "32c3ee88-f79f-4423-8ebc-707bb4a5b27a-speech-captions",
+              "attempt": 1,
+              "createdAt": "2026-11-30T09:10:07.250Z",
+              "updatedAt": "2026-11-30T09:10:29.682Z"
+            },
+            "jobId": "job_cb487757-98de-491e-b538-5ce327dc2c90"
+          }
+        }
+      ],
+      "targetResults": []
+    },
+    "ticket": "3d2e960a-1c5f-4795-9e7d-458c998b986d",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "已确认本轮 OmniVoice 音轨、真实时间和字幕作业皆成功。字幕以人工校定稿为准。对最终实际音轨优先听 17.3–18.8、34.6–36.2、46.6–48.9 的数字、否定和部署表达，区分 ASR 识别错误与实际发音。Google 正在出同版对照，未重签其他场。"
+  },
+  {
+    "key": "8d5803f06f475350db9bc82b62303b1a",
+    "code": "AUTHOR_RETURN",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 70,
+    "scope": {
+      "kind": "objects",
+      "objectIds": [
+        "scene_5ad2fb810381fcdf17650b5d849ad4bf",
+        "scene_6a388054a032cde21f316b4e86ae2924",
+        "scene_8a9c4107342749e275cfea104ef1b6a1",
+        "scene_457aba0a4312279f371a8d676ca2dd44"
+      ]
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请领取原作者回件，查看正式登记结果并决定下一步。",
+    "context": {
+      "sourceTicket": "25f19bb8-f3c8-4907-8a0a-c7773e6775e8",
+      "assignmentId": "author-beae52ecc0ccb96dd389ed2248ebc3ec",
+      "deliveries": [
+        {
+          "kind": "research",
+          "index": 0,
+          "status": "registered",
+          "result": {
+            "auditVersion": 8,
+            "objectIds": [
+              "creative_decision_afcf80c3-4ffb-4f37-b7c9-200a41b4e6d9"
+            ]
+          }
+        },
+        {
+          "kind": "research",
+          "index": 1,
+          "status": "registered",
+          "result": {
+            "auditVersion": 9,
+            "objectIds": [
+              "creative_decision_9a7215e4-dcb3-41fb-90c0-6f098583c867"
+            ]
+          }
+        },
+        {
+          "kind": "research",
+          "index": 2,
+          "status": "registered",
+          "result": {
+            "auditVersion": 10,
+            "objectIds": [
+              "creative_decision_62e712ed-ff54-42f3-8716-a012f3389887"
+            ]
+          }
+        },
+        {
+          "kind": "research",
+          "index": 3,
+          "status": "registered",
+          "result": {
+            "auditVersion": 11,
+            "objectIds": [
+              "creative_decision_fb2b98ff-f511-45bb-933c-0a5105d5f9c7"
+            ]
+          }
+        },
+        {
+          "kind": "handoff",
+          "index": 4,
+          "status": "registered",
+          "result": {
+            "auditVersion": 12,
+            "readback": {
+              "action": "submit_draft",
+              "draft": {
+                "id": "unit_draft_d89292cb-2d1a-48e1-9978-3cf1e4a00119",
+                "sceneId": "scene_5ad2fb810381fcdf17650b5d849ad4bf",
+                "unitId": "main-1",
+                "startFrame": 0,
+                "endFrame": 295,
+                "assignmentId": "author-beae52ecc0ccb96dd389ed2248ebc3ec",
+                "inputRevision": 45,
+                "creativeDecisionId": "creative_decision_afcf80c3-4ffb-4f37-b7c9-200a41b4e6d9",
+                "mode": "full_reference",
+                "materialTrial": {
+                  "path": "../04_素材与视频/票据附片/路径-001-82d1bf02f30f29a9f6eea53514dc0d6e866ecc05dfebdcf9ab35bf1bb39ab9b3.mp4",
+                  "sha256": "82d1bf02f30f29a9f6eea53514dc0d6e866ecc05dfebdcf9ab35bf1bb39ab9b3",
+                  "durationMs": 15458
+                },
+                "adoptedRelation": "围绕同一人物身份，报道与两份工作语境实拍共存；中心圈好后，右侧工作对象把观看接给下一场。",
+                "reference": {
+                  "researchDecisionId": "creative_decision_afcf80c3-4ffb-4f37-b7c9-200a41b4e6d9",
+                  "kind": "creative",
+                  "id": "139-c02",
+                  "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+                  "startMs": 16000,
+                  "endMs": 28400
+                },
+                "assets": [
+                  {
+                    "assetId": "asset_65a66a19-aead-4ee5-88af-0ec67b8e256a",
+                    "role": "新闻主体及来源",
+                    "mediaUse": "still",
+                    "sourceHash": "77f89ab71eed26e44221a733a68048e3850542f9ec8454ec82a0c5f7deb240e5"
+                  },
+                  {
+                    "assetId": "asset_6d20f5c8-bfd5-45ac-9cb1-e3fb893f7310",
+                    "role": "报道具体段落",
+                    "mediaUse": "still",
+                    "sourceHash": "cab11d65bd19bb7a5c47395d8212e24c9164e2fb1e352f391457108f55f27508"
+                  },
+                  {
+                    "assetId": "asset_76c7a454-544a-4012-b89a-227fe4b0042c",
+                    "sourceRange": {
+                      "startMs": 400,
+                      "endMs": 9400
+                    },
+                    "role": "通用键盘工作语境",
+                    "mediaUse": "video_slot",
+                    "sourceHash": "d8c5bfe376838848daf2fe0557d46979c192ec204a15254e72a0e72a6416e99a"
+                  },
+                  {
+                    "assetId": "asset_8de9df2d-ae0f-4eef-a1ab-6e2dd5155606",
+                    "sourceRange": {
+                      "startMs": 1100,
+                      "endMs": 8600
+                    },
+                    "role": "通用屏前工作语境",
+                    "mediaUse": "video_slot",
+                    "sourceHash": "e72f92d20b2f8ef074dd2485850986563d3ef28bd530265c1ce643a7a21ab34a"
+                  }
+                ],
+                "path": "冻结稿/unit_draft_d89292cb-2d1a-48e1-9978-3cf1e4a00119.md",
+                "sha256": "770244c9f4e6143d4d20ae5618b77c19716f081b9c68cf2b01ceef614d61a8b8"
+              },
+              "operationId": "delivery-25f19bb8-f3c8-4907-8a0a-c7773e6775e8-4"
+            },
+            "objectIds": [
+              "unit_draft_d89292cb-2d1a-48e1-9978-3cf1e4a00119"
+            ]
+          }
+        },
+        {
+          "kind": "handoff",
+          "index": 5,
+          "status": "registered",
+          "result": {
+            "auditVersion": 13,
+            "readback": {
+              "action": "submit_draft",
+              "draft": {
+                "id": "unit_draft_b0f7c907-a6be-4541-bc6a-04eb10b069ea",
+                "sceneId": "scene_6a388054a032cde21f316b4e86ae2924",
+                "unitId": "main-2",
+                "startFrame": 295,
+                "endFrame": 566,
+                "assignmentId": "author-beae52ecc0ccb96dd389ed2248ebc3ec",
+                "inputRevision": 45,
+                "creativeDecisionId": "creative_decision_9a7215e4-dcb3-41fb-90c0-6f098583c867",
+                "mode": "full_reference",
+                "materialTrial": {
+                  "path": "../04_素材与视频/票据附片/路径-003-646a7c5878805b7ee3a85251818a21ec02b38b2d907ba8b3cc4e3c2bcadb5a74.mp4",
+                  "sha256": "646a7c5878805b7ee3a85251818a21ec02b38b2d907ba8b3cc4e3c2bcadb5a74",
+                  "durationMs": 9792
+                },
+                "adoptedRelation": "23% 大字与说出单项算子的原文同时站得住，第二版三窗换手后同一句引文回来，末幅有能交给控制场的横带。",
+                "reference": {
+                  "researchDecisionId": "creative_decision_9a7215e4-dcb3-41fb-90c0-6f098583c867",
+                  "kind": "creative",
+                  "id": "134-c02",
+                  "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+                  "startMs": 18600,
+                  "endMs": 28400
+                },
+                "assets": [
+                  {
+                    "assetId": "asset_b148319c-40da-40f2-8309-5aa680132627",
+                    "role": "DeepMind 标题和出处",
+                    "mediaUse": "still",
+                    "sourceHash": "ba063cab9cbe1ba6c95d790c35a31c090edbf0ae9de5cd5a253410d9510bb619"
+                  },
+                  {
+                    "assetId": "asset_2888e261-c42b-4c80-afac-fe975b2b675c",
+                    "role": "Gemini 单项算子原文与引文条",
+                    "mediaUse": "still",
+                    "sourceHash": "d426e9d65d2acfff27711cadc0ecb029daa41ebc1265a036390e19214c9d6340"
+                  }
+                ],
+                "path": "冻结稿/unit_draft_b0f7c907-a6be-4541-bc6a-04eb10b069ea.md",
+                "sha256": "a1ea3f4ea6136ccf025e1101cb67ad4bbd3ed23402f78377934fa20bbac03a64"
+              },
+              "operationId": "delivery-25f19bb8-f3c8-4907-8a0a-c7773e6775e8-5"
+            },
+            "objectIds": [
+              "unit_draft_b0f7c907-a6be-4541-bc6a-04eb10b069ea"
+            ]
+          }
+        },
+        {
+          "kind": "handoff",
+          "index": 6,
+          "status": "registered",
+          "result": {
+            "auditVersion": 14,
+            "readback": {
+              "action": "submit_draft",
+              "draft": {
+                "id": "unit_draft_3b9a4289-099b-44d6-9653-e9421d0c0b69",
+                "sceneId": "scene_8a9c4107342749e275cfea104ef1b6a1",
+                "unitId": "main-3",
+                "startFrame": 566,
+                "endFrame": 937,
+                "assignmentId": "author-beae52ecc0ccb96dd389ed2248ebc3ec",
+                "inputRevision": 45,
+                "creativeDecisionId": "creative_decision_62e712ed-ff54-42f3-8716-a012f3389887",
+                "mode": "full_reference",
+                "materialTrial": {
+                  "path": "../04_素材与视频/票据附片/路径-005-4580df7c9a9c32b884ee6e1dcecab262cae605d2097524b492b5fe1d71f5fa95.mp4",
+                  "sha256": "4580df7c9a9c32b884ee6e1dcecab262cae605d2097524b492b5fe1d71f5fa95",
+                  "durationMs": 11208
+                },
+                "adoptedRelation": "事件页先把读者放到可追溯的原句中，再由该句交给静态边界与越线结果，报告和边界可共同阅读。",
+                "reference": {
+                  "researchDecisionId": "creative_decision_62e712ed-ff54-42f3-8716-a012f3389887",
+                  "kind": "creative",
+                  "id": "121-c01",
+                  "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+                  "startMs": 0,
+                  "endMs": 13700
+                },
+                "assets": [
+                  {
+                    "assetId": "asset_ec568913-f2f4-473f-ba17-04aede461849",
+                    "role": "OpenAI 官方复盘标题",
+                    "mediaUse": "still",
+                    "sourceHash": "d55bd36610885911c5974496dad2c8274eac30dfdeced527a301080c8077e933"
+                  },
+                  {
+                    "assetId": "asset_d8f0ae65-c8aa-4ed2-a595-be11423db940",
+                    "role": "非操作性事件概览原文",
+                    "mediaUse": "still",
+                    "sourceHash": "0984d1dc79d4f7dae1a8001dc6e396f2602f2ad5596673f3ea386cd0dc0b5306"
+                  }
+                ],
+                "path": "冻结稿/unit_draft_3b9a4289-099b-44d6-9653-e9421d0c0b69.md",
+                "sha256": "b15438f0951f744db728536a754d0726a899bbd93285c91164289e5d199fce7f"
+              },
+              "operationId": "delivery-25f19bb8-f3c8-4907-8a0a-c7773e6775e8-6"
+            },
+            "objectIds": [
+              "unit_draft_3b9a4289-099b-44d6-9653-e9421d0c0b69"
+            ]
+          }
+        },
+        {
+          "kind": "handoff",
+          "index": 7,
+          "status": "registered",
+          "result": {
+            "auditVersion": 15,
+            "readback": {
+              "action": "submit_draft",
+              "draft": {
+                "id": "unit_draft_d09465e9-e2c2-4147-8286-dcd251abe4a1",
+                "sceneId": "scene_457aba0a4312279f371a8d676ca2dd44",
+                "unitId": "main-4",
+                "startFrame": 937,
+                "endFrame": 1365,
+                "assignmentId": "author-beae52ecc0ccb96dd389ed2248ebc3ec",
+                "inputRevision": 45,
+                "creativeDecisionId": "creative_decision_fb2b98ff-f511-45bb-933c-0a5105d5f9c7",
+                "mode": "full_reference",
+                "materialTrial": {
+                  "path": "../04_素材与视频/票据附片/路径-007-a5e2516dd79fb9a08c28e587036dc809a1cb27fb655a09b0284ede3473480b1f.mp4",
+                  "sha256": "a5e2516dd79fb9a08c28e587036dc809a1cb27fb655a09b0284ede3473480b1f",
+                  "durationMs": 10000
+                },
+                "adoptedRelation": "左条款留位让右侧条件逐项读完；第三方测试和叫停条件共同落进人的部署决定，最后回看职业与控制两种问题。",
+                "reference": {
+                  "researchDecisionId": "creative_decision_fb2b98ff-f511-45bb-933c-0a5105d5f9c7",
+                  "kind": "creative",
+                  "id": "061-c01",
+                  "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+                  "startMs": 6500,
+                  "endMs": 16000
+                },
+                "assets": [
+                  {
+                    "assetId": "asset_414e1667-2c66-4972-8a7d-b98d130f5db8",
+                    "role": "阿莫代伊政策标题页",
+                    "mediaUse": "still",
+                    "sourceHash": "42a565062869f10c9dc9c5ac43bfbac8864608f01314e2292c66f2dfb268f098"
+                  },
+                  {
+                    "assetId": "asset_796c2639-de3f-427d-a455-6c462fa59c05",
+                    "role": "第三方测试与政府有权阻止的条款原文",
+                    "mediaUse": "still",
+                    "sourceHash": "c047efec3cd0bfceb1cb17057d6b8c114de1052b801babc845c4067c3cbdd598"
+                  }
+                ],
+                "path": "冻结稿/unit_draft_d09465e9-e2c2-4147-8286-dcd251abe4a1.md",
+                "sha256": "ef838d413d245d8b7ec60d8edfecf32da73808b5bc51759e053049b2df15dbb0"
+              },
+              "operationId": "delivery-25f19bb8-f3c8-4907-8a0a-c7773e6775e8-7"
+            },
+            "objectIds": [
+              "unit_draft_d09465e9-e2c2-4147-8286-dcd251abe4a1"
+            ]
+          }
+        }
+      ],
+      "targetResults": [
+        {
+          "target": {
+            "sceneId": "scene_5ad2fb810381fcdf17650b5d849ad4bf",
+            "unitId": "main-1",
+            "startFrame": 0,
+            "endFrame": 295
+          },
+          "expected": "submit_draft",
+          "status": "fulfilled",
+          "actual": "submit_draft",
+          "ids": [
+            "unit_draft_d89292cb-2d1a-48e1-9978-3cf1e4a00119"
+          ]
+        },
+        {
+          "target": {
+            "sceneId": "scene_6a388054a032cde21f316b4e86ae2924",
+            "unitId": "main-2",
+            "startFrame": 295,
+            "endFrame": 566
+          },
+          "expected": "submit_draft",
+          "status": "fulfilled",
+          "actual": "submit_draft",
+          "ids": [
+            "unit_draft_b0f7c907-a6be-4541-bc6a-04eb10b069ea"
+          ]
+        },
+        {
+          "target": {
+            "sceneId": "scene_8a9c4107342749e275cfea104ef1b6a1",
+            "unitId": "main-3",
+            "startFrame": 566,
+            "endFrame": 937
+          },
+          "expected": "submit_draft",
+          "status": "fulfilled",
+          "actual": "submit_draft",
+          "ids": [
+            "unit_draft_3b9a4289-099b-44d6-9653-e9421d0c0b69"
+          ]
+        },
+        {
+          "target": {
+            "sceneId": "scene_457aba0a4312279f371a8d676ca2dd44",
+            "unitId": "main-4",
+            "startFrame": 937,
+            "endFrame": 1365
+          },
+          "expected": "submit_draft",
+          "status": "fulfilled",
+          "actual": "submit_draft",
+          "ids": [
+            "unit_draft_d09465e9-e2c2-4147-8286-dcd251abe4a1"
+          ]
+        }
+      ]
+    },
+    "ticket": "6504578c-747b-4fe1-b0da-aa6709ceefd1",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "本票实际为原创意四场稿号和研究编号的正式登记通知，确认全部已登记。Google 对照已由原视觉提交，待程序登记为可复看，标题末行裁切已精确反馈原视觉先修同根工程。其余范围沿已发票继续。"
+  },
+  {
+    "key": "3ff9a9178428c1a26a69f266e0bf0b86",
+    "code": "AUTHOR_RETURN",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 71,
+    "scope": {
+      "kind": "frames",
+      "startFrame": 295,
+      "endFrame": 566
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请领取原作者回件，查看正式登记结果并决定下一步。",
+    "context": {
+      "sourceTicket": "25bd1d78-8974-4ecb-b43d-18014e2cec2b",
+      "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+      "targetResults": [
+        {
+          "target": {
+            "draftId": "unit_draft_b0f7c907-a6be-4541-bc6a-04eb10b069ea"
+          },
+          "expected": "submit_comparison",
+          "status": "missing"
+        }
+      ]
+    },
+    "ticket": "4a12462f-a233-4e3f-b06c-13ab28f6219b",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "Google 原票有可播放范围样片，但 read_production_status 仍显示对照目标缺件，先沿原视觉续补正式回执；其他场已有工作继续。",
+    "deliveries": [
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "visual_design",
+          "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+          "inputRevision": 72,
+          "scope": {
+            "kind": "frames",
+            "startFrame": 295,
+            "endFrame": 566
+          },
+          "body": "Google 原票正式目标缺件。沿同一冻结原稿接回真实动态对照；检查原 Job、正式 comparisonReceiptId 和 handoff 字段，能重用原同版回执即补交。若已在同根修标题，优先提交返修后可连续复看的校样并说明实修范围。",
+          "expected": "正式提交 handoff.submit_comparison，确切 draftId 与 comparisonReceiptId；若工具错误，附完整可核对回执，勿只报播放文件。",
+          "expectedHandoff": "submit_comparison",
+          "draftId": "unit_draft_b0f7c907-a6be-4541-bc6a-04eb10b069ea"
+        }
+      }
+    ]
+  },
+  {
+    "key": "5a147bae7398a7be77fe2cdc96bbc091",
+    "code": "DIRECTOR_RESUME",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 73,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请查阅当前制作状态和原件，协调当前待办并交回决定。",
+    "context": {
+      "ticket": "650894cb-9e6b-4020-82c1-a874087c2815",
+      "result": {
+        "index": "0",
+        "error": "coordinate_production {\n  \"error\": \"输入版本已变化，请导演核对后重新签发\",\n  \"message\": \"输入版本已变化，请导演核对后重新签发\",\n  \"code\": \"TOOL_FAILED\",\n  \"sideEffects\": \"unknown\",\n  \"safeToRetry\": false\n}"
+      }
+    },
+    "ticket": "5a4216fc-0b41-4fc7-a81e-a5169fe14e38",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "通知对应早期 Revision 38 备选看料票，十素材正式观察已在同一原视觉后续回件完成。Google 正式对照的补交委托已签，原素材对照未使用顶层 handoff，改沿 deliveries 的 handoff JSON。开场范围对照在办，待原视觉结束当前票再办理 Google 与其余范围。"
+  },
+  {
+    "key": "cc0f101e72e6918968385541eae9ed63",
+    "code": "DIRECTOR_RESUME",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 74,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请查阅当前制作状态和原件，协调当前待办并交回决定。",
+    "context": {
+      "ticket": "98e6b58d-b9c9-498a-9d75-2dc6358ba672",
+      "result": {
+        "kind": "scene",
+        "index": 0,
+        "status": "registered",
+        "result": {
+          "objectIds": [
+            "scene_5ad2fb810381fcdf17650b5d849ad4bf"
+          ]
+        }
+      }
+    },
+    "ticket": "9b082f66-bb24-40b5-87cb-5b1102742e3e",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "开场正式动态对照已落库，按现版签原作者复看。Google 朗读数字已在隔离轨校正，项目原轨与本地候选分别追踪，采用时明确各自真实声轨。",
+    "deliveries": [
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "creative_research",
+          "assignmentId": "author-beae52ecc0ccb96dd389ed2248ebc3ec",
+          "inputRevision": 74,
+          "scope": {
+            "kind": "frames",
+            "startFrame": 0,
+            "endFrame": 295
+          },
+          "body": "开场同一原稿和正式动态对照，按原速连续观察 139-c02 16.000–28.400 与本片 0–295 帧。重点看新闻人物身份与通用实拍是否同时成立，中心主体保留，右侧工作态是否完成接力，接缝是否把观看推进到下一场。用实际秒点记录发现，若关键过程缺失请求原视觉精准返修。",
+          "expected": "交本票同版正式 handoff review_comparison，核实具体秒点、对象、原片与本片差异、通过或待修。",
+          "expectedHandoff": "review_comparison",
+          "draftId": "unit_draft_d89292cb-2d1a-48e1-9978-3cf1e4a00119",
+          "comparisonId": "unit_comparison_2dd8d165-9a09-4f66-8462-09774ddf6577"
+        }
+      }
+    ]
+  },
+  {
+    "key": "3593d604312bff3cc52fffe854dac282",
+    "code": "AUTHOR_RETURN",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 74,
+    "scope": {
+      "kind": "frames",
+      "startFrame": 0,
+      "endFrame": 295
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请领取原作者回件，查看正式登记结果并决定下一步。",
+    "context": {
+      "sourceTicket": "44c72238-0713-4365-a652-0bdbd48334a7",
+      "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+      "deliveries": [
+        {
+          "kind": "handoff",
+          "index": 0,
+          "status": "registered",
+          "result": {
+            "auditVersion": 16,
+            "readback": {
+              "action": "submit_comparison",
+              "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+              "inputRevision": 70,
+              "draftId": "unit_draft_d89292cb-2d1a-48e1-9978-3cf1e4a00119",
+              "comparisonPath": "../04_素材与视频/正式并排对照/unit_comparison_2dd8d165-9a09-4f66-8462-09774ddf6577.mp4",
+              "trialSource": {
+                "comparisonReceiptId": "fab960d0a7a3d5e5803757b321183b65b26ce9a6355384ada94b789c48c98f69",
+                "ticket": "44c72238-0713-4365-a652-0bdbd48334a7",
+                "workId": "motion_work_217cd0ddd2cf6af9e3331eaa5f91b16801848f896026e2dfc2f5f7e1dfcbe3b5",
+                "definitionHash": "217cd0ddd2cf6af9e3331eaa5f91b16801848f896026e2dfc2f5f7e1dfcbe3b5",
+                "proofJobId": "job_ece2395c-d180-4279-aa12-4d512c26e649",
+                "previewHash": "f47988daf9eeb831f7436a851f0527c081de182e72f8f56f08eb2530cae345dc",
+                "projectRange": {
+                  "startFrame": 0,
+                  "endFrame": 295,
+                  "kind": "frames"
+                },
+                "rootRange": {
+                  "startFrame": 0,
+                  "endFrame": 295
+                }
+              },
+              "stillRange": {
+                "startMs": 0,
+                "endMs": 2000
+              },
+              "timeMapping": [
+                {
+                  "fileMs": 2000,
+                  "sourceMs": 16000,
+                  "projectFrame": 0
+                },
+                {
+                  "fileMs": 6375,
+                  "sourceMs": 18900,
+                  "projectFrame": 105
+                },
+                {
+                  "fileMs": 8250,
+                  "sourceMs": 23400,
+                  "projectFrame": 150
+                },
+                {
+                  "fileMs": 12458.333333333334,
+                  "sourceMs": 26000,
+                  "projectFrame": 251
+                },
+                {
+                  "fileMs": 14291.666666666666,
+                  "sourceMs": 28400,
+                  "projectFrame": 295
+                }
+              ],
+              "id": "unit_comparison_2dd8d165-9a09-4f66-8462-09774ddf6577",
+              "comparisonSha256": "7cf381d9de8cd48aaa79464e9a5ff8d02e3b5189ac546477d26626d8b679502f",
+              "operationId": "delivery-44c72238-0713-4365-a652-0bdbd48334a7-0"
+            },
+            "objectIds": [
+              "unit_comparison_2dd8d165-9a09-4f66-8462-09774ddf6577"
+            ]
+          }
+        }
+      ],
+      "targetResults": [
+        {
+          "target": {
+            "draftId": "unit_draft_d89292cb-2d1a-48e1-9978-3cf1e4a00119"
+          },
+          "expected": "submit_comparison",
+          "status": "fulfilled",
+          "actual": "submit_comparison",
+          "ids": [
+            "unit_comparison_2dd8d165-9a09-4f66-8462-09774ddf6577"
+          ]
+        }
+      ]
+    },
+    "ticket": "c5a6571c-a688-465e-b0ec-953f4c20cf30",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "开场动态对照回执及范围映射已正式登记，原创意已领取同版复看，原视觉正推进安全校样。没有重复出票。"
+  },
+  {
+    "key": "ca7ff28baac0edc42543ddad561fc374",
+    "code": "AUTHOR_RETURN",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 75,
+    "scope": {
+      "kind": "frames",
+      "startFrame": 566,
+      "endFrame": 937
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请领取原作者回件，查看正式登记结果并决定下一步。",
+    "context": {
+      "sourceTicket": "1f68e545-092b-4593-832f-cfc02188f9ba",
+      "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+      "deliveries": [
+        {
+          "kind": "handoff",
+          "index": 0,
+          "status": "registered",
+          "result": {
+            "auditVersion": 17,
+            "readback": {
+              "action": "submit_comparison",
+              "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+              "inputRevision": 70,
+              "draftId": "unit_draft_3b9a4289-099b-44d6-9653-e9421d0c0b69",
+              "comparisonPath": "../04_素材与视频/正式并排对照/unit_comparison_ceb1a01c-886b-4cba-932c-72fd5e6ed89a.mp4",
+              "trialSource": {
+                "comparisonReceiptId": "6113527cb2fcfb1908539db854caabc05ed32217c6822a6358e0b544df421fc6",
+                "ticket": "1f68e545-092b-4593-832f-cfc02188f9ba",
+                "workId": "motion_work_4a540bc2e67cca041538fc3bf1a13f3af2d2638273a3c32527da0b418b4d2c01",
+                "definitionHash": "4a540bc2e67cca041538fc3bf1a13f3af2d2638273a3c32527da0b418b4d2c01",
+                "proofJobId": "job_9aa7ae6c-1ff3-4859-987a-2b48c9ff5059",
+                "previewHash": "736212bad76ec881318ced04edb5d8906fc9599c432fc54f779a72816ddb5380",
+                "projectRange": {
+                  "startFrame": 566,
+                  "endFrame": 937,
+                  "kind": "frames"
+                },
+                "rootRange": {
+                  "startFrame": 566,
+                  "endFrame": 937
+                }
+              },
+              "stillRange": {
+                "startMs": 0,
+                "endMs": 2000
+              },
+              "timeMapping": [
+                {
+                  "fileMs": 2000,
+                  "sourceMs": 0,
+                  "projectFrame": 566
+                },
+                {
+                  "fileMs": 6125,
+                  "sourceMs": 2500,
+                  "projectFrame": 665
+                },
+                {
+                  "fileMs": 11416.666666666666,
+                  "sourceMs": 8500,
+                  "projectFrame": 792
+                },
+                {
+                  "fileMs": 14291.666666666666,
+                  "sourceMs": 11200,
+                  "projectFrame": 861
+                },
+                {
+                  "fileMs": 17458.333333333336,
+                  "sourceMs": 13700,
+                  "projectFrame": 937
+                }
+              ],
+              "id": "unit_comparison_ceb1a01c-886b-4cba-932c-72fd5e6ed89a",
+              "comparisonSha256": "4fcbde19358bb18beb9f153faa577a8e4b2ae27e228e90370c11099843c8bf0a",
+              "operationId": "delivery-1f68e545-092b-4593-832f-cfc02188f9ba-0"
+            },
+            "objectIds": [
+              "unit_comparison_ceb1a01c-886b-4cba-932c-72fd5e6ed89a"
+            ]
+          }
+        }
+      ],
+      "targetResults": [
+        {
+          "target": {
+            "draftId": "unit_draft_3b9a4289-099b-44d6-9653-e9421d0c0b69"
+          },
+          "expected": "submit_comparison",
+          "status": "fulfilled",
+          "actual": "submit_comparison",
+          "ids": [
+            "unit_comparison_ceb1a01c-886b-4cba-932c-72fd5e6ed89a"
+          ]
+        }
+      ]
+    },
+    "ticket": "e2f0189c-27ab-4d08-b4e6-e930a3d001c4",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "安全场同版对照已经登记，签原创意复看。整片 FHD 当前作为完整候选调阅，正式采用以实际连续审查和原回执为准。",
+    "deliveries": [
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "creative_research",
+          "assignmentId": "author-beae52ecc0ccb96dd389ed2248ebc3ec",
+          "inputRevision": 75,
+          "scope": {
+            "kind": "frames",
+            "startFrame": 566,
+            "endFrame": 937
+          },
+          "body": "按原速连续看 121-c01 0–13.700 与本片 566–937 帧的正式对照。核查标题及出处到非操作性摘要的接力、原句 → 边界结果的中段转折、摘要是否有足够阅读时间并将末幅横带交给政策场。红线避免压住基线，检查字幕是否清楚。",
+          "expected": "本票提交 formal handoff review_comparison、实际连续观看、具体秒点与通过或返修意见。",
+          "expectedHandoff": "review_comparison",
+          "draftId": "unit_draft_3b9a4289-099b-44d6-9653-e9421d0c0b69",
+          "comparisonId": "unit_comparison_ceb1a01c-886b-4cba-932c-72fd5e6ed89a"
+        }
+      }
+    ]
+  },
+  {
+    "key": "4a7af4b58b4d2055ef110f468059e35c",
+    "code": "AUTHOR_RETURN",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 75,
+    "scope": {
+      "kind": "frames",
+      "startFrame": 937,
+      "endFrame": 1365
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请领取原作者回件，查看正式登记结果并决定下一步。",
+    "context": {
+      "sourceTicket": "be5e47db-2d1e-4ff0-998a-9e296043107c",
+      "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+      "deliveries": [
+        {
+          "kind": "handoff",
+          "index": 0,
+          "status": "registered",
+          "result": {
+            "auditVersion": 18,
+            "readback": {
+              "action": "submit_comparison",
+              "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+              "inputRevision": 70,
+              "draftId": "unit_draft_d09465e9-e2c2-4147-8286-dcd251abe4a1",
+              "comparisonPath": "../04_素材与视频/正式并排对照/unit_comparison_ced780ae-62c8-4876-bd28-36f018f956a8.mp4",
+              "trialSource": {
+                "comparisonReceiptId": "fa845cb6b65ee6a24bedc3889253b974794d46737c52560326a5610b27c293ab",
+                "ticket": "be5e47db-2d1e-4ff0-998a-9e296043107c",
+                "workId": "motion_work_4a540bc2e67cca041538fc3bf1a13f3af2d2638273a3c32527da0b418b4d2c01",
+                "definitionHash": "4a540bc2e67cca041538fc3bf1a13f3af2d2638273a3c32527da0b418b4d2c01",
+                "proofJobId": "job_cb21f899-f08a-4cd7-8e8c-746cd01482dc",
+                "previewHash": "c5821f2d4c81d5d537bdfd5b64f208b4926a517408d12e852a581de40f5f05fe",
+                "projectRange": {
+                  "startFrame": 937,
+                  "endFrame": 1365,
+                  "kind": "frames"
+                },
+                "rootRange": {
+                  "startFrame": 937,
+                  "endFrame": 1365
+                }
+              },
+              "stillRange": {
+                "startMs": 0,
+                "endMs": 2000
+              },
+              "timeMapping": [
+                {
+                  "fileMs": 2000,
+                  "sourceMs": 6500,
+                  "projectFrame": 937
+                },
+                {
+                  "fileMs": 6333.333333333333,
+                  "sourceMs": 8100,
+                  "projectFrame": 1041
+                },
+                {
+                  "fileMs": 9375,
+                  "sourceMs": 9500,
+                  "projectFrame": 1114
+                },
+                {
+                  "fileMs": 12375,
+                  "sourceMs": 10800,
+                  "projectFrame": 1186
+                },
+                {
+                  "fileMs": 19833.333333333332,
+                  "sourceMs": 16000,
+                  "projectFrame": 1365
+                }
+              ],
+              "id": "unit_comparison_ced780ae-62c8-4876-bd28-36f018f956a8",
+              "comparisonSha256": "49bbe7c617e78c1eecc197141c58f9e30517d1c65e5c9e91af823f8af46de781",
+              "operationId": "delivery-be5e47db-2d1e-4ff0-998a-9e296043107c-0"
+            },
+            "objectIds": [
+              "unit_comparison_ced780ae-62c8-4876-bd28-36f018f956a8"
+            ]
+          }
+        }
+      ],
+      "targetResults": [
+        {
+          "target": {
+            "draftId": "unit_draft_d09465e9-e2c2-4147-8286-dcd251abe4a1"
+          },
+          "expected": "submit_comparison",
+          "status": "fulfilled",
+          "actual": "submit_comparison",
+          "ids": [
+            "unit_comparison_ced780ae-62c8-4876-bd28-36f018f956a8"
+          ]
+        }
+      ]
+    },
+    "ticket": "f76b9915-f1f5-4e60-8ef4-69cd607afa13",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "政策场动态对照已落库，续原创意复看。开场原创意复看已经落库，续原视觉完成正式接件。已读本地最终完整声画候选的技术和连续播放回报；项目正式门禁继续对账。",
+    "deliveries": [
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "visual_design",
+          "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+          "inputRevision": 75,
+          "scope": {
+            "kind": "frames",
+            "startFrame": 0,
+            "endFrame": 295
+          },
+          "body": "开场同版收到原创意复看，请核最终实现的报道身份、原速工作态与场尾接管，按本票完成正式接件。",
+          "expected": "正式 handoff.accept_draft 并点明采用的真实对象与阶段位置。",
+          "expectedHandoff": "accept_draft",
+          "draftId": "unit_draft_d89292cb-2d1a-48e1-9978-3cf1e4a00119",
+          "comparisonId": "unit_comparison_2dd8d165-9a09-4f66-8462-09774ddf6577",
+          "reviewId": "unit_review_37d3b201-6a81-42a1-a956-ba925ef979f0"
+        }
+      },
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "creative_research",
+          "assignmentId": "author-beae52ecc0ccb96dd389ed2248ebc3ec",
+          "inputRevision": 75,
+          "scope": {
+            "kind": "frames",
+            "startFrame": 937,
+            "endFrame": 1365
+          },
+          "body": "按原速连续比较 061-c01 6.500–16.000 和本片 [937,1365)，看左侧条款怎样保持、右侧门槛、第三方测试与停止部署是否逐项站稳，最后结果如何带进决定权。记录实际秒点。",
+          "expected": "正式 handoff.review_comparison，带原速观察范围、过程和通过或返修意见。",
+          "expectedHandoff": "review_comparison",
+          "draftId": "unit_draft_d09465e9-e2c2-4147-8286-dcd251abe4a1",
+          "comparisonId": "unit_comparison_ced780ae-62c8-4876-bd28-36f018f956a8"
+        }
+      }
+    ]
+  },
+  {
+    "key": "b9450f6c6b7d8238f8b0d8b2e168b65a",
+    "code": "AUTHOR_RETURN",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 75,
+    "scope": {
+      "kind": "frames",
+      "startFrame": 0,
+      "endFrame": 295
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请领取原作者回件，查看正式登记结果并决定下一步。",
+    "context": {
+      "sourceTicket": "02fcbc71-85b3-4171-961e-1ebe9d0c7fed",
+      "assignmentId": "author-beae52ecc0ccb96dd389ed2248ebc3ec",
+      "deliveries": [
+        {
+          "kind": "handoff",
+          "index": 0,
+          "status": "registered",
+          "result": {
+            "auditVersion": 19,
+            "readback": {
+              "action": "review_comparison",
+              "assignmentId": "author-beae52ecc0ccb96dd389ed2248ebc3ec",
+              "inputRevision": 74,
+              "comparisonId": "unit_comparison_2dd8d165-9a09-4f66-8462-09774ddf6577",
+              "observedRange": {
+                "startMs": 2000,
+                "endMs": 14291.666666666666
+              },
+              "outcome": "confirmed",
+              "observation": "以 1× 连续播放同版对照片至 14.291667 秒，观察动态部分 2.000–14.291667 秒，另核对密集画序。原片 18.900 秒从报纸切到关系墙，本片 4.375 秒附近实拍已收进版面，杭州新闻证据入位；原片 23.400 秒红圈落到中心角色，本片约 6.250 秒开始由真实报道和姓名把工作场景归到身份，随后两份明确标记工作场景示意的实拍共存并保持，名称圈和右侧原文共同存在。原片 26.000 秒后右上资料接管，本片约 10.458–12.292 秒右侧工作实拍向内放大，左侧让位时姓名还在；红线在末幅留住下场接点。固定稿里青衣窗口经过姓名下方时，深字对比会降低约 8.5–11.5 秒，末帧纸面上恢复清晰，本复核仅确认连续空间和观看接力；另在已调纸背的整片版重核人名易读性及F295接缝，下一场实际首帧不在本对照片内。",
+              "id": "unit_review_37d3b201-6a81-42a1-a956-ba925ef979f0",
+              "draftId": "unit_draft_d89292cb-2d1a-48e1-9978-3cf1e4a00119",
+              "operationId": "delivery-02fcbc71-85b3-4171-961e-1ebe9d0c7fed-0"
+            },
+            "objectIds": [
+              "unit_review_37d3b201-6a81-42a1-a956-ba925ef979f0"
+            ]
+          }
+        }
+      ],
+      "targetResults": [
+        {
+          "target": {
+            "draftId": "unit_draft_d89292cb-2d1a-48e1-9978-3cf1e4a00119"
+          },
+          "expected": "review_comparison",
+          "status": "fulfilled",
+          "actual": "review_comparison",
+          "ids": [
+            "unit_review_37d3b201-6a81-42a1-a956-ba925ef979f0"
+          ],
+          "observation": "以 1× 连续播放同版对照片至 14.291667 秒，观察动态部分 2.000–14.291667 秒，另核对密集画序。原片 18.900 秒从报纸切到关系墙，本片 4.375 秒附近实拍已收进版面，杭州新闻证据入位；原片 23.400 秒红圈落到中心角色，本片约 6.250 秒开始由真实报道和姓名把工作场景归到身份，随后两份明确标记工作场景示意的实拍共存并保持，名称圈和右侧原文共同存在。原片 26.000 秒后右上资料接管，本片约 10.458–12.292 秒右侧工作实拍向内放大，左侧让位时姓名还在；红线在末幅留住下场接点。固定稿里青衣窗口经过姓名下方时，深字对比会降低约 8.5–11.5 秒，末帧纸面上恢复清晰，本复核仅确认连续空间和观看接力；另在已调纸背的整片版重核人名易读性及F295接缝，下一场实际首帧不在本对照片内。"
+        }
+      ]
+    },
+    "ticket": "033ded7f-ed83-400d-b4fa-69ce1cdb81a3",
+    "sentTo": "/root/director",
+    "returnedBy": "/root/director",
+    "reply": "开场复看通知已对账。Google 修订校样已登记，签原创意复看；安全场已完成原创意复看，签原视觉接件。新版等长发音的本地 MP4 已连续播完和技术核验，和正式项目旧 Dialogue 要据实区分。",
+    "deliveries": [
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "creative_research",
+          "assignmentId": "author-beae52ecc0ccb96dd389ed2248ebc3ec",
+          "inputRevision": 75,
+          "scope": {
+            "kind": "frames",
+            "startFrame": 295,
+            "endFrame": 566
+          },
+          "body": "原速复核修好标题后的 Google 最新同版对照片。对照 134-c02 18.600–28.400，重点是原位23%、数字保持、三窗先后、原文条回流和接安全的横带。检查原文条件和场尾。",
+          "expected": "正式 review_comparison 回件，提供实际观察范围、原片和本片时点、明确结论。",
+          "expectedHandoff": "review_comparison",
+          "draftId": "unit_draft_b0f7c907-a6be-4541-bc6a-04eb10b069ea",
+          "comparisonId": "unit_comparison_c2f1258a-9e58-4a54-8eae-6ba652afd4cd"
+        }
+      },
+      {
+        "kind": "director_order",
+        "data": {
+          "responsibility": "visual_design",
+          "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+          "inputRevision": 75,
+          "scope": {
+            "kind": "frames",
+            "startFrame": 566,
+            "endFrame": 937
+          },
+          "body": "沿安全场同版对照和原创意回件正式接件；指明已有的官方摘要出现、底部概念接力和转向政策的横带。",
+          "expected": "正式 accept_draft 回件。",
+          "expectedHandoff": "accept_draft",
+          "draftId": "unit_draft_3b9a4289-099b-44d6-9653-e9421d0c0b69",
+          "comparisonId": "unit_comparison_ceb1a01c-886b-4cba-932c-72fd5e6ed89a",
+          "reviewId": "unit_review_3515334f-a87e-4b7d-b54e-5806cab854ee"
+        }
+      }
+    ]
+  },
+  {
+    "key": "1b75fc790c5306db5d28b5b3e97440a6",
+    "code": "AUTHOR_RETURN",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 75,
+    "scope": {
+      "kind": "frames",
+      "startFrame": 295,
+      "endFrame": 566
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请领取原作者回件，查看正式登记结果并决定下一步。",
+    "context": {
+      "sourceTicket": "44489d29-f84c-4e08-926e-e82e5576bf4a",
+      "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+      "deliveries": [
+        {
+          "kind": "handoff",
+          "index": 0,
+          "status": "registered",
+          "result": {
+            "auditVersion": 20,
+            "readback": {
+              "action": "submit_comparison",
+              "assignmentId": "author-9958a3ada65b0a6c44ceccfed47e3e7c",
+              "inputRevision": 72,
+              "draftId": "unit_draft_b0f7c907-a6be-4541-bc6a-04eb10b069ea",
+              "comparisonPath": "../04_素材与视频/正式并排对照/unit_comparison_c2f1258a-9e58-4a54-8eae-6ba652afd4cd.mp4",
+              "trialSource": {
+                "comparisonReceiptId": "24a78b1a72049f54ef4298b518e97111707d73c90d5d24e142af99a1ba601367",
+                "ticket": "44489d29-f84c-4e08-926e-e82e5576bf4a",
+                "workId": "motion_work_4a540bc2e67cca041538fc3bf1a13f3af2d2638273a3c32527da0b418b4d2c01",
+                "definitionHash": "4a540bc2e67cca041538fc3bf1a13f3af2d2638273a3c32527da0b418b4d2c01",
+                "proofJobId": "job_8b7030d4-5906-4be5-982d-92f5ca72429a",
+                "previewHash": "d97e565c30f3aa35b8a4e39e3ac3a715351c5e1dacfb65d6803afec6b4e3a137",
+                "projectRange": {
+                  "startFrame": 295,
+                  "endFrame": 566,
+                  "kind": "frames"
+                },
+                "rootRange": {
+                  "startFrame": 295,
+                  "endFrame": 566
+                }
+              },
+              "stillRange": {
+                "startMs": 0,
+                "endMs": 2000
+              },
+              "timeMapping": [
+                {
+                  "fileMs": 2000,
+                  "sourceMs": 18600,
+                  "projectFrame": 295
+                },
+                {
+                  "fileMs": 6916.666666666667,
+                  "sourceMs": 19270,
+                  "projectFrame": 413
+                },
+                {
+                  "fileMs": 8958.333333333332,
+                  "sourceMs": 23270,
+                  "projectFrame": 462
+                },
+                {
+                  "fileMs": 11541.666666666666,
+                  "sourceMs": 25270,
+                  "projectFrame": 524
+                },
+                {
+                  "fileMs": 13291.666666666666,
+                  "sourceMs": 28400,
+                  "projectFrame": 566
+                }
+              ],
+              "id": "unit_comparison_c2f1258a-9e58-4a54-8eae-6ba652afd4cd",
+              "comparisonSha256": "dbc4fa337ff59a97ac6bb0dfc5d908e457c2b52365a0f35cc5e10be1e11a10e6",
+              "operationId": "delivery-44489d29-f84c-4e08-926e-e82e5576bf4a-0"
+            },
+            "objectIds": [
+              "unit_comparison_c2f1258a-9e58-4a54-8eae-6ba652afd4cd"
+            ]
+          }
+        }
+      ],
+      "targetResults": [
+        {
+          "target": {
+            "draftId": "unit_draft_b0f7c907-a6be-4541-bc6a-04eb10b069ea"
+          },
+          "expected": "submit_comparison",
+          "status": "fulfilled",
+          "actual": "submit_comparison",
+          "ids": [
+            "unit_comparison_c2f1258a-9e58-4a54-8eae-6ba652afd4cd"
+          ]
+        }
+      ]
+    },
+    "ticket": "b1923fdc-ccbb-4deb-8afa-7ae62b8846dd"
+  },
+  {
+    "key": "cd067bdc40ce817a4af56ed0a420827a",
+    "code": "AUTHOR_RETURN",
+    "runId": "production_run_662b92a892b04e9ade9553aa78d74be4",
+    "revision": 75,
+    "scope": {
+      "kind": "frames",
+      "startFrame": 566,
+      "endFrame": 937
+    },
+    "responsibility": "director",
+    "assignmentId": "author-2ec46f4bc091bf6dc8a8b6c6cfd62090",
+    "agentId": "/root/director",
+    "needsAssignment": false,
+    "prompt": "请领取原作者回件，查看正式登记结果并决定下一步。",
+    "context": {
+      "sourceTicket": "11822d45-d5a8-46a4-978d-3c023a067ad5",
+      "assignmentId": "author-beae52ecc0ccb96dd389ed2248ebc3ec",
+      "deliveries": [
+        {
+          "kind": "handoff",
+          "index": 0,
+          "status": "registered",
+          "result": {
+            "auditVersion": 21,
+            "readback": {
+              "action": "review_comparison",
+              "assignmentId": "author-beae52ecc0ccb96dd389ed2248ebc3ec",
+              "inputRevision": 75,
+              "comparisonId": "unit_comparison_ceb1a01c-886b-4cba-932c-72fd5e6ed89a",
+              "observedRange": {
+                "startMs": 2000,
+                "endMs": 17458.333333333336
+              },
+              "outcome": "confirmed",
+              "observation": "固定对照片按1×连续播放到17.458333秒，动态有效范围2.000–17.458333秒，另用中途帧放大核读。病例121-c01原片约2.5秒圆镜踏上纸面，本片约26.0秒标题进入，随即官方摘要接手；原片约8.5秒原文与数值共存，本片约30.1秒标题、摘要、本案7月日期同时清楚，红线靠下沿未遮主要字形，摘要进入后持续到末幅，足够与中文画内事件时间共同阅读。原片11.2秒旧数字随第二纸保持，本片约35.9秒官方摘要保持，底部深色的任务与边界对照出现，单一结果点在固定分隔两边完成说明，末幅横带仍在并可供下一场承接。未出现操作性内容。本次对照片的校样侧没有普通中文字幕，字幕以挂载旁白和字幕的最终版复核，下一政策场首帧也不在本对照。",
+              "id": "unit_review_3515334f-a87e-4b7d-b54e-5806cab854ee",
+              "draftId": "unit_draft_3b9a4289-099b-44d6-9653-e9421d0c0b69",
+              "operationId": "delivery-11822d45-d5a8-46a4-978d-3c023a067ad5-0"
+            },
+            "objectIds": [
+              "unit_review_3515334f-a87e-4b7d-b54e-5806cab854ee"
+            ]
+          }
+        }
+      ],
+      "targetResults": [
+        {
+          "target": {
+            "draftId": "unit_draft_3b9a4289-099b-44d6-9653-e9421d0c0b69"
+          },
+          "expected": "review_comparison",
+          "status": "fulfilled",
+          "actual": "review_comparison",
+          "ids": [
+            "unit_review_3515334f-a87e-4b7d-b54e-5806cab854ee"
+          ],
+          "observation": "固定对照片按1×连续播放到17.458333秒，动态有效范围2.000–17.458333秒，另用中途帧放大核读。病例121-c01原片约2.5秒圆镜踏上纸面，本片约26.0秒标题进入，随即官方摘要接手；原片约8.5秒原文与数值共存，本片约30.1秒标题、摘要、本案7月日期同时清楚，红线靠下沿未遮主要字形，摘要进入后持续到末幅，足够与中文画内事件时间共同阅读。原片11.2秒旧数字随第二纸保持，本片约35.9秒官方摘要保持，底部深色的任务与边界对照出现，单一结果点在固定分隔两边完成说明，末幅横带仍在并可供下一场承接。未出现操作性内容。本次对照片的校样侧没有普通中文字幕，字幕以挂载旁白和字幕的最终版复核，下一政策场首帧也不在本对照。"
+        }
+      ]
+    },
+    "ticket": "3a26bfde-abaa-4eda-b885-b309f6867516"
+  }
+]

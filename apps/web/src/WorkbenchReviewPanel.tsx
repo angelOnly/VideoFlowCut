@@ -239,7 +239,13 @@ export function WorkbenchReviewPanel({ projectId, productionRunId, onRunChange, 
             {item.startMs ?? "?"}–{item.endMs ?? "?"} 毫秒 · {item.observedRelation}
             {item.decisionId !== basis.selection?.decisionId && <p>{item.decision} · {item.rationale}</p>}
           </li>)}</ul>
-          {basis.mediaUrl && <a href={`${API_BASE}${basis.mediaUrl}#t=${ref.startMs / 1000},${ref.endMs / 1000}`} target="_blank" rel="noreferrer">打开这段参考</a>}
+          {basis.mediaUrl && <p><a href={`${API_BASE}${basis.mediaUrl}#t=${ref.startMs / 1000},${ref.endMs / 1000}`} target="_blank" rel="noreferrer">原片原速</a></p>}
+          {[
+            [basis.manuscriptUrl, "冻结创意原稿"],
+            [basis.materialTrialUrl, "创意换料试用（文件时间）"],
+            [basis.proofUrl, "本片范围校样原速"],
+            [basis.comparisonUrl, "并排对位（原片按锚点变速）"]
+          ].map(([url, label]) => url && <p key={label}><a href={API_BASE + url} target="_blank" rel="noreferrer">{label}</a></p>)}
           <p><strong>导演采用后本片必须做到的表现</strong></p>
           <p>{basis.preserveRelation} · {basis.treatment}</p>
           {basis.assets.length > 0 && <ul>{basis.assets.map(asset => <li key={asset.assetId}>

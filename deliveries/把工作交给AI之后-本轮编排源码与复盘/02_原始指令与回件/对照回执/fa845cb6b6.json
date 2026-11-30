@@ -1,0 +1,57 @@
+{
+  "comparisonPath": "../../04_素材与视频/正式并排对照/治理.mp4",
+  "stillRange": {
+    "startMs": 0,
+    "endMs": 2000
+  },
+  "timeMapping": [
+    {
+      "sourceMs": 6500,
+      "projectFrame": 937,
+      "fileMs": 2000
+    },
+    {
+      "sourceMs": 8100,
+      "projectFrame": 1041,
+      "fileMs": 6333.333333333333
+    },
+    {
+      "sourceMs": 9500,
+      "projectFrame": 1114,
+      "fileMs": 9375
+    },
+    {
+      "sourceMs": 10800,
+      "projectFrame": 1186,
+      "fileMs": 12375
+    },
+    {
+      "sourceMs": 16000,
+      "projectFrame": 1365,
+      "fileMs": 19833.333333333332
+    }
+  ],
+  "comparisonReceiptId": "fa845cb6b65ee6a24bedc3889253b974794d46737c52560326a5610b27c293ab",
+  "inputHash": "6da833cdf71793f4c54d6aea7a7703c656e19bec945ed11086d89fdc2e8f1907",
+  "ticket": "be5e47db-2d1e-4ff0-998a-9e296043107c",
+  "proofJobId": "job_cb21f899-f08a-4cd7-8e8c-746cd01482dc",
+  "draftId": "unit_draft_d09465e9-e2c2-4147-8286-dcd251abe4a1",
+  "fileHash": "49bbe7c617e78c1eecc197141c58f9e30517d1c65e5c9e91af823f8af46de781",
+  "trialSource": {
+    "comparisonReceiptId": "fa845cb6b65ee6a24bedc3889253b974794d46737c52560326a5610b27c293ab",
+    "ticket": "be5e47db-2d1e-4ff0-998a-9e296043107c",
+    "workId": "motion_work_4a540bc2e67cca041538fc3bf1a13f3af2d2638273a3c32527da0b418b4d2c01",
+    "definitionHash": "4a540bc2e67cca041538fc3bf1a13f3af2d2638273a3c32527da0b418b4d2c01",
+    "proofJobId": "job_cb21f899-f08a-4cd7-8e8c-746cd01482dc",
+    "previewHash": "c5821f2d4c81d5d537bdfd5b64f208b4926a517408d12e852a581de40f5f05fe",
+    "projectRange": {
+      "kind": "frames",
+      "startFrame": 937,
+      "endFrame": 1365
+    },
+    "rootRange": {
+      "startFrame": 937,
+      "endFrame": 1365
+    }
+  }
+}
