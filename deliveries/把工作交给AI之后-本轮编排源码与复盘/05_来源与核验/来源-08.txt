@@ -1,2 +1,8 @@
-原始出处地址（纯文本）
-http://127.0.0.1:3236/library/creative.html?card=139-c02&source_sha256=54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965&startMs=16000&endMs=28400
+139-c02 泰坦尼克号纪录片样片
+
+包内参考视频
+../04_素材与视频/参考原片/139-c02.mp4
+播放器范围 0:00–0:12.4
+
+案例库记录的公开出处
+https://www.fiverr.com/bimdasboy420/edit-vox-style-documentary-video-with-map-animation-and-motion-graphics

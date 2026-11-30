@@ -1,2 +1,8 @@
-原始出处地址（纯文本）
-http://127.0.0.1:3236/library/creative.html?card=061-c01&source_sha256=54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965&startMs=6500&endMs=16000
+061-c01 原文与脚本并列、批准后展开成图解
+
+包内参考视频
+../04_素材与视频/参考原片/061-c01.mp4
+播放器范围 0:06.5–0:16
+
+案例库记录的公开出处
+https://skillry.dev/ai-videos/opus-5-5/sudo-kiran-335993
