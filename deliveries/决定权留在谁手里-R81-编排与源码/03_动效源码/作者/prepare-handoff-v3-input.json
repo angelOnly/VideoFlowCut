@@ -1,0 +1,1368 @@
+{
+  "brief_path": "../../02_作者原稿与回件/视觉/整片视觉导演稿.md",
+  "timing_plan_path": "../../02_作者原稿与回件/视觉/整片实测旁白帧表.md",
+  "selected_scene_ids": [
+    "scene_90bcdb2f506f29c459ee321e353cc690",
+    "scene_86503a381f2cac50092271b4bcb4a475",
+    "scene_e05a5d1fa40885d644b12adffa2b6514",
+    "scene_ec82b1d9f953450103edef6e2f863c07",
+    "scene_a66db106da74587b2e9c1cc306cc1d54"
+  ],
+  "assets": [
+    {
+      "id": "asset_632859a5-87c9-4777-85b9-0314a1a259fa",
+      "purpose": "背景实拍；工作回访",
+      "sourceStartMs": 1000,
+      "sourceEndMs": 11000
+    },
+    {
+      "id": "asset_ca4f3b8d-dcb6-406b-a508-a5788d7e7536",
+      "purpose": "人物出处"
+    },
+    {
+      "id": "asset_f779422c-1abc-42e7-bad0-d09be1112491",
+      "purpose": "原文纸页"
+    },
+    {
+      "id": "asset_13b49bcf-ca51-4d3e-9cea-25cdf4bbb63b",
+      "purpose": "计算活动",
+      "sourceStartMs": 8000,
+      "sourceEndMs": 20000
+    },
+    {
+      "id": "asset_9422fb1c-2919-428d-b974-645f6631d6da",
+      "purpose": "核验活动；推进实拍；决定主窗",
+      "sourceStartMs": 7000,
+      "sourceEndMs": 19000
+    },
+    {
+      "id": "asset_ee677f8b-5c42-4fde-87e9-c77375795be9",
+      "purpose": "公告实料"
+    },
+    {
+      "id": "asset_070c2f95-f3e3-4be9-b80d-26ede2821a31",
+      "purpose": "政策页"
+    }
+  ],
+  "motion": [
+    {
+      "id": "043-m05",
+      "sourceSha256": "c06dd335bbce35e029f74c62be124e13d3a084f797fe6cacf71c113949f5d44f",
+      "usage": "adopted",
+      "purpose": "F343–441 保留原文并提取同一 23% 真实字样，从证据区离开后放大"
+    }
+  ],
+  "scenes": [
+    {
+      "sceneId": "scene_90bcdb2f506f29c459ee321e353cc690",
+      "status": "ready",
+      "references": [],
+      "visualRoles": [
+        {
+          "role": "背景实拍",
+          "referenceFunction": "人物先由纵窗聚焦，主体在中心位置建立。",
+          "usage": "中心窗原本是活动人物，本片持续使用键盘手部，通用素材不标人物身份。",
+          "assetIds": [
+            "asset_632859a5-87c9-4777-85b9-0314a1a259fa"
+          ],
+          "sourceRanges": [
+            {
+              "assetId": "asset_632859a5-87c9-4777-85b9-0314a1a259fa",
+              "startMs": 1000,
+              "endMs": 10000
+            }
+          ]
+        },
+        {
+          "role": "人物出处",
+          "referenceFunction": "中央活动人物持续，副窗逐层张开；随后多窗向中轴收。",
+          "usage": "副窗用都市快报访谈标题和人物插画，避开二维码。",
+          "assetIds": [
+            "asset_ca4f3b8d-dcb6-406b-a508-a5788d7e7536"
+          ],
+          "sourceRanges": []
+        },
+        {
+          "role": "角色花字",
+          "referenceFunction": "手机队列被反馈版面接管，中心锚点贯穿。",
+          "usage": "原旁字让出空间再回应；两个词组在同一读区替位，不把预测写成现状。",
+          "assetIds": [],
+          "sourceRanges": []
+        },
+        {
+          "role": "移动画框",
+          "referenceFunction": "手机队列被反馈版面接管，中心锚点贯穿。",
+          "usage": "副窗展开后向右收成下一场证据的位置。",
+          "assetIds": [],
+          "sourceRanges": []
+        }
+      ],
+      "visualPlan": {
+        "primaryRoles": [
+          "背景实拍"
+        ],
+        "units": [
+          {
+            "id": "decision_1",
+            "title": "背景实拍",
+            "startFrame": 0,
+            "endFrame": 293,
+            "mode": "full_reference",
+            "creativeDraftId": "unit_draft_5775c259-a486-4ba4-a1c3-be054c62d702",
+            "creativeDecisionId": "creative_decision_3581a2cb-0f5b-4db7-99fa-1c80fd28c826",
+            "handoffReceiptId": "unit_receipt_3dc67bfc-144c-4fc5-8534-e0fec75a5119",
+            "performance": {
+              "mode": "continuous_motion",
+              "openingState": "工作台先以通用键盘实拍建立中心。",
+              "primaryRole": "背景实拍",
+              "retainedRoles": [
+                "背景实拍"
+              ],
+              "respondingRoles": [
+                "人物出处",
+                "角色花字",
+                "移动画框"
+              ],
+              "handoffRole": "移动画框",
+              "stages": [
+                {
+                  "phase": "entry",
+                  "startFrame": 0,
+                  "endFrame": 46,
+                  "action": "工作台先以通用键盘实拍建立中心。",
+                  "visibleRoles": [
+                    "背景实拍"
+                  ]
+                },
+                {
+                  "phase": "build",
+                  "startFrame": 46,
+                  "endFrame": 128,
+                  "action": "活动主体保持，人物报道题头和插画错峰进入。",
+                  "visibleRoles": [
+                    "背景实拍",
+                    "人物出处",
+                    "角色花字",
+                    "移动画框"
+                  ]
+                },
+                {
+                  "phase": "result",
+                  "startFrame": 128,
+                  "endFrame": 222,
+                  "action": "同源右裁切先接入，再在同一读区从亲手写代码换为指挥 AI。",
+                  "visibleRoles": [
+                    "背景实拍",
+                    "人物出处",
+                    "角色花字",
+                    "移动画框"
+                  ]
+                },
+                {
+                  "phase": "exit",
+                  "startFrame": 222,
+                  "endFrame": 293,
+                  "action": "右裁切仍动，同一位置接到下一场的计算窗。",
+                  "visibleRoles": [
+                    "背景实拍",
+                    "人物出处",
+                    "角色花字",
+                    "移动画框"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "researchLayers": [
+          {
+            "level": "overallVisual",
+            "researchDecisionId": "creative_decision_3581a2cb-0f5b-4db7-99fa-1c80fd28c826",
+            "designExcerpt": "统一采用暖白纸面和暗底交替，红色只用于证据锚点、结果及场间接续。"
+          },
+          {
+            "level": "sceneComposition",
+            "researchDecisionId": "creative_decision_3581a2cb-0f5b-4db7-99fa-1c80fd28c826",
+            "designExcerpt": "活动主体保持，人物报道题头和插画错峰进入。"
+          }
+        ],
+        "referenceMappings": [
+          {
+            "unitId": "decision_1",
+            "use": "primary",
+            "targetRole": "背景实拍",
+            "treatment": "活动主体保持，人物报道题头和插画错峰进入。",
+            "targetRange": {
+              "startFrame": 0,
+              "endFrame": 293
+            }
+          }
+        ],
+        "composition": {
+          "opening": "工作台先以通用键盘实拍建立中心。",
+          "primarySubject": "背景实拍",
+          "supportingSubjects": [
+            "人物出处",
+            "角色花字",
+            "移动画框"
+          ],
+          "spatialRelations": [
+            {
+              "roles": [
+                "背景实拍",
+                "人物出处",
+                "角色花字",
+                "移动画框"
+              ],
+              "relation": "同源右裁切先接入，再在同一读区从亲手写代码换为指挥 AI。"
+            }
+          ],
+          "textAndGraphics": "看见手部工作如何从亲手写代码变成可能指挥 AI。尾帧右窗 x982 y298 将读位送到下一计算窗，网络报道与示意实拍来源有别。",
+          "ending": "右裁切仍动，同一位置接到下一场的计算窗。"
+        },
+        "sequence": [
+          {
+            "unitId": "decision_1",
+            "purpose": "工作台先以通用键盘实拍建立中心。",
+            "subjects": [
+              "背景实拍"
+            ],
+            "action": "工作台先以通用键盘实拍建立中心。",
+            "retainedElements": [
+              "背景实拍"
+            ],
+            "transition": "活动主体保持，人物报道题头和插画错峰进入。"
+          },
+          {
+            "unitId": "decision_1",
+            "purpose": "活动主体保持，人物报道题头和插画错峰进入。",
+            "subjects": [
+              "背景实拍",
+              "人物出处",
+              "角色花字",
+              "移动画框"
+            ],
+            "action": "活动主体保持，人物报道题头和插画错峰进入。",
+            "retainedElements": [
+              "背景实拍"
+            ],
+            "transition": "同源右裁切先接入，再在同一读区从亲手写代码换为指挥 AI。"
+          },
+          {
+            "unitId": "decision_1",
+            "purpose": "同源右裁切先接入，再在同一读区从亲手写代码换为指挥 AI。",
+            "subjects": [
+              "背景实拍",
+              "人物出处",
+              "角色花字",
+              "移动画框"
+            ],
+            "action": "同源右裁切先接入，再在同一读区从亲手写代码换为指挥 AI。",
+            "retainedElements": [
+              "背景实拍"
+            ],
+            "transition": "右裁切仍动，同一位置接到下一场的计算窗。"
+          },
+          {
+            "unitId": "decision_1",
+            "purpose": "右裁切仍动，同一位置接到下一场的计算窗。",
+            "subjects": [
+              "背景实拍",
+              "人物出处",
+              "角色花字",
+              "移动画框"
+            ],
+            "action": "右裁切仍动，同一位置接到下一场的计算窗。",
+            "retainedElements": [
+              "背景实拍"
+            ],
+            "transition": "右裁切仍动，同一位置接到下一场的计算窗。"
+          }
+        ],
+        "attentionPath": [
+          "工作台先以通用键盘实拍建立中心。",
+          "活动主体保持，人物报道题头和插画错峰进入。",
+          "同源右裁切先接入，再在同一读区从亲手写代码换为指挥 AI。",
+          "右裁切仍动，同一位置接到下一场的计算窗。"
+        ],
+        "odBoundaries": {
+          "locked": [
+            "工作台先以通用键盘实拍建立中心。",
+            "活动主体保持，人物报道题头和插画错峰进入。",
+            "同源右裁切先接入，再在同一读区从亲手写代码换为指挥 AI。",
+            "右裁切仍动，同一位置接到下一场的计算窗。"
+          ],
+          "adjustable": [
+            "在原片关系与实际姿态不改变的范围内，可调整中文字号和缓动。"
+          ],
+          "escalation": "若源段关系、重要中途或结果构图需要变更，退回原导演批准并重新复核。"
+        }
+      },
+      "process": "工作台先以通用键盘实拍建立中心。 活动主体保持，人物报道题头和插画错峰进入。 同源右裁切先接入，再在同一读区从亲手写代码换为指挥 AI。 右裁切仍动，同一位置接到下一场的计算窗。",
+      "preserve": [
+        "工作台先以通用键盘实拍建立中心。",
+        "活动主体保持，人物报道题头和插画错峰进入。",
+        "同源右裁切先接入，再在同一读区从亲手写代码换为指挥 AI。",
+        "右裁切仍动，同一位置接到下一场的计算窗。"
+      ],
+      "adapt": [
+        "在原片关系与实际姿态不改变的范围内，可调整中文字号和缓动。"
+      ]
+    },
+    {
+      "sceneId": "scene_86503a381f2cac50092271b4bcb4a475",
+      "status": "ready",
+      "references": [
+        {
+          "kind": "motion",
+          "id": "043-m05",
+          "sourceSha256": "c06dd335bbce35e029f74c62be124e13d3a084f797fe6cacf71c113949f5d44f",
+          "startMs": 15625,
+          "endMs": 17480,
+          "purpose": "F343–441 保留原文并提取同一 23% 真实字样，从证据区离开后放大"
+        }
+      ],
+      "visualRoles": [
+        {
+          "role": "原文纸页",
+          "referenceFunction": "原材料与突出数字同时可见，红线留在出处。",
+          "usage": "Google DeepMind 页面裁 x330 y5230 w780 h440，23%从原图 x676–709 y5462–5478 取位，邻近整体训练 1% 限定留在出处。",
+          "assetIds": [
+            "asset_f779422c-1abc-42e7-bad0-d09be1112491"
+          ],
+          "sourceRanges": []
+        },
+        {
+          "role": "计算活动",
+          "referenceFunction": "计数还在改变时，多张同题材照片按次序进入。",
+          "usage": "施工图保留可见变化的角色由运行中的通用代码屏替代，画框移位后继续活动。",
+          "assetIds": [
+            "asset_13b49bcf-ca51-4d3e-9cea-25cdf4bbb63b"
+          ],
+          "sourceRanges": [
+            {
+              "assetId": "asset_13b49bcf-ca51-4d3e-9cea-25cdf4bbb63b",
+              "startMs": 8000,
+              "endMs": 20000
+            }
+          ]
+        },
+        {
+          "role": "核验活动",
+          "referenceFunction": "数字停在 80 后仍保留过程图拼贴和文献引句，接入下一议题。",
+          "usage": "后置过程图角色由同事向屏幕指出结果的通用实拍承接。",
+          "assetIds": [
+            "asset_9422fb1c-2919-428d-b974-645f6631d6da"
+          ],
+          "sourceRanges": [
+            {
+              "assetId": "asset_9422fb1c-2919-428d-b974-645f6631d6da",
+              "startMs": 9000,
+              "endMs": 15500
+            }
+          ]
+        },
+        {
+          "role": "结果花字",
+          "referenceFunction": "数字停在 80 后仍保留过程图拼贴和文献引句，接入下一议题。",
+          "usage": "从实际 23% 字位移出，变成单项计算的结果；右侧核验起位，保留来源与上下文。",
+          "assetIds": [],
+          "sourceRanges": []
+        }
+      ],
+      "visualPlan": {
+        "primaryRoles": [
+          "原文纸页"
+        ],
+        "units": [
+          {
+            "id": "decision_2",
+            "title": "原文纸页",
+            "startFrame": 293,
+            "endFrame": 569,
+            "mode": "full_reference",
+            "creativeDraftId": "unit_draft_45c82710-a862-4bc6-a51b-c23f9a86b156",
+            "creativeDecisionId": "creative_decision_c4149c5c-2350-4345-9ffb-0a96de4b9a71",
+            "handoffReceiptId": "unit_receipt_39d8a8e6-06bd-413e-8903-0d46c2506482",
+            "performance": {
+              "mode": "continuous_motion",
+              "openingState": "计算过程与左侧来源在同一幅里建立。",
+              "primaryRole": "原文纸页",
+              "retainedRoles": [
+                "原文纸页"
+              ],
+              "respondingRoles": [
+                "计算活动",
+                "核验活动",
+                "结果花字"
+              ],
+              "handoffRole": "结果花字",
+              "stages": [
+                {
+                  "phase": "entry",
+                  "startFrame": 293,
+                  "endFrame": 337,
+                  "action": "计算过程与左侧来源在同一幅里建立。",
+                  "visibleRoles": [
+                    "原文纸页"
+                  ]
+                },
+                {
+                  "phase": "build",
+                  "startFrame": 337,
+                  "endFrame": 414,
+                  "action": "短横先落到正文原字位，提取的同一个 23% 沿曲线从纸页来到右侧。",
+                  "visibleRoles": [
+                    "原文纸页",
+                    "计算活动",
+                    "核验活动",
+                    "结果花字"
+                  ]
+                },
+                {
+                  "phase": "result",
+                  "startFrame": 414,
+                  "endFrame": 502,
+                  "action": "大号数字、活动计算窗与核验窗先后形成层级，原文保留 1% 语境。",
+                  "visibleRoles": [
+                    "原文纸页",
+                    "计算活动",
+                    "核验活动",
+                    "结果花字"
+                  ]
+                },
+                {
+                  "phase": "exit",
+                  "startFrame": 502,
+                  "endFrame": 569,
+                  "action": "证据和结果留读，底部红线延长后接公告问题。",
+                  "visibleRoles": [
+                    "原文纸页",
+                    "计算活动",
+                    "核验活动",
+                    "结果花字"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "researchLayers": [
+          {
+            "level": "overallVisual",
+            "researchDecisionId": "creative_decision_c4149c5c-2350-4345-9ffb-0a96de4b9a71",
+            "designExcerpt": "统一采用暖白纸面和暗底交替，红色只用于证据锚点、结果及场间接续。"
+          },
+          {
+            "level": "sceneComposition",
+            "researchDecisionId": "creative_decision_c4149c5c-2350-4345-9ffb-0a96de4b9a71",
+            "designExcerpt": "短横先落到正文原字位，提取的同一个 23% 沿曲线从纸页来到右侧。"
+          }
+        ],
+        "referenceMappings": [
+          {
+            "unitId": "decision_2",
+            "use": "primary",
+            "targetRole": "原文纸页",
+            "treatment": "短横先落到正文原字位，提取的同一个 23% 沿曲线从纸页来到右侧。",
+            "targetRange": {
+              "startFrame": 293,
+              "endFrame": 569
+            }
+          },
+          {
+            "unitId": "decision_2",
+            "use": "support",
+            "referenceId": "043-m05",
+            "referenceKind": "motion",
+            "researchDecisionId": "creative_decision_b9454134-f248-4a42-ac75-a0521eb5dfbd",
+            "startMs": 15625,
+            "endMs": 17480,
+            "targetRole": "结果花字",
+            "treatment": "F343–441 保留原文并提取同一 23% 真实字样，从证据区离开后放大",
+            "preserveRelation": "前层复制移出，原始出处稳定保留",
+            "targetRange": {
+              "startFrame": 343,
+              "endFrame": 441
+            }
+          }
+        ],
+        "composition": {
+          "opening": "计算过程与左侧来源在同一幅里建立。",
+          "primarySubject": "原文纸页",
+          "supportingSubjects": [
+            "计算活动",
+            "核验活动",
+            "结果花字"
+          ],
+          "spatialRelations": [
+            {
+              "roles": [
+                "原文纸页",
+                "计算活动",
+                "核验活动",
+                "结果花字"
+              ],
+              "relation": "大号数字、活动计算窗与核验窗先后形成层级，原文保留 1% 语境。"
+            }
+          ],
+          "textAndGraphics": "从证据正文的真实位置移出数字，用红线保留出处和附近整体训练 1% 限定；核验随计算窗换位进入。结果和证据共存，红线交给公告。",
+          "ending": "证据和结果留读，底部红线延长后接公告问题。"
+        },
+        "sequence": [
+          {
+            "unitId": "decision_2",
+            "purpose": "计算过程与左侧来源在同一幅里建立。",
+            "subjects": [
+              "原文纸页"
+            ],
+            "action": "计算过程与左侧来源在同一幅里建立。",
+            "retainedElements": [
+              "原文纸页"
+            ],
+            "transition": "短横先落到正文原字位，提取的同一个 23% 沿曲线从纸页来到右侧。"
+          },
+          {
+            "unitId": "decision_2",
+            "purpose": "短横先落到正文原字位，提取的同一个 23% 沿曲线从纸页来到右侧。",
+            "subjects": [
+              "原文纸页",
+              "计算活动",
+              "核验活动",
+              "结果花字"
+            ],
+            "action": "短横先落到正文原字位，提取的同一个 23% 沿曲线从纸页来到右侧。",
+            "retainedElements": [
+              "原文纸页"
+            ],
+            "transition": "大号数字、活动计算窗与核验窗先后形成层级，原文保留 1% 语境。"
+          },
+          {
+            "unitId": "decision_2",
+            "purpose": "大号数字、活动计算窗与核验窗先后形成层级，原文保留 1% 语境。",
+            "subjects": [
+              "原文纸页",
+              "计算活动",
+              "核验活动",
+              "结果花字"
+            ],
+            "action": "大号数字、活动计算窗与核验窗先后形成层级，原文保留 1% 语境。",
+            "retainedElements": [
+              "原文纸页"
+            ],
+            "transition": "证据和结果留读，底部红线延长后接公告问题。"
+          },
+          {
+            "unitId": "decision_2",
+            "purpose": "证据和结果留读，底部红线延长后接公告问题。",
+            "subjects": [
+              "原文纸页",
+              "计算活动",
+              "核验活动",
+              "结果花字"
+            ],
+            "action": "证据和结果留读，底部红线延长后接公告问题。",
+            "retainedElements": [
+              "原文纸页"
+            ],
+            "transition": "证据和结果留读，底部红线延长后接公告问题。"
+          }
+        ],
+        "attentionPath": [
+          "计算过程与左侧来源在同一幅里建立。",
+          "短横先落到正文原字位，提取的同一个 23% 沿曲线从纸页来到右侧。",
+          "大号数字、活动计算窗与核验窗先后形成层级，原文保留 1% 语境。",
+          "证据和结果留读，底部红线延长后接公告问题。"
+        ],
+        "odBoundaries": {
+          "locked": [
+            "计算过程与左侧来源在同一幅里建立。",
+            "短横先落到正文原字位，提取的同一个 23% 沿曲线从纸页来到右侧。",
+            "大号数字、活动计算窗与核验窗先后形成层级，原文保留 1% 语境。",
+            "证据和结果留读，底部红线延长后接公告问题。"
+          ],
+          "adjustable": [
+            "在原片关系与实际姿态不改变的范围内，可调整中文字号和缓动。"
+          ],
+          "escalation": "若源段关系、重要中途或结果构图需要变更，退回原导演批准并重新复核。"
+        }
+      },
+      "process": "计算过程与左侧来源在同一幅里建立。 短横先落到正文原字位，提取的同一个 23% 沿曲线从纸页来到右侧。 大号数字、活动计算窗与核验窗先后形成层级，原文保留 1% 语境。 证据和结果留读，底部红线延长后接公告问题。",
+      "preserve": [
+        "计算过程与左侧来源在同一幅里建立。",
+        "短横先落到正文原字位，提取的同一个 23% 沿曲线从纸页来到右侧。",
+        "大号数字、活动计算窗与核验窗先后形成层级，原文保留 1% 语境。",
+        "证据和结果留读，底部红线延长后接公告问题。"
+      ],
+      "adapt": [
+        "在原片关系与实际姿态不改变的范围内，可调整中文字号和缓动。"
+      ]
+    },
+    {
+      "sceneId": "scene_e05a5d1fa40885d644b12adffa2b6514",
+      "status": "ready",
+      "references": [],
+      "visualRoles": [
+        {
+          "role": "公告实料",
+          "referenceFunction": "报纸建立事件的出处，页面先有停留。",
+          "usage": "原报纸换为 OpenAI 标题及日期，原图仅用 x220 y105 w1000 h520，不用技术正文。",
+          "assetIds": [
+            "asset_ee677f8b-5c42-4fde-87e9-c77375795be9"
+          ],
+          "sourceRanges": []
+        },
+        {
+          "role": "关系边线",
+          "referenceFunction": "中心肖像保持时，周围图片和线框陆续成为关系墙。",
+          "usage": "原关系墙的组织边线变为新闻结果的抽象展板，禁止展示方法、拓扑或重现过程。",
+          "assetIds": [],
+          "sourceRanges": []
+        },
+        {
+          "role": "结果花字",
+          "referenceFunction": "红圈随后才在中心落下，最后镜头转向边缘结果。",
+          "usage": "按新闻结果逐步建立语境和第三方影响，后者独立高亮，主公告在上层保持。",
+          "assetIds": [],
+          "sourceRanges": []
+        },
+        {
+          "role": "镜头聚焦",
+          "referenceFunction": "红圈随后才在中心落下，最后镜头转向边缘结果。",
+          "usage": "初始保留整题头，随后中心保持并以末端结果承担原片最后聚焦。",
+          "assetIds": [],
+          "sourceRanges": []
+        }
+      ],
+      "visualPlan": {
+        "primaryRoles": [
+          "公告实料"
+        ],
+        "units": [
+          {
+            "id": "decision_3",
+            "title": "公告实料",
+            "startFrame": 569,
+            "endFrame": 940,
+            "mode": "full_reference",
+            "creativeDraftId": "unit_draft_141b69e2-2644-4edb-bfcc-dbe5f5a53e44",
+            "creativeDecisionId": "creative_decision_5553a33c-901f-4f12-a789-ef17d1988e7c",
+            "handoffReceiptId": "unit_receipt_9ba8825d-6b9b-4f63-8d6e-d79136c608f6",
+            "performance": {
+              "mode": "continuous_motion",
+              "openingState": "继承红线并抬到问题；随后建立官方完整题头。",
+              "primaryRole": "公告实料",
+              "retainedRoles": [
+                "公告实料"
+              ],
+              "respondingRoles": [
+                "关系边线",
+                "结果花字",
+                "镜头聚焦"
+              ],
+              "handoffRole": "镜头聚焦",
+              "stages": [
+                {
+                  "phase": "entry",
+                  "startFrame": 569,
+                  "endFrame": 628,
+                  "action": "继承红线并抬到问题；随后建立官方完整题头。",
+                  "visibleRoles": [
+                    "公告实料"
+                  ]
+                },
+                {
+                  "phase": "build",
+                  "startFrame": 628,
+                  "endFrame": 732,
+                  "action": "公告先靠左落稳，再允许旁侧两条状态依次进入。",
+                  "visibleRoles": [
+                    "公告实料",
+                    "关系边线",
+                    "结果花字",
+                    "镜头聚焦"
+                  ]
+                },
+                {
+                  "phase": "result",
+                  "startFrame": 732,
+                  "endFrame": 850,
+                  "action": "线框把视线接到第三方影响，反白之后红圈落定。",
+                  "visibleRoles": [
+                    "公告实料",
+                    "关系边线",
+                    "结果花字",
+                    "镜头聚焦"
+                  ]
+                },
+                {
+                  "phase": "exit",
+                  "startFrame": 850,
+                  "endFrame": 940,
+                  "action": "保留公告来源与结论，红线成为下一场底部分隔。",
+                  "visibleRoles": [
+                    "公告实料",
+                    "关系边线",
+                    "结果花字",
+                    "镜头聚焦"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "researchLayers": [
+          {
+            "level": "overallVisual",
+            "researchDecisionId": "creative_decision_5553a33c-901f-4f12-a789-ef17d1988e7c",
+            "designExcerpt": "统一采用暖白纸面和暗底交替，红色只用于证据锚点、结果及场间接续。"
+          },
+          {
+            "level": "sceneComposition",
+            "researchDecisionId": "creative_decision_5553a33c-901f-4f12-a789-ef17d1988e7c",
+            "designExcerpt": "公告先靠左落稳，再允许旁侧两条状态依次进入。"
+          }
+        ],
+        "referenceMappings": [
+          {
+            "unitId": "decision_3",
+            "use": "primary",
+            "targetRole": "公告实料",
+            "treatment": "公告先靠左落稳，再允许旁侧两条状态依次进入。",
+            "targetRange": {
+              "startFrame": 569,
+              "endFrame": 940
+            }
+          }
+        ],
+        "composition": {
+          "opening": "继承红线并抬到问题；随后建立官方完整题头。",
+          "primarySubject": "公告实料",
+          "supportingSubjects": [
+            "关系边线",
+            "结果花字",
+            "镜头聚焦"
+          ],
+          "spatialRelations": [
+            {
+              "roles": [
+                "公告实料",
+                "关系边线",
+                "结果花字",
+                "镜头聚焦"
+              ],
+              "relation": "线框把视线接到第三方影响，反白之后红圈落定。"
+            }
+          ],
+          "textAndGraphics": "先让公告题头完整落位，旁侧文字按真实顺序独立进入，避免盖住题头。第三方影响作为结果落点、红圈接管，不演示技术路径。",
+          "ending": "保留公告来源与结论，红线成为下一场底部分隔。"
+        },
+        "sequence": [
+          {
+            "unitId": "decision_3",
+            "purpose": "继承红线并抬到问题；随后建立官方完整题头。",
+            "subjects": [
+              "公告实料"
+            ],
+            "action": "继承红线并抬到问题；随后建立官方完整题头。",
+            "retainedElements": [
+              "公告实料"
+            ],
+            "transition": "公告先靠左落稳，再允许旁侧两条状态依次进入。"
+          },
+          {
+            "unitId": "decision_3",
+            "purpose": "公告先靠左落稳，再允许旁侧两条状态依次进入。",
+            "subjects": [
+              "公告实料",
+              "关系边线",
+              "结果花字",
+              "镜头聚焦"
+            ],
+            "action": "公告先靠左落稳，再允许旁侧两条状态依次进入。",
+            "retainedElements": [
+              "公告实料"
+            ],
+            "transition": "线框把视线接到第三方影响，反白之后红圈落定。"
+          },
+          {
+            "unitId": "decision_3",
+            "purpose": "线框把视线接到第三方影响，反白之后红圈落定。",
+            "subjects": [
+              "公告实料",
+              "关系边线",
+              "结果花字",
+              "镜头聚焦"
+            ],
+            "action": "线框把视线接到第三方影响，反白之后红圈落定。",
+            "retainedElements": [
+              "公告实料"
+            ],
+            "transition": "保留公告来源与结论，红线成为下一场底部分隔。"
+          },
+          {
+            "unitId": "decision_3",
+            "purpose": "保留公告来源与结论，红线成为下一场底部分隔。",
+            "subjects": [
+              "公告实料",
+              "关系边线",
+              "结果花字",
+              "镜头聚焦"
+            ],
+            "action": "保留公告来源与结论，红线成为下一场底部分隔。",
+            "retainedElements": [
+              "公告实料"
+            ],
+            "transition": "保留公告来源与结论，红线成为下一场底部分隔。"
+          }
+        ],
+        "attentionPath": [
+          "继承红线并抬到问题；随后建立官方完整题头。",
+          "公告先靠左落稳，再允许旁侧两条状态依次进入。",
+          "线框把视线接到第三方影响，反白之后红圈落定。",
+          "保留公告来源与结论，红线成为下一场底部分隔。"
+        ],
+        "odBoundaries": {
+          "locked": [
+            "继承红线并抬到问题；随后建立官方完整题头。",
+            "公告先靠左落稳，再允许旁侧两条状态依次进入。",
+            "线框把视线接到第三方影响，反白之后红圈落定。",
+            "保留公告来源与结论，红线成为下一场底部分隔。"
+          ],
+          "adjustable": [
+            "在原片关系与实际姿态不改变的范围内，可调整中文字号和缓动。"
+          ],
+          "escalation": "若源段关系、重要中途或结果构图需要变更，退回原导演批准并重新复核。"
+        }
+      },
+      "process": "继承红线并抬到问题；随后建立官方完整题头。 公告先靠左落稳，再允许旁侧两条状态依次进入。 线框把视线接到第三方影响，反白之后红圈落定。 保留公告来源与结论，红线成为下一场底部分隔。",
+      "preserve": [
+        "继承红线并抬到问题；随后建立官方完整题头。",
+        "公告先靠左落稳，再允许旁侧两条状态依次进入。",
+        "线框把视线接到第三方影响，反白之后红圈落定。",
+        "保留公告来源与结论，红线成为下一场底部分隔。"
+      ],
+      "adapt": [
+        "在原片关系与实际姿态不改变的范围内，可调整中文字号和缓动。"
+      ]
+    },
+    {
+      "sceneId": "scene_ec82b1d9f953450103edef6e2f863c07",
+      "status": "ready",
+      "references": [],
+      "visualRoles": [
+        {
+          "role": "推进实拍",
+          "referenceFunction": "同一个输入区保持；按钮和面板变化先建立共同任务。",
+          "usage": "同事指向显示器途中继续运动，两路仅作竞争示意。",
+          "assetIds": [
+            "asset_9422fb1c-2919-428d-b974-645f6631d6da"
+          ],
+          "sourceRanges": [
+            {
+              "assetId": "asset_9422fb1c-2919-428d-b974-645f6631d6da",
+              "startMs": 7000,
+              "endMs": 19000
+            }
+          ]
+        },
+        {
+          "role": "政策页",
+          "referenceFunction": "输入框下方保留时，灰位顺序变成多候选，能看见先后。",
+          "usage": "以公开加州议会分析第8页接画，标注政策出处与政策建议。",
+          "assetIds": [
+            "asset_070c2f95-f3e3-4be9-b80d-26ede2821a31"
+          ],
+          "sourceRanges": []
+        },
+        {
+          "role": "部署用语",
+          "referenceFunction": "其中一组活动近景接管主画面，转开到新的观看位置。",
+          "usage": "同一读区先后突出两重约束，保留竞争轨道间的参照。",
+          "assetIds": [],
+          "sourceRanges": []
+        },
+        {
+          "role": "共享界线",
+          "referenceFunction": "其中一组活动近景接管主画面，转开到新的观看位置。",
+          "usage": "一侧放慢、另一侧继续；政策页的横框从仍在运行的侧边接管，并留下共同监督线。",
+          "assetIds": [],
+          "sourceRanges": []
+        }
+      ],
+      "visualPlan": {
+        "primaryRoles": [
+          "推进实拍"
+        ],
+        "units": [
+          {
+            "id": "decision_4",
+            "title": "推进实拍",
+            "startFrame": 940,
+            "endFrame": 1179,
+            "mode": "full_reference",
+            "creativeDraftId": "unit_draft_41c143b1-3027-4748-b587-787fa951f93b",
+            "creativeDecisionId": "creative_decision_8ef3ffb2-d206-4cd4-b00f-9ea5a49b5f65",
+            "handoffReceiptId": "unit_receipt_cb5f1090-ad1a-4152-ab2d-7396cfb679bc",
+            "performance": {
+              "mode": "continuous_motion",
+              "openingState": "共享线保持并出现继续工作的实拍窗。",
+              "primaryRole": "推进实拍",
+              "retainedRoles": [
+                "推进实拍"
+              ],
+              "respondingRoles": [
+                "政策页",
+                "部署用语",
+                "共享界线"
+              ],
+              "handoffRole": "共享界线",
+              "stages": [
+                {
+                  "phase": "entry",
+                  "startFrame": 940,
+                  "endFrame": 978,
+                  "action": "共享线保持并出现继续工作的实拍窗。",
+                  "visibleRoles": [
+                    "推进实拍"
+                  ]
+                },
+                {
+                  "phase": "build",
+                  "startFrame": 978,
+                  "endFrame": 1045,
+                  "action": "同侧两条竞速线先同时伸展，其一停住而其一继续。",
+                  "visibleRoles": [
+                    "推进实拍",
+                    "政策页",
+                    "部署用语",
+                    "共享界线"
+                  ]
+                },
+                {
+                  "phase": "result",
+                  "startFrame": 1045,
+                  "endFrame": 1121,
+                  "action": "沿继续的一侧进入政策页，第三方独立测试及叫停约束分别落定。",
+                  "visibleRoles": [
+                    "推进实拍",
+                    "政策页",
+                    "部署用语",
+                    "共享界线"
+                  ]
+                },
+                {
+                  "phase": "exit",
+                  "startFrame": 1121,
+                  "endFrame": 1179,
+                  "action": "政策来源留场，底线收在 1220px 并继续交给收束。",
+                  "visibleRoles": [
+                    "推进实拍",
+                    "政策页",
+                    "部署用语",
+                    "共享界线"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "researchLayers": [
+          {
+            "level": "overallVisual",
+            "researchDecisionId": "creative_decision_8ef3ffb2-d206-4cd4-b00f-9ea5a49b5f65",
+            "designExcerpt": "统一采用暖白纸面和暗底交替，红色只用于证据锚点、结果及场间接续。"
+          },
+          {
+            "level": "sceneComposition",
+            "researchDecisionId": "creative_decision_8ef3ffb2-d206-4cd4-b00f-9ea5a49b5f65",
+            "designExcerpt": "同侧两条竞速线先同时伸展，其一停住而其一继续。"
+          }
+        ],
+        "referenceMappings": [
+          {
+            "unitId": "decision_4",
+            "use": "primary",
+            "targetRole": "推进实拍",
+            "treatment": "同侧两条竞速线先同时伸展，其一停住而其一继续。",
+            "targetRange": {
+              "startFrame": 940,
+              "endFrame": 1179
+            }
+          }
+        ],
+        "composition": {
+          "opening": "共享线保持并出现继续工作的实拍窗。",
+          "primarySubject": "推进实拍",
+          "supportingSubjects": [
+            "政策页",
+            "部署用语",
+            "共享界线"
+          ],
+          "spatialRelations": [
+            {
+              "roles": [
+                "推进实拍",
+                "政策页",
+                "部署用语",
+                "共享界线"
+              ],
+              "relation": "沿继续的一侧进入政策页，第三方独立测试及叫停约束分别落定。"
+            }
+          ],
+          "textAndGraphics": "一侧放慢时另一侧延伸，随后政策页沿继续的一侧接管，第三方测试和叫停建议逐条可读；场末线长 1220px 接给下一场。",
+          "ending": "政策来源留场，底线收在 1220px 并继续交给收束。"
+        },
+        "sequence": [
+          {
+            "unitId": "decision_4",
+            "purpose": "共享线保持并出现继续工作的实拍窗。",
+            "subjects": [
+              "推进实拍"
+            ],
+            "action": "共享线保持并出现继续工作的实拍窗。",
+            "retainedElements": [
+              "推进实拍"
+            ],
+            "transition": "同侧两条竞速线先同时伸展，其一停住而其一继续。"
+          },
+          {
+            "unitId": "decision_4",
+            "purpose": "同侧两条竞速线先同时伸展，其一停住而其一继续。",
+            "subjects": [
+              "推进实拍",
+              "政策页",
+              "部署用语",
+              "共享界线"
+            ],
+            "action": "同侧两条竞速线先同时伸展，其一停住而其一继续。",
+            "retainedElements": [
+              "推进实拍"
+            ],
+            "transition": "沿继续的一侧进入政策页，第三方独立测试及叫停约束分别落定。"
+          },
+          {
+            "unitId": "decision_4",
+            "purpose": "沿继续的一侧进入政策页，第三方独立测试及叫停约束分别落定。",
+            "subjects": [
+              "推进实拍",
+              "政策页",
+              "部署用语",
+              "共享界线"
+            ],
+            "action": "沿继续的一侧进入政策页，第三方独立测试及叫停约束分别落定。",
+            "retainedElements": [
+              "推进实拍"
+            ],
+            "transition": "政策来源留场，底线收在 1220px 并继续交给收束。"
+          },
+          {
+            "unitId": "decision_4",
+            "purpose": "政策来源留场，底线收在 1220px 并继续交给收束。",
+            "subjects": [
+              "推进实拍",
+              "政策页",
+              "部署用语",
+              "共享界线"
+            ],
+            "action": "政策来源留场，底线收在 1220px 并继续交给收束。",
+            "retainedElements": [
+              "推进实拍"
+            ],
+            "transition": "政策来源留场，底线收在 1220px 并继续交给收束。"
+          }
+        ],
+        "attentionPath": [
+          "共享线保持并出现继续工作的实拍窗。",
+          "同侧两条竞速线先同时伸展，其一停住而其一继续。",
+          "沿继续的一侧进入政策页，第三方独立测试及叫停约束分别落定。",
+          "政策来源留场，底线收在 1220px 并继续交给收束。"
+        ],
+        "odBoundaries": {
+          "locked": [
+            "共享线保持并出现继续工作的实拍窗。",
+            "同侧两条竞速线先同时伸展，其一停住而其一继续。",
+            "沿继续的一侧进入政策页，第三方独立测试及叫停约束分别落定。",
+            "政策来源留场，底线收在 1220px 并继续交给收束。"
+          ],
+          "adjustable": [
+            "在原片关系与实际姿态不改变的范围内，可调整中文字号和缓动。"
+          ],
+          "escalation": "若源段关系、重要中途或结果构图需要变更，退回原导演批准并重新复核。"
+        }
+      },
+      "process": "共享线保持并出现继续工作的实拍窗。 同侧两条竞速线先同时伸展，其一停住而其一继续。 沿继续的一侧进入政策页，第三方独立测试及叫停约束分别落定。 政策来源留场，底线收在 1220px 并继续交给收束。",
+      "preserve": [
+        "共享线保持并出现继续工作的实拍窗。",
+        "同侧两条竞速线先同时伸展，其一停住而其一继续。",
+        "沿继续的一侧进入政策页，第三方独立测试及叫停约束分别落定。",
+        "政策来源留场，底线收在 1220px 并继续交给收束。"
+      ],
+      "adapt": [
+        "在原片关系与实际姿态不改变的范围内，可调整中文字号和缓动。"
+      ]
+    },
+    {
+      "sceneId": "scene_a66db106da74587b2e9c1cc306cc1d54",
+      "status": "ready",
+      "references": [],
+      "visualRoles": [
+        {
+          "role": "工作回访",
+          "referenceFunction": "前景小窗先让观众看见下一对象，旧的仍占据大画面。",
+          "usage": "沿用开场打字但用不同帧位的通用镜头，作为旧窗仍可辨的职业问题。",
+          "assetIds": [
+            "asset_632859a5-87c9-4777-85b9-0314a1a259fa"
+          ],
+          "sourceRanges": [
+            {
+              "assetId": "asset_632859a5-87c9-4777-85b9-0314a1a259fa",
+              "startMs": 4000,
+              "endMs": 11000
+            }
+          ]
+        },
+        {
+          "role": "决定主窗",
+          "referenceFunction": "小窗的同一活动对象扩大接管，还露出下一处嵌套窗口。",
+          "usage": "同事指屏的实际换位由嵌套副窗放大，验证动作在成为主窗时保持连续。",
+          "assetIds": [
+            "asset_9422fb1c-2919-428d-b974-645f6631d6da"
+          ],
+          "sourceRanges": [
+            {
+              "assetId": "asset_9422fb1c-2919-428d-b974-645f6631d6da",
+              "startMs": 11000,
+              "endMs": 18000
+            }
+          ]
+        },
+        {
+          "role": "结论花字",
+          "referenceFunction": "星图缩回中央图标，最后稳定于中心信息。",
+          "usage": "片内小窗在中轴稳定，原结尾字同位置保留，结论落后放手读。",
+          "assetIds": [],
+          "sourceRanges": []
+        },
+        {
+          "role": "嵌套与收束",
+          "referenceFunction": "星图缩回中央图标，最后稳定于中心信息。",
+          "usage": "前一场横线先保留，两个旧场先可辨，随前进停在同一签核位置。",
+          "assetIds": [],
+          "sourceRanges": []
+        }
+      ],
+      "visualPlan": {
+        "primaryRoles": [
+          "工作回访"
+        ],
+        "units": [
+          {
+            "id": "decision_5",
+            "title": "工作回访",
+            "startFrame": 1179,
+            "endFrame": 1361,
+            "mode": "full_reference",
+            "creativeDraftId": "unit_draft_9ae4ef37-b962-4e9e-b2a9-373a197cc701",
+            "creativeDecisionId": "creative_decision_e7bde9b2-f206-4da9-8f3a-7ac8fc2138b1",
+            "handoffReceiptId": "unit_receipt_fd60c3f9-1e9f-4c63-8407-7208ffdab2a9",
+            "performance": {
+              "mode": "continuous_motion",
+              "openingState": "继承同一横线，回访键盘工作的大窗留在场内。",
+              "primaryRole": "工作回访",
+              "retainedRoles": [
+                "工作回访"
+              ],
+              "respondingRoles": [
+                "决定主窗",
+                "结论花字",
+                "嵌套与收束"
+              ],
+              "handoffRole": "嵌套与收束",
+              "stages": [
+                {
+                  "phase": "entry",
+                  "startFrame": 1179,
+                  "endFrame": 1208,
+                  "action": "继承同一横线，回访键盘工作的大窗留在场内。",
+                  "visibleRoles": [
+                    "工作回访"
+                  ]
+                },
+                {
+                  "phase": "build",
+                  "startFrame": 1208,
+                  "endFrame": 1259,
+                  "action": "验证小窗在右侧先进入，观众仍看见旧工作主体。",
+                  "visibleRoles": [
+                    "工作回访",
+                    "决定主窗",
+                    "结论花字",
+                    "嵌套与收束"
+                  ]
+                },
+                {
+                  "phase": "result",
+                  "startFrame": 1259,
+                  "endFrame": 1317,
+                  "action": "同一验证窗放大接管，露出指向屏幕动作的局部嵌套。",
+                  "visibleRoles": [
+                    "工作回访",
+                    "决定主窗",
+                    "结论花字",
+                    "嵌套与收束"
+                  ]
+                },
+                {
+                  "phase": "exit",
+                  "startFrame": 1317,
+                  "endFrame": 1361,
+                  "action": "工作窗和嵌套退下，主窗收在中轴；人的决定权留出停读。",
+                  "visibleRoles": [
+                    "工作回访",
+                    "决定主窗",
+                    "结论花字",
+                    "嵌套与收束"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "researchLayers": [
+          {
+            "level": "overallVisual",
+            "researchDecisionId": "creative_decision_e7bde9b2-f206-4da9-8f3a-7ac8fc2138b1",
+            "designExcerpt": "统一采用暖白纸面和暗底交替，红色只用于证据锚点、结果及场间接续。"
+          },
+          {
+            "level": "sceneComposition",
+            "researchDecisionId": "creative_decision_e7bde9b2-f206-4da9-8f3a-7ac8fc2138b1",
+            "designExcerpt": "验证小窗在右侧先进入，观众仍看见旧工作主体。"
+          }
+        ],
+        "referenceMappings": [
+          {
+            "unitId": "decision_5",
+            "use": "primary",
+            "targetRole": "工作回访",
+            "treatment": "验证小窗在右侧先进入，观众仍看见旧工作主体。",
+            "targetRange": {
+              "startFrame": 1179,
+              "endFrame": 1361
+            }
+          }
+        ],
+        "composition": {
+          "opening": "继承同一横线，回访键盘工作的大窗留在场内。",
+          "primarySubject": "工作回访",
+          "supportingSubjects": [
+            "决定主窗",
+            "结论花字",
+            "嵌套与收束"
+          ],
+          "spatialRelations": [
+            {
+              "roles": [
+                "工作回访",
+                "决定主窗",
+                "结论花字",
+                "嵌套与收束"
+              ],
+              "relation": "同一验证窗放大接管，露出指向屏幕动作的局部嵌套。"
+            }
+          ],
+          "textAndGraphics": "键盘与验证并存，同一验证窗扩大、露出手势后收回中央。以同一红线进入，再把视线落在决定权留在人手里的结论和停读。",
+          "ending": "工作窗和嵌套退下，主窗收在中轴；人的决定权留出停读。"
+        },
+        "sequence": [
+          {
+            "unitId": "decision_5",
+            "purpose": "继承同一横线，回访键盘工作的大窗留在场内。",
+            "subjects": [
+              "工作回访"
+            ],
+            "action": "继承同一横线，回访键盘工作的大窗留在场内。",
+            "retainedElements": [
+              "工作回访"
+            ],
+            "transition": "验证小窗在右侧先进入，观众仍看见旧工作主体。"
+          },
+          {
+            "unitId": "decision_5",
+            "purpose": "验证小窗在右侧先进入，观众仍看见旧工作主体。",
+            "subjects": [
+              "工作回访",
+              "决定主窗",
+              "结论花字",
+              "嵌套与收束"
+            ],
+            "action": "验证小窗在右侧先进入，观众仍看见旧工作主体。",
+            "retainedElements": [
+              "工作回访"
+            ],
+            "transition": "同一验证窗放大接管，露出指向屏幕动作的局部嵌套。"
+          },
+          {
+            "unitId": "decision_5",
+            "purpose": "同一验证窗放大接管，露出指向屏幕动作的局部嵌套。",
+            "subjects": [
+              "工作回访",
+              "决定主窗",
+              "结论花字",
+              "嵌套与收束"
+            ],
+            "action": "同一验证窗放大接管，露出指向屏幕动作的局部嵌套。",
+            "retainedElements": [
+              "工作回访"
+            ],
+            "transition": "工作窗和嵌套退下，主窗收在中轴；人的决定权留出停读。"
+          },
+          {
+            "unitId": "decision_5",
+            "purpose": "工作窗和嵌套退下，主窗收在中轴；人的决定权留出停读。",
+            "subjects": [
+              "工作回访",
+              "决定主窗",
+              "结论花字",
+              "嵌套与收束"
+            ],
+            "action": "工作窗和嵌套退下，主窗收在中轴；人的决定权留出停读。",
+            "retainedElements": [
+              "工作回访"
+            ],
+            "transition": "工作窗和嵌套退下，主窗收在中轴；人的决定权留出停读。"
+          }
+        ],
+        "attentionPath": [
+          "继承同一横线，回访键盘工作的大窗留在场内。",
+          "验证小窗在右侧先进入，观众仍看见旧工作主体。",
+          "同一验证窗放大接管，露出指向屏幕动作的局部嵌套。",
+          "工作窗和嵌套退下，主窗收在中轴；人的决定权留出停读。"
+        ],
+        "odBoundaries": {
+          "locked": [
+            "继承同一横线，回访键盘工作的大窗留在场内。",
+            "验证小窗在右侧先进入，观众仍看见旧工作主体。",
+            "同一验证窗放大接管，露出指向屏幕动作的局部嵌套。",
+            "工作窗和嵌套退下，主窗收在中轴；人的决定权留出停读。"
+          ],
+          "adjustable": [
+            "在原片关系与实际姿态不改变的范围内，可调整中文字号和缓动。"
+          ],
+          "escalation": "若源段关系、重要中途或结果构图需要变更，退回原导演批准并重新复核。"
+        }
+      },
+      "process": "继承同一横线，回访键盘工作的大窗留在场内。 验证小窗在右侧先进入，观众仍看见旧工作主体。 同一验证窗放大接管，露出指向屏幕动作的局部嵌套。 工作窗和嵌套退下，主窗收在中轴；人的决定权留出停读。",
+      "preserve": [
+        "继承同一横线，回访键盘工作的大窗留在场内。",
+        "验证小窗在右侧先进入，观众仍看见旧工作主体。",
+        "同一验证窗放大接管，露出指向屏幕动作的局部嵌套。",
+        "工作窗和嵌套退下，主窗收在中轴；人的决定权留出停读。"
+      ],
+      "adapt": [
+        "在原片关系与实际姿态不改变的范围内，可调整中文字号和缓动。"
+      ]
+    }
+  ]
+}

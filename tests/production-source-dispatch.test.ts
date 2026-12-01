@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -12,6 +13,7 @@ import { runProcess } from "@videocut/speech";
 import { createScene } from "@videocut/domain";
 import { createServer as createVideoServer } from "../apps/server/src/app.js";
 import { coordinateProduction, postProductionAuthorReturn, runProduction, withProductionMcp } from "../scripts/run-explainer-production.js";
+import { HostDispatchLog } from "../scripts/production-host-dispatch.js";
 import { startProduction, withSourceMcp } from "../scripts/production-host.mjs";
 
 test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办理", async () => {
@@ -191,7 +193,7 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
     await mkdir(dirname(sourcePath), { recursive: true });
     await writeFile(sourcePath, Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+nmZkAAAAASUVORK5CYII=", "base64"));
     const asset = app.registerImportedAsset({ projectId, baseRevision: repaired.revision.number, name: "隔离看料",
-      kind: "image", managedPath: "assets/source/trial.png", sourceHash: "a".repeat(64) }).asset;
+      kind: "image", managedPath: "assets/source/trial.png", sourceHash: createHash("sha256").update(await readFile(sourcePath)).digest("hex") }).asset;
     app.applyMediaAnalysis({ projectId, assetId: asset.id, metadata: { width: 1, height: 1, durationMs: 1000, hasAudio: false } });
     const sceneId = repaired.snapshot.scenes[0]!.id;
     const draftRevision = app.readProject(projectId).revision.number;
@@ -251,7 +253,7 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       await post({ ticket: approvalOrder.ticket, agentId: directorAgent, reply: "续派原作者",
         deliveries: [{ kind: "director_order", data: { responsibility: "creative_research", inputRevision: draftRevision,
           scope: { kind: "objects", objectIds: [sceneId] }, assignmentId: researchTicket.assignmentId,
-          body: "交首段完整照排", expected: "一份正式稿", expectedHandoff: "submit_draft", draftUnits: [unit] } }] });
+          body: "交两段完整照排", expected: "两份正式稿", expectedHandoff: "submit_draft", draftUnits: units } }] });
       const approvalDraft = await coordinate({ action: "issue", sourceTicket: approvalOrder.ticket, deliveryIndex: 0 });
       assert.ok("ticket" in approvalDraft);
       await coordinate({ action: "sent", ticket: approvalDraft.ticket, agentId: creative });
@@ -271,8 +273,16 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       const bodyPath = join(workspace, "原稿.md"), trialPath = join(workspace, "试用.mp4");
       await writeFile(bodyPath, fullReferenceDraftSections.map(section => `## ${section}\n同版素材观察与表现。`).join("\n\n"));
       await runProcess("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=s=64x64:r=25:d=1", "-c:v", "libx264", trialPath]);
-      const template = { templateElements: [{ elementId: request.elementId, kind: "background",
-        sourceRange: { startMs: 0, endMs: 480 }, visualDescription: request.original, layout: "全幅", required: true }],
+      const trialSha = createHash("sha256").update(await readFile(trialPath)).digest("hex");
+      const sourceRange = { startMs: 0, endMs: 480 };
+      const template = { schemaVersion: 2 as const, relations: [],
+        research: { referenceId: reference.id, sourceSha256: reference.sourceSha256, sourceRange,
+          watchEvidence: { mode: "original_speed" as const, watchedRanges: [sourceRange],
+            observations: [{ sourceMs: 120, observation: "全幅暗色面" }], evidenceRefs: ["原片"] }, researchConclusion: "保留暗色面" },
+        migrationReview: { authorConclusion: "ready" as const, conclusion: "批准后试用通过", preservedElementIds: [request.elementId],
+          unresolvedElements: [], trialEvidence: { path: trialPath, sha256: trialSha, coveredRange: targetRange } },
+        templateElements: [{ elementId: request.elementId, kind: "background",
+        sourceRange: { startMs: 0, endMs: 480 }, visualRole: "背景", visualDescription: request.original, layout: "全幅", required: true }],
         substitutions: [], deviations: [{ elementId: request.elementId, original: request.original, replacement: request.replacement,
           reason: "暗色面遮挡资料", confirmed: true, approvalProgressId: progressId, targetRange }] };
       const research = [{ key: "study", study: { choice: "采用参考", why: "保持观看关系", sceneIds: [sceneId], outcome: "researched",
@@ -283,15 +293,36 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       const original = { sceneId, unitId: unit.unitId, research: { key: "study" },
         primary: { referenceIndex: 0, startMs: 0, endMs: 480 }, bodyPath, trialPath, assets: [{ assetId: asset.id, role: "主体", mediaUse: "still" }] };
       await assert.rejects(post({ ...authorReturn, manuscript: { research, units: [original] } }), /template/u);
-      await post({ ...authorReturn, manuscript: { research, units: [{ ...original, template }] } });
+      const second = units[1]!;
+      const failedTemplate = { ...template, deviations: [],
+        migrationReview: { ...template.migrationReview,
+          trialEvidence: { ...template.migrationReview.trialEvidence, sha256: "f".repeat(64),
+            coveredRange: { startFrame: second.startFrame, endFrame: second.endFrame } } } };
+      const manuscript = { research, units: [{ ...original, template }, { ...original, unitId: second.unitId, template: failedTemplate }] };
+      await post({ ...authorReturn, manuscript });
       const approved = await coordinate<{ targetResults: Array<{ status: string }> }>({ action: "reconcile", ticket: approvalDraft.ticket });
       assert.ok("targetResults" in approved);
-      assert.equal(approved.targetResults?.[0]?.status, "fulfilled", JSON.stringify(approved));
+      assert.deepEqual(approved.targetResults.map(row => row.status), ["fulfilled", "registration_failed"], JSON.stringify(approved));
       const approvalReport = await app.readSkillExecutionReport({ projectId, runId });
       const frozen = approvalReport.unitHandoffs?.find(event => event.action === "submit_draft" && event.draft.unitId === unit.unitId);
       assert.ok(frozen?.action === "submit_draft");
-      assert.deepEqual(frozen.draft.template, template);
+      assert.deepEqual(frozen.draft.template, { ...template, migrationReview: { ...template.migrationReview,
+        trialEvidence: { ...template.migrationReview.trialEvidence, path: frozen.draft.materialTrial!.path } } });
       assert.equal(frozen.draft.deviationApprovals?.[0]?.decisionTicket, approvalDirector.ticket);
+      // 模拟正式写入成功后，宿主未保存回执即中断。
+      const dispatchLog = new HostDispatchLog(join(workspace, "production-dispatch"));
+      try {
+        const saved = dispatchLog.read(approvalDraft.ticket)!;
+        saved.deliveryResults![1] = null;
+        dispatchLog.save(saved);
+        dispatchLog.commit();
+      } finally { dispatchLog.close(); }
+      await rm(trialPath);
+      await post({ ...authorReturn, manuscript });
+      const recovered = await coordinate<typeof approved>({ action: "reconcile", ticket: approvalDraft.ticket });
+      assert.deepEqual(recovered, approved);
+      const reconciledReport = await app.readSkillExecutionReport({ projectId, runId });
+      assert.equal(reconciledReport.unitHandoffs?.filter(event => event.operationId === frozen.operationId).length, 1);
 
       const visual = approvalReport.assignments.find(owner => owner.responsibilities.includes("visual_design"))!;
       const trialDirector = await coordinate({ action: "resume_director", operationId: "approved-trial" });
@@ -304,14 +335,17 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       await coordinate({ action: "sent", ticket: trial.ticket, agentId: visual.agentId });
       const view = await coordinate<{ context: { inputs: { draft: ProductionUnitDraft } } }>({ action: "read", ticket: trial.ticket });
       assert.equal(view.context.inputs.draft.id, frozen.draft.id);
-      assert.deepEqual(view.context.inputs.draft.template, template);
+      assert.deepEqual(view.context.inputs.draft.template, frozen.draft.template);
       assert.deepEqual(view.context.inputs.draft.deviationApprovals, frozen.draft.deviationApprovals);
       const replacement = await app.updateProductionRun({ projectId, runId, expectedAuditVersion: (await app.readSkillExecutionReport({ projectId, runId })).auditVersion,
         operationId: "replace-approved-draft", action: "record_unit_handoff", handoff: { action: "submit_draft", mode: "full_reference",
           sceneId, unitId: unit.unitId, ...targetRange, inputRevision: draftRevision, assignmentId: frozen.draft.assignmentId,
           creativeDecisionId: frozen.draft.creativeDecisionId, reference: frozen.draft.reference, body: await readFile(bodyPath, "utf8"),
-          assets: [{ assetId: asset.id }], template: { templateElements: [{ ...template.templateElements[0]!, kind: "background" }],
-            substitutions: [{ elementId: request.elementId, targetType: "retain", adaptation: "按原片全幅保留", targetRange }] } } });
+          materialTrial: frozen.draft.materialTrial, expectedBaseDraftId: frozen.draft.id,
+          assets: [{ assetId: asset.id, role: "主体", mediaUse: "still" }], template: { ...template, deviations: undefined,
+            migrationReview: { ...template.migrationReview, trialEvidence: { ...template.migrationReview.trialEvidence, path: frozen.draft.materialTrial!.path } },
+            templateElements: [{ ...template.templateElements[0]!, kind: "background" }],
+            substitutions: [{ elementId: request.elementId, targetType: "retain", adaptation: "按原片全幅保留", preservedRole: "背景", targetRange }] } } });
       const next = replacement.unitHandoffs?.at(-1);
       assert.ok(next?.action === "submit_draft");
       assert.equal(next.draft.sha256, frozen.draft.sha256);
@@ -369,7 +403,11 @@ test("默认制作入口给原生子代理出票，中断后补登真实收件�
     // 宿主刚启动导演就断线。原生作者已领票交稿，送达回执晚于原件。
     await withSourceMcp(task, async client => {
       const tools = await client.listTools();
-      assert.ok(tools.tools.some(t => t.name === "post_production_author_return"));
+      const authorReturnSchema = JSON.stringify(tools.tools.find(tool => tool.name === "post_production_author_return")?.inputSchema);
+      const formalHandoffSchema = JSON.stringify(tools.tools.find(tool => tool.name === "update_production_run")?.inputSchema);
+      assert.match(authorReturnSchema, /"migrationReview"/u);
+      assert.match(formalHandoffSchema, /"elementReviews"/u);
+      assert.match(formalHandoffSchema, /"relationReviews"/u);
       const posted = await client.callTool({ name: "post_production_author_return", arguments: {
         ticket: director.ticket, agentId: directorId, reply: "创意、视觉先行", deliveries: [order("creative_research"), order("visual_design")] } });
       assert.ok(!posted.isError);

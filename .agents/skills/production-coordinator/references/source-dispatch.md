@@ -27,7 +27,53 @@
 
 作者在原票提交 `ticket、agentId、reply、attachments、remaining、deliveries`。长篇 `story、scene、research、handoff` 可沿用绝对路径 JSON。`research.phase` 标明创意研究、动效研究、视觉设计或导演采用。程序 `issue` 出票，`reconcile` 办理工程写入，`notify` 将实交登记结果及各目标履约结果交回原导演。导演按欠件、登记错误、退稿、复看发现的问题或需补看的位置，签新票续原作者。原 Job 和阶段作品沿原记录接回。导演选择最终 Artifact、安排独立审片，再签正式交付，由程序核对 `complete_production_run` 和 `read_export_artifact`。
 
-纯解说正式创意回件的 `manuscript` 带 `research` 和 `units`。已有研究时用空的研究列表，单元的 `research` 填 `{decisionId}`。同票登记研究时，研究项填 `{key,study}`，对应单元填 `research:{key}`。单元同时给 `sceneId、unitId、bodyPath、trialPath、assets、primary、template`。素材项填 `assetId、role、mediaUse`，视频另给源入出点。主参考的 `primary` 填选中研究里的 `referenceIndex、startMs、endMs`，索引从 0 起，时间使用完整原片的毫秒。`template` 填 `templateElements` 和 `substitutions`，对应替换类型为 `asset`、`text` 或 `retain`。有获批差异时填写 `deviations`，每项给出 `elementId、original、reason、replacement、confirmed、approvalProgressId、targetRange`。
+纯解说正式创意回件的 `manuscript` 带 `research` 和 `units`。已有研究时用空的研究列表，单元的 `research` 填 `{decisionId}`。同票登记研究时，研究项填 `{key,study}`，对应单元填 `research:{key}`。单元同时给 `sceneId、unitId、bodyPath、trialPath、assets、primary、template`。素材项填 `assetId、role、mediaUse`，视频另给源入出点。主参考的 `primary` 填选中研究里的 `referenceIndex、startMs、endMs`，索引从 0 起，时间使用完整原片的毫秒。`template` 使用 `schemaVersion: 2`，填写 `research`、`templateElements`、`substitutions`、`relations` 和 `migrationReview`。C 按 `elementId` 选择 `asset`、`text` 或 `retain`。使用素材时以 `assetIds` 和每段带 Asset ID 的 `sourceRanges` 定位，图片使用静帧绑定。正式稿的 E 必须为 `ready`，并附同一份实料试用。有获批差异时填写 `deviations`，每项给出 `elementId、original、reason、replacement、confirmed、approvalProgressId、targetRange`。
+
+### 完整参考 ABCDE 的派工与回件
+
+完整纯解说新制的创意作者正式委托，沿用现有 responsibility:"creative_research"、expectedHandoff:"submit_draft" 和 draftUnits。
+
+主导演给创意作者的任务输入必须明确：
+
+- 完整文案及内容事实边界。
+- 当前场面的制作帧范围。
+- 本片真实素材和 Asset ID。
+- 已有参考研究及其可打开来源。
+- 必须解决的视觉任务。
+- 原片研究和本片迁移的工作要求。
+
+创意作者不得只提交原片分析或总体照排描述。
+
+正式回件的每个单元必须提交 ABCDE：
+
+- A：原片研究与观看证据。
+- B：原片独立视觉元素。
+- C：本片替换映射。
+- D：连续演出关系。
+- E：迁移试用与作者结论。
+
+E 为 `blocked` 或 `adaptation_pending` 时，用原票 `progress` 提交阶段原件及下一步。只有 `ready` 稿使用 Manuscript 正式回件和 `submit_draft`。主导演确认正式原稿、参考、素材、试用及批准均与当前票对应，再交视觉作者。
+
+视觉作者的制作票必须能够取得：
+
+- 冻结 Markdown 正文。
+- ABCDE 结构化模板。
+- 原片来源及采用区间。
+- 本片素材及源范围。
+- 换料试用。
+- 已批准的差异。
+
+视觉作者按 B+C+D 制作，E 用于核对已完成的迁移、实料试用及处理依据。
+
+原创意作者复核票必须引用同一份冻结稿和同一版动态对照。
+
+新版复核回件同时提交 `elementReviews` 与 `relationReviews`，按必审范围和整体结论办理。
+
+#### 视觉试剪派工正文
+
+> 本票对应冻结稿 `{draftId}`，制作范围为 `{startFrame}` 至 `{endFrame}`。领取本票后调用 `coordinate_production(read)`，核对冻结稿 ID、参考身份、帧段和素材绑定。打开同版 Markdown 正文、ABCDE 结构化模板、原片和本片真实素材，并读取可用的试用、校样及审批记录。按 B+C+D 逐元素替换并组织连续演出，保留已迁移的视觉关系。完成同状态视觉对照和连续过程动态对照，用 `submit_comparison` 提交并交回原创意作者复核。原片理解和创意迁移缺项退回原创意作者，视觉实现偏差由视觉作者修复，主要视觉改编由主导演审批。
+
+主导演按冻结原稿签发试剪票，保留独立元素的身份、范围和关系。原稿缺项时先由原创意作者修订，正式制作采用修订后冻结的当前稿。新稿生效后以新票、当前素材绑定及对应复核结果为准。
 
 原创意作者在本 Run 原票用 `coordinate_production(progress)` 交 `needsDecision:true` 和 `deviationRequest:{sceneId,unitId,reference:{kind,id,sourceSha256,startMs,endMs},elementId,original,replacement,targetRange:{startFrame,endFrame}}`。进展正文交代补材、取景、观看损失和相邻接点。主导演在本人原票回件填写 `decidedProgressIds:[progressId]` 和 `deviationDecisions:[{progressId,outcome:"approved",reason}]`，拒绝使用 `outcome:"rejected"`。获批后原创意作者用 `approvalProgressId` 引用该进展提交新稿，再办理同版对照、复核与接件。确认返修的是本版视觉实现时，用 `revise_comparison` 引用当前稿、对照及创意复看回执，并写问题位置和影响，待导演续原视觉试剪票。
 

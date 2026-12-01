@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {createReadStream} from 'node:fs';
 import {copyFile, mkdir, readFile, stat, unlink, writeFile} from 'node:fs/promises';
 import {basename, dirname, extname, isAbsolute, join, posix, resolve} from 'node:path';
-import {promisify} from 'node:util';
+import {isDeepStrictEqual,promisify} from 'node:util';
 import {execFile} from 'node:child_process';
 import {loadCreativeIndex,readCreativeCase} from '../../../references/motion-cases/skillry/tools/creative-library.mjs';
 import {loadLibraryIndex,readLibraryMechanism} from '../../../references/motion-cases/skillry/tools/library-store.mjs';
@@ -82,9 +82,118 @@ export function performanceErrors(unit, visualRoles) {
   return errors;
 }
 
+const sourceKeys = ['startMs', 'endMs'];
+const frameKeys = ['startFrame', 'endFrame'];
+
+function contains(outer, inner, [start, end]) {
+  return !!outer && !!inner && inner[start] < inner[end]
+    && outer[start] <= inner[start] && inner[end] <= outer[end];
+}
+
+function intersects(a, b, [start, end]) {
+  return Math.max(a[start], b[start]) < Math.min(a[end], b[end]);
+}
+
+function relationFits(type, range, elements, keys) {
+  const [start, end] = keys;
+  // 进入、退出和接管可以发生在边界，持续共存须有交集长度。
+  const [first, second, ...rest] = elements;
+  const overlaps = item => intersects(item, range, keys);
+  switch (type) {
+    case 'hold':
+      return contains(first, range, keys) && elements.slice(1).every(overlaps);
+    case 'enter':
+      return overlaps(first) && range[start] <= first[start] && first[start] < range[end]
+        && elements.slice(1).every(item => overlaps(item) || item[end] === first[start]);
+    case 'exit':
+      return overlaps(first) && range[start] < first[end] && first[end] <= range[end]
+        && elements.slice(1).every(item => overlaps(item) || item[start] === first[end]);
+    case 'takeover':
+      return rest.every(overlaps) && (Math.max(first[start], second[start], range[start]) < Math.min(first[end], second[end], range[end])
+        || first[end] === second[start] && range[start] <= first[end] && first[end] <= range[end]);
+    default:
+      return elements.every(item => contains(item, range, keys));
+  }
+}
+
+function v2AssetIssues(element, replacement, assets) {
+  const { assetIds, sourceRanges } = replacement;
+  if (!Array.isArray(assetIds) || !assetIds.length || !Array.isArray(sourceRanges)
+    || new Set(assetIds).size !== assetIds.length || sourceRanges.some(range => !assetIds.includes(range.assetId))) {
+    return ['素材编号重复或源段引用了未声明的素材'];
+  }
+  const errors = [];
+  for (const id of assetIds) {
+    const bindings = assets.filter(asset => asset.assetId === id);
+    const ranges = sourceRanges.filter(range => range.assetId === id);
+    const kind = bindings[0]?.kind;
+    const still = kind === 'image';
+    if (!['image', 'video', 'actor_video'].includes(kind)
+      || (element.kind === 'image_slot' && !still) || (element.kind === 'video_slot' && still)
+      || !['image_slot', 'video_slot', 'background', 'graphic'].includes(element.kind)
+      || (still ? ranges.length || !bindings.some(asset => asset.mediaUse === 'still' && !asset.sourceRanges.length)
+        : !ranges.length || ranges.some(range => !bindings.some(asset => asset.mediaUse === 'video_slot'
+          && asset.sourceRanges.some(binding => contains(binding, range, sourceKeys)))))) {
+      errors.push(`素材 ${id} 的类型、用途或同 ID 源段不符`);
+    }
+  }
+  return errors;
+}
+
+function v2StructureIssues(mapping, elements, substitutions, deviations) {
+  const errors = [];
+  const { research, relations, migrationReview } = mapping;
+  if (!research?.sourceRange || !Array.isArray(research.watchEvidence?.watchedRanges)
+    || !Array.isArray(research.watchEvidence?.observations) || !Array.isArray(relations)
+    || !Array.isArray(migrationReview?.preservedElementIds) || !Array.isArray(migrationReview?.unresolvedElements)) {
+    return ['完整参考缺少 A、D 或 E'];
+  }
+  const byId = new Map(elements.map(element => [element.elementId, element]));
+  const source = { startMs: mapping.startMs, endMs: mapping.endMs };
+  const watched = [...research.watchEvidence.watchedRanges].sort((a, b) => a.startMs - b.startMs);
+  let covered = source.startMs;
+  for (const range of watched) {
+    if (range.startMs <= covered && range.endMs > covered) covered = range.endMs;
+  }
+  if (research.sourceRange.startMs !== source.startMs || research.sourceRange.endMs !== source.endMs
+    || covered < source.endMs || watched.some(range => range.startMs >= range.endMs)
+    || research.watchEvidence.observations.some(point => point.sourceMs < source.startMs || point.sourceMs >= source.endMs)) {
+    errors.push('A 的采用范围、原速观看覆盖或观察点不符');
+  }
+  for (const element of elements) {
+    const events = element.motionEvents ?? [];
+    if (new Set(events.map(event => event.eventId)).size !== events.length
+      || events.some(event => !contains(element.sourceRange, event.sourceRange, sourceKeys))) {
+      errors.push(`元素 ${element.elementId} 的运动事件重复或超出原片范围`);
+    }
+  }
+  const targets = new Map(deviations.filter(item => item.confirmed).map(item => [item.elementId, item.targetRange]));
+  for (const item of substitutions) targets.set(item.elementId, item.targetRange);
+  const relationIds = new Set();
+  for (const relation of relations) {
+    const { relationId, relationType, elementIds, sourceRange, targetRange } = relation;
+    const original = elementIds.map(id => byId.get(id)?.sourceRange);
+    const actual = elementIds.map(id => targets.get(id));
+    if (relationIds.has(relationId) || elementIds.length < 2 || new Set(elementIds).size !== elementIds.length
+      || original.some(range => !range) || actual.some(range => !range)
+      || !contains(source, sourceRange, sourceKeys) || !contains(mapping.targetRange, targetRange, frameKeys)
+      || !relationFits(relationType, sourceRange, original, sourceKeys)
+      || !relationFits(relationType, targetRange, actual, frameKeys)) errors.push(`关系 ${relationId} 的编号、参与元素或区间不符`);
+    relationIds.add(relationId);
+  }
+  const { preservedElementIds, unresolvedElements, authorConclusion, trialEvidence } = migrationReview;
+  if (authorConclusion !== 'ready' || unresolvedElements.length || !trialEvidence
+    || !contains(mapping.targetRange, trialEvidence.coveredRange, frameKeys)
+    || !preservedElementIds.length || new Set(preservedElementIds).size !== preservedElementIds.length
+    || preservedElementIds.some(id => !byId.has(id) || !targets.has(id))) errors.push('E 缺少就绪结论、有效采用元素或试用范围');
+  return errors;
+}
+
 /** 结构化场面是导演稿的可核对摘录；检查字段和角色，不判断创意质量。 */
 // 同一映射用于原稿、正式交接及冻结包读回，实际演出由作者观看确认。
 export function templateReplicationIssues(mapping, assets) {
+  const v2 = mapping.schemaVersion === 2;
+  if (Object.hasOwn(mapping, "schemaVersion") && !v2) return ["完整参考模板版本不合法"];
   const elements = mapping.templateElements;
   if (!Array.isArray(elements) || !elements.length) return ['缺少原片完整视觉元素清单'];
   const substitutions = mapping.substitutions ?? [];
@@ -107,7 +216,7 @@ export function templateReplicationIssues(mapping, assets) {
     const replacement = substitutions.find(item => item.elementId === elementId);
     const deviation = deviations.find(item => item.elementId === elementId);
     const fail = message => errors.push(`原片元素 ${elementId} ${message}`);
-    if (!['video_slot', 'typography', 'graphic', 'background', 'camera', 'transition'].includes(kind)
+    if ((!(v2 && kind === 'image_slot') && !['video_slot', 'typography', 'graphic', 'background', 'camera', 'transition'].includes(kind))
       || typeof element.required !== 'boolean' || !hasText(element.layout) || !hasText(element.visualDescription)
       || !fits(sourceRange, mapping.startMs, mapping.endMs, 'startMs', 'endMs')) fail('缺少有效的原片结构或范围');
     const confirmed = deviation?.confirmed === true
@@ -122,7 +231,15 @@ export function templateReplicationIssues(mapping, assets) {
     const { targetType, targetRange } = replacement;
     if (!Number.isSafeInteger(targetRange?.startFrame) || !Number.isSafeInteger(targetRange?.endFrame)
       || !fits(targetRange, mapping.targetRange?.startFrame, mapping.targetRange?.endFrame, 'startFrame', 'endFrame')) fail('目标帧段超出单元采用范围');
-    if (kind === 'video_slot') {
+    if (v2) {
+      if (targetType === 'asset') {
+        for (const error of v2AssetIssues(element, replacement, assets)) fail(error);
+      } else if (!(kind === 'typography' && targetType === 'text')
+        && !(targetType === 'retain' && (!['image_slot', 'video_slot'].includes(kind)
+          || confirmed && contains(deviation.targetRange, targetRange, frameKeys)))) {
+        fail('替换方式与元素类型不符');
+      }
+    } else if (kind === 'video_slot') {
       if (targetType !== 'asset' || !assets.some(asset => asset.assetId === replacement.assetId
         && ['video', 'actor_video'].includes(asset.kind)
         && asset.sourceRanges.some(range => fits(replacement.sourceRange, range.startMs, range.endMs, 'startMs', 'endMs')))) {
@@ -133,6 +250,7 @@ export function templateReplicationIssues(mapping, assets) {
       fail('须记录明确保留或文字替换');
     }
   }
+  if (v2) errors.push(...v2StructureIssues(mapping, elements, substitutions, deviations));
   return errors;
 }
 
@@ -320,7 +438,7 @@ function prepareScenes(input, entries, creativeRecords, motionRecords, project, 
           return {startMs:range.startMs,endMs:range.endMs,timeCoordinates:'asset',...(Number.isFinite(offset) ? {originalStartMs:offset+range.startMs,originalEndMs:offset+range.endMs} : {})};
         });
         if (file?.durationMs && !ranges.length) fail(`素材 ${id} 缺少可核验的源时间范围`);
-        return {assetId:id,deliveredPath,sourceHash:actual?.sourceHash,kind:actual?.kind,sourceRanges:ranges};
+        return {assetId:id,deliveredPath,sourceHash:actual?.sourceHash,kind:actual?.kind,mediaUse:actual?.kind === 'image' ? 'still' : ['video', 'actor_video'].includes(actual?.kind) ? 'video_slot' : undefined,sourceRanges:ranges};
       });
       if (sourceRanges.some(range => !roleIds.includes(range.assetId ?? (roleIds.length === 1 ? roleIds[0] : undefined)))) fail('源时间范围未对应唯一的素材 ID');
       return {role:role.role,referenceFunction:role.referenceFunction,usage:role.usage,assets:mapped};
@@ -744,6 +862,25 @@ export async function verifyReferenceDelivery(manifest, listing, revision, odPro
   }
   try {
     assertReadyRoleBindings(readyScenes ?? []);
+    if (manifest.scenesPath && readyScenes?.length) {
+      const delivery = byPath.get(manifest.scenesPath);
+      const sceneFile = JSON.parse(await readFile(delivery.localPath, 'utf8'));
+      if (sceneFile.projectId !== manifest.projectId || sceneFile.revision !== manifest.revision
+        || readyScenes.some(scene => !isDeepStrictEqual(
+          sceneFile.scenes.find(item => item.sceneId === scene.sceneId)?.visualPlan?.referenceMappings,
+          JSON.parse(JSON.stringify(scene.visualPlan?.referenceMappings ?? null)) ?? undefined)))
+        throw new Error('场面文件的参考映射与正式清单不一致');
+    }
+    for (const scene of readyScenes ?? []) {
+      for (const mapping of scene.visualPlan?.referenceMappings ?? []) {
+        if (mapping.schemaVersion !== 2 || !isManuscriptMapping(scene.visualPlan, mapping)) continue;
+        const unit = scene.visualPlan.units.find(item => item.id === mapping.unitId);
+        const evidence = mapping.migrationReview.trialEvidence;
+        if (!files.some(file => file.readableByOpenDesign && file.localDecode === 'verified'
+          && file.sha256 === evidence.sha256 && file.uses.some(use => use.kind === 'reference' && use.id === unit.creativeDraftId)))
+          throw new Error(`单元 ${unit.id} 缺少同版实料试用交付文件`);
+      }
+    }
     const brief=files.find(file=>file.uses.some(use=>use.kind==='brief' && use.id==='brief'));
     if (readyScenes?.length && brief) {
       const document=await readFile(byPath.get(brief.deliveredPath).localPath,'utf8');

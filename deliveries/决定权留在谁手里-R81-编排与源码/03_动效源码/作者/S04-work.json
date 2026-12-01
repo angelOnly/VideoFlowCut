@@ -1,0 +1,24 @@
+{
+  "name": "竞速引出共同监督",
+  "compositing": "opaque",
+  "source": "<!doctype html><html><head><meta charset=\"utf-8\"><style>*{box-sizing:border-box}body{margin:0}main{position:relative;width:1920px;height:1080px;overflow:hidden;background:#f1eddf;color:#1b1a16;font-family:\"Microsoft YaHei\",\"SimHei\",sans-serif}.box{position:absolute;overflow:hidden}.panel,.movie{background:#151411;box-shadow:0 12px 36px #160e0738}.movie img{width:100%;height:100%;object-fit:cover}.movie span{position:absolute;bottom:0;left:0;background:#141310;color:#fff;padding:10px 14px;font-size:23px}.caption{font-size:34px;line-height:1.25;font-weight:bold;letter-spacing:.07em}.big{font-size:100px;font-weight:900;letter-spacing:-.07em}.ink{color:#b7251d}.white{color:#f5efe2}.rule{background:#b7251d}.crop img{position:absolute;max-width:none}.badge{position:absolute;right:0;bottom:0;background:#1c1b17;color:#fff;font-size:23px;padding:10px 16px}#policy img{width:1237px;height:1600px;left:-110px;top:-280px}#first,#second{font-size:40px;line-height:1.32}</style></head><body><main data-composition-id=\"main\" data-width=\"1920\" data-height=\"1080\" data-start=\"0\" data-duration=\"9.958333333333334\"><div class=\"box movie\" id=\"watch\"><img id=\"watchp\" data-vfc-video-slot=\"review\"><span>工作场景 · 通用实拍</span></div><div class=\"box crop panel\" id=\"policy\"><img data-vfc-image-slot=\"policy\"><span class=\"badge\">加州议会分析 · SB 813 · 第8页</span></div><div id=\"left\" class=\"box caption\">一家放慢</div><div id=\"right\" class=\"box caption\">其他仍在继续</div><div id=\"first\" class=\"box caption\">第三方独立测试</div><div id=\"second\" class=\"box caption\">政府可叫停不可接受的部署</div><div id=\"rule\" class=\"box rule\"></div><div id=\"one\" class=\"box rule\"></div><div id=\"two\" class=\"box rule\"></div></main><script>const {config}=window.vfc;const tl=gsap.timeline({paused:true}), state={f:0};const at=id=>document.getElementById(id);const E=(f,a,b)=>{const x=Math.min(1,Math.max(0,(f-a)/(b-a)));return x*x*(3-2*x);};const M=(a,b,k)=>a+(b-a)*k;\nconst R=(id,x,y,w,h,z=1)=>Object.assign(at(id).style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',opacity:z});function render(){const f=Math.round(state.f);const b=E(f,38,82),c=E(f,102,160),d=E(f,156,225);\nR('rule',112,930,1740-520*E(f,203,238),5);R('watch',108,166,M(1120,598,c),M(614,380,c),1);R('left',1280,285,610,90,1-c);R('right',1280,480,610,90,1-c);\nR('one',1280,365,M(148,306,b),8,1-.82*c);R('two',1280,560,M(126,515,E(f,38,116)),8,1-c);\nR('policy',M(1890,770,c)-40*d,153,1010,568,c); at('policy').style.borderTop='5px solid #b7251d';R('first',112,600,615,80,E(f,147,176));R('second',112,690,615,140,E(f,184,215));}render();tl.to(state,{f:config.durationInFrames,duration:config.durationInFrames/config.fps,ease:'none',onUpdate:render});window.__timelines.main=tl;</script></body></html>",
+  "props": {},
+  "imageBindings": {
+    "policy": "asset_070c2f95-f3e3-4be9-b80d-26ede2821a31"
+  },
+  "videoBindings": {
+    "review": {
+      "assetId": "asset_9422fb1c-2919-428d-b974-645f6631d6da",
+      "startFrame": 0,
+      "endFrame": 239,
+      "sourceStartMs": 7000,
+      "sourceEndMs": 16959,
+      "decodeScale": 0.5
+    }
+  },
+  "width": 1920,
+  "height": 1080,
+  "fps": 24,
+  "durationInFrames": 239,
+  "creativeBrief": "竞速引出共同监督，沿冻结稿用同一画面对象连续实现关键中途、落点与接续。"
+}

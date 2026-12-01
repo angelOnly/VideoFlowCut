@@ -7,13 +7,13 @@ import { motionWorkForCue } from "@videocut/contracts";
 import { ProductionConnectionError } from "./production-source-mcp.js";
 import { deviationDecisionSchema, deviationRequestSchema } from "../packages/contracts/src/production-unit-handoff.js";
 import { freezeManuscript, manuscriptSchema } from "./production-manuscript.js";
-import type { ExportArtifact, JobRecord, ProductionResponsibility, SkillExecutionReport } from "@videocut/contracts";
+import type { ExportArtifact, JobRecord, ProductionResponsibility, ProjectSnapshot, SkillExecutionReport } from "@videocut/contracts";
 import { assignmentCoversScope, assignmentScopesOverlap } from "../packages/edit-application/src/production-coordination.js";
 import { missingReviewRanges } from "../packages/quality-system/src/editorial-review.js";
 import { unitDraftMatchesSnapshot } from "../packages/edit-application/src/production-unit-handoff.js";
 import type { productionCoordinationView } from "../apps/server/src/production-briefs.js";
 import { HostDispatchLog, type AuthorProgress, type HostOrder, type HostTicket } from "./production-host-dispatch.js";
-import { directorOrderSchema, deliverySchema, submitAuthorDelivery, type DirectorOrder } from "./production-author-deliveries.js";
+import { directorOrderSchema, deliverySchema, recoverUnitDelivery, submitAuthorDelivery, type DirectorOrder } from "./production-author-deliveries.js";
 
 type View = Awaited<ReturnType<typeof productionCoordinationView>>;
 export type Call = <T>(name: string, args?: Record<string, unknown>) => Promise<T>;
@@ -195,7 +195,7 @@ type ReturnFacts = {
   jobs: Pick<JobRecord, "id" | "status">[];
 };
 async function freezeAuthorReturn(input: z.infer<typeof authorReturnSchema>, item: HostTicket, log: HostDispatchLog,
-  readFacts?: () => Promise<ReturnFacts>) {
+  readFacts?: () => Promise<ReturnFacts>, readFps?: () => Promise<number>) {
   if (item.replacedByReviewTicketId) {
     if (item.sentTo !== input.agentId) throw new Error("回件人与旧票实际收件人不符");
     if (!item.reply) log.save({ ...item, reply: input.reply, returnedBy: input.agentId, lateReviewReturnedAt: new Date().toISOString(),
@@ -208,7 +208,11 @@ async function freezeAuthorReturn(input: z.infer<typeof authorReturnSchema>, ite
       throw new Error("正式创意原稿须由本票作者通过原稿入口交回");
     }
     if (item.reply && !isDeepStrictEqual(item.manuscript, input.manuscript)) throw new Error("同一回件号已有不同原稿");
-    const deliveries = item.reply ? item.deliveryInputs : await freezeManuscript(input.manuscript, order, order.manuscriptDirectory, item.assignmentId);
+    let deliveries = item.deliveryInputs;
+    if (!item.reply) {
+      if (!readFps) throw new Error("无法读取原票输入版本的帧率");
+      deliveries = await freezeManuscript(input.manuscript, order, order.manuscriptDirectory, item.assignmentId, await readFps());
+    }
     item.manuscript = input.manuscript;
     input = { ...input, deliveries };
   } else if (order?.manuscriptDirectory && input.deliveries?.some(delivery => delivery.kind === "handoff")) {
@@ -311,7 +315,8 @@ async function freezeAuthorReturn(input: z.infer<typeof authorReturnSchema>, ite
 }
 
 export async function postAuthorReturn(workspace: string, input: z.infer<typeof authorReturnSchema>,
-  readFacts?: (projectId: string, runId: string) => Promise<ReturnFacts>) {
+  readFacts?: (projectId: string, runId: string) => Promise<ReturnFacts>,
+  readFps?: (projectId: string, revision: number) => Promise<number>) {
   const log = new HostDispatchLog(join(workspace, "production-dispatch"));
   try {
     const item = log.read(input.ticket);
@@ -319,7 +324,8 @@ export async function postAuthorReturn(workspace: string, input: z.infer<typeof 
     const runKey = log.keyFor(item.ticket);
     const projectId = runKey && (JSON.parse(runKey) as [string, string])[0];
     const result = await freezeAuthorReturn(input, item, log,
-      projectId && readFacts ? () => readFacts(projectId, item.runId) : undefined);
+      projectId && readFacts ? () => readFacts(projectId, item.runId) : undefined,
+      projectId && readFps ? () => readFps(projectId, item.revision) : undefined);
     log.commit();
     return result;
   } finally { log.close(); }
@@ -381,7 +387,14 @@ function expectedTargets(item: HostTicket) {
     : order?.visualTask?.kind === "produce" ? [{ manifestSha256: order.visualTask.manifestSha256 }]
     : item.scope.kind === "objects" ? item.scope.objectIds.map(sceneId => ({ sceneId })) : []);
   return targets.map(target => ({
-    target, expected, indexes: (item.deliveries ?? []).flatMap((entry, index) => {
+    target, expected, indexes: (item.deliveryInputs ?? []).flatMap((input, index) => {
+      const entry = item.deliveries?.[index] ?? ("data" in input ? input : undefined);
+      const event = item.deliveryResults?.[index]?.readback as { action?: string; draft?: { sceneId: string; unitId: string } } | undefined;
+      if (!entry && event) {
+        if (order?.draftUnits) return event.action === expected && event.draft?.sceneId === target.sceneId
+          && event.draft?.unitId === target.unitId ? [index] : [];
+        return order?.draftId && input.kind === "handoff" ? [index] : [];
+      }
       if (entry?.kind === "handoff") {
         const { data } = entry;
         if (order?.draftUnits) return data.action === expected && data.sceneId === target.sceneId && data.unitId === target.unitId ? [index] : [];
@@ -426,8 +439,19 @@ async function submitPendingDeliveries(item: HostTicket, log: HostDispatchLog, p
   }
   log.save(item);
   for (const [index, input] of (item.deliveryInputs ?? []).entries()) {
-    if (item.deliveryResults?.[index] || item.deliveryErrors?.[index] || input.kind === "director_order") continue;
+    if (item.deliveryResults?.[index] || input.kind === "director_order") continue;
     try {
+      if (input.kind === "handoff") {
+        const recovered = await recoverUnitDelivery(call, projectId, item, index);
+        if (recovered) {
+          (item.deliveryResults ??= [])[index] = recovered;
+          if (item.deliveryErrors) delete item.deliveryErrors[index];
+          log.save(item);
+          log.checkpoint();
+          continue;
+        }
+      }
+      if (item.deliveryErrors?.[index]) continue;
       item.deliveries ??= [];
       if (!item.deliveries[index]) {
         item.deliveries[index] = await readAuthorDelivery(input);
@@ -438,6 +462,7 @@ async function submitPendingDeliveries(item: HostTicket, log: HostDispatchLog, p
       if (item.deliveryErrors) delete item.deliveryErrors[index];
     } catch (error) {
       if (error instanceof ProductionConnectionError) throw error;
+      if (error instanceof Error && Reflect.get(error, "code") === "PRODUCTION_AUDIT_CONFLICT") continue;
       (item.deliveryErrors ??= {})[index] = error instanceof Error ? error.message : String(error);
     }
     log.save(item);
@@ -1020,7 +1045,9 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
     const ids = cmd.handling?.flatMap(entry => entry.resolution.kind === "job" ? [entry.resolution.jobId] : []) ?? [];
     const jobs = await Promise.all(ids.map(id => call<JobRecord>("track_job", { job_id: id })));
     return { scenes: view.sceneHandoffs, jobs: jobs.filter(job => job.projectId === run.projectId), director };
-  });
+  }, async () => (await call<{ snapshot: ProjectSnapshot }>("read_project", {
+    project_id: run.projectId, revision: item.revision
+  })).snapshot.timeline.fps);
   if (cmd.action === "sent" && !item.needsAssignment && !item.sentTo) {
     const owner = item.runId === run.id ? active : current(await call<SkillExecutionReport>("read_skill_execution_report", {
       ...context, run_id: item.runId

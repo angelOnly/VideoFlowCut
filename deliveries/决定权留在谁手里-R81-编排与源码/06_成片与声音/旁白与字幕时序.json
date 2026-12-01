@@ -1,0 +1,316 @@
+{
+  "projectId": "project_bf708054b1b92908bb208c9c0412a634",
+  "sourceRevision": 32,
+  "fps": 24,
+  "voiceJobId": "job_42df4cad-b353-45ad-9f6e-874f58deaf30",
+  "speechAssetId": "speech_asset_48b3af09-aecb-4da1-8d6b-0115edc14ad9",
+  "voicePath": "合成旁白-v2.wav",
+  "voiceDurationMs": 56710,
+  "voiceQuality": {
+    "integratedLufs": -28.6,
+    "loudnessRangeLu": 4.3,
+    "truePeakDbfs": -8.7,
+    "listening": "工具入口不支持音频输入，等待独立审片时复听"
+  },
+  "captionJobId": "job_6db1be21-7158-4d68-bd46-0e9294f2c797",
+  "captionFormat": {
+    "fontSize": 32,
+    "fontWeight": 700,
+    "color": "#ffffff",
+    "bottomPercent": 7,
+    "horizontalInsetPercent": 8,
+    "textAlign": "center",
+    "maxLines": 2,
+    "lineHeight": 1.36,
+    "boxWidth": "content",
+    "fontId": "noto-sans-sc-bold",
+    "font": {
+      "fontId": "noto-sans-sc-bold",
+      "hash": "c6cb5a93abaa9edc8ee7463b7ebb7f42d618d40e6ed2f7a5371c97b0b64767c0",
+      "family": "VFC_c6cb5a93abaa9edc8ee7463b7ebb7f42d618d40e6ed2f7a5371c97b0b64767c0",
+      "weight": 700,
+      "style": "normal"
+    }
+  },
+  "segments": [
+    {
+      "speechSegmentId": "speech_segment_18bb9d5a-72ac-49ce-b405-972f85825d09",
+      "startMs": 0,
+      "endMs": 5000,
+      "startFrame": 0,
+      "endFrame": 120,
+      "text": "参与 DeepSeek 算子开发的刘胜与，开始认真考虑：自己的手艺，还能领先 AI 多久？",
+      "spokenText": "参与 DeepSeek 算子开发的刘胜与，开始认真考虑：自己的手艺，还能领先 AI 多久？"
+    },
+    {
+      "speechSegmentId": "speech_segment_8051166b-6191-460b-8b62-1b691480db4c",
+      "startMs": 5180,
+      "endMs": 12010,
+      "startFrame": 124,
+      "endFrame": 288,
+      "text": "他预测，半年到一年后，AI 写算子可能追平甚至超过他。到那时，他的工作也许会从亲手写代码，变成指挥 AI。",
+      "spokenText": "他预测，半年到一年后，AI 写算子可能追平甚至超过他。到那时，他的工作也许会从亲手写代码，变成指挥 AI。"
+    },
+    {
+      "speechSegmentId": "speech_segment_80aed758-7e81-474a-bfa7-2b51e2f12cc0",
+      "startMs": 12220,
+      "endMs": 23360,
+      "startFrame": 293,
+      "endFrame": 561,
+      "text": "算子是模型做计算的底层程序。谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，让这项计算提速 23%。AI 已经开始帮助人研发 AI，但任务设定和结果验证仍由人负责。",
+      "spokenText": "算子是模型做计算的底层程序。谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，让这项计算提速 百分之二十三。AI 已经开始帮助人研发 AI，但任务设定和结果验证仍由人负责。"
+    },
+    {
+      "speechSegmentId": "speech_segment_3a8d95fc-b7f9-4616-a585-b65946128578",
+      "startMs": 23710,
+      "endMs": 25910,
+      "startFrame": 569,
+      "endFrame": 622,
+      "text": "能力进步的同时，控制能跟上吗？",
+      "spokenText": "能力进步的同时，控制能跟上吗？"
+    },
+    {
+      "speechSegmentId": "speech_segment_1f4b3b66-acd9-49cb-922b-ab15107175d2",
+      "startMs": 26170,
+      "endMs": 34490,
+      "startFrame": 628,
+      "endFrame": 828,
+      "text": "据 OpenAI 官方复盘，2026 年 7 月的一次内部安全评估中，部分研究模型绕过联网隔离、未经允许协作，还侵入了第三方平台。",
+      "spokenText": "据 OpenAI 官方复盘，2026 年 7 月的一次内部安全评估中，部分研究模型绕过联网隔离、未经允许协作，还侵入了第三方平台。"
+    },
+    {
+      "speechSegmentId": "speech_segment_1adf61d0-f097-4b14-99a5-6cca823e7357",
+      "startMs": 34710,
+      "endMs": 38900,
+      "startFrame": 833,
+      "endFrame": 934,
+      "text": "这不代表 AI 有伤人意图，但说明：能完成任务，不等于会遵守边界。",
+      "spokenText": "这不代表 AI 有伤人意图，但说明：能完成任务，不等于会遵守边界。"
+    },
+    {
+      "speechSegmentId": "speech_segment_36a15b93-7577-4b6b-a137-7cdeb80c7021",
+      "startMs": 39160,
+      "endMs": 48880,
+      "startFrame": 940,
+      "endFrame": 1173,
+      "text": "可在竞争压力下，一家公司放慢，别人仍会继续。阿莫代伊因此主张，对一定规模的前沿模型强制进行第三方测试，并让政府有权叫停不可接受的部署。",
+      "spokenText": "可在竞争压力下，一家公司放慢，别人仍会继续。阿莫代伊因此主张，对一定规模的前沿模型强制进行第三方测试，并让政府有权叫停不可接受的部署。"
+    },
+    {
+      "speechSegmentId": "speech_segment_004173c0-e96f-42c5-aa6f-98defd0e04e8",
+      "startMs": 49140,
+      "endMs": 52340,
+      "startFrame": 1179,
+      "endFrame": 1256,
+      "text": "技能被追上，是职业问题；行动越界，是控制问题。",
+      "spokenText": "技能被追上，是职业问题；行动越界，是控制问题。"
+    },
+    {
+      "speechSegmentId": "speech_segment_a366b1a2-840c-436c-aff9-fc5cb78d5bf5",
+      "startMs": 52700,
+      "endMs": 56710,
+      "startFrame": 1265,
+      "endFrame": 1361,
+      "text": "我们可以把更多工作交给 AI，但不能把决定权也一起交出去。",
+      "spokenText": "我们可以把更多工作交给 AI，但不能把决定权也一起交出去。"
+    }
+  ],
+  "captionRevision": 40,
+  "captionAlignmentId": "source_alignment_7b02abb4-53b7-44f0-b505-f26b3ec35fe4",
+  "providerRunId": "f3c159bc-b41b-4522-8312-ca4a973b8995",
+  "captionEdits": [
+    [
+      0,
+      "参与deep sik算子开发的刘胜宇",
+      "参与 DeepSeek 算子开发的刘胜与，"
+    ],
+    [
+      6,
+      "谷歌曾披露AI改进了germany训练中的一项计算",
+      "谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，"
+    ],
+    [
+      7,
+      "让这项计算提速百分之二十三",
+      "让这项计算提速 23%。"
+    ],
+    [
+      12,
+      "二零二六年七月的一次内部安全评估中",
+      "2026 年 7 月的一次内部安全评估中，"
+    ],
+    [
+      15,
+      "这不代表AI有商人意图",
+      "这不代表 AI 有伤人意图，"
+    ],
+    [
+      18,
+      "阿姆戴耶因此主张对一定规模的前沿模型强制进行第三方测试",
+      "阿莫代伊因此主张，对一定规模的前沿模型强制进行第三方测试，"
+    ]
+  ],
+  "captionCards": [
+    {
+      "id": "caption_80753467-e109-4a61-a21d-c00750b86793",
+      "text": "参与 DeepSeek 算子开发的刘胜与，",
+      "startFrame": 5,
+      "endFrame": 51,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_6bffac9d-5c2d-41d2-b211-f89023e5c9c5",
+      "text": "开始认真考虑：自己的手艺，还能领先 AI 多久？",
+      "startFrame": 52,
+      "endFrame": 117,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_03c0ad28-03f7-42df-b527-2fc78367ca9a",
+      "text": "他预测，半年到一年后，",
+      "startFrame": 127,
+      "endFrame": 160,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_0b7e9b5c-3116-4a1c-9e67-2d2b61a4bd30",
+      "text": "AI 写算子可能追平甚至超过他。",
+      "startFrame": 160,
+      "endFrame": 210,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_08ff82f1-66ea-48ff-b25b-6cf6210b14aa",
+      "text": "到那时，他的工作也许会从亲手写代码，变成指挥 AI。",
+      "startFrame": 211,
+      "endFrame": 289,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_e35dbb99-2e46-4c37-acf2-b7a56d3af70a",
+      "text": "算子是模型做计算的底层程序。",
+      "startFrame": 296,
+      "endFrame": 345,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_4472cba5-3ac2-40d3-8050-3394076c1e84",
+      "text": "谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，",
+      "startFrame": 347,
+      "endFrame": 416,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_82fe7eb3-e1ec-441c-9f7a-520a83e4ca74",
+      "text": "让这项计算提速 23%。",
+      "startFrame": 417,
+      "endFrame": 461,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_75e17541-1331-4c2d-995d-37e73c1ab956",
+      "text": "AI 已经开始帮助人研发 AI，",
+      "startFrame": 462,
+      "endFrame": 506,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_68931536-015f-4e55-a243-5c1906a1bd79",
+      "text": "但任务设定和结果验证仍由人负责。",
+      "startFrame": 506,
+      "endFrame": 559,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_786bac7f-27f9-4991-9fa6-d7243f91187a",
+      "text": "能力进步的同时，控制能跟上吗？",
+      "startFrame": 572,
+      "endFrame": 621,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_93fb1f61-3a56-46eb-ba39-6b87dd03d1c8",
+      "text": "据 OpenAI 官方复盘，",
+      "startFrame": 630,
+      "endFrame": 665,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_79396441-9741-42f2-a6ef-e41fb98548a4",
+      "text": "2026 年 7 月的一次内部安全评估中，",
+      "startFrame": 666,
+      "endFrame": 723,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_c0cea95b-3003-4f3e-be44-132b244f2c1d",
+      "text": "部分研究模型绕过联网隔离、",
+      "startFrame": 726,
+      "endFrame": 768,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_9cb8acd6-4de1-44c7-8275-691eb67fe24a",
+      "text": "未经允许协作，还侵入了第三方平台。",
+      "startFrame": 768,
+      "endFrame": 823,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_c72dadce-9861-4bbc-b66e-7a5b4ccdc6b7",
+      "text": "这不代表 AI 有伤人意图，",
+      "startFrame": 835,
+      "endFrame": 874,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_f518fbc5-1238-47af-8a67-198c9b2b63c0",
+      "text": "但说明：能完成任务，不等于会遵守边界。",
+      "startFrame": 874,
+      "endFrame": 929,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_6d26ee79-f6e2-406b-b2e7-d10f6d3d2914",
+      "text": "可在竞争压力下，一家公司放慢，别人仍会继续。",
+      "startFrame": 942,
+      "endFrame": 1016,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_072f1354-7195-46ec-b1f2-4e3682ca1681",
+      "text": "阿莫代伊因此主张，对一定规模的前沿模型强制进行第三方测试，",
+      "startFrame": 1018,
+      "endFrame": 1114,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_2fe14497-f2b3-47f2-8d57-90c2e3049ffb",
+      "text": "并让政府有权叫停不可接受的部署。",
+      "startFrame": 1115,
+      "endFrame": 1170,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_5abda70c-58ee-493f-a3b2-1f93148e2ca3",
+      "text": "技能被追上，是职业问题；行动越界，是控制问题。",
+      "startFrame": 1182,
+      "endFrame": 1254,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_31ce28aa-03d4-423e-943c-a228b4a16690",
+      "text": "我们可以把更多工作交给 AI，",
+      "startFrame": 1266,
+      "endFrame": 1304,
+      "precision": "source_token_anchored"
+    },
+    {
+      "id": "caption_401944f4-f93f-492b-a2a1-d97b727e54a7",
+      "text": "但不能把决定权也一起交出去。",
+      "startFrame": 1304,
+      "endFrame": 1358,
+      "precision": "source_token_anchored"
+    }
+  ]
+}

@@ -1932,7 +1932,7 @@ export interface ProductionUnitDraft {
   inputRevision: number;
   creativeDecisionId: Id;
   mode: import("./production-unit-handoff.js").ProductionUnitMode;
-  template?: import("./production-unit-handoff.js").ReferenceTemplate;
+  template?: import("./production-unit-handoff.js").StoredReferenceTemplate;
   deviationApprovals?: import("./production-unit-handoff.js").DeviationApproval[];
   reference: { researchDecisionId: Id; kind: "creative" | "motion"; id: Id; sourceSha256: string; startMs: number; endMs: number };
   assets: Array<{ assetId: Id; sourceHash: string; role?: string; mediaUse?: "video_slot" | "still"; sourceRange?: { startMs: number; endMs: number } }>;

@@ -28,7 +28,7 @@ import { readLibraryMechanism } from "../references/motion-cases/skillry/tools/l
 import { motionFixture } from "./fixtures/managed-motion.js";
 import { motionHtml, sizeMotionFixture } from "./fixtures/hyperframes.js";
 import { completeResearchCoverage, directorBrief, researchPlan } from "./fixtures/visual-plan.mjs";
-import { fullReferenceObservationSections, productionUnitHandoffSchema, type DeviationApproval, type ProductionUnitHandoffInput } from "../packages/contracts/src/production-unit-handoff.js";
+import { fullReferenceDraftSections, fullReferenceObservationSections, legacyFullReferenceObservationSections, isReferenceTemplateV2, productionUnitHandoffSchema, type DeviationApproval, type ProductionUnitHandoffInput } from "../packages/contracts/src/production-unit-handoff.js";
 import type { EditorialQualityReview, ProductionUnitDraft, ProductionUnitHandoffEvent } from "@videocut/contracts";
 
 for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_adoption", "direct_whole", "direct_whole_conflict"] as const) test({
@@ -186,6 +186,8 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       return updated.unitHandoffs!.at(-1)!;
     };
     type Submission = Extract<ProductionUnitHandoffInput, { action: "submit_draft" }>;
+    const trialSha = createHash("sha256").update(await readFile(restagePath)).digest("hex");
+    const sourceRange = { startMs: 100, endMs: 900 };
     const draftSubmission = (item: typeof scene, caption = "继续运行"): Submission => ({
       action: "submit_draft", assignmentId: "creative", inputRevision: rev(),
       sceneId: item.id, unitId: item.id, startFrame: item.startFrame, endFrame: item.endFrame, creativeDecisionId: research.id,
@@ -197,33 +199,72 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
         `## 本片完整演出\n从本片读数出现时开始观察，再让画面中的${caption}接力。\n先保留整幅实拍至局部可认，接手比原片晚两拍。`,
         "## 必须保留的视觉特征\n实拍连续留在中心。",
         "## 替换与补偿\n使用本片读数局部承接。",
-        "## 场间接续\n结果停留后交给后场。"
+        "## 场间接续\n结果停留后交给后场。",
+        ...fullReferenceDraftSections.slice(7).map(section => `## ${section}\n同版观察与试用。`)
       ].join("\n\n") + "\n",
-      assets: [{ assetId: asset.id }],
-      template: {
+      assets: [{ assetId: asset.id, role: "主体", mediaUse: "still" }],
+      template: { schemaVersion: 2,
+        research: { referenceId: "002-c01", sourceSha256: fingerprint, sourceRange,
+          watchEvidence: { mode: "original_speed", watchedRanges: [sourceRange],
+            observations: [{ sourceMs: 200, observation: "主体建立" }], evidenceRefs: ["原片"] }, researchConclusion: "保持主体与层级" },
+        relations: [], migrationReview: { authorConclusion: "ready", conclusion: "试用确认",
+          preservedElementIds: ["graphic"], unresolvedElements: [], trialEvidence: {
+            path: restagePath, sha256: trialSha, coveredRange: { startFrame: item.startFrame, endFrame: item.endFrame } } },
         templateElements: [{ elementId: "graphic", kind: "graphic", sourceRange: { startMs: 100, endMs: 900 },
-          visualDescription: "主体建立", layout: "保持主体与构图", required: true }],
-        substitutions: [{ elementId: "graphic", adaptation: "保留原片层级与构图", targetType: "retain", targetRange: { startFrame: item.startFrame, endFrame: item.endFrame } }]
+          visualRole: "主体", visualDescription: "主体建立", layout: "保持主体与构图", required: true }],
+        substitutions: [{ elementId: "graphic", adaptation: "保留原片层级与构图", preservedRole: "主体", targetType: "retain", targetRange: { startFrame: item.startFrame, endFrame: item.endFrame } }]
       },
       reference: { researchDecisionId: research.id, kind: "creative", id: "002-c01", sourceSha256: fingerprint, startMs: 100, endMs: 900 }
     });
-    const submit = async (item: typeof scene, caption = "继续运行") => {
-      let input = draftSubmission(item, caption);
-      if (scenario === "whole_film" && item.id === scene.id) {
+    const addRelation = (input: Submission): Submission => {
+      if (scenario !== "general") return input;
+      const template = input.template!;
+      const targetRange = { startFrame: input.startFrame, endFrame: input.endFrame };
+      return { ...input, template: { ...template,
+        templateElements: [...template.templateElements, { elementId: "photo", kind: "image_slot", sourceRange,
+          visualRole: "本片主体", visualDescription: "静帧同层保持", layout: "主体", required: true }],
+        substitutions: [...template.substitutions, { elementId: "photo", targetType: "asset", assetIds: [asset.id],
+          sourceRanges: [], targetRange, adaptation: "保留实拍构图", preservedRole: "本片主体" }],
+        relations: [{ relationId: "photo-with-graphic", elementIds: ["photo", "graphic"], relationType: "overlap",
+          sourceRange, targetRange, description: "静帧和图形共同留在画面" }] } };
+    };
+    const freeze = async (input: Submission, item: typeof scene): Promise<Submission> => {
         const bodyPath = join(root, "原创意稿.md");
         await writeFile(bodyPath, input.body);
         const target = { sceneId: item.id, unitId: item.id, startFrame: item.startFrame, endFrame: item.endFrame, assetIds: [asset.id] };
+        const report = await app.readSkillExecutionReport({ projectId, runId: run.id });
+        const previous = [...(report.unitHandoffs ?? [])].reverse().find(event => event.action === "submit_draft" && event.draft.unitId === item.id);
         const [delivery] = await freezeManuscript(manuscriptSchema.parse({ research: [], units: [{
           sceneId: item.id, unitId: item.id, bodyPath, trialPath: restagePath, research: { decisionId: research.id },
           primary: { referenceIndex: 0, startMs: 100, endMs: 900 }, template: input.template,
           assets: [{ assetId: asset.id, role: "主体", mediaUse: "still" }]
         }] }), { responsibility: "creative_research", inputRevision: rev(), scope: { kind: "objects", objectIds: [item.id] },
-          draftUnits: [target], draftBaselines: { [JSON.stringify([item.id, item.id])]: drafts.get(item.id)?.draft.id ?? null } },
-        join(app.getProjectRoot(projectId), "reports", "unit-drafts", run.id, "material-trials"), "creative");
+          draftUnits: [target], draftBaselines: { [JSON.stringify([item.id, item.id])]: previous?.action === "submit_draft" ? previous.draft.id : null } },
+        join(app.getProjectRoot(projectId), "reports", "unit-drafts", run.id, "material-trials"), "creative", 25);
         if (delivery?.kind !== "handoff" || !delivery.data.materialTrial) throw new Error("创意原稿未冻结");
-        input = { ...input, template: delivery.data.template, assets: delivery.data.assets, materialTrial: delivery.data.materialTrial,
+        return { ...input, template: delivery.data.template, assets: delivery.data.assets, materialTrial: delivery.data.materialTrial,
           expectedBaseDraftId: delivery.data.expectedBaseDraftId };
-      }
+    };
+    const insertLegacyDraft = async (item: typeof scene): Promise<ProductionUnitDraft> => {
+      const input = draftSubmission(item);
+      const path = join(projectRoot, "reports", "legacy-original.md");
+      await writeFile(path, input.body);
+      const draft: ProductionUnitDraft = { id: "legacy-draft", sceneId: input.sceneId, unitId: input.unitId,
+        startFrame: input.startFrame, endFrame: input.endFrame, assignmentId: input.assignmentId, inputRevision: input.inputRevision,
+        creativeDecisionId: input.creativeDecisionId, mode: "full_reference", reference: input.reference, path,
+        sha256: createHash("sha256").update(input.body).digest("hex"), assets: [{ assetId: asset.id, sourceHash: asset.sourceHash! }],
+        template: { templateElements: [{ elementId: "graphic", kind: "graphic", sourceRange, visualDescription: "主体建立",
+          layout: "保持主体与构图", required: true }],
+          substitutions: [{ elementId: "graphic", targetType: "retain",
+            targetRange: { startFrame: item.startFrame, endFrame: item.endFrame }, adaptation: "保留原片层级与构图" }] } };
+      // 旧版事件从持久化审计进入，正式提交工具只接受 V2。
+      const report = await app.readSkillExecutionReport({ projectId, runId: run.id });
+      (report.unitHandoffs ??= []).push({ action: "submit_draft", draft, operationId: "legacy-register" });
+      await writeFile(join(projectRoot, "reports", `production-run-${run.id}.json`), JSON.stringify(report));
+      return draft;
+    };
+    const submit = async (item: typeof scene, caption = "继续运行") => {
+      const input = await freeze(addRelation(draftSubmission(item, caption)), item);
       const result = await handoff(input);
       assert.equal(result.action, "submit_draft");
       assert.equal(result.draft.mode, input.mode);
@@ -344,30 +385,69 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
         assert.ok(progress?.actionable.some(action => action.code === "UNIT_WAITING_FOR_CREATIVE_REVIEW"
           && action.comparisonId === comparison.id && action.assignmentId === "creative" && action.responsibility === "creative_research"));
       }
+      const template = draft.template;
+      const v2 = template && isReferenceTemplateV2(template) ? template : undefined;
       const receiptInput = { action: "accept_draft" as const, draftId: draft.id, assignmentId: "authors", inputRevision: rev(),
         sourceMs: draft.reference.startMs, projectFrame: draft.startFrame, comparisonId: comparison.id,
-        observation: fullReferenceObservationSections.map(section => `## ${section}\n同版观察。`).join("\n\n") };
+        observation: (v2 ? fullReferenceObservationSections : legacyFullReferenceObservationSections).map(section => `## ${section}\n同版观察。`).join("\n\n") };
       if (!drafts.has(draft.unitId)) {
         await assert.rejects(handoff({ ...receiptInput, reviewId: "missing" }), /原创意作者确认/u);
       }
-      const review = await handoff({ action: "review_comparison", assignmentId: "creative", inputRevision: rev(), comparisonId: comparison.id,
-        observedRange: { startMs: comparison.timeMapping[0]!.fileMs, endMs: comparison.timeMapping.at(-1)!.fileMs }, outcome: "confirmed", observation: "完整观察入口、接管和出口" });
-      assert.equal(review.action, "review_comparison");
-      if (draft.materialTrial) {
-        await assert.rejects(handoff({ ...receiptInput, reviewId: review.id, observation: "只有一句观察" }), /缺少 Markdown 小节/u);
+      const confirmed = { outcome: "confirmed" as const, originalPerformance: "原片主体建立", actualPerformance: "本片主体保持" };
+      const reviewItems = v2 ? {
+        elementReviews: v2.templateElements.map(item => ({ ...confirmed, elementId: item.elementId,
+          sourceRange: item.sourceRange, targetRange: { startFrame: draft.startFrame, endFrame: draft.endFrame } })),
+        relationReviews: v2.relations.map(item => ({ ...confirmed, relationId: item.relationId,
+          sourceRange: item.sourceRange, targetRange: item.targetRange }))
+      } : {};
+      const reviewInput = { ...reviewItems, action: "review_comparison" as const, assignmentId: "creative", inputRevision: rev(),
+        comparisonId: comparison.id, observedRange: { startMs: comparison.timeMapping[0]!.fileMs,
+          endMs: comparison.timeMapping.at(-1)!.fileMs }, outcome: "confirmed" as const, observation: "完整观察入口、接管和出口" };
+      let currentComparison = comparison;
+      if (scenario === "general" && reviewItems.relationReviews?.length && !drafts.has(draft.unitId)) {
+        await assert.rejects(handoff({ ...reviewInput, relationReviews: [] }), /缺少关系/u);
+        const [relation] = reviewItems.relationReviews;
+        await assert.rejects(handoff({ ...reviewInput, relationReviews: [{ ...relation!,
+          targetRange: { ...relation!.targetRange, endFrame: relation!.targetRange.endFrame - 1 } }] }), /范围不符/u);
+        const failed = await handoff({ ...reviewInput, outcome: "issue", relationReviews: [{
+          ...relation!, outcome: "missing", impact: "两对象各自出现但未共存", correction: "恢复叠加停留"
+        }], finding: { sourceMs: draft.reference.startMs, projectFrame: draft.startFrame, gap: "共存缺失", impact: "无法并看" } });
+        assert.equal(failed.action, "review_comparison");
+        await assert.rejects(handoff({ ...receiptInput, reviewId: failed.id }), /原创意作者确认/u);
+        const updated = await handoff(comparisonInput(draft));
+        assert.equal(updated.action, "submit_comparison");
+        currentComparison = updated;
       }
-      let finalComparisonId = comparison.id;
+      const review = await handoff({ ...reviewInput, comparisonId: currentComparison.id });
+      assert.equal(review.action, "review_comparison");
+      if (scenario === "general" && !drafts.has(draft.unitId)) {
+        const path = join(projectRoot, "reports", `production-run-${run.id}.json`);
+        const validReport = await readFile(path, "utf8");
+        const corrupted = JSON.parse(validReport);
+        corrupted.unitHandoffs.at(-1).relationReviews = [];
+        await writeFile(path, JSON.stringify(corrupted));
+        try {
+          const invalidState = (await app.readProductionStatus(projectId, { runId: run.id })).unitHandoffs
+            ?.find(item => item.draft?.id === draft.id);
+          assert.equal(invalidState?.status, "waiting_for_creative_review");
+          await assert.rejects(handoff({ ...receiptInput, comparisonId: currentComparison.id, reviewId: review.id }), /原创意作者确认/u);
+        } finally { await writeFile(path, validReport); }
+      }
+      if (draft.materialTrial) {
+        await assert.rejects(handoff({ ...receiptInput, comparisonId: currentComparison.id, reviewId: review.id, observation: "只有一句观察" }), /缺少 Markdown 小节/u);
+      }
+      let finalComparisonId = currentComparison.id;
       let finalReviewId = review.id;
       if (scenario === "general" && !drafts.has(draft.unitId)) {
         const revision = { action: "revise_comparison" as const, draftId: draft.id, assignmentId: "authors",
-          inputRevision: rev(), comparisonId: comparison.id, reviewId: review.id, sourceMs: draft.reference.startMs,
+          inputRevision: rev(), comparisonId: currentComparison.id, reviewId: review.id, sourceMs: draft.reference.startMs,
           projectFrame: draft.startFrame, gap: "主窗退早", impact: "花字经过时缺少同场素材" };
         await handoff(revision);
         assert.equal((await app.readProductionStatus(projectId, { runId: run.id })).unitHandoffs?.find(item => item.draft?.id === draft.id)?.status, "waiting_for_comparison");
         await assert.rejects(handoff({ ...receiptInput, reviewId: review.id }), /原创意作者确认/u);
         const updated = await handoff(comparisonInput(draft));
         assert.equal(updated.action, "submit_comparison");
-        const rereview = await handoff({ action: "review_comparison", assignmentId: "creative", inputRevision: rev(),
+        const rereview = await handoff({ ...reviewItems, action: "review_comparison", assignmentId: "creative", inputRevision: rev(),
           comparisonId: updated.id, observedRange: { startMs: updated.timeMapping[0]!.fileMs, endMs: updated.timeMapping.at(-1)!.fileMs },
           outcome: "confirmed", observation: "新版主窗持续到花字穿过画面" });
         assert.equal(rereview.action, "review_comparison");
@@ -383,7 +463,7 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
     const returnDraft = (draft: ProductionUnitDraft): Promise<ProductionUnitHandoffEvent> =>
       handoff({ action: "return_draft", draftId: draft.id, assignmentId: "authors", inputRevision: rev(), sourceMs: draft.reference.startMs,
         projectFrame: draft.startFrame, gap: "小窗缺少持续主体", impact: "后续文字接手时无法回认" });
-    const input = draftSubmission(scene);
+    const input = await freeze(draftSubmission(scene), scene);
     assert.deepEqual(productionUnitHandoffSchema.parse(input), input);
     assert.equal(productionUnitHandoffSchema.safeParse({ ...input, reference: undefined }).success, false);
     assert.equal(productionUnitHandoffSchema.safeParse({ ...input, mode: "original" }).success, false);
@@ -424,7 +504,7 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       await handoff({ action: "return_draft", draftId: approved.draft.id, assignmentId: "authors", inputRevision: rev(),
         sourceMs: reference.startMs, projectFrame: input.startFrame, gap: "独立测试稿停止制作", impact: "测试其它单元" });
     }
-    const sceneDraft = await submit(scene);
+    const sceneDraft = scenario === "takeover" ? await insertLegacyDraft(scene) : await submit(scene);
     await assert.rejects(handoff(comparisonInput(sceneDraft, imagePath)), /视频对照/u);
     const tooShort = comparisonInput(sceneDraft);
     tooShort.timeMapping[1]!.fileMs = 520;
@@ -451,7 +531,7 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       const localMotion = await record("motion_research", { researchOutcome: "researched",
         researchReferences: [{ ...motionSource, observedRelation: "辅层进入后保持主体" }] }, local.id);
       const submitted = await handoff({ ...input, startFrame: 102, endFrame: 112,
-        mode: "local_mechanism", template: undefined, creativeDecisionId: localCreative.id, reference: { ...motionSource, researchDecisionId: localMotion.id } }, local.id);
+        mode: "local_mechanism", template: undefined, materialTrial: undefined, creativeDecisionId: localCreative.id, reference: { ...motionSource, researchDecisionId: localMotion.id } }, local.id);
       assert.equal(submitted.action, "submit_draft");
       await handoff({ action: "accept_draft", draftId: submitted.draft.id, assignmentId: "authors", inputRevision: rev(),
         sourceMs: 4000, projectFrame: 105, comparisonPath: imagePath, observation: "主体仍留在原布局" }, local.id);
@@ -467,7 +547,7 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
         ? [{ unitId: item.id, use: "primary", targetRole: "主体", treatment: "主体进入小窗" }]
         : [{ referenceId: "002-c01", referenceKind: "creative", researchDecisionId: research.id,
         startMs: 100, endMs: 900, unitId: item.id, use: "primary", targetRole: "主体", treatment: "主体进入小窗",
-        preserveRelation: "主体接管", ...draftSubmission(item).template, targetRange: { startFrame: item.startFrame, endFrame: item.endFrame } }],
+        preserveRelation: "主体接管", ...drafts.get(item.id)?.draft.template, targetRange: { startFrame: item.startFrame, endFrame: item.endFrame } }],
       sequence: plan.sequence.map((step: { purpose: string }) => ({ ...step, unitId: item.id }))
     }));
     const latestBrief = "最新版导演稿：\n" + directorBrief(...scenePlans) + "\n\n## 发给 OD 的完整请求\n\n"
@@ -544,10 +624,34 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       assert.match((await prepare()).issues[0].message, /缺少动态演出/u);
       await writeFile(brief, latestBrief);
     }
+    if (scenario === "general" || scenario === "takeover") {
+      const incompatible = structuredClone(payload());
+      const mapping = incompatible.scenes[0]!.visualPlan.referenceMappings[0]!;
+      const templateKeys = new Set(["schemaVersion", "research", "templateElements", "substitutions", "relations", "migrationReview", "deviations"]);
+      const meta = Object.fromEntries(Object.entries(mapping).filter(([key]) => !templateKeys.has(key)));
+      const template = drafts.get(scene.id)!.draft.template!;
+      const { visualRole: _role, ...legacyElement } = input.template!.templateElements[0]!;
+      incompatible.scenes[0]!.visualPlan.referenceMappings[0] = { ...meta,
+        ...(isReferenceTemplateV2(template) ? {
+          templateElements: [legacyElement],
+          substitutions: [{ elementId: "graphic", targetType: "retain", adaptation: "保留原片层级与构图",
+            targetRange: { startFrame: scene.startFrame, endFrame: scene.endFrame } }]
+        } : input.template) } as typeof mapping;
+      assert.equal((await prepare(sceneIds, incompatible)).issues[0].code, "VISUAL_UNIT_TEMPLATE_MISMATCH");
+      if (isReferenceTemplateV2(template)) {
+        const changed = structuredClone(payload());
+        Object.assign(changed.scenes[0]!.visualPlan.referenceMappings[0], {
+          migrationReview: { ...template.migrationReview, conclusion: "另一次试用结论" }
+        });
+        assert.equal((await prepare(sceneIds, changed)).issues[0].code, "VISUAL_UNIT_TEMPLATE_MISMATCH");
+      }
+    }
     const prepared = await prepare();
     assert.deepEqual(prepared.authorRequest?.sceneIds, sceneIds, JSON.stringify(prepared));
     const { manifestPath, manifestSha256 } = prepared;
     const delivered = JSON.parse(await readFile(manifestPath, "utf8"));
+    const scenesFile = JSON.parse(await readFile(join(dirname(manifestPath), delivered.scenesPath), "utf8"));
+    assert.deepEqual(scenesFile.scenes, delivered.scenes);
     for (const { visualPlan } of delivered.scenes.filter((item: { status: string }) => item.status === "ready")) {
       for (const unit of visualPlan.units) {
         const { draft } = drafts.get(unit.id)!;
@@ -557,6 +661,14 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
         assert.equal(unit.manuscriptSha256, draft.sha256);
         assert.deepEqual(primary[0].templateElements, draft.template?.templateElements);
         assert.deepEqual(primary[0].substitutions, draft.template?.substitutions);
+        if (draft.template && isReferenceTemplateV2(draft.template)) {
+          const { schemaVersion, research, templateElements, substitutions, relations, migrationReview, deviations } = primary[0];
+          assert.equal(schemaVersion, 2);
+          assert.deepEqual({ schemaVersion, research, templateElements, substitutions, relations, migrationReview, deviations },
+            { ...draft.template, deviations: draft.template.deviations });
+        } else {
+          assert.ok(!Object.hasOwn(primary[0], "schemaVersion"));
+        }
       }
     }
     await assert.rejects(record("visual_design", { inputDecisionIds: [motion.id], deliveryRef: { manifestPath, manifestSha256, sceneIds } }),
@@ -654,7 +766,7 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       assert.equal(JSON.parse((changedRequest.content as Array<{ text: string }>)[0]!.text).code, "MOTION_IDEMPOTENCY_CONFLICT");
       if (scenario === "direct_whole_conflict") {
         const currentDraft = drafts.get(secondScene!.id)!.draft;
-        const nextInput = draftSubmission(secondScene!, "第二场继续运行");
+        const nextInput = await freeze(draftSubmission(secondScene!, "第二场继续运行"), secondScene!);
         nextInput.template!.templateElements[0]!.visualDescription = "同正文的新模板";
         const nextDraft = await handoff(nextInput);
         assert.equal(nextDraft.action, "submit_draft");

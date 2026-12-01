@@ -9,6 +9,7 @@ import { productionUnitHandoffSchema } from "../packages/contracts/src/productio
 import { wholeFilmProductionScenes } from "../packages/edit-application/src/production-coordination.js";
 import type { productionCoordinationView } from "../apps/server/src/production-briefs.js";
 import type { HostTicket } from "./production-host-dispatch.js";
+import { ProductionConnectionError } from "./production-source-mcp.js";
 
 const text = z.string().trim().min(1);
 const payload = z.record(z.unknown());
@@ -94,6 +95,26 @@ type Call = <T>(name: string, args: Record<string, unknown>) => Promise<T>;
 type Story = { revision: number; story: { title: string; summary?: string; beats: Array<{
   id: string; title: string; purpose: string; semanticUnitIds: string[]; sceneIds: string[];
 }> } };
+
+export async function recoverUnitDelivery(call: Call, projectId: string, item: HostTicket, index: number) {
+  const report = await call<SkillExecutionReport>("read_skill_execution_report", { project_id: projectId, run_id: item.runId });
+  const saved = report.unitHandoffs?.find(value => value.operationId === `delivery-${item.ticket}-${index}`);
+  if (!saved) return undefined;
+  const order = item.context as DirectorOrder | undefined;
+  const assignment = saved.action === "submit_draft" ? saved.draft : saved;
+  const expected = order?.expectedHandoff;
+  const expectedAction = saved.action === expected
+    || (saved.action === "return_draft" && (expected === "submit_comparison" || expected === "accept_draft"))
+    || (saved.action === "revise_comparison" && expected === "accept_draft");
+  if (!expectedAction || assignment.assignmentId !== item.assignmentId || assignment.inputRevision !== item.revision
+    || (saved.action === "submit_draft" && !order?.draftUnits?.some(unit => unit.sceneId === saved.draft.sceneId
+      && unit.unitId === saved.draft.unitId && unit.startFrame === saved.draft.startFrame && unit.endFrame === saved.draft.endFrame))
+    || ("draftId" in saved && saved.draftId !== order?.draftId)
+    || ("comparisonId" in saved && order?.comparisonId && saved.comparisonId !== order.comparisonId)
+    || ("reviewId" in saved && order?.reviewId && saved.reviewId !== order.reviewId)) throw new Error("已登记的交件与原票不符");
+  return { auditVersion: report.auditVersion, readback: saved, objectIds: [saved.action === "submit_draft"
+    ? saved.draft.id : saved.action === "return_draft" ? saved.draftId : saved.id] };
+}
 
 export async function submitAuthorDelivery(call: Call, projectId: string, item: HostTicket, index: number): Promise<DeliveryResult> {
   const entry = item.deliveries![index]!;
@@ -420,13 +441,19 @@ export async function submitAuthorDelivery(call: Call, projectId: string, item: 
     || ("reviewId" in handoff && requested.reviewId && handoff.reviewId !== requested.reviewId))) {
     throw new Error("交件动作或原件版本与导演票不符");
   }
-  if (!report.unitHandoffs?.some(value => value.operationId === operationId)) {
+  try {
     await call("update_production_run", { ...context, expected_audit_version: report.auditVersion,
       operation_id: operationId, action: "record_unit_handoff", handoff });
+  } catch (error) {
+    // 工具回执丢失时先回读原操作，避免把已写入的单元误报为登记失败。
+    const recovered = await recoverUnitDelivery(call, projectId, item, index);
+    if (recovered) return recovered;
+    if (!(error instanceof Error) || Reflect.get(error, "code") !== "PRODUCTION_AUDIT_CONFLICT") throw error;
+    const latest = await call<SkillExecutionReport>("read_skill_execution_report", context);
+    await call("update_production_run", { ...context, expected_audit_version: latest.auditVersion,
+      operation_id: operationId, action: "record_unit_handoff", handoff });
   }
-  const current = await call<SkillExecutionReport>("read_skill_execution_report", context);
-  const saved = current.unitHandoffs?.find(value => value.operationId === operationId);
-  if (!saved) throw new Error("未读回本次单元交件");
-  return { auditVersion: current.auditVersion, readback: saved, objectIds: [saved.action === "submit_draft" ? saved.draft.id
-    : saved.action === "return_draft" ? saved.draftId : saved.id] };
+  const saved = await recoverUnitDelivery(call, projectId, item, index);
+  if (!saved) throw new ProductionConnectionError("未读回本次单元交件，保留原操作待对账");
+  return saved;
 }

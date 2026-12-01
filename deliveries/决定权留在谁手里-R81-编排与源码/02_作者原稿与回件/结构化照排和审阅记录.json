@@ -1,0 +1,3125 @@
+[
+  {
+    "action": "submit_draft",
+    "draft": {
+      "id": "unit_draft_5775c259-a486-4ba4-a1c3-be054c62d702",
+      "sceneId": "scene_90bcdb2f506f29c459ee321e353cc690",
+      "unitId": "decision_1",
+      "startFrame": 0,
+      "endFrame": 293,
+      "assignmentId": "author-864afa8b598887bf3f7cc5fe498bc70b",
+      "inputRevision": 57,
+      "creativeDecisionId": "creative_decision_3581a2cb-0f5b-4db7-99fa-1c80fd28c826",
+      "mode": "full_reference",
+      "template": {
+        "schemaVersion": 2,
+        "research": {
+          "referenceId": "137-c01",
+          "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+          "sourceRange": {
+            "startMs": 3450,
+            "endMs": 11200
+          },
+          "watchEvidence": {
+            "mode": "original_speed",
+            "watchedRanges": [
+              {
+                "startMs": 3450,
+                "endMs": 11200
+              }
+            ],
+            "observations": [
+              {
+                "sourceMs": 5500,
+                "observation": "人物先由纵窗聚焦，主体在中心位置建立。"
+              },
+              {
+                "sourceMs": 8100,
+                "observation": "中央活动人物持续，副窗逐层张开；随后多窗向中轴收。"
+              },
+              {
+                "sourceMs": 10400,
+                "observation": "手机队列被反馈版面接管，中心锚点贯穿。"
+              }
+            ],
+            "evidenceRefs": [
+              "htt未随包归档的工程记录（creative.html）?card=137-c01&source_sha256=54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965&startMs=3450&endMs=11200",
+              "../07_动态试剪/创意/137-c01-连续.png"
+            ],
+            "limitations": [
+              "播放器以 1× 自选段开头持续运行至 ended。屏幕在播放中采样，尾段个别视觉观察由全段等间距连续抽帧补足。未完成参考听核。"
+            ]
+          },
+          "researchConclusion": "人物先由纵窗聚焦，主体在中心位置建立。 本片对应 中心窗原本是活动人物，本片持续使用键盘手部，通用素材不标人物身份。 中央活动人物持续，副窗逐层张开；随后多窗向中轴收。 本片对应 副窗用都市快报访谈标题和人物插画，避开二维码。 手机队列被反馈版面接管，中心锚点贯穿。 本片对应 原旁字让出空间再回应；两个词组在同一读区替位，不把预测写成现状。"
+        },
+        "templateElements": [
+          {
+            "elementId": "e1",
+            "kind": "video_slot",
+            "sourceRange": {
+              "startMs": 3450,
+              "endMs": 11200
+            },
+            "visualRole": "背景实拍",
+            "visualDescription": "人物先由纵窗聚焦，主体在中心位置建立。",
+            "layout": "画面主要观看区",
+            "motionEvents": [
+              {
+                "eventId": "on1",
+                "type": "hold",
+                "sourceRange": {
+                  "startMs": 5500,
+                  "endMs": 5870
+                },
+                "description": "人物先由纵窗聚焦，主体在中心位置建立。"
+              }
+            ],
+            "required": true
+          },
+          {
+            "elementId": "e2",
+            "kind": "image_slot",
+            "sourceRange": {
+              "startMs": 3450,
+              "endMs": 11200
+            },
+            "visualRole": "人物出处",
+            "visualDescription": "中央活动人物持续，副窗逐层张开；随后多窗向中轴收。",
+            "layout": "与主体在同幅版式中占独立位置",
+            "motionEvents": [
+              {
+                "eventId": "on2",
+                "type": "overlap",
+                "sourceRange": {
+                  "startMs": 8100,
+                  "endMs": 8470
+                },
+                "description": "中央活动人物持续，副窗逐层张开；随后多窗向中轴收。"
+              }
+            ],
+            "required": true
+          },
+          {
+            "elementId": "e3",
+            "kind": "typography",
+            "sourceRange": {
+              "startMs": 3450,
+              "endMs": 11200
+            },
+            "visualRole": "角色花字",
+            "visualDescription": "手机队列被反馈版面接管，中心锚点贯穿。",
+            "layout": "靠近来源或实拍主体的可读区",
+            "motionEvents": [
+              {
+                "eventId": "on3",
+                "type": "transform",
+                "sourceRange": {
+                  "startMs": 10400,
+                  "endMs": 10770
+                },
+                "description": "手机队列被反馈版面接管，中心锚点贯穿。"
+              }
+            ],
+            "required": true
+          },
+          {
+            "elementId": "e4",
+            "kind": "graphic",
+            "sourceRange": {
+              "startMs": 3450,
+              "endMs": 11200
+            },
+            "visualRole": "移动画框",
+            "visualDescription": "手机队列被反馈版面接管，中心锚点贯穿。",
+            "layout": "贯穿场内与剪点的共同坐标",
+            "motionEvents": [
+              {
+                "eventId": "on4",
+                "type": "takeover",
+                "sourceRange": {
+                  "startMs": 10400,
+                  "endMs": 10770
+                },
+                "description": "手机队列被反馈版面接管，中心锚点贯穿。"
+              }
+            ],
+            "required": true
+          }
+        ],
+        "substitutions": [
+          {
+            "elementId": "e1",
+            "targetRange": {
+              "startFrame": 0,
+              "endFrame": 293
+            },
+            "adaptation": "中心窗原本是活动人物，本片持续使用键盘手部，通用素材不标人物身份。",
+            "preservedRole": "背景实拍",
+            "targetType": "asset",
+            "assetIds": [
+              "asset_632859a5-87c9-4777-85b9-0314a1a259fa"
+            ],
+            "sourceRanges": [
+              {
+                "startMs": 1000,
+                "endMs": 10000,
+                "assetId": "asset_632859a5-87c9-4777-85b9-0314a1a259fa"
+              }
+            ]
+          },
+          {
+            "elementId": "e2",
+            "targetRange": {
+              "startFrame": 0,
+              "endFrame": 293
+            },
+            "adaptation": "副窗用都市快报访谈标题和人物插画，避开二维码。",
+            "preservedRole": "人物出处",
+            "targetType": "asset",
+            "assetIds": [
+              "asset_ca4f3b8d-dcb6-406b-a508-a5788d7e7536"
+            ],
+            "sourceRanges": []
+          },
+          {
+            "elementId": "e3",
+            "targetRange": {
+              "startFrame": 0,
+              "endFrame": 293
+            },
+            "adaptation": "原旁字让出空间再回应；两个词组在同一读区替位，不把预测写成现状。",
+            "preservedRole": "角色花字",
+            "targetType": "text",
+            "replacementText": "亲手写代码｜指挥 AI"
+          },
+          {
+            "elementId": "e4",
+            "targetRange": {
+              "startFrame": 0,
+              "endFrame": 293
+            },
+            "adaptation": "副窗展开后向右收成下一场证据的位置。",
+            "preservedRole": "移动画框",
+            "targetType": "retain"
+          }
+        ],
+        "relations": [
+          {
+            "relationId": "r1",
+            "elementIds": [
+              "e1",
+              "e2"
+            ],
+            "relationType": "hold",
+            "sourceRange": {
+              "startMs": 5500,
+              "endMs": 6050
+            },
+            "targetRange": {
+              "startFrame": 46,
+              "endFrame": 84
+            },
+            "description": "人物先由纵窗聚焦，主体在中心位置建立。 本片对应 中心窗原本是活动人物，本片持续使用键盘手部，通用素材不标人物身份。",
+            "sequence": 0
+          },
+          {
+            "relationId": "r2",
+            "elementIds": [
+              "e1",
+              "e2",
+              "e3"
+            ],
+            "relationType": "overlap",
+            "sourceRange": {
+              "startMs": 8100,
+              "endMs": 8650
+            },
+            "targetRange": {
+              "startFrame": 128,
+              "endFrame": 187
+            },
+            "description": "中央活动人物持续，副窗逐层张开；随后多窗向中轴收。 本片对应 副窗用都市快报访谈标题和人物插画，避开二维码。",
+            "sequence": 1
+          },
+          {
+            "relationId": "r3",
+            "elementIds": [
+              "e2",
+              "e3",
+              "e4"
+            ],
+            "relationType": "takeover",
+            "sourceRange": {
+              "startMs": 10400,
+              "endMs": 10950
+            },
+            "targetRange": {
+              "startFrame": 222,
+              "endFrame": 269
+            },
+            "description": "手机队列被反馈版面接管，中心锚点贯穿。 本片对应 原旁字让出空间再回应；两个词组在同一读区替位，不把预测写成现状。",
+            "sequence": 2
+          }
+        ],
+        "migrationReview": {
+          "preservedElementIds": [
+            "e1",
+            "e2",
+            "e3",
+            "e4"
+          ],
+          "unresolvedElements": [],
+          "trialEvidence": {
+            "path": "../07_动态试剪/decision_1-冻结试用.mp4",
+            "sha256": "6f670a4bf92a6c4c5b26217353c367e0eb3b6cc5713d4ff9be65d90a76d5b7b4",
+            "coveredRange": {
+              "startFrame": 0,
+              "endFrame": 216
+            }
+          },
+          "authorConclusion": "ready",
+          "conclusion": "真实素材先占画面、动作在中途保留身份与位置、后继对象进入后承担末端观看任务；动态试用冻结为前述范围，细部由同版正式试剪再核看。"
+        }
+      },
+      "deviationApprovals": [],
+      "materialTrial": {
+        "path": "../07_动态试剪/decision_1-冻结试用.mp4",
+        "sha256": "6f670a4bf92a6c4c5b26217353c367e0eb3b6cc5713d4ff9be65d90a76d5b7b4",
+        "durationMs": 9000
+      },
+      "adoptedRelation": "中央活动人物持续，副窗逐层张开；随后多窗向中轴收。 本片对应 副窗用都市快报访谈标题和人物插画，避开二维码。",
+      "reference": {
+        "researchDecisionId": "creative_decision_3581a2cb-0f5b-4db7-99fa-1c80fd28c826",
+        "kind": "creative",
+        "id": "137-c01",
+        "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+        "startMs": 3450,
+        "endMs": 11200
+      },
+      "assets": [
+        {
+          "assetId": "asset_632859a5-87c9-4777-85b9-0314a1a259fa",
+          "sourceRange": {
+            "startMs": 1000,
+            "endMs": 10000
+          },
+          "role": "背景实拍",
+          "mediaUse": "video_slot",
+          "sourceHash": "1191ddcd6113a5d07bef043e372a1156b6d367b465f54104bf71cbe0c62bedb1"
+        },
+        {
+          "assetId": "asset_ca4f3b8d-dcb6-406b-a508-a5788d7e7536",
+          "role": "人物出处",
+          "mediaUse": "still",
+          "sourceHash": "a97a32ba2033a3606ae7598b05f41c2cae85ffd8519d744bb2fa0ac06dd4f575"
+        }
+      ],
+      "path": "冻结稿/decision_1.md",
+      "sha256": "b9932b3266ea4912fd6abfa001dd55fe7377822766f1252901bbd1d8b4f66496"
+    },
+    "operationId": "delivery-de0444df-180a-43a5-b0a8-95556c286f69-5"
+  },
+  {
+    "action": "submit_draft",
+    "draft": {
+      "id": "unit_draft_45c82710-a862-4bc6-a51b-c23f9a86b156",
+      "sceneId": "scene_86503a381f2cac50092271b4bcb4a475",
+      "unitId": "decision_2",
+      "startFrame": 293,
+      "endFrame": 569,
+      "assignmentId": "author-864afa8b598887bf3f7cc5fe498bc70b",
+      "inputRevision": 57,
+      "creativeDecisionId": "creative_decision_c4149c5c-2350-4345-9ffb-0a96de4b9a71",
+      "mode": "full_reference",
+      "template": {
+        "schemaVersion": 2,
+        "research": {
+          "referenceId": "134-c02",
+          "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+          "sourceRange": {
+            "startMs": 18600,
+            "endMs": 28400
+          },
+          "watchEvidence": {
+            "mode": "original_speed",
+            "watchedRanges": [
+              {
+                "startMs": 18600,
+                "endMs": 28400
+              }
+            ],
+            "observations": [
+              {
+                "sourceMs": 19400,
+                "observation": "原材料与突出数字同时可见，红线留在出处。"
+              },
+              {
+                "sourceMs": 23600,
+                "observation": "计数还在改变时，多张同题材照片按次序进入。"
+              },
+              {
+                "sourceMs": 26900,
+                "observation": "数字停在 80 后仍保留过程图拼贴和文献引句，接入下一议题。"
+              }
+            ],
+            "evidenceRefs": [
+              "htt未随包归档的工程记录（creative.html）?card=134-c02&source_sha256=54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965&startMs=18600&endMs=28400",
+              "../07_动态试剪/创意/134-c02-连续.png"
+            ],
+            "limitations": [
+              "播放器以 1× 自选段开头持续运行至 ended。屏幕在播放中采样，尾段个别视觉观察由全段等间距连续抽帧补足。未完成参考听核。"
+            ]
+          },
+          "researchConclusion": "原材料与突出数字同时可见，红线留在出处。 本片对应 Google DeepMind 页面裁 x330 y5230 w780 h440，23%从原图 x676–709 y5462–5478 取位，邻近整体训练 1% 限定留在出处。 计数还在改变时，多张同题材照片按次序进入。 本片对应 施工图保留可见变化的角色由运行中的通用代码屏替代，画框移位后继续活动。 数字停在 80 后仍保留过程图拼贴和文献引句，接入下一议题。 本片对应 后置过程图角色由同事向屏幕指出结果的通用实拍承接。"
+        },
+        "templateElements": [
+          {
+            "elementId": "e1",
+            "kind": "image_slot",
+            "sourceRange": {
+              "startMs": 18600,
+              "endMs": 28400
+            },
+            "visualRole": "原文纸页",
+            "visualDescription": "原材料与突出数字同时可见，红线留在出处。",
+            "layout": "画面主要观看区",
+            "motionEvents": [
+              {
+                "eventId": "on1",
+                "type": "hold",
+                "sourceRange": {
+                  "startMs": 19400,
+                  "endMs": 19770
+                },
+                "description": "原材料与突出数字同时可见，红线留在出处。"
+              }
+            ],
+            "required": true
+          },
+          {
+            "elementId": "e2",
+            "kind": "video_slot",
+            "sourceRange": {
+              "startMs": 18600,
+              "endMs": 28400
+            },
+            "visualRole": "计算活动",
+            "visualDescription": "计数还在改变时，多张同题材照片按次序进入。",
+            "layout": "与主体在同幅版式中占独立位置",
+            "motionEvents": [
+              {
+                "eventId": "on2",
+                "type": "overlap",
+                "sourceRange": {
+                  "startMs": 23600,
+                  "endMs": 23970
+                },
+                "description": "计数还在改变时，多张同题材照片按次序进入。"
+              }
+            ],
+            "required": true
+          },
+          {
+            "elementId": "e3",
+            "kind": "video_slot",
+            "sourceRange": {
+              "startMs": 18600,
+              "endMs": 28400
+            },
+            "visualRole": "核验活动",
+            "visualDescription": "数字停在 80 后仍保留过程图拼贴和文献引句，接入下一议题。",
+            "layout": "靠近来源或实拍主体的可读区",
+            "motionEvents": [
+              {
+                "eventId": "on3",
+                "type": "transform",
+                "sourceRange": {
+                  "startMs": 26900,
+                  "endMs": 27270
+                },
+                "description": "数字停在 80 后仍保留过程图拼贴和文献引句，接入下一议题。"
+              }
+            ],
+            "required": true
+          },
+          {
+            "elementId": "e4",
+            "kind": "typography",
+            "sourceRange": {
+              "startMs": 18600,
+              "endMs": 28400
+            },
+            "visualRole": "结果花字",
+            "visualDescription": "数字停在 80 后仍保留过程图拼贴和文献引句，接入下一议题。",
+            "layout": "贯穿场内与剪点的共同坐标",
+            "motionEvents": [
+              {
+                "eventId": "on4",
+                "type": "takeover",
+                "sourceRange": {
+                  "startMs": 26900,
+                  "endMs": 27270
+                },
+                "description": "数字停在 80 后仍保留过程图拼贴和文献引句，接入下一议题。"
+              }
+            ],
+            "required": true
+          }
+        ],
+        "substitutions": [
+          {
+            "elementId": "e1",
+            "targetRange": {
+              "startFrame": 293,
+              "endFrame": 569
+            },
+            "adaptation": "Google DeepMind 页面裁 x330 y5230 w780 h440，23%从原图 x676–709 y5462–5478 取位，邻近整体训练 1% 限定留在出处。",
+            "preservedRole": "原文纸页",
+            "targetType": "asset",
+            "assetIds": [
+              "asset_f779422c-1abc-42e7-bad0-d09be1112491"
+            ],
+            "sourceRanges": []
+          },
+          {
+            "elementId": "e2",
+            "targetRange": {
+              "startFrame": 293,
+              "endFrame": 569
+            },
+            "adaptation": "施工图保留可见变化的角色由运行中的通用代码屏替代，画框移位后继续活动。",
+            "preservedRole": "计算活动",
+            "targetType": "asset",
+            "assetIds": [
+              "asset_13b49bcf-ca51-4d3e-9cea-25cdf4bbb63b"
+            ],
+            "sourceRanges": [
+              {
+                "startMs": 8000,
+                "endMs": 20000,
+                "assetId": "asset_13b49bcf-ca51-4d3e-9cea-25cdf4bbb63b"
+              }
+            ]
+          },
+          {
+            "elementId": "e3",
+            "targetRange": {
+              "startFrame": 293,
+              "endFrame": 569
+            },
+            "adaptation": "后置过程图角色由同事向屏幕指出结果的通用实拍承接。",
+            "preservedRole": "核验活动",
+            "targetType": "asset",
+            "assetIds": [
+              "asset_9422fb1c-2919-428d-b974-645f6631d6da"
+            ],
+            "sourceRanges": [
+              {
+                "startMs": 9000,
+                "endMs": 15500,
+                "assetId": "asset_9422fb1c-2919-428d-b974-645f6631d6da"
+              }
+            ]
+          },
+          {
+            "elementId": "e4",
+            "targetRange": {
+              "startFrame": 293,
+              "endFrame": 569
+            },
+            "adaptation": "从实际 23% 字位移出，变成单项计算的结果；右侧核验起位，保留来源与上下文。",
+            "preservedRole": "结果花字",
+            "targetType": "text",
+            "replacementText": "单项算子 23%｜设定任务｜验证结果"
+          }
+        ],
+        "relations": [
+          {
+            "relationId": "r1",
+            "elementIds": [
+              "e1",
+              "e2"
+            ],
+            "relationType": "hold",
+            "sourceRange": {
+              "startMs": 19400,
+              "endMs": 19950
+            },
+            "targetRange": {
+              "startFrame": 337,
+              "endFrame": 373
+            },
+            "description": "原材料与突出数字同时可见，红线留在出处。 本片对应 Google DeepMind 页面裁 x330 y5230 w780 h440，23%从原图 x676–709 y5462–5478 取位，邻近整体训练 1% 限定留在出处。",
+            "sequence": 0
+          },
+          {
+            "relationId": "r2",
+            "elementIds": [
+              "e1",
+              "e2",
+              "e3"
+            ],
+            "relationType": "overlap",
+            "sourceRange": {
+              "startMs": 23600,
+              "endMs": 24150
+            },
+            "targetRange": {
+              "startFrame": 414,
+              "endFrame": 469
+            },
+            "description": "计数还在改变时，多张同题材照片按次序进入。 本片对应 施工图保留可见变化的角色由运行中的通用代码屏替代，画框移位后继续活动。",
+            "sequence": 1
+          },
+          {
+            "relationId": "r3",
+            "elementIds": [
+              "e2",
+              "e3",
+              "e4"
+            ],
+            "relationType": "takeover",
+            "sourceRange": {
+              "startMs": 26900,
+              "endMs": 27450
+            },
+            "targetRange": {
+              "startFrame": 502,
+              "endFrame": 546
+            },
+            "description": "数字停在 80 后仍保留过程图拼贴和文献引句，接入下一议题。 本片对应 后置过程图角色由同事向屏幕指出结果的通用实拍承接。",
+            "sequence": 2
+          }
+        ],
+        "migrationReview": {
+          "preservedElementIds": [
+            "e1",
+            "e2",
+            "e3",
+            "e4"
+          ],
+          "unresolvedElements": [],
+          "trialEvidence": {
+            "path": "../07_动态试剪/decision_2-冻结试用.mp4",
+            "sha256": "3ee465a88c2f9a793afc52ca5ad0928648c89ea45c2bd7a8e67f0fd78c176f0a",
+            "coveredRange": {
+              "startFrame": 293,
+              "endFrame": 485
+            }
+          },
+          "authorConclusion": "ready",
+          "conclusion": "真实素材先占画面、动作在中途保留身份与位置、后继对象进入后承担末端观看任务；动态试用冻结为前述范围，细部由同版正式试剪再核看。"
+        }
+      },
+      "deviationApprovals": [],
+      "materialTrial": {
+        "path": "../07_动态试剪/decision_2-冻结试用.mp4",
+        "sha256": "3ee465a88c2f9a793afc52ca5ad0928648c89ea45c2bd7a8e67f0fd78c176f0a",
+        "durationMs": 8000
+      },
+      "adoptedRelation": "计数还在改变时，多张同题材照片按次序进入。 本片对应 施工图保留可见变化的角色由运行中的通用代码屏替代，画框移位后继续活动。",
+      "reference": {
+        "researchDecisionId": "creative_decision_c4149c5c-2350-4345-9ffb-0a96de4b9a71",
+        "kind": "creative",
+        "id": "134-c02",
+        "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+        "startMs": 18600,
+        "endMs": 28400
+      },
+      "assets": [
+        {
+          "assetId": "asset_f779422c-1abc-42e7-bad0-d09be1112491",
+          "role": "原文纸页",
+          "mediaUse": "still",
+          "sourceHash": "c3298632fbd794ba72ef81387606a65c7ee6adb5a26c3d5a0a1b81677eda8f56"
+        },
+        {
+          "assetId": "asset_13b49bcf-ca51-4d3e-9cea-25cdf4bbb63b",
+          "sourceRange": {
+            "startMs": 8000,
+            "endMs": 20000
+          },
+          "role": "计算活动",
+          "mediaUse": "video_slot",
+          "sourceHash": "ba49cad6427fbbd8c1737afda29f8825ded0830fc7ec7db02954d5f175d54b27"
+        },
+        {
+          "assetId": "asset_9422fb1c-2919-428d-b974-645f6631d6da",
+          "sourceRange": {
+            "startMs": 9000,
+            "endMs": 15500
+          },
+          "role": "核验活动",
+          "mediaUse": "video_slot",
+          "sourceHash": "694bc098eddbd4145ec041d5a86c3c734c83558f0e3b554d683f8a9552b445b4"
+        }
+      ],
+      "path": "冻结稿/decision_2.md",
+      "sha256": "66e0edc4c9fe31df374d78b1718ad048b58f9636cc65f54437cc0c9278a9e976"
+    },
+    "operationId": "delivery-de0444df-180a-43a5-b0a8-95556c286f69-6"
+  },
+  {
+    "action": "submit_draft",
+    "draft": {
+      "id": "unit_draft_141b69e2-2644-4edb-bfcc-dbe5f5a53e44",
+      "sceneId": "scene_e05a5d1fa40885d644b12adffa2b6514",
+      "unitId": "decision_3",
+      "startFrame": 569,
+      "endFrame": 940,
+      "assignmentId": "author-864afa8b598887bf3f7cc5fe498bc70b",
+      "inputRevision": 57,
+      "creativeDecisionId": "creative_decision_5553a33c-901f-4f12-a789-ef17d1988e7c",
+      "mode": "full_reference",
+      "template": {
+        "schemaVersion": 2,
+        "research": {
+          "referenceId": "139-c02",
+          "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+          "sourceRange": {
+            "startMs": 16000,
+            "endMs": 28400
+          },
+          "watchEvidence": {
+            "mode": "original_speed",
+            "watchedRanges": [
+              {
+                "startMs": 16000,
+                "endMs": 28400
+              }
+            ],
+            "observations": [
+              {
+                "sourceMs": 19000,
+                "observation": "报纸建立事件的出处，页面先有停留。"
+              },
+              {
+                "sourceMs": 21300,
+                "observation": "中心肖像保持时，周围图片和线框陆续成为关系墙。"
+              },
+              {
+                "sourceMs": 24800,
+                "observation": "红圈随后才在中心落下，最后镜头转向边缘结果。"
+              }
+            ],
+            "evidenceRefs": [
+              "htt未随包归档的工程记录（creative.html）?card=139-c02&source_sha256=54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965&startMs=16000&endMs=28400",
+              "../07_动态试剪/创意/139-c02-连续.png"
+            ],
+            "limitations": [
+              "播放器以 1× 自选段开头持续运行至 ended。屏幕在播放中采样，尾段个别视觉观察由全段等间距连续抽帧补足。未完成参考听核。"
+            ]
+          },
+          "researchConclusion": "报纸建立事件的出处，页面先有停留。 本片对应 原报纸换为 OpenAI 标题及日期，原图仅用 x220 y105 w1000 h520，不用技术正文。 中心肖像保持时，周围图片和线框陆续成为关系墙。 本片对应 原关系墙的组织边线变为新闻结果的抽象展板，禁止展示方法、拓扑或重现过程。 红圈随后才在中心落下，最后镜头转向边缘结果。 本片对应 按新闻结果逐步建立语境和第三方影响，后者独立高亮，主公告在上层保持。"
+        },
+        "templateElements": [
+          {
+            "elementId": "e1",
+            "kind": "image_slot",
+            "sourceRange": {
+              "startMs": 16000,
+              "endMs": 28400
+            },
+            "visualRole": "公告实料",
+            "visualDescription": "报纸建立事件的出处，页面先有停留。",
+            "layout": "画面主要观看区",
+            "motionEvents": [
+              {
+                "eventId": "on1",
+                "type": "hold",
+                "sourceRange": {
+                  "startMs": 19000,
+                  "endMs": 19370
+                },
+                "description": "报纸建立事件的出处，页面先有停留。"
+              }
+            ],
+            "required": true
+          },
+          {
+            "elementId": "e2",
+            "kind": "graphic",
+            "sourceRange": {
+              "startMs": 16000,
+              "endMs": 28400
+            },
+            "visualRole": "关系边线",
+            "visualDescription": "中心肖像保持时，周围图片和线框陆续成为关系墙。",
+            "layout": "与主体在同幅版式中占独立位置",
+            "motionEvents": [
+              {
+                "eventId": "on2",
+                "type": "overlap",
+                "sourceRange": {
+                  "startMs": 21300,
+                  "endMs": 21670
+                },
+                "description": "中心肖像保持时，周围图片和线框陆续成为关系墙。"
+              }
+            ],
+            "required": true
+          },
+          {
+            "elementId": "e3",
+            "kind": "typography",
+            "sourceRange": {
+              "startMs": 16000,
+              "endMs": 28400
+            },
+            "visualRole": "结果花字",
+            "visualDescription": "红圈随后才在中心落下，最后镜头转向边缘结果。",
+            "layout": "靠近来源或实拍主体的可读区",
+            "motionEvents": [
+              {
+                "eventId": "on3",
+                "type": "transform",
+                "sourceRange": {
+                  "startMs": 24800,
+                  "endMs": 25170
+                },
+                "description": "红圈随后才在中心落下，最后镜头转向边缘结果。"
+              }
+            ],
+            "required": true
+          },
+          {
+            "elementId": "e4",
+            "kind": "camera",
+            "sourceRange": {
+              "startMs": 16000,
+              "endMs": 28400
+            },
+            "visualRole": "镜头聚焦",
+            "visualDescription": "红圈随后才在中心落下，最后镜头转向边缘结果。",
+            "layout": "贯穿场内与剪点的共同坐标",
+            "motionEvents": [
+              {
+                "eventId": "on4",
+                "type": "takeover",
+                "sourceRange": {
+                  "startMs": 24800,
+                  "endMs": 25170
+                },
+                "description": "红圈随后才在中心落下，最后镜头转向边缘结果。"
+              }
+            ],
+            "required": true
+          }
+        ],
+        "substitutions": [
+          {
+            "elementId": "e1",
+            "targetRange": {
+              "startFrame": 569,
+              "endFrame": 940
+            },
+            "adaptation": "原报纸换为 OpenAI 标题及日期，原图仅用 x220 y105 w1000 h520，不用技术正文。",
+            "preservedRole": "公告实料",
+            "targetType": "asset",
+            "assetIds": [
+              "asset_ee677f8b-5c42-4fde-87e9-c77375795be9"
+            ],
+            "sourceRanges": []
+          },
+          {
+            "elementId": "e2",
+            "targetRange": {
+              "startFrame": 569,
+              "endFrame": 940
+            },
+            "adaptation": "原关系墙的组织边线变为新闻结果的抽象展板，禁止展示方法、拓扑或重现过程。",
+            "preservedRole": "关系边线",
+            "targetType": "retain"
+          },
+          {
+            "elementId": "e3",
+            "targetRange": {
+              "startFrame": 569,
+              "endFrame": 940
+            },
+            "adaptation": "按新闻结果逐步建立语境和第三方影响，后者独立高亮，主公告在上层保持。",
+            "preservedRole": "结果花字",
+            "targetType": "text",
+            "replacementText": "内部评估｜第三方影响｜行动边界"
+          },
+          {
+            "elementId": "e4",
+            "targetRange": {
+              "startFrame": 569,
+              "endFrame": 940
+            },
+            "adaptation": "初始保留整题头，随后中心保持并以末端结果承担原片最后聚焦。",
+            "preservedRole": "镜头聚焦",
+            "targetType": "retain"
+          }
+        ],
+        "relations": [
+          {
+            "relationId": "r1",
+            "elementIds": [
+              "e1",
+              "e2"
+            ],
+            "relationType": "hold",
+            "sourceRange": {
+              "startMs": 19000,
+              "endMs": 19550
+            },
+            "targetRange": {
+              "startFrame": 628,
+              "endFrame": 676
+            },
+            "description": "报纸建立事件的出处，页面先有停留。 本片对应 原报纸换为 OpenAI 标题及日期，原图仅用 x220 y105 w1000 h520，不用技术正文。",
+            "sequence": 0
+          },
+          {
+            "relationId": "r2",
+            "elementIds": [
+              "e1",
+              "e2",
+              "e3"
+            ],
+            "relationType": "overlap",
+            "sourceRange": {
+              "startMs": 21300,
+              "endMs": 21850
+            },
+            "targetRange": {
+              "startFrame": 732,
+              "endFrame": 806
+            },
+            "description": "中心肖像保持时，周围图片和线框陆续成为关系墙。 本片对应 原关系墙的组织边线变为新闻结果的抽象展板，禁止展示方法、拓扑或重现过程。",
+            "sequence": 1
+          },
+          {
+            "relationId": "r3",
+            "elementIds": [
+              "e2",
+              "e3",
+              "e4"
+            ],
+            "relationType": "takeover",
+            "sourceRange": {
+              "startMs": 24800,
+              "endMs": 25350
+            },
+            "targetRange": {
+              "startFrame": 850,
+              "endFrame": 910
+            },
+            "description": "红圈随后才在中心落下，最后镜头转向边缘结果。 本片对应 按新闻结果逐步建立语境和第三方影响，后者独立高亮，主公告在上层保持。",
+            "sequence": 2
+          }
+        ],
+        "migrationReview": {
+          "preservedElementIds": [
+            "e1",
+            "e2",
+            "e3",
+            "e4"
+          ],
+          "unresolvedElements": [],
+          "trialEvidence": {
+            "path": "../07_动态试剪/decision_3-冻结试用.mp4",
+            "sha256": "c3e3bf16633c77e4c02e3340c606ab205c37c35c2bda2adf2de1ce79945e746d",
+            "coveredRange": {
+              "startFrame": 569,
+              "endFrame": 761
+            }
+          },
+          "authorConclusion": "ready",
+          "conclusion": "真实素材先占画面、动作在中途保留身份与位置、后继对象进入后承担末端观看任务；动态试用冻结为前述范围，细部由同版正式试剪再核看。"
+        }
+      },
+      "deviationApprovals": [],
+      "materialTrial": {
+        "path": "../07_动态试剪/decision_3-冻结试用.mp4",
+        "sha256": "c3e3bf16633c77e4c02e3340c606ab205c37c35c2bda2adf2de1ce79945e746d",
+        "durationMs": 8000
+      },
+      "adoptedRelation": "中心肖像保持时，周围图片和线框陆续成为关系墙。 本片对应 原关系墙的组织边线变为新闻结果的抽象展板，禁止展示方法、拓扑或重现过程。",
+      "reference": {
+        "researchDecisionId": "creative_decision_5553a33c-901f-4f12-a789-ef17d1988e7c",
+        "kind": "creative",
+        "id": "139-c02",
+        "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+        "startMs": 16000,
+        "endMs": 28400
+      },
+      "assets": [
+        {
+          "assetId": "asset_ee677f8b-5c42-4fde-87e9-c77375795be9",
+          "role": "公告实料",
+          "mediaUse": "still",
+          "sourceHash": "256c534c31a56c4194b7141ffa3da7a392db572402715da25b18bf83b376836c"
+        }
+      ],
+      "path": "冻结稿/decision_3.md",
+      "sha256": "5a88ad0aa7ef2fcabc96e8bf13fcc28a6c8add7c5fdd56f504d85eb0219b22c9"
+    },
+    "operationId": "delivery-de0444df-180a-43a5-b0a8-95556c286f69-7"
+  },
+  {
+    "action": "submit_draft",
+    "draft": {
+      "id": "unit_draft_41c143b1-3027-4748-b587-787fa951f93b",
+      "sceneId": "scene_ec82b1d9f953450103edef6e2f863c07",
+      "unitId": "decision_4",
+      "startFrame": 940,
+      "endFrame": 1179,
+      "assignmentId": "author-864afa8b598887bf3f7cc5fe498bc70b",
+      "inputRevision": 57,
+      "creativeDecisionId": "creative_decision_8ef3ffb2-d206-4cd4-b00f-9ea5a49b5f65",
+      "mode": "full_reference",
+      "template": {
+        "schemaVersion": 2,
+        "research": {
+          "referenceId": "136-c02",
+          "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+          "sourceRange": {
+            "startMs": 20000,
+            "endMs": 32700
+          },
+          "watchEvidence": {
+            "mode": "original_speed",
+            "watchedRanges": [
+              {
+                "startMs": 20000,
+                "endMs": 32700
+              }
+            ],
+            "observations": [
+              {
+                "sourceMs": 22300,
+                "observation": "同一个输入区保持；按钮和面板变化先建立共同任务。"
+              },
+              {
+                "sourceMs": 26500,
+                "observation": "输入框下方保留时，灰位顺序变成多候选，能看见先后。"
+              },
+              {
+                "sourceMs": 29500,
+                "observation": "其中一组活动近景接管主画面，转开到新的观看位置。"
+              }
+            ],
+            "evidenceRefs": [
+              "htt未随包归档的工程记录（creative.html）?card=136-c02&source_sha256=54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965&startMs=20000&endMs=32700",
+              "../07_动态试剪/创意/136-c02-连续.png"
+            ],
+            "limitations": [
+              "播放器以 1× 自选段开头持续运行至 ended。屏幕在播放中采样，尾段个别视觉观察由全段等间距连续抽帧补足。未完成参考听核。"
+            ]
+          },
+          "researchConclusion": "同一个输入区保持；按钮和面板变化先建立共同任务。 本片对应 同事指向显示器途中继续运动，两路仅作竞争示意。 输入框下方保留时，灰位顺序变成多候选，能看见先后。 本片对应 以公开加州议会分析第8页接画，标注政策出处与政策建议。 其中一组活动近景接管主画面，转开到新的观看位置。 本片对应 同一读区先后突出两重约束，保留竞争轨道间的参照。"
+        },
+        "templateElements": [
+          {
+            "elementId": "e1",
+            "kind": "video_slot",
+            "sourceRange": {
+              "startMs": 20000,
+              "endMs": 32700
+            },
+            "visualRole": "推进实拍",
+            "visualDescription": "同一个输入区保持；按钮和面板变化先建立共同任务。",
+            "layout": "画面主要观看区",
+            "motionEvents": [
+              {
+                "eventId": "on1",
+                "type": "hold",
+                "sourceRange": {
+                  "startMs": 22300,
+                  "endMs": 22670
+                },
+                "description": "同一个输入区保持；按钮和面板变化先建立共同任务。"
+              }
+            ],
+            "required": true
+          },
+          {
+            "elementId": "e2",
+            "kind": "image_slot",
+            "sourceRange": {
+              "startMs": 20000,
+              "endMs": 32700
+            },
+            "visualRole": "政策页",
+            "visualDescription": "输入框下方保留时，灰位顺序变成多候选，能看见先后。",
+            "layout": "与主体在同幅版式中占独立位置",
+            "motionEvents": [
+              {
+                "eventId": "on2",
+                "type": "overlap",
+                "sourceRange": {
+                  "startMs": 26500,
+                  "endMs": 26870
+                },
+                "description": "输入框下方保留时，灰位顺序变成多候选，能看见先后。"
+              }
+            ],
+            "required": true
+          },
+          {
+            "elementId": "e3",
+            "kind": "typography",
+            "sourceRange": {
+              "startMs": 20000,
+              "endMs": 32700
+            },
+            "visualRole": "部署用语",
+            "visualDescription": "其中一组活动近景接管主画面，转开到新的观看位置。",
+            "layout": "靠近来源或实拍主体的可读区",
+            "motionEvents": [
+              {
+                "eventId": "on3",
+                "type": "transform",
+                "sourceRange": {
+                  "startMs": 29500,
+                  "endMs": 29870
+                },
+                "description": "其中一组活动近景接管主画面，转开到新的观看位置。"
+              }
+            ],
+            "required": true
+          },
+          {
+            "elementId": "e4",
+            "kind": "graphic",
+            "sourceRange": {
+              "startMs": 20000,
+              "endMs": 32700
+            },
+            "visualRole": "共享界线",
+            "visualDescription": "其中一组活动近景接管主画面，转开到新的观看位置。",
+            "layout": "贯穿场内与剪点的共同坐标",
+            "motionEvents": [
+              {
+                "eventId": "on4",
+                "type": "takeover",
+                "sourceRange": {
+                  "startMs": 29500,
+                  "endMs": 29870
+                },
+                "description": "其中一组活动近景接管主画面，转开到新的观看位置。"
+              }
+            ],
+            "required": true
+          }
+        ],
+        "substitutions": [
+          {
+            "elementId": "e1",
+            "targetRange": {
+              "startFrame": 940,
+              "endFrame": 1179
+            },
+            "adaptation": "同事指向显示器途中继续运动，两路仅作竞争示意。",
+            "preservedRole": "推进实拍",
+            "targetType": "asset",
+            "assetIds": [
+              "asset_9422fb1c-2919-428d-b974-645f6631d6da"
+            ],
+            "sourceRanges": [
+              {
+                "startMs": 7000,
+                "endMs": 19000,
+                "assetId": "asset_9422fb1c-2919-428d-b974-645f6631d6da"
+              }
+            ]
+          },
+          {
+            "elementId": "e2",
+            "targetRange": {
+              "startFrame": 940,
+              "endFrame": 1179
+            },
+            "adaptation": "以公开加州议会分析第8页接画，标注政策出处与政策建议。",
+            "preservedRole": "政策页",
+            "targetType": "asset",
+            "assetIds": [
+              "asset_070c2f95-f3e3-4be9-b80d-26ede2821a31"
+            ],
+            "sourceRanges": []
+          },
+          {
+            "elementId": "e3",
+            "targetRange": {
+              "startFrame": 940,
+              "endFrame": 1179
+            },
+            "adaptation": "同一读区先后突出两重约束，保留竞争轨道间的参照。",
+            "preservedRole": "部署用语",
+            "targetType": "text",
+            "replacementText": "第三方测试｜有权叫停"
+          },
+          {
+            "elementId": "e4",
+            "targetRange": {
+              "startFrame": 940,
+              "endFrame": 1179
+            },
+            "adaptation": "一侧放慢、另一侧继续；政策页的横框从仍在运行的侧边接管，并留下共同监督线。",
+            "preservedRole": "共享界线",
+            "targetType": "retain"
+          }
+        ],
+        "relations": [
+          {
+            "relationId": "r1",
+            "elementIds": [
+              "e1",
+              "e2"
+            ],
+            "relationType": "hold",
+            "sourceRange": {
+              "startMs": 22300,
+              "endMs": 22850
+            },
+            "targetRange": {
+              "startFrame": 978,
+              "endFrame": 1009
+            },
+            "description": "同一个输入区保持；按钮和面板变化先建立共同任务。 本片对应 同事指向显示器途中继续运动，两路仅作竞争示意。",
+            "sequence": 0
+          },
+          {
+            "relationId": "r2",
+            "elementIds": [
+              "e1",
+              "e2",
+              "e3"
+            ],
+            "relationType": "overlap",
+            "sourceRange": {
+              "startMs": 26500,
+              "endMs": 27050
+            },
+            "targetRange": {
+              "startFrame": 1045,
+              "endFrame": 1092
+            },
+            "description": "输入框下方保留时，灰位顺序变成多候选，能看见先后。 本片对应 以公开加州议会分析第8页接画，标注政策出处与政策建议。",
+            "sequence": 1
+          },
+          {
+            "relationId": "r3",
+            "elementIds": [
+              "e2",
+              "e3",
+              "e4"
+            ],
+            "relationType": "takeover",
+            "sourceRange": {
+              "startMs": 29500,
+              "endMs": 30050
+            },
+            "targetRange": {
+              "startFrame": 1121,
+              "endFrame": 1159
+            },
+            "description": "其中一组活动近景接管主画面，转开到新的观看位置。 本片对应 同一读区先后突出两重约束，保留竞争轨道间的参照。",
+            "sequence": 2
+          }
+        ],
+        "migrationReview": {
+          "preservedElementIds": [
+            "e1",
+            "e2",
+            "e3",
+            "e4"
+          ],
+          "unresolvedElements": [],
+          "trialEvidence": {
+            "path": "../07_动态试剪/decision_4-冻结试用.mp4",
+            "sha256": "ff249a1ca4e97f4714c51a66fde9319cab71b22fb58dc193ea432f66766ba4dd",
+            "coveredRange": {
+              "startFrame": 940,
+              "endFrame": 1132
+            }
+          },
+          "authorConclusion": "ready",
+          "conclusion": "真实素材先占画面、动作在中途保留身份与位置、后继对象进入后承担末端观看任务；动态试用冻结为前述范围，细部由同版正式试剪再核看。"
+        }
+      },
+      "deviationApprovals": [],
+      "materialTrial": {
+        "path": "../07_动态试剪/decision_4-冻结试用.mp4",
+        "sha256": "ff249a1ca4e97f4714c51a66fde9319cab71b22fb58dc193ea432f66766ba4dd",
+        "durationMs": 8000
+      },
+      "adoptedRelation": "输入框下方保留时，灰位顺序变成多候选，能看见先后。 本片对应 以公开加州议会分析第8页接画，标注政策出处与政策建议。",
+      "reference": {
+        "researchDecisionId": "creative_decision_8ef3ffb2-d206-4cd4-b00f-9ea5a49b5f65",
+        "kind": "creative",
+        "id": "136-c02",
+        "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+        "startMs": 20000,
+        "endMs": 32700
+      },
+      "assets": [
+        {
+          "assetId": "asset_9422fb1c-2919-428d-b974-645f6631d6da",
+          "sourceRange": {
+            "startMs": 7000,
+            "endMs": 19000
+          },
+          "role": "推进实拍",
+          "mediaUse": "video_slot",
+          "sourceHash": "694bc098eddbd4145ec041d5a86c3c734c83558f0e3b554d683f8a9552b445b4"
+        },
+        {
+          "assetId": "asset_070c2f95-f3e3-4be9-b80d-26ede2821a31",
+          "role": "政策页",
+          "mediaUse": "still",
+          "sourceHash": "e83311f8497dc23674d0d8763fe93c3d1226a453d22b36657c96b3d2195faa3b"
+        }
+      ],
+      "path": "冻结稿/decision_4.md",
+      "sha256": "a5d06a6d837ddea409cf930438b6917add37f8e8031d5644ab62729c018f3e6d"
+    },
+    "operationId": "delivery-de0444df-180a-43a5-b0a8-95556c286f69-8"
+  },
+  {
+    "action": "submit_draft",
+    "draft": {
+      "id": "unit_draft_9ae4ef37-b962-4e9e-b2a9-373a197cc701",
+      "sceneId": "scene_a66db106da74587b2e9c1cc306cc1d54",
+      "unitId": "decision_5",
+      "startFrame": 1179,
+      "endFrame": 1361,
+      "assignmentId": "author-864afa8b598887bf3f7cc5fe498bc70b",
+      "inputRevision": 57,
+      "creativeDecisionId": "creative_decision_e7bde9b2-f206-4da9-8f3a-7ac8fc2138b1",
+      "mode": "full_reference",
+      "template": {
+        "schemaVersion": 2,
+        "research": {
+          "referenceId": "130-c01",
+          "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+          "sourceRange": {
+            "startMs": 0,
+            "endMs": 10500
+          },
+          "watchEvidence": {
+            "mode": "original_speed",
+            "watchedRanges": [
+              {
+                "startMs": 0,
+                "endMs": 10500
+              }
+            ],
+            "observations": [
+              {
+                "sourceMs": 1080,
+                "observation": "前景小窗先让观众看见下一对象，旧的仍占据大画面。"
+              },
+              {
+                "sourceMs": 4000,
+                "observation": "小窗的同一活动对象扩大接管，还露出下一处嵌套窗口。"
+              },
+              {
+                "sourceMs": 7200,
+                "observation": "星图缩回中央图标，最后稳定于中心信息。"
+              }
+            ],
+            "evidenceRefs": [
+              "htt未随包归档的工程记录（creative.html）?card=130-c01&source_sha256=54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965&startMs=0&endMs=10500",
+              "../07_动态试剪/创意/130-c01-连续.png"
+            ],
+            "limitations": [
+              "播放器以 1× 自选段开头持续运行至 ended。屏幕在播放中采样，尾段个别视觉观察由全段等间距连续抽帧补足。未完成参考听核。"
+            ]
+          },
+          "researchConclusion": "前景小窗先让观众看见下一对象，旧的仍占据大画面。 本片对应 沿用开场打字但用不同帧位的通用镜头，作为旧窗仍可辨的职业问题。 小窗的同一活动对象扩大接管，还露出下一处嵌套窗口。 本片对应 同事指屏的实际换位由嵌套副窗放大，验证动作在成为主窗时保持连续。 星图缩回中央图标，最后稳定于中心信息。 本片对应 片内小窗在中轴稳定，原结尾字同位置保留，结论落后放手读。"
+        },
+        "templateElements": [
+          {
+            "elementId": "e1",
+            "kind": "video_slot",
+            "sourceRange": {
+              "startMs": 0,
+              "endMs": 10500
+            },
+            "visualRole": "工作回访",
+            "visualDescription": "前景小窗先让观众看见下一对象，旧的仍占据大画面。",
+            "layout": "画面主要观看区",
+            "motionEvents": [
+              {
+                "eventId": "on1",
+                "type": "hold",
+                "sourceRange": {
+                  "startMs": 1080,
+                  "endMs": 1450
+                },
+                "description": "前景小窗先让观众看见下一对象，旧的仍占据大画面。"
+              }
+            ],
+            "required": true
+          },
+          {
+            "elementId": "e2",
+            "kind": "video_slot",
+            "sourceRange": {
+              "startMs": 0,
+              "endMs": 10500
+            },
+            "visualRole": "决定主窗",
+            "visualDescription": "小窗的同一活动对象扩大接管，还露出下一处嵌套窗口。",
+            "layout": "与主体在同幅版式中占独立位置",
+            "motionEvents": [
+              {
+                "eventId": "on2",
+                "type": "overlap",
+                "sourceRange": {
+                  "startMs": 4000,
+                  "endMs": 4370
+                },
+                "description": "小窗的同一活动对象扩大接管，还露出下一处嵌套窗口。"
+              }
+            ],
+            "required": true
+          },
+          {
+            "elementId": "e3",
+            "kind": "typography",
+            "sourceRange": {
+              "startMs": 0,
+              "endMs": 10500
+            },
+            "visualRole": "结论花字",
+            "visualDescription": "星图缩回中央图标，最后稳定于中心信息。",
+            "layout": "靠近来源或实拍主体的可读区",
+            "motionEvents": [
+              {
+                "eventId": "on3",
+                "type": "transform",
+                "sourceRange": {
+                  "startMs": 7200,
+                  "endMs": 7570
+                },
+                "description": "星图缩回中央图标，最后稳定于中心信息。"
+              }
+            ],
+            "required": true
+          },
+          {
+            "elementId": "e4",
+            "kind": "graphic",
+            "sourceRange": {
+              "startMs": 0,
+              "endMs": 10500
+            },
+            "visualRole": "嵌套与收束",
+            "visualDescription": "星图缩回中央图标，最后稳定于中心信息。",
+            "layout": "贯穿场内与剪点的共同坐标",
+            "motionEvents": [
+              {
+                "eventId": "on4",
+                "type": "takeover",
+                "sourceRange": {
+                  "startMs": 7200,
+                  "endMs": 7570
+                },
+                "description": "星图缩回中央图标，最后稳定于中心信息。"
+              }
+            ],
+            "required": true
+          }
+        ],
+        "substitutions": [
+          {
+            "elementId": "e1",
+            "targetRange": {
+              "startFrame": 1179,
+              "endFrame": 1361
+            },
+            "adaptation": "沿用开场打字但用不同帧位的通用镜头，作为旧窗仍可辨的职业问题。",
+            "preservedRole": "工作回访",
+            "targetType": "asset",
+            "assetIds": [
+              "asset_632859a5-87c9-4777-85b9-0314a1a259fa"
+            ],
+            "sourceRanges": [
+              {
+                "startMs": 4000,
+                "endMs": 11000,
+                "assetId": "asset_632859a5-87c9-4777-85b9-0314a1a259fa"
+              }
+            ]
+          },
+          {
+            "elementId": "e2",
+            "targetRange": {
+              "startFrame": 1179,
+              "endFrame": 1361
+            },
+            "adaptation": "同事指屏的实际换位由嵌套副窗放大，验证动作在成为主窗时保持连续。",
+            "preservedRole": "决定主窗",
+            "targetType": "asset",
+            "assetIds": [
+              "asset_9422fb1c-2919-428d-b974-645f6631d6da"
+            ],
+            "sourceRanges": [
+              {
+                "startMs": 11000,
+                "endMs": 18000,
+                "assetId": "asset_9422fb1c-2919-428d-b974-645f6631d6da"
+              }
+            ]
+          },
+          {
+            "elementId": "e3",
+            "targetRange": {
+              "startFrame": 1179,
+              "endFrame": 1361
+            },
+            "adaptation": "片内小窗在中轴稳定，原结尾字同位置保留，结论落后放手读。",
+            "preservedRole": "结论花字",
+            "targetType": "text",
+            "replacementText": "决定权留在人手里"
+          },
+          {
+            "elementId": "e4",
+            "targetRange": {
+              "startFrame": 1179,
+              "endFrame": 1361
+            },
+            "adaptation": "前一场横线先保留，两个旧场先可辨，随前进停在同一签核位置。",
+            "preservedRole": "嵌套与收束",
+            "targetType": "retain"
+          }
+        ],
+        "relations": [
+          {
+            "relationId": "r1",
+            "elementIds": [
+              "e1",
+              "e2"
+            ],
+            "relationType": "hold",
+            "sourceRange": {
+              "startMs": 1080,
+              "endMs": 1630
+            },
+            "targetRange": {
+              "startFrame": 1208,
+              "endFrame": 1231
+            },
+            "description": "前景小窗先让观众看见下一对象，旧的仍占据大画面。 本片对应 沿用开场打字但用不同帧位的通用镜头，作为旧窗仍可辨的职业问题。",
+            "sequence": 0
+          },
+          {
+            "relationId": "r2",
+            "elementIds": [
+              "e1",
+              "e2",
+              "e3"
+            ],
+            "relationType": "overlap",
+            "sourceRange": {
+              "startMs": 4000,
+              "endMs": 4550
+            },
+            "targetRange": {
+              "startFrame": 1259,
+              "endFrame": 1295
+            },
+            "description": "小窗的同一活动对象扩大接管，还露出下一处嵌套窗口。 本片对应 同事指屏的实际换位由嵌套副窗放大，验证动作在成为主窗时保持连续。",
+            "sequence": 1
+          },
+          {
+            "relationId": "r3",
+            "elementIds": [
+              "e2",
+              "e3",
+              "e4"
+            ],
+            "relationType": "takeover",
+            "sourceRange": {
+              "startMs": 7200,
+              "endMs": 7750
+            },
+            "targetRange": {
+              "startFrame": 1317,
+              "endFrame": 1346
+            },
+            "description": "星图缩回中央图标，最后稳定于中心信息。 本片对应 片内小窗在中轴稳定，原结尾字同位置保留，结论落后放手读。",
+            "sequence": 2
+          }
+        ],
+        "migrationReview": {
+          "preservedElementIds": [
+            "e1",
+            "e2",
+            "e3",
+            "e4"
+          ],
+          "unresolvedElements": [],
+          "trialEvidence": {
+            "path": "../07_动态试剪/decision_5-冻结试用.mp4",
+            "sha256": "41122d73443d7cbf947eaafb26bb8243fc661ce591d4455d1c2c2d523cd5811d",
+            "coveredRange": {
+              "startFrame": 1179,
+              "endFrame": 1347
+            }
+          },
+          "authorConclusion": "ready",
+          "conclusion": "真实素材先占画面、动作在中途保留身份与位置、后继对象进入后承担末端观看任务；动态试用冻结为前述范围，细部由同版正式试剪再核看。"
+        }
+      },
+      "deviationApprovals": [],
+      "materialTrial": {
+        "path": "../07_动态试剪/decision_5-冻结试用.mp4",
+        "sha256": "41122d73443d7cbf947eaafb26bb8243fc661ce591d4455d1c2c2d523cd5811d",
+        "durationMs": 7000
+      },
+      "adoptedRelation": "小窗的同一活动对象扩大接管，还露出下一处嵌套窗口。 本片对应 同事指屏的实际换位由嵌套副窗放大，验证动作在成为主窗时保持连续。",
+      "reference": {
+        "researchDecisionId": "creative_decision_e7bde9b2-f206-4da9-8f3a-7ac8fc2138b1",
+        "kind": "creative",
+        "id": "130-c01",
+        "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+        "startMs": 0,
+        "endMs": 10500
+      },
+      "assets": [
+        {
+          "assetId": "asset_632859a5-87c9-4777-85b9-0314a1a259fa",
+          "sourceRange": {
+            "startMs": 4000,
+            "endMs": 11000
+          },
+          "role": "工作回访",
+          "mediaUse": "video_slot",
+          "sourceHash": "1191ddcd6113a5d07bef043e372a1156b6d367b465f54104bf71cbe0c62bedb1"
+        },
+        {
+          "assetId": "asset_9422fb1c-2919-428d-b974-645f6631d6da",
+          "sourceRange": {
+            "startMs": 11000,
+            "endMs": 18000
+          },
+          "role": "决定主窗",
+          "mediaUse": "video_slot",
+          "sourceHash": "694bc098eddbd4145ec041d5a86c3c734c83558f0e3b554d683f8a9552b445b4"
+        }
+      ],
+      "path": "冻结稿/decision_5.md",
+      "sha256": "3b513bc1e1ca047f02abf2d584179fe776351e00e578c5ec971847d0e01bdbe2"
+    },
+    "operationId": "delivery-de0444df-180a-43a5-b0a8-95556c286f69-9"
+  },
+  {
+    "action": "submit_comparison",
+    "assignmentId": "author-fe1a67d3154e5a0bc02d7b51696c895f",
+    "inputRevision": 57,
+    "draftId": "unit_draft_45c82710-a862-4bc6-a51b-c23f9a86b156",
+    "comparisonPath": "../07_动态试剪/decision_2-正式对照1.mp4",
+    "trialSource": {
+      "comparisonReceiptId": "964cc29fa0d2cef0730c230d49ff522e700ec8a8910f27eaa0ccf3f2d1cd0a3c",
+      "ticket": "e66bb62a-73fe-4597-bd7a-8bf7d9ec2e9d",
+      "workId": "motion_work_789e0d735a11ff5b8a7aabeff22b8ac8e7bca35e4317fa77a88c21b7af543faf",
+      "definitionHash": "789e0d735a11ff5b8a7aabeff22b8ac8e7bca35e4317fa77a88c21b7af543faf",
+      "proofJobId": "job_724623a2-618c-44ea-9ed1-e1a11c2bdfc1",
+      "previewHash": "2af276826491bbd508096e2777facf87d8a7feab1a21d42b3f4094c474aa953e",
+      "projectRange": {
+        "startFrame": 293,
+        "endFrame": 569,
+        "kind": "frames"
+      },
+      "rootRange": {
+        "startFrame": 0,
+        "endFrame": 276
+      }
+    },
+    "stillRange": {
+      "startMs": 0,
+      "endMs": 2000
+    },
+    "timeMapping": [
+      {
+        "fileMs": 2000,
+        "sourceMs": 18600,
+        "projectFrame": 293
+      },
+      {
+        "fileMs": 4041.6666666666665,
+        "sourceMs": 19400,
+        "projectFrame": 342
+      },
+      {
+        "fileMs": 7875,
+        "sourceMs": 23600,
+        "projectFrame": 434
+      },
+      {
+        "fileMs": 11458.333333333334,
+        "sourceMs": 26900,
+        "projectFrame": 520
+      },
+      {
+        "fileMs": 13500,
+        "sourceMs": 28400,
+        "projectFrame": 569
+      }
+    ],
+    "id": "unit_comparison_34badfca-5967-4315-aa05-68b1ad0d2d62",
+    "comparisonSha256": "6ef1d4f7041b8c1d4ef5b9b79aa4e4ff4d15a96732be35f6b47f8b65a90595a3",
+    "operationId": "delivery-e66bb62a-73fe-4597-bd7a-8bf7d9ec2e9d-0"
+  },
+  {
+    "action": "submit_comparison",
+    "assignmentId": "author-fe1a67d3154e5a0bc02d7b51696c895f",
+    "inputRevision": 57,
+    "draftId": "unit_draft_141b69e2-2644-4edb-bfcc-dbe5f5a53e44",
+    "comparisonPath": "../07_动态试剪/decision_3-正式对照1.mp4",
+    "trialSource": {
+      "comparisonReceiptId": "2f8c55daaddde2af70d6a159a7127d93ed0c4737e504ceeebecc163a8ccf3ef3",
+      "ticket": "2dddc787-0e41-4ad4-80a5-84bde86e51d1",
+      "workId": "motion_work_45d1e251348073b3cae132758c116dd765730c2bcd6e394b03453a76695ca903",
+      "definitionHash": "45d1e251348073b3cae132758c116dd765730c2bcd6e394b03453a76695ca903",
+      "proofJobId": "job_00ea1871-c5e5-48ee-b89c-f1e29fe4f58f",
+      "previewHash": "6b4665df76102528cc740ec1d0795baf47f197f06e4ba2166bcb772c19823951",
+      "projectRange": {
+        "startFrame": 569,
+        "endFrame": 940,
+        "kind": "frames"
+      },
+      "rootRange": {
+        "startFrame": 0,
+        "endFrame": 371
+      }
+    },
+    "stillRange": {
+      "startMs": 0,
+      "endMs": 2000
+    },
+    "timeMapping": [
+      {
+        "fileMs": 2000,
+        "sourceMs": 16000,
+        "projectFrame": 569
+      },
+      {
+        "fileMs": 6166.666666666667,
+        "sourceMs": 19000,
+        "projectFrame": 669
+      },
+      {
+        "fileMs": 9708.333333333332,
+        "sourceMs": 21300,
+        "projectFrame": 754
+      },
+      {
+        "fileMs": 14666.666666666666,
+        "sourceMs": 24800,
+        "projectFrame": 873
+      },
+      {
+        "fileMs": 17458.333333333336,
+        "sourceMs": 28400,
+        "projectFrame": 940
+      }
+    ],
+    "id": "unit_comparison_1c9aed00-c9de-4ea0-a82d-e088bc050fff",
+    "comparisonSha256": "b1ecc2ca4824c81a9d931b058639302dc30194dcceb2841898003a08aaaf7a20",
+    "operationId": "delivery-2dddc787-0e41-4ad4-80a5-84bde86e51d1-0"
+  },
+  {
+    "action": "review_comparison",
+    "assignmentId": "author-864afa8b598887bf3f7cc5fe498bc70b",
+    "inputRevision": 60,
+    "comparisonId": "unit_comparison_34badfca-5967-4315-aa05-68b1ad0d2d62",
+    "observedRange": {
+      "startMs": 0,
+      "endMs": 13500
+    },
+    "outcome": "issue",
+    "observation": "# S2 同版原作者复核\n\n## 完整模板覆盖\n\n本轮逐项检查四个原稿元素和三条关系。\n\n## 同状态对照\n\n对照 00:00–00:02 为同状态，原片出现计数和现场影像，本片同屏保留来源、结果和开发图窗。\n\n## 连续过程对照\n\n对照 00:02–00:13.500 按连续时间序列每 0.5 秒视觉复查，另以校样较大图每 1 秒核对字位；1×连续声画待核。\n\n## 原片时间\n\n134-c02 原片 18.600–28.400 秒。19.400 秒观察证据与突出文字；23.600 秒现场图与计数接续；26.900 秒结果稳定后的素材同屏。\n\n## 本片帧段\n\n本片 F293–569；偏差校样约局部 2.6–4.6 秒，F355–403。\n\n## 视频窗口替换\n\n右侧计算窗活动并转为左下过程窗，右下补入同事验证动作。\n\n## 构图与排版保留\n\n来源左列保持，右侧数字最终标注单项算子提速，底部保留两过程窗。\n\n## 运动与节奏保留\n\n计数展开与过程窗进入有重合，随后验证手指动作留向右，临近结束横边成形。\n\n## 实际差异\n\n数字抽出线起点落在真实 23% 字位下方约两行，首个大号 2% 部分压住出处段；从视觉关系无法确认翻出的数字来自哪一行。\n\n## 删减判断\n\n保留证据纸页、后续计数与计算核验窗口。将花字首次遮住证据的重叠缩短。\n\n## 逐元素与逐关系复核\n\ne1 weakened 原文页贯穿全场，出处放大可辨。F355–403 抽出线却从真实 23% 的下方两行出发，出处被误指。\n\ne2 confirmed 右侧实拍画面从证据旁活动，计数期间执行小区域持续有变化，后段沉入左图窗。\n\ne3 confirmed 同事验证从右下窗接入，结果后仍有指向动作；标签把通用素材的角色限定为设定与验证。\n\ne4 weakened 花字最后以明确的单项算子提速落 23%；最初数值进入时压住 Google 真实段落且未从正确字位出发。\n\nr1 weakened 原文与计算窗同屏并保持，但证据线附着在错误行；同幅同位置对应偏差。\n\nr2 confirmed 实拍窗口持续，数值从约17%到 22% 期间同事窗进入并展开，动态重叠可见。\n\nr3 confirmed 23%稳定时计算和核验图仍同时可见，核验实拍最后仍有手势，底部横线开始接续。\n\n## 未通过项与修正要求\n\n将细线固定在正文 23% 的基线下方（以当前渲染中 GEMINI’S ARCHITECTURE BY 23% 行核对，不用下两行），用短横底先锚定；花字从该位小比例沿线向右出画，清开正文后才让计数字号增大，并保持邻近 1% 语境可读。",
+    "finding": {
+      "sourceMs": 19400,
+      "projectFrame": 359,
+      "gap": "数字抽出线起点落在真实 23% 字位下方约两行，首个大号 2% 部分压住出处段；从视觉关系无法确认翻出的数字来自哪一行。",
+      "impact": "关键数字的来源定位变弱，并会短暂遮到可读文献。"
+    },
+    "elementReviews": [
+      {
+        "elementId": "e1",
+        "sourceRange": {
+          "startMs": 18600,
+          "endMs": 28400
+        },
+        "targetRange": {
+          "startFrame": 293,
+          "endFrame": 569
+        },
+        "originalPerformance": "原材料与突出数字同时可见，红线留在出处。",
+        "actualPerformance": "原文页贯穿全场，出处放大可辨。F355–403 抽出线却从真实 23% 的下方两行出发，出处被误指。",
+        "outcome": "weakened",
+        "impact": "观众不能把大号结果与原文精确对应。",
+        "correction": "将细线固定在正文 23% 的基线下方（以当前渲染中 GEMINI’S ARCHITECTURE BY 23% 行核对，不用下两行），用短横底先锚定；花字从该位小比例沿线向右出画，清开正文后才让计数字号增大，并保持邻近 1% 语境可读。"
+      },
+      {
+        "elementId": "e2",
+        "sourceRange": {
+          "startMs": 18600,
+          "endMs": 28400
+        },
+        "targetRange": {
+          "startFrame": 293,
+          "endFrame": 569
+        },
+        "originalPerformance": "计数还在改变时，多张同题材照片按次序进入。",
+        "actualPerformance": "右侧实拍画面从证据旁活动，计数期间执行小区域持续有变化，后段沉入左图窗。",
+        "outcome": "confirmed"
+      },
+      {
+        "elementId": "e3",
+        "sourceRange": {
+          "startMs": 18600,
+          "endMs": 28400
+        },
+        "targetRange": {
+          "startFrame": 293,
+          "endFrame": 569
+        },
+        "originalPerformance": "数字停在 80 后仍保留过程图拼贴和文献引句，接入下一议题。",
+        "actualPerformance": "同事验证从右下窗接入，结果后仍有指向动作；标签把通用素材的角色限定为设定与验证。",
+        "outcome": "confirmed"
+      },
+      {
+        "elementId": "e4",
+        "sourceRange": {
+          "startMs": 18600,
+          "endMs": 28400
+        },
+        "targetRange": {
+          "startFrame": 293,
+          "endFrame": 569
+        },
+        "originalPerformance": "数字停在 80 后仍保留过程图拼贴和文献引句，接入下一议题。",
+        "actualPerformance": "花字最后以明确的单项算子提速落 23%；最初数值进入时压住 Google 真实段落且未从正确字位出发。",
+        "outcome": "weakened",
+        "impact": "结果本身正确，出处关系在中途减弱。",
+        "correction": "将细线固定在正文 23% 的基线下方（以当前渲染中 GEMINI’S ARCHITECTURE BY 23% 行核对，不用下两行），用短横底先锚定；花字从该位小比例沿线向右出画，清开正文后才让计数字号增大，并保持邻近 1% 语境可读。"
+      }
+    ],
+    "relationReviews": [
+      {
+        "relationId": "r1",
+        "sourceRange": {
+          "startMs": 19400,
+          "endMs": 19950
+        },
+        "targetRange": {
+          "startFrame": 337,
+          "endFrame": 373
+        },
+        "originalPerformance": "原材料与突出数字同时可见，红线留在出处。 本片对应 Google DeepMind 页面裁 x330 y5230 w780 h440，23%从原图 x676–709 y5462–5478 取位，邻近整体训练 1% 限定留在出处。",
+        "actualPerformance": "原文与计算窗同屏并保持，但证据线附着在错误行；同幅同位置对应偏差。",
+        "outcome": "weakened",
+        "impact": "观众视线被错误的文字行带走。",
+        "correction": "将细线固定在正文 23% 的基线下方（以当前渲染中 GEMINI’S ARCHITECTURE BY 23% 行核对，不用下两行），用短横底先锚定；花字从该位小比例沿线向右出画，清开正文后才让计数字号增大，并保持邻近 1% 语境可读。"
+      },
+      {
+        "relationId": "r2",
+        "sourceRange": {
+          "startMs": 23600,
+          "endMs": 24150
+        },
+        "targetRange": {
+          "startFrame": 414,
+          "endFrame": 469
+        },
+        "originalPerformance": "计数还在改变时，多张同题材照片按次序进入。 本片对应 施工图保留可见变化的角色由运行中的通用代码屏替代，画框移位后继续活动。",
+        "actualPerformance": "实拍窗口持续，数值从约17%到 22% 期间同事窗进入并展开，动态重叠可见。",
+        "outcome": "confirmed"
+      },
+      {
+        "relationId": "r3",
+        "sourceRange": {
+          "startMs": 26900,
+          "endMs": 27450
+        },
+        "targetRange": {
+          "startFrame": 502,
+          "endFrame": 546
+        },
+        "originalPerformance": "数字停在 80 后仍保留过程图拼贴和文献引句，接入下一议题。 本片对应 后置过程图角色由同事向屏幕指出结果的通用实拍承接。",
+        "actualPerformance": "23%稳定时计算和核验图仍同时可见，核验实拍最后仍有手势，底部横线开始接续。",
+        "outcome": "confirmed"
+      }
+    ],
+    "id": "unit_review_c4839702-5119-4401-aebe-752dfdfda7f8",
+    "draftId": "unit_draft_45c82710-a862-4bc6-a51b-c23f9a86b156",
+    "operationId": "delivery-5bd48228-af85-4f73-b94a-c082c8135fc5-0"
+  },
+  {
+    "action": "submit_comparison",
+    "assignmentId": "author-fe1a67d3154e5a0bc02d7b51696c895f",
+    "inputRevision": 57,
+    "draftId": "unit_draft_5775c259-a486-4ba4-a1c3-be054c62d702",
+    "comparisonPath": "../07_动态试剪/decision_1-正式对照1.mp4",
+    "trialSource": {
+      "comparisonReceiptId": "41b7594881d63bac2bd43e37f06e8097de0a7a6b79d234e9c2ff24feabb73e16",
+      "ticket": "fe149db1-24d5-4f0d-b6e9-ab30b83084db",
+      "workId": "motion_work_7001f875e608ffcf47ab710b945b369c7098d5b55d39d1b0ebcc08fe5ac17c8a",
+      "definitionHash": "7001f875e608ffcf47ab710b945b369c7098d5b55d39d1b0ebcc08fe5ac17c8a",
+      "proofJobId": "job_d80cf5e2-1d37-4396-b147-b94377f66f50",
+      "previewHash": "20c55da78e07f61650c2ea6b67b7fcdae9858f5fa351d3976c0f6d6066d6c55a",
+      "projectRange": {
+        "startFrame": 0,
+        "endFrame": 293,
+        "kind": "frames"
+      },
+      "rootRange": {
+        "startFrame": 0,
+        "endFrame": 293
+      }
+    },
+    "stillRange": {
+      "startMs": 0,
+      "endMs": 2000
+    },
+    "timeMapping": [
+      {
+        "fileMs": 2000,
+        "sourceMs": 3450,
+        "projectFrame": 0
+      },
+      {
+        "fileMs": 4583.333333333334,
+        "sourceMs": 5500,
+        "projectFrame": 62
+      },
+      {
+        "fileMs": 8583.333333333332,
+        "sourceMs": 8100,
+        "projectFrame": 158
+      },
+      {
+        "fileMs": 12208.333333333334,
+        "sourceMs": 10400,
+        "projectFrame": 245
+      },
+      {
+        "fileMs": 14208.333333333334,
+        "sourceMs": 11200,
+        "projectFrame": 293
+      }
+    ],
+    "id": "unit_comparison_81ab0c44-8d99-42f5-a743-1b924ddbaefc",
+    "comparisonSha256": "9f67a1ae51343f412fc407c141e06c1251fddaa6422483e52a49cc42f80b1e93",
+    "operationId": "delivery-fe149db1-24d5-4f0d-b6e9-ab30b83084db-0"
+  },
+  {
+    "action": "review_comparison",
+    "assignmentId": "author-864afa8b598887bf3f7cc5fe498bc70b",
+    "inputRevision": 60,
+    "comparisonId": "unit_comparison_1c9aed00-c9de-4ea0-a82d-e088bc050fff",
+    "observedRange": {
+      "startMs": 0,
+      "endMs": 17458.333333333336
+    },
+    "outcome": "issue",
+    "observation": "# S3 同版原作者复核\n\n## 完整模板覆盖\n\n本次逐项核看冻结稿的四视觉对象和三条关系。\n\n## 同状态对照\n\n对照前 2 秒在状态节点初入时并排比照关系墙，公告与首条文字发生短时遮挡。\n\n## 连续过程对照\n\n以全段 1 秒有序抽样核看，并以校样局部 0.5 秒补查开头到题头建立。连续原速声画仍待核。\n\n## 原片时间\n\n139-c02 16.000–28.400 秒，19.000 原报纸接入关系墙，21.300 中心保持，24.800 后聚焦。\n\n## 本片帧段\n\nF569–940；遮挡在 F737–754 一带，原片定位 21.300 秒。\n\n## 视频窗口替换\n\n原片人物与周围影像由公告原料及非技术文字节点替换。\n\n## 构图与排版保留\n\n最终形成左来源与右结果，以独立位置展示两种信息。\n\n## 运动与节奏保留\n\n问题过渡→公告建立→状态依次形成→突出结果→底部边界接力。\n\n## 实际差异\n\n第一张中文状态条在公告还在中线时滑入，覆盖白底题头的右部，短暂遮住官方出处末行。\n\n## 删减判断\n\n保留真实标题和日期、抽象新闻结果及非技术边线。避开技术正文和方法拓扑。\n\n## 逐元素与逐关系复核\n\ne1 weakened 官方日期与标题从红线转场进入且后半场持续可辨；F737 右栏过早压入出处。\n\ne2 confirmed 顶部红线先转黑场，后续细线框随状态扩展，尾部将横线接出。\n\ne3 weakened 内部安全评估、未经许可协作、第三方平台受到影响在右栏依次出现；首条进入同一标题区。\n\ne4 confirmed 末端第三方影响节点先由细框聚焦再转亮底，其他节点与来源仍保留。\n\nr1 confirmed 原片报纸停留关系在本片变成安全公告单独占画，进入状态图前有停留。\n\nr2 weakened 布局转成左来源右状态时两个对象约一秒占同一文字区，其后关系才成立。\n\nr3 confirmed 末端把第三方影响作为结果高亮，底部行动边界接续，而原公告尚在。\n\n## 未通过项与修正要求\n\n先把公告缩到左列稳定，公告的标题右缘落在右栏状态条左缘之外；首条状态再从右栏内揭示，确保整句标题在运动中不被压。",
+    "finding": {
+      "sourceMs": 21300,
+      "projectFrame": 737,
+      "gap": "第一张中文状态条在公告还在中线时滑入，覆盖白底题头的右部，短暂遮住官方出处末行。",
+      "impact": "观众刚准备读出处就被重叠文字打断，不能同时识别两层。"
+    },
+    "elementReviews": [
+      {
+        "elementId": "e1",
+        "sourceRange": {
+          "startMs": 16000,
+          "endMs": 28400
+        },
+        "targetRange": {
+          "startFrame": 569,
+          "endFrame": 940
+        },
+        "originalPerformance": "报纸建立事件的出处，页面先有停留。",
+        "actualPerformance": "官方日期与标题从红线转场进入且后半场持续可辨；F737 右栏过早压入出处。",
+        "outcome": "weakened",
+        "impact": "观众刚准备读出处就被重叠文字打断，不能同时识别两层。",
+        "correction": "先把公告缩到左列稳定，公告的标题右缘落在右栏状态条左缘之外；首条状态再从右栏内揭示，确保整句标题在运动中不被压。"
+      },
+      {
+        "elementId": "e2",
+        "sourceRange": {
+          "startMs": 16000,
+          "endMs": 28400
+        },
+        "targetRange": {
+          "startFrame": 569,
+          "endFrame": 940
+        },
+        "originalPerformance": "中心肖像保持时，周围图片和线框陆续成为关系墙。",
+        "actualPerformance": "顶部红线先转黑场，后续细线框随状态扩展，尾部将横线接出。",
+        "outcome": "confirmed"
+      },
+      {
+        "elementId": "e3",
+        "sourceRange": {
+          "startMs": 16000,
+          "endMs": 28400
+        },
+        "targetRange": {
+          "startFrame": 569,
+          "endFrame": 940
+        },
+        "originalPerformance": "红圈随后才在中心落下，最后镜头转向边缘结果。",
+        "actualPerformance": "内部安全评估、未经许可协作、第三方平台受到影响在右栏依次出现；首条进入同一标题区。",
+        "outcome": "weakened",
+        "impact": "观众刚准备读出处就被重叠文字打断，不能同时识别两层。",
+        "correction": "先把公告缩到左列稳定，公告的标题右缘落在右栏状态条左缘之外；首条状态再从右栏内揭示，确保整句标题在运动中不被压。"
+      },
+      {
+        "elementId": "e4",
+        "sourceRange": {
+          "startMs": 16000,
+          "endMs": 28400
+        },
+        "targetRange": {
+          "startFrame": 569,
+          "endFrame": 940
+        },
+        "originalPerformance": "红圈随后才在中心落下，最后镜头转向边缘结果。",
+        "actualPerformance": "末端第三方影响节点先由细框聚焦再转亮底，其他节点与来源仍保留。",
+        "outcome": "confirmed"
+      }
+    ],
+    "relationReviews": [
+      {
+        "relationId": "r1",
+        "sourceRange": {
+          "startMs": 19000,
+          "endMs": 19550
+        },
+        "targetRange": {
+          "startFrame": 628,
+          "endFrame": 676
+        },
+        "originalPerformance": "报纸建立事件的出处，页面先有停留。 本片对应 原报纸换为 OpenAI 标题及日期，原图仅用 x220 y105 w1000 h520，不用技术正文。",
+        "actualPerformance": "原片报纸停留关系在本片变成安全公告单独占画，进入状态图前有停留。",
+        "outcome": "confirmed"
+      },
+      {
+        "relationId": "r2",
+        "sourceRange": {
+          "startMs": 21300,
+          "endMs": 21850
+        },
+        "targetRange": {
+          "startFrame": 732,
+          "endFrame": 806
+        },
+        "originalPerformance": "中心肖像保持时，周围图片和线框陆续成为关系墙。 本片对应 原关系墙的组织边线变为新闻结果的抽象展板，禁止展示方法、拓扑或重现过程。",
+        "actualPerformance": "布局转成左来源右状态时两个对象约一秒占同一文字区，其后关系才成立。",
+        "outcome": "weakened",
+        "impact": "观众刚准备读出处就被重叠文字打断，不能同时识别两层。",
+        "correction": "先把公告缩到左列稳定，公告的标题右缘落在右栏状态条左缘之外；首条状态再从右栏内揭示，确保整句标题在运动中不被压。"
+      },
+      {
+        "relationId": "r3",
+        "sourceRange": {
+          "startMs": 24800,
+          "endMs": 25350
+        },
+        "targetRange": {
+          "startFrame": 850,
+          "endFrame": 910
+        },
+        "originalPerformance": "红圈随后才在中心落下，最后镜头转向边缘结果。 本片对应 按新闻结果逐步建立语境和第三方影响，后者独立高亮，主公告在上层保持。",
+        "actualPerformance": "末端把第三方影响作为结果高亮，底部行动边界接续，而原公告尚在。",
+        "outcome": "confirmed"
+      }
+    ],
+    "id": "unit_review_102993ab-4fe3-4568-a816-9c809bc3d8b3",
+    "draftId": "unit_draft_141b69e2-2644-4edb-bfcc-dbe5f5a53e44",
+    "operationId": "delivery-79d168bd-157a-4597-bfbc-b34f92d13d04-0"
+  },
+  {
+    "action": "review_comparison",
+    "assignmentId": "author-864afa8b598887bf3f7cc5fe498bc70b",
+    "inputRevision": 61,
+    "comparisonId": "unit_comparison_81ab0c44-8d99-42f5-a743-1b924ddbaefc",
+    "observedRange": {
+      "startMs": 0,
+      "endMs": 14208.333333333334
+    },
+    "outcome": "issue",
+    "observation": "# S1 同版连续性复核\n\n## 完整模板覆盖\n\n四要素与三关系均有观察。\n\n## 同状态对照\n\n前两秒同状态比照副窗已入时的主体构图和右侧插画。\n\n## 连续过程对照\n\n全对照每秒顺序抽查，原速听看待核。\n\n## 原片时间\n\n137-c01 3.450–11.200 秒，5.500 建立，8.100 副窗加入，10.400 反馈接管。\n\n## 本片帧段\n\nF0–293；尾部 F222–269 缺少保留亮屏。\n\n## 视频窗口替换\n\n人物活动窗换为通用打字，副窗换成报道和插画。\n\n## 构图与排版保留\n\n键盘与插画同屏时层级清楚，人物身份标示可见。\n\n## 运动与节奏保留\n\n中央窗向右收并接角色字，但媒体退出快于角色变更。\n\n## 实际差异\n\n“亲手写代码”到“指挥 AI”期间键盘主窗先退出，下一场要接续的亮屏没在镜头中留住，尾段只剩结论字和小证据条。\n\n## 删减判断\n\n保留材料身份及题头，兼顾末端媒体接窗。\n\n## 逐元素与逐关系复核\n\ne1 weakened 开场键盘活动主窗清楚，后半场该主窗过早退出。\n\ne2 confirmed 都市快报人物插画随后搭入独立窗口，保留出处标签，图与通用键盘不互相指称。\n\ne3 weakened 两组角色词依次出现，键盘在换位前先退出。\n\ne4 weakened 小资料条与横线在尾部，未形成可接到右场的活动亮屏。\n\nr1 confirmed 中心打字活动好辨，画框回收时材料保持实际运动。\n\nr2 confirmed 插画右侧进入时中央活动主体保持，两种材料同时可见。\n\nr3 weakened 尾段只保留角色字和细证据条，缺少原片中心媒体随反馈接管的关系。\n\n## 未通过项与修正要求\n\n把键盘画面裁成右侧可辨亮屏并贯穿“亲手写代码”到“指挥 AI”的接位；在相同屏幕位置把活动主窗口带给 S2，原报道窗独立退出。",
+    "finding": {
+      "sourceMs": 10400,
+      "projectFrame": 245,
+      "gap": "“亲手写代码”到“指挥 AI”期间键盘主窗先退出，下一场要接续的亮屏没在镜头中留住，尾段只剩结论字和小证据条。",
+      "impact": "角色和视觉对象缺少共同变化，计算场要重新建立画面。"
+    },
+    "elementReviews": [
+      {
+        "elementId": "e1",
+        "sourceRange": {
+          "startMs": 3450,
+          "endMs": 11200
+        },
+        "targetRange": {
+          "startFrame": 0,
+          "endFrame": 293
+        },
+        "originalPerformance": "人物先由纵窗聚焦，主体在中心位置建立。",
+        "actualPerformance": "开场键盘活动主窗清楚，后半场该主窗过早退出。",
+        "outcome": "weakened",
+        "impact": "角色和视觉对象缺少共同变化，计算场要重新建立画面。",
+        "correction": "把键盘画面裁成右侧可辨亮屏并贯穿“亲手写代码”到“指挥 AI”的接位；在相同屏幕位置把活动主窗口带给 S2，原报道窗独立退出。"
+      },
+      {
+        "elementId": "e2",
+        "sourceRange": {
+          "startMs": 3450,
+          "endMs": 11200
+        },
+        "targetRange": {
+          "startFrame": 0,
+          "endFrame": 293
+        },
+        "originalPerformance": "中央活动人物持续，副窗逐层张开；随后多窗向中轴收。",
+        "actualPerformance": "都市快报人物插画随后搭入独立窗口，保留出处标签，图与通用键盘不互相指称。",
+        "outcome": "confirmed"
+      },
+      {
+        "elementId": "e3",
+        "sourceRange": {
+          "startMs": 3450,
+          "endMs": 11200
+        },
+        "targetRange": {
+          "startFrame": 0,
+          "endFrame": 293
+        },
+        "originalPerformance": "手机队列被反馈版面接管，中心锚点贯穿。",
+        "actualPerformance": "两组角色词依次出现，键盘在换位前先退出。",
+        "outcome": "weakened",
+        "impact": "角色和视觉对象缺少共同变化，计算场要重新建立画面。",
+        "correction": "把键盘画面裁成右侧可辨亮屏并贯穿“亲手写代码”到“指挥 AI”的接位；在相同屏幕位置把活动主窗口带给 S2，原报道窗独立退出。"
+      },
+      {
+        "elementId": "e4",
+        "sourceRange": {
+          "startMs": 3450,
+          "endMs": 11200
+        },
+        "targetRange": {
+          "startFrame": 0,
+          "endFrame": 293
+        },
+        "originalPerformance": "手机队列被反馈版面接管，中心锚点贯穿。",
+        "actualPerformance": "小资料条与横线在尾部，未形成可接到右场的活动亮屏。",
+        "outcome": "weakened",
+        "impact": "角色和视觉对象缺少共同变化，计算场要重新建立画面。",
+        "correction": "把键盘画面裁成右侧可辨亮屏并贯穿“亲手写代码”到“指挥 AI”的接位；在相同屏幕位置把活动主窗口带给 S2，原报道窗独立退出。"
+      }
+    ],
+    "relationReviews": [
+      {
+        "relationId": "r1",
+        "sourceRange": {
+          "startMs": 5500,
+          "endMs": 6050
+        },
+        "targetRange": {
+          "startFrame": 46,
+          "endFrame": 84
+        },
+        "originalPerformance": "人物先由纵窗聚焦，主体在中心位置建立。 本片对应 中心窗原本是活动人物，本片持续使用键盘手部，通用素材不标人物身份。",
+        "actualPerformance": "中心打字活动好辨，画框回收时材料保持实际运动。",
+        "outcome": "confirmed"
+      },
+      {
+        "relationId": "r2",
+        "sourceRange": {
+          "startMs": 8100,
+          "endMs": 8650
+        },
+        "targetRange": {
+          "startFrame": 128,
+          "endFrame": 187
+        },
+        "originalPerformance": "中央活动人物持续，副窗逐层张开；随后多窗向中轴收。 本片对应 副窗用都市快报访谈标题和人物插画，避开二维码。",
+        "actualPerformance": "插画右侧进入时中央活动主体保持，两种材料同时可见。",
+        "outcome": "confirmed"
+      },
+      {
+        "relationId": "r3",
+        "sourceRange": {
+          "startMs": 10400,
+          "endMs": 10950
+        },
+        "targetRange": {
+          "startFrame": 222,
+          "endFrame": 269
+        },
+        "originalPerformance": "手机队列被反馈版面接管，中心锚点贯穿。 本片对应 原旁字让出空间再回应；两个词组在同一读区替位，不把预测写成现状。",
+        "actualPerformance": "尾段只保留角色字和细证据条，缺少原片中心媒体随反馈接管的关系。",
+        "outcome": "weakened",
+        "impact": "角色和视觉对象缺少共同变化，计算场要重新建立画面。",
+        "correction": "把键盘画面裁成右侧可辨亮屏并贯穿“亲手写代码”到“指挥 AI”的接位；在相同屏幕位置把活动主窗口带给 S2，原报道窗独立退出。"
+      }
+    ],
+    "id": "unit_review_99abad32-c0d4-4bab-b958-9bc820dedb91",
+    "draftId": "unit_draft_5775c259-a486-4ba4-a1c3-be054c62d702",
+    "operationId": "delivery-972acd9a-83c0-46e7-a617-256834eb98b3-0"
+  },
+  {
+    "action": "submit_comparison",
+    "assignmentId": "author-fe1a67d3154e5a0bc02d7b51696c895f",
+    "inputRevision": 57,
+    "draftId": "unit_draft_41c143b1-3027-4748-b587-787fa951f93b",
+    "comparisonPath": "../07_动态试剪/decision_4-正式对照1.mp4",
+    "trialSource": {
+      "comparisonReceiptId": "db0f683ec65e292a8a202b91255fbc27efce77979a18ce513162d625e1a86808",
+      "ticket": "d1ffba9a-c600-4f15-84c8-9457f8d3d969",
+      "workId": "motion_work_beabd7c2f5a02f3d0504c9732068828d8d6213bf9cc0c019b176e8d7df20f598",
+      "definitionHash": "beabd7c2f5a02f3d0504c9732068828d8d6213bf9cc0c019b176e8d7df20f598",
+      "proofJobId": "job_4264e0d5-0643-4bde-a4e3-f1a934f63552",
+      "previewHash": "987ec3b2d76608dc757011d37f1a208935386cce4df42044af94358dbc187539",
+      "projectRange": {
+        "startFrame": 940,
+        "endFrame": 1179,
+        "kind": "frames"
+      },
+      "rootRange": {
+        "startFrame": 0,
+        "endFrame": 239
+      }
+    },
+    "stillRange": {
+      "startMs": 0,
+      "endMs": 2000
+    },
+    "timeMapping": [
+      {
+        "fileMs": 2000,
+        "sourceMs": 20000,
+        "projectFrame": 940
+      },
+      {
+        "fileMs": 4333.333333333334,
+        "sourceMs": 22300,
+        "projectFrame": 996
+      },
+      {
+        "fileMs": 7208.333333333333,
+        "sourceMs": 26500,
+        "projectFrame": 1065
+      },
+      {
+        "fileMs": 10250,
+        "sourceMs": 29500,
+        "projectFrame": 1138
+      },
+      {
+        "fileMs": 11958.333333333334,
+        "sourceMs": 32700,
+        "projectFrame": 1179
+      }
+    ],
+    "id": "unit_comparison_e80dc759-e328-4a5b-a421-dee0191ab32d",
+    "comparisonSha256": "1a06819d6f1a9524f8c8ed6acb4f49261eb7ae53794bae84574cfdd0921eabca",
+    "operationId": "delivery-d1ffba9a-c600-4f15-84c8-9457f8d3d969-0"
+  },
+  {
+    "action": "review_comparison",
+    "assignmentId": "author-864afa8b598887bf3f7cc5fe498bc70b",
+    "inputRevision": 64,
+    "comparisonId": "unit_comparison_e80dc759-e328-4a5b-a421-dee0191ab32d",
+    "observedRange": {
+      "startMs": 0,
+      "endMs": 11958.333333333334
+    },
+    "outcome": "confirmed",
+    "observation": "# S4 同版原作者复核\n\n## 完整模板覆盖\n\n已逐元素及逐关系核对试剪与原稿。\n\n## 同状态对照\n\n前两秒同状态显示原片并列结果及本片政策页进入前的双线。\n\n## 连续过程对照\n\n全对照 1 秒顺序抽查，另以单画面校样放大核看。录得视觉关系可见，原速连续听看仍待核。\n\n## 原片时间\n\n136-c02 原片 20.000–32.700 秒，包含 22.300、26.500、29.500 三处原稿锚点。\n\n## 本片帧段\n\nF940–1179，原稿对应 F978–1009、1045–1092、1121–1159。\n\n## 视频窗口替换\n\n原片活动画面换为真实通用同事视频，指向活动持续。\n\n## 构图与排版保留\n\n左实拍和右文献保持各自出处，左下中文措施可读。\n\n## 运动与节奏保留\n\n线条同时起步后出现长度差，较长线保留到证据页进入。\n\n## 实际差异\n\n用工作实拍和线条承担速度差，用公开文献承担政策做法，材料身份均可区分。\n\n## 删减判断\n\n两项政策措施和底线接点均保留。\n\n## 逐元素与逐关系复核\n\ne1 通用工作实拍保持指屏动作并缩到左列，标有工作场景。\n\ne2 政策页从右侧沿仍在增长的线进入，再明确标识加州议会分析第8页。\n\ne3 左下先出第三方独立测试，再出政府可叫停不可接受的部署，末态两行可读。\n\ne4 第一根线提前停，第二根继续延伸，贯穿底线延入终场位置。\n\nr1 共同起步后两线先依近，再由下线持续推进。\n\nr2 下线仍延伸时政策页同屏进入，实拍保持动作后向左让位。\n\nr3 政策页稳定后两项依序建立，底线保留空间位置用于终场。\n\n## 未通过项与修正要求\n\n在所核视觉采样范围内未见需返修项。原速连续播放及与后场同放待核。",
+    "elementReviews": [
+      {
+        "elementId": "e1",
+        "sourceRange": {
+          "startMs": 20000,
+          "endMs": 32700
+        },
+        "targetRange": {
+          "startFrame": 940,
+          "endFrame": 1179
+        },
+        "originalPerformance": "同一个输入区保持；按钮和面板变化先建立共同任务。",
+        "actualPerformance": "通用工作实拍保持指屏动作并缩到左列，标有工作场景。",
+        "outcome": "confirmed"
+      },
+      {
+        "elementId": "e2",
+        "sourceRange": {
+          "startMs": 20000,
+          "endMs": 32700
+        },
+        "targetRange": {
+          "startFrame": 940,
+          "endFrame": 1179
+        },
+        "originalPerformance": "输入框下方保留时，灰位顺序变成多候选，能看见先后。",
+        "actualPerformance": "政策页从右侧沿仍在增长的线进入，再明确标识加州议会分析第8页。",
+        "outcome": "confirmed"
+      },
+      {
+        "elementId": "e3",
+        "sourceRange": {
+          "startMs": 20000,
+          "endMs": 32700
+        },
+        "targetRange": {
+          "startFrame": 940,
+          "endFrame": 1179
+        },
+        "originalPerformance": "其中一组活动近景接管主画面，转开到新的观看位置。",
+        "actualPerformance": "左下先出第三方独立测试，再出政府可叫停不可接受的部署，末态两行可读。",
+        "outcome": "confirmed"
+      },
+      {
+        "elementId": "e4",
+        "sourceRange": {
+          "startMs": 20000,
+          "endMs": 32700
+        },
+        "targetRange": {
+          "startFrame": 940,
+          "endFrame": 1179
+        },
+        "originalPerformance": "其中一组活动近景接管主画面，转开到新的观看位置。",
+        "actualPerformance": "第一根线提前停，第二根继续延伸，贯穿底线延入终场位置。",
+        "outcome": "confirmed"
+      }
+    ],
+    "relationReviews": [
+      {
+        "relationId": "r1",
+        "sourceRange": {
+          "startMs": 22300,
+          "endMs": 22850
+        },
+        "targetRange": {
+          "startFrame": 978,
+          "endFrame": 1009
+        },
+        "originalPerformance": "同一个输入区保持；按钮和面板变化先建立共同任务。 本片对应 同事指向显示器途中继续运动，两路仅作竞争示意。",
+        "actualPerformance": "共同起步后两线先依近，再由下线持续推进。",
+        "outcome": "confirmed"
+      },
+      {
+        "relationId": "r2",
+        "sourceRange": {
+          "startMs": 26500,
+          "endMs": 27050
+        },
+        "targetRange": {
+          "startFrame": 1045,
+          "endFrame": 1092
+        },
+        "originalPerformance": "输入框下方保留时，灰位顺序变成多候选，能看见先后。 本片对应 以公开加州议会分析第8页接画，标注政策出处与政策建议。",
+        "actualPerformance": "下线仍延伸时政策页同屏进入，实拍保持动作后向左让位。",
+        "outcome": "confirmed"
+      },
+      {
+        "relationId": "r3",
+        "sourceRange": {
+          "startMs": 29500,
+          "endMs": 30050
+        },
+        "targetRange": {
+          "startFrame": 1121,
+          "endFrame": 1159
+        },
+        "originalPerformance": "其中一组活动近景接管主画面，转开到新的观看位置。 本片对应 同一读区先后突出两重约束，保留竞争轨道间的参照。",
+        "actualPerformance": "政策页稳定后两项依序建立，底线保留空间位置用于终场。",
+        "outcome": "confirmed"
+      }
+    ],
+    "id": "unit_review_c77ce4a4-bb60-4636-8ebc-c42cda20533d",
+    "draftId": "unit_draft_41c143b1-3027-4748-b587-787fa951f93b",
+    "operationId": "delivery-59a1321a-abdc-42f7-a227-bdae2f61f40e-0"
+  },
+  {
+    "action": "submit_comparison",
+    "assignmentId": "author-fe1a67d3154e5a0bc02d7b51696c895f",
+    "inputRevision": 57,
+    "draftId": "unit_draft_9ae4ef37-b962-4e9e-b2a9-373a197cc701",
+    "comparisonPath": "../07_动态试剪/decision_5-正式对照1.mp4",
+    "trialSource": {
+      "comparisonReceiptId": "4a91c9b59492fcbfc3d02c5381d8e14f2fd86c15f06f791b23737ee70c636db9",
+      "ticket": "5f388977-abfd-44fc-8945-adeabaeb3b65",
+      "workId": "motion_work_8c375172490f8a4865d4235a0946471eaba877880abac1858b63c04b6b04b216",
+      "definitionHash": "8c375172490f8a4865d4235a0946471eaba877880abac1858b63c04b6b04b216",
+      "proofJobId": "job_3aba5bac-bc6c-440d-81ad-6495440227d0",
+      "previewHash": "a5181e496fda4ea2d7f1b3613d20ce2f930f591b8a55b75b6661821ad4c0a72a",
+      "projectRange": {
+        "startFrame": 1179,
+        "endFrame": 1361,
+        "kind": "frames"
+      },
+      "rootRange": {
+        "startFrame": 0,
+        "endFrame": 182
+      }
+    },
+    "stillRange": {
+      "startMs": 0,
+      "endMs": 2000
+    },
+    "timeMapping": [
+      {
+        "fileMs": 2000,
+        "sourceMs": 0,
+        "projectFrame": 1179
+      },
+      {
+        "fileMs": 3541.666666666667,
+        "sourceMs": 1080,
+        "projectFrame": 1216
+      },
+      {
+        "fileMs": 5916.666666666666,
+        "sourceMs": 4000,
+        "projectFrame": 1273
+      },
+      {
+        "fileMs": 8458.333333333332,
+        "sourceMs": 7200,
+        "projectFrame": 1334
+      },
+      {
+        "fileMs": 9583.333333333332,
+        "sourceMs": 10500,
+        "projectFrame": 1361
+      }
+    ],
+    "id": "unit_comparison_33983c90-166b-4af0-993a-93a19826bca7",
+    "comparisonSha256": "da1a1fe9646e770d3de06dd1d25e94fff0425647251d18d5a11ebd2942a347fe",
+    "operationId": "delivery-5f388977-abfd-44fc-8945-adeabaeb3b65-0"
+  },
+  {
+    "action": "submit_comparison",
+    "assignmentId": "author-fe1a67d3154e5a0bc02d7b51696c895f",
+    "inputRevision": 61,
+    "draftId": "unit_draft_45c82710-a862-4bc6-a51b-c23f9a86b156",
+    "comparisonPath": "../07_动态试剪/decision_2-正式对照2.mp4",
+    "trialSource": {
+      "comparisonReceiptId": "e9007b932bd2f497ea1d5cb33b8da4421b3294743f49181e7475c4e1205c6fde",
+      "ticket": "48ace4e1-d15d-4b43-8535-727feca8aa84",
+      "workId": "motion_work_2537bf73daf7bf1c67ce1410b90c887d020facb0e0098d407419fab7e44a340b",
+      "definitionHash": "2537bf73daf7bf1c67ce1410b90c887d020facb0e0098d407419fab7e44a340b",
+      "proofJobId": "job_8004bd93-ad2a-454c-a00d-35f56a935275",
+      "previewHash": "5c81e5629cae5b531e978d984b90504ef4f6779f9aab1c73e63149aba215532a",
+      "projectRange": {
+        "startFrame": 293,
+        "endFrame": 569,
+        "kind": "frames"
+      },
+      "rootRange": {
+        "startFrame": 0,
+        "endFrame": 276
+      }
+    },
+    "stillRange": {
+      "startMs": 0,
+      "endMs": 2000
+    },
+    "timeMapping": [
+      {
+        "fileMs": 2000,
+        "sourceMs": 18600,
+        "projectFrame": 293
+      },
+      {
+        "fileMs": 4041.6666666666665,
+        "sourceMs": 19400,
+        "projectFrame": 342
+      },
+      {
+        "fileMs": 7875,
+        "sourceMs": 23600,
+        "projectFrame": 434
+      },
+      {
+        "fileMs": 11458.333333333334,
+        "sourceMs": 26900,
+        "projectFrame": 520
+      },
+      {
+        "fileMs": 13500,
+        "sourceMs": 28400,
+        "projectFrame": 569
+      }
+    ],
+    "id": "unit_comparison_a3a1adfe-c2d0-450a-9b46-efc28ad9d426",
+    "comparisonSha256": "044da7e04c2e76ea1d3a2ea2e9783238fbc6f8b6bf44e5e7ef6934d2741116ad",
+    "operationId": "delivery-48ace4e1-d15d-4b43-8535-727feca8aa84-0"
+  },
+  {
+    "action": "review_comparison",
+    "assignmentId": "author-864afa8b598887bf3f7cc5fe498bc70b",
+    "inputRevision": 64,
+    "comparisonId": "unit_comparison_33983c90-166b-4af0-993a-93a19826bca7",
+    "observedRange": {
+      "startMs": 0,
+      "endMs": 9583.333333333332
+    },
+    "outcome": "confirmed",
+    "observation": "# S5 同版原作者复核\n\n## 完整模板覆盖\n\n四元素、三关系均有同状态及过程观察。\n\n## 同状态对照\n\n前两秒对照原片月面窗中星图，本片输入窗后已有活动验证小窗。\n\n## 连续过程对照\n\n全范围以每秒 1.5 帧顺序查看并用放大校样确认标签和落点，原速连续听看仍待核。\n\n## 原片时间\n\n130-c01 原片 0–10.500 秒，观察点 1.080、4.000、7.200 秒。\n\n## 本片帧段\n\nF1179–1361，主要接管范围 F1259–1295。\n\n## 视频窗口替换\n\n旧窗是实际键盘操作，小窗是实际同事指屏，再以手部小框强调决定动作。\n\n## 构图与排版保留\n\n两个角色分别标职业问题与控制问题，终场决定权居中。\n\n## 运动与节奏保留\n\n横线保持、视频窗逐渐接管、动作框显、画面收中、结论定格。\n\n## 实际差异\n\n形式从三层原片嵌套变为两项实际工作和手势重点，本片对象可辨。\n\n## 删减判断\n\n保留检查码和控制工作两类素材；文字与人物有共同停留。\n\n## 逐元素与逐关系复核\n\ne1 键盘工作窗居左，职业问题标签和活动手部均可辨。\n\ne2 右小窗先见验证人员，之后跨越大窗位置，指屏动作持续到接管。\n\ne3 结论随人物窗收中落下，约 F1323 至 F1361 可读。\n\ne4 前场位置对应横线沿底层进入；红色手势框在重叠中先被看见，再随主画面收向中央。\n\nr1 打字保持时，右侧人员小窗先进入，形成明确的前后注意。\n\nr2 右窗扩张、左素材退后，人员指向和嵌套手势框同向出现。\n\nr3 人员仍可见而画框和边线收中，字组在同一区位保持并读尾。\n\n## 未通过项与修正要求\n\n在所核视觉範围内未见需退回项，跨场原速声画待核。",
+    "elementReviews": [
+      {
+        "elementId": "e1",
+        "sourceRange": {
+          "startMs": 0,
+          "endMs": 10500
+        },
+        "targetRange": {
+          "startFrame": 1179,
+          "endFrame": 1361
+        },
+        "originalPerformance": "前景小窗先让观众看见下一对象，旧的仍占据大画面。",
+        "actualPerformance": "键盘工作窗居左，职业问题标签和活动手部均可辨。",
+        "outcome": "confirmed"
+      },
+      {
+        "elementId": "e2",
+        "sourceRange": {
+          "startMs": 0,
+          "endMs": 10500
+        },
+        "targetRange": {
+          "startFrame": 1179,
+          "endFrame": 1361
+        },
+        "originalPerformance": "小窗的同一活动对象扩大接管，还露出下一处嵌套窗口。",
+        "actualPerformance": "右小窗先见验证人员，之后跨越大窗位置，指屏动作持续到接管。",
+        "outcome": "confirmed"
+      },
+      {
+        "elementId": "e3",
+        "sourceRange": {
+          "startMs": 0,
+          "endMs": 10500
+        },
+        "targetRange": {
+          "startFrame": 1179,
+          "endFrame": 1361
+        },
+        "originalPerformance": "星图缩回中央图标，最后稳定于中心信息。",
+        "actualPerformance": "结论随人物窗收中落下，约 F1323 至 F1361 可读。",
+        "outcome": "confirmed"
+      },
+      {
+        "elementId": "e4",
+        "sourceRange": {
+          "startMs": 0,
+          "endMs": 10500
+        },
+        "targetRange": {
+          "startFrame": 1179,
+          "endFrame": 1361
+        },
+        "originalPerformance": "星图缩回中央图标，最后稳定于中心信息。",
+        "actualPerformance": "前场位置对应横线沿底层进入；红色手势框在重叠中先被看见，再随主画面收向中央。",
+        "outcome": "confirmed"
+      }
+    ],
+    "relationReviews": [
+      {
+        "relationId": "r1",
+        "sourceRange": {
+          "startMs": 1080,
+          "endMs": 1630
+        },
+        "targetRange": {
+          "startFrame": 1208,
+          "endFrame": 1231
+        },
+        "originalPerformance": "前景小窗先让观众看见下一对象，旧的仍占据大画面。 本片对应 沿用开场打字但用不同帧位的通用镜头，作为旧窗仍可辨的职业问题。",
+        "actualPerformance": "打字保持时，右侧人员小窗先进入，形成明确的前后注意。",
+        "outcome": "confirmed"
+      },
+      {
+        "relationId": "r2",
+        "sourceRange": {
+          "startMs": 4000,
+          "endMs": 4550
+        },
+        "targetRange": {
+          "startFrame": 1259,
+          "endFrame": 1295
+        },
+        "originalPerformance": "小窗的同一活动对象扩大接管，还露出下一处嵌套窗口。 本片对应 同事指屏的实际换位由嵌套副窗放大，验证动作在成为主窗时保持连续。",
+        "actualPerformance": "右窗扩张、左素材退后，人员指向和嵌套手势框同向出现。",
+        "outcome": "confirmed"
+      },
+      {
+        "relationId": "r3",
+        "sourceRange": {
+          "startMs": 7200,
+          "endMs": 7750
+        },
+        "targetRange": {
+          "startFrame": 1317,
+          "endFrame": 1346
+        },
+        "originalPerformance": "星图缩回中央图标，最后稳定于中心信息。 本片对应 片内小窗在中轴稳定，原结尾字同位置保留，结论落后放手读。",
+        "actualPerformance": "人员仍可见而画框和边线收中，字组在同一区位保持并读尾。",
+        "outcome": "confirmed"
+      }
+    ],
+    "id": "unit_review_659bb8e6-81a6-4da0-a639-da04941dbc60",
+    "draftId": "unit_draft_9ae4ef37-b962-4e9e-b2a9-373a197cc701",
+    "operationId": "delivery-7d68575a-2054-4823-be7c-52d38a6836c3-0"
+  },
+  {
+    "action": "submit_comparison",
+    "assignmentId": "author-fe1a67d3154e5a0bc02d7b51696c895f",
+    "inputRevision": 62,
+    "draftId": "unit_draft_141b69e2-2644-4edb-bfcc-dbe5f5a53e44",
+    "comparisonPath": "../07_动态试剪/decision_3-正式对照2.mp4",
+    "trialSource": {
+      "comparisonReceiptId": "09f628120c6c2e1a44bebddaa5236ead68d06d570b1f9755ba32109a094f628c",
+      "ticket": "9968d48b-348b-4758-80b8-e22bdc0672dd",
+      "workId": "motion_work_3db5d47e97682c7696ed299c128989c2dd6f5aa24b5beedb04ab0dd5f24dd56e",
+      "definitionHash": "3db5d47e97682c7696ed299c128989c2dd6f5aa24b5beedb04ab0dd5f24dd56e",
+      "proofJobId": "job_79eee050-ff8b-4411-b74a-ee9d7ffa7a3a",
+      "previewHash": "8b47c1e0a0131a6722ec18dd194092d86dad3cabc6d5c85e29261208436554f2",
+      "projectRange": {
+        "startFrame": 569,
+        "endFrame": 940,
+        "kind": "frames"
+      },
+      "rootRange": {
+        "startFrame": 0,
+        "endFrame": 371
+      }
+    },
+    "stillRange": {
+      "startMs": 0,
+      "endMs": 2000
+    },
+    "timeMapping": [
+      {
+        "fileMs": 2000,
+        "sourceMs": 16000,
+        "projectFrame": 569
+      },
+      {
+        "fileMs": 6166.666666666667,
+        "sourceMs": 19000,
+        "projectFrame": 669
+      },
+      {
+        "fileMs": 10041.666666666666,
+        "sourceMs": 21300,
+        "projectFrame": 762
+      },
+      {
+        "fileMs": 14666.666666666666,
+        "sourceMs": 24800,
+        "projectFrame": 873
+      },
+      {
+        "fileMs": 17458.333333333336,
+        "sourceMs": 28400,
+        "projectFrame": 940
+      }
+    ],
+    "id": "unit_comparison_19ec95ba-b047-4558-bff7-37fd282d702b",
+    "comparisonSha256": "d3ae20cf89d71e19ab81938648d9e9d4194588416ca2089007544f51a30049a8",
+    "operationId": "delivery-9968d48b-348b-4758-80b8-e22bdc0672dd-0"
+  },
+  {
+    "action": "review_comparison",
+    "assignmentId": "author-864afa8b598887bf3f7cc5fe498bc70b",
+    "inputRevision": 66,
+    "comparisonId": "unit_comparison_a3a1adfe-c2d0-450a-9b46-efc28ad9d426",
+    "observedRange": {
+      "startMs": 0,
+      "endMs": 13500
+    },
+    "outcome": "confirmed",
+    "observation": "# S02 同版返修复核\n\n## 完整模板覆盖\n\n四元素和三关系逐项复核。\n\n## 同状态对照\n\n旧偏差和新校样对比，确认出处行、数字大小和相对位置。\n\n## 连续过程对照\n\n按校样全范围逐秒观察，亮起和移出关键过程清楚；1× 声画全段仍待核。\n\n## 原片时间\n\n134-c02 18.600–28.400 秒，锚 19.400、23.600、26.900。\n\n## 本片帧段\n\nF293–569，原 F355–403 偏差在本版已修。\n\n## 视频窗口替换\n\n计算过程窗和同事验证取自本轮实拍。\n\n## 构图与排版保留\n\n原公告左栏保持；数字从本行进入右侧留白。\n\n## 运动与节奏保留\n\n小字号移动后才放大，避免原地遮挡。\n\n## 实际差异\n\n数字最终值始终是23%，没有把视觉增长表现成数据从 2% 变 23%。\n\n## 删减判断\n\n保留真实来源与邻近 1% 限定，以及通用实拍说清人负责。\n\n## 逐元素与逐关系复核\n\ne1 修正短线紧贴 23% 所在行，旁边 1% 上下文可辨。\n\ne2 右侧通用计算活动在数字移出过程仍播放，后移至过程窗。\n\ne3 设定任务与验证结果窗口在数字放大后接入，末段手势保持。\n\ne4 23% 先以小字离开出处，进入右窗后放大并落单项算子限定。\n\nr1 出处正文和计算窗持续并列，短线修正到真实 23%。\n\nr2 小字跨 “证据至计算” 位置而非虚构统计途中值，右侧实拍满足原片中途并行的演出关系。\n\nr3 23% 及两过程窗在稳定构图共存，底部线留给后场。\n\n## 未通过项与修正要求\n\n原引线和花字遮挡项已修。",
+    "elementReviews": [
+      {
+        "elementId": "e1",
+        "sourceRange": {
+          "startMs": 18600,
+          "endMs": 28400
+        },
+        "targetRange": {
+          "startFrame": 293,
+          "endFrame": 569
+        },
+        "originalPerformance": "原材料与突出数字同时可见，红线留在出处。",
+        "actualPerformance": "修正短线紧贴 23% 所在行，旁边 1% 上下文可辨。",
+        "outcome": "confirmed"
+      },
+      {
+        "elementId": "e2",
+        "sourceRange": {
+          "startMs": 18600,
+          "endMs": 28400
+        },
+        "targetRange": {
+          "startFrame": 293,
+          "endFrame": 569
+        },
+        "originalPerformance": "计数还在改变时，多张同题材照片按次序进入。",
+        "actualPerformance": "右侧通用计算活动在数字移出过程仍播放，后移至过程窗。",
+        "outcome": "confirmed"
+      },
+      {
+        "elementId": "e3",
+        "sourceRange": {
+          "startMs": 18600,
+          "endMs": 28400
+        },
+        "targetRange": {
+          "startFrame": 293,
+          "endFrame": 569
+        },
+        "originalPerformance": "数字停在 80 后仍保留过程图拼贴和文献引句，接入下一议题。",
+        "actualPerformance": "设定任务与验证结果窗口在数字放大后接入，末段手势保持。",
+        "outcome": "confirmed"
+      },
+      {
+        "elementId": "e4",
+        "sourceRange": {
+          "startMs": 18600,
+          "endMs": 28400
+        },
+        "targetRange": {
+          "startFrame": 293,
+          "endFrame": 569
+        },
+        "originalPerformance": "数字停在 80 后仍保留过程图拼贴和文献引句，接入下一议题。",
+        "actualPerformance": "23% 先以小字离开出处，进入右窗后放大并落单项算子限定。",
+        "outcome": "confirmed"
+      }
+    ],
+    "relationReviews": [
+      {
+        "relationId": "r1",
+        "sourceRange": {
+          "startMs": 19400,
+          "endMs": 19950
+        },
+        "targetRange": {
+          "startFrame": 337,
+          "endFrame": 373
+        },
+        "originalPerformance": "原材料与突出数字同时可见，红线留在出处。 本片对应 Google DeepMind 页面裁 x330 y5230 w780 h440，23%从原图 x676–709 y5462–5478 取位，邻近整体训练 1% 限定留在出处。",
+        "actualPerformance": "出处正文和计算窗持续并列，短线修正到真实 23%。",
+        "outcome": "confirmed"
+      },
+      {
+        "relationId": "r2",
+        "sourceRange": {
+          "startMs": 23600,
+          "endMs": 24150
+        },
+        "targetRange": {
+          "startFrame": 414,
+          "endFrame": 469
+        },
+        "originalPerformance": "计数还在改变时，多张同题材照片按次序进入。 本片对应 施工图保留可见变化的角色由运行中的通用代码屏替代，画框移位后继续活动。",
+        "actualPerformance": "小字跨 “证据至计算” 位置而非虚构统计途中值，右侧实拍满足原片中途并行的演出关系。",
+        "outcome": "confirmed"
+      },
+      {
+        "relationId": "r3",
+        "sourceRange": {
+          "startMs": 26900,
+          "endMs": 27450
+        },
+        "targetRange": {
+          "startFrame": 502,
+          "endFrame": 546
+        },
+        "originalPerformance": "数字停在 80 后仍保留过程图拼贴和文献引句，接入下一议题。 本片对应 后置过程图角色由同事向屏幕指出结果的通用实拍承接。",
+        "actualPerformance": "23% 及两过程窗在稳定构图共存，底部线留给后场。",
+        "outcome": "confirmed"
+      }
+    ],
+    "id": "unit_review_4986662f-9db6-42d7-a2bb-eeb8bf2e7c14",
+    "draftId": "unit_draft_45c82710-a862-4bc6-a51b-c23f9a86b156",
+    "operationId": "delivery-9048da85-d088-451e-a751-bc7a812eda9a-0"
+  },
+  {
+    "action": "review_comparison",
+    "assignmentId": "author-864afa8b598887bf3f7cc5fe498bc70b",
+    "inputRevision": 66,
+    "comparisonId": "unit_comparison_19ec95ba-b047-4558-bff7-37fd282d702b",
+    "observedRange": {
+      "startMs": 0,
+      "endMs": 17458.333333333336
+    },
+    "outcome": "confirmed",
+    "observation": "# S03 同版返修复核\n\n## 完整模板覆盖\n\n逐四元素及三关系复看。\n\n## 同状态对照\n\n对应原稿关系墙的同状态有左公告、右信息和贯穿横线。\n\n## 连续过程对照\n\n按全场逐秒校样检查，可见先让位再进状态。原速连续声画待独立核。\n\n## 原片时间\n\n139-c02 原片 16.000–28.400 秒；21.300 秒的中心保持，中途及 24.800 秒后焦点变化。\n\n## 本片帧段\n\nF569–940，原问题 F737–754。\n\n## 视频窗口替换\n\n原片中心肖像和资料在此分别承担来源及新闻结果。\n\n## 构图与排版保留\n\n公告空间完全在左、状态在右，不再夺正文可读性。\n\n## 运动与节奏保留\n\n公告让位收稳，右侧先后出，最后第三方影响独立聚焦。\n\n## 实际差异\n\n官方日期和标题保留，结果画面不展示技术正文。\n\n## 删减判断\n\n保留公告和非技术状态进程。\n\n## 逐元素与逐关系复核\n\ne1 公告先由中间移向左侧，日期与完整标题在状态入场前仍可读。\n\ne2 组织线绕到公告下缘再伸向节点，末端另有横线承接右场。\n\ne3 三项新闻结果按时序在右栏建立，入口不再压住白底公告末行。\n\ne4 第三方结果最后由圈线与亮底聚焦，公告和其他结果仍在。\n\nr1 旧报纸独立停留变为官方通报独立建立，其后让向左列。\n\nr2 约 F737–754 公告先移动和减小，第一条只在右列出现，原遮挡已消除。\n\nr3 三次状态后，从同一空间聚焦第三方影响并以横边留出下一场位置。\n\n## 未通过项与修正要求\n\n原首条状态遮挡已修。",
+    "elementReviews": [
+      {
+        "elementId": "e1",
+        "sourceRange": {
+          "startMs": 16000,
+          "endMs": 28400
+        },
+        "targetRange": {
+          "startFrame": 569,
+          "endFrame": 940
+        },
+        "originalPerformance": "报纸建立事件的出处，页面先有停留。",
+        "actualPerformance": "公告先由中间移向左侧，日期与完整标题在状态入场前仍可读。",
+        "outcome": "confirmed"
+      },
+      {
+        "elementId": "e2",
+        "sourceRange": {
+          "startMs": 16000,
+          "endMs": 28400
+        },
+        "targetRange": {
+          "startFrame": 569,
+          "endFrame": 940
+        },
+        "originalPerformance": "中心肖像保持时，周围图片和线框陆续成为关系墙。",
+        "actualPerformance": "组织线绕到公告下缘再伸向节点，末端另有横线承接右场。",
+        "outcome": "confirmed"
+      },
+      {
+        "elementId": "e3",
+        "sourceRange": {
+          "startMs": 16000,
+          "endMs": 28400
+        },
+        "targetRange": {
+          "startFrame": 569,
+          "endFrame": 940
+        },
+        "originalPerformance": "红圈随后才在中心落下，最后镜头转向边缘结果。",
+        "actualPerformance": "三项新闻结果按时序在右栏建立，入口不再压住白底公告末行。",
+        "outcome": "confirmed"
+      },
+      {
+        "elementId": "e4",
+        "sourceRange": {
+          "startMs": 16000,
+          "endMs": 28400
+        },
+        "targetRange": {
+          "startFrame": 569,
+          "endFrame": 940
+        },
+        "originalPerformance": "红圈随后才在中心落下，最后镜头转向边缘结果。",
+        "actualPerformance": "第三方结果最后由圈线与亮底聚焦，公告和其他结果仍在。",
+        "outcome": "confirmed"
+      }
+    ],
+    "relationReviews": [
+      {
+        "relationId": "r1",
+        "sourceRange": {
+          "startMs": 19000,
+          "endMs": 19550
+        },
+        "targetRange": {
+          "startFrame": 628,
+          "endFrame": 676
+        },
+        "originalPerformance": "报纸建立事件的出处，页面先有停留。 本片对应 原报纸换为 OpenAI 标题及日期，原图仅用 x220 y105 w1000 h520，不用技术正文。",
+        "actualPerformance": "旧报纸独立停留变为官方通报独立建立，其后让向左列。",
+        "outcome": "confirmed"
+      },
+      {
+        "relationId": "r2",
+        "sourceRange": {
+          "startMs": 21300,
+          "endMs": 21850
+        },
+        "targetRange": {
+          "startFrame": 732,
+          "endFrame": 806
+        },
+        "originalPerformance": "中心肖像保持时，周围图片和线框陆续成为关系墙。 本片对应 原关系墙的组织边线变为新闻结果的抽象展板，禁止展示方法、拓扑或重现过程。",
+        "actualPerformance": "约 F737–754 公告先移动和减小，第一条只在右列出现，原遮挡已消除。",
+        "outcome": "confirmed"
+      },
+      {
+        "relationId": "r3",
+        "sourceRange": {
+          "startMs": 24800,
+          "endMs": 25350
+        },
+        "targetRange": {
+          "startFrame": 850,
+          "endFrame": 910
+        },
+        "originalPerformance": "红圈随后才在中心落下，最后镜头转向边缘结果。 本片对应 按新闻结果逐步建立语境和第三方影响，后者独立高亮，主公告在上层保持。",
+        "actualPerformance": "三次状态后，从同一空间聚焦第三方影响并以横边留出下一场位置。",
+        "outcome": "confirmed"
+      }
+    ],
+    "id": "unit_review_b6f7cde8-2ee9-4b5b-b570-ecb0d23241dd",
+    "draftId": "unit_draft_141b69e2-2644-4edb-bfcc-dbe5f5a53e44",
+    "operationId": "delivery-ecf4a0ea-74a7-4f68-971d-6f4795f148bf-0"
+  },
+  {
+    "action": "submit_comparison",
+    "assignmentId": "author-fe1a67d3154e5a0bc02d7b51696c895f",
+    "inputRevision": 63,
+    "draftId": "unit_draft_5775c259-a486-4ba4-a1c3-be054c62d702",
+    "comparisonPath": "../07_动态试剪/decision_1-正式对照2.mp4",
+    "trialSource": {
+      "comparisonReceiptId": "41f65fa5fb91186a3016fea4d5de4b34e60ec970f77ebbfff286787d02339074",
+      "ticket": "f3e42993-b8b7-4a16-b2ec-92c749b6e871",
+      "workId": "motion_work_91bce7dce447c598c633c79b7cfc2a7b964a2561009e41da74d1ba4d0f4bf3a8",
+      "definitionHash": "91bce7dce447c598c633c79b7cfc2a7b964a2561009e41da74d1ba4d0f4bf3a8",
+      "proofJobId": "job_eb1a34ab-ec15-4be5-a9d4-2abb2c87a162",
+      "previewHash": "fc6258d926341ccd4fdcf85736a323d5e3e52c014ebb815ecd3aba7af27213c2",
+      "projectRange": {
+        "startFrame": 0,
+        "endFrame": 293,
+        "kind": "frames"
+      },
+      "rootRange": {
+        "startFrame": 0,
+        "endFrame": 293
+      }
+    },
+    "stillRange": {
+      "startMs": 0,
+      "endMs": 2000
+    },
+    "timeMapping": [
+      {
+        "fileMs": 2000,
+        "sourceMs": 3450,
+        "projectFrame": 0
+      },
+      {
+        "fileMs": 4583.333333333334,
+        "sourceMs": 5500,
+        "projectFrame": 62
+      },
+      {
+        "fileMs": 8583.333333333332,
+        "sourceMs": 8100,
+        "projectFrame": 158
+      },
+      {
+        "fileMs": 12208.333333333334,
+        "sourceMs": 10400,
+        "projectFrame": 245
+      },
+      {
+        "fileMs": 14208.333333333334,
+        "sourceMs": 11200,
+        "projectFrame": 293
+      }
+    ],
+    "id": "unit_comparison_d4882146-44ce-42f9-8f6b-9755b2eab977",
+    "comparisonSha256": "cf74741a5ff5cf342fda29123efe05976e138b6b316ebaee3f3eb3b99cb69e85",
+    "operationId": "delivery-f3e42993-b8b7-4a16-b2ec-92c749b6e871-0"
+  },
+  {
+    "action": "review_comparison",
+    "assignmentId": "author-864afa8b598887bf3f7cc5fe498bc70b",
+    "inputRevision": 67,
+    "comparisonId": "unit_comparison_d4882146-44ce-42f9-8f6b-9755b2eab977",
+    "observedRange": {
+      "startMs": 0,
+      "endMs": 14208.333333333334
+    },
+    "outcome": "confirmed",
+    "observation": "# S01 同版返修复核\n\n## 完整模板覆盖\n\n逐项核四元素和三条关系。\n\n## 同状态对照\n\n报道插画、活动主体和预测词的空间关系清楚。\n\n## 连续过程对照\n\n校样全段有序逐秒抽样，对照 F245–293 末态；原速全段听看尚未完成。\n\n## 原片时间\n\n137-c01 3.450–11.200 秒，原问题锚 10.400 秒。\n\n## 本片帧段\n\nF0–293，重点为 F245–293。\n\n## 视频窗口替换\n\n活动工作素材保留到最后并缩成明暗动态画框。\n\n## 构图与排版保留\n\n角色标签和片内预测限定在画框附近可读，原插画退出。\n\n## 运动与节奏保留\n\n主体先保持、再收窗，角色词共同接位。\n\n## 实际差异\n\n本票仅单场，未核落入下一场完整转场。\n\n## 删减判断\n\n源实拍通用身份与报道插画身份分明。\n\n## 逐元素与逐关系复核\n\ne1 通用键盘视频贯穿，开始见手、结尾保留键盘及右侧屏幕。\n\ne2 报道插画独立入画并承担出处，标签与通用工作实拍分开。\n\ne3 亲手写代码先出现，换位到指挥 AI 时活动窗口仍在，同一预测限定留在画面。\n\ne4 原工作窗最后收成右侧窄条，红线位于其下，给下一场提供视觉位置。\n\nr1 中心打字框以活动主体收拢，人物资料与其分层。\n\nr2 打字动作保持，右侧报道资料进场并同画构图。\n\nr3 F245–293 角色词替换时，活动工作窗仍在并逐渐收成右侧窄条，维持动作对象。\n\n## 未通过项与修正要求\n\n原活动窗过早离开的问题已修，跨场实际衔接待整片核。",
+    "elementReviews": [
+      {
+        "elementId": "e1",
+        "sourceRange": {
+          "startMs": 3450,
+          "endMs": 11200
+        },
+        "targetRange": {
+          "startFrame": 0,
+          "endFrame": 293
+        },
+        "originalPerformance": "人物先由纵窗聚焦，主体在中心位置建立。",
+        "actualPerformance": "通用键盘视频贯穿，开始见手、结尾保留键盘及右侧屏幕。",
+        "outcome": "confirmed"
+      },
+      {
+        "elementId": "e2",
+        "sourceRange": {
+          "startMs": 3450,
+          "endMs": 11200
+        },
+        "targetRange": {
+          "startFrame": 0,
+          "endFrame": 293
+        },
+        "originalPerformance": "中央活动人物持续，副窗逐层张开；随后多窗向中轴收。",
+        "actualPerformance": "报道插画独立入画并承担出处，标签与通用工作实拍分开。",
+        "outcome": "confirmed"
+      },
+      {
+        "elementId": "e3",
+        "sourceRange": {
+          "startMs": 3450,
+          "endMs": 11200
+        },
+        "targetRange": {
+          "startFrame": 0,
+          "endFrame": 293
+        },
+        "originalPerformance": "手机队列被反馈版面接管，中心锚点贯穿。",
+        "actualPerformance": "亲手写代码先出现，换位到指挥 AI 时活动窗口仍在，同一预测限定留在画面。",
+        "outcome": "confirmed"
+      },
+      {
+        "elementId": "e4",
+        "sourceRange": {
+          "startMs": 3450,
+          "endMs": 11200
+        },
+        "targetRange": {
+          "startFrame": 0,
+          "endFrame": 293
+        },
+        "originalPerformance": "手机队列被反馈版面接管，中心锚点贯穿。",
+        "actualPerformance": "原工作窗最后收成右侧窄条，红线位于其下，给下一场提供视觉位置。",
+        "outcome": "confirmed"
+      }
+    ],
+    "relationReviews": [
+      {
+        "relationId": "r1",
+        "sourceRange": {
+          "startMs": 5500,
+          "endMs": 6050
+        },
+        "targetRange": {
+          "startFrame": 46,
+          "endFrame": 84
+        },
+        "originalPerformance": "人物先由纵窗聚焦，主体在中心位置建立。 本片对应 中心窗原本是活动人物，本片持续使用键盘手部，通用素材不标人物身份。",
+        "actualPerformance": "中心打字框以活动主体收拢，人物资料与其分层。",
+        "outcome": "confirmed"
+      },
+      {
+        "relationId": "r2",
+        "sourceRange": {
+          "startMs": 8100,
+          "endMs": 8650
+        },
+        "targetRange": {
+          "startFrame": 128,
+          "endFrame": 187
+        },
+        "originalPerformance": "中央活动人物持续，副窗逐层张开；随后多窗向中轴收。 本片对应 副窗用都市快报访谈标题和人物插画，避开二维码。",
+        "actualPerformance": "打字动作保持，右侧报道资料进场并同画构图。",
+        "outcome": "confirmed"
+      },
+      {
+        "relationId": "r3",
+        "sourceRange": {
+          "startMs": 10400,
+          "endMs": 10950
+        },
+        "targetRange": {
+          "startFrame": 222,
+          "endFrame": 269
+        },
+        "originalPerformance": "手机队列被反馈版面接管，中心锚点贯穿。 本片对应 原旁字让出空间再回应；两个词组在同一读区替位，不把预测写成现状。",
+        "actualPerformance": "F245–293 角色词替换时，活动工作窗仍在并逐渐收成右侧窄条，维持动作对象。",
+        "outcome": "confirmed"
+      }
+    ],
+    "id": "unit_review_5460bcc3-967d-4781-ba92-9192d65434e5",
+    "draftId": "unit_draft_5775c259-a486-4ba4-a1c3-be054c62d702",
+    "operationId": "delivery-92a2638e-daba-4434-b7aa-6ccaa88cd5da-0"
+  },
+  {
+    "action": "accept_draft",
+    "assignmentId": "author-fe1a67d3154e5a0bc02d7b51696c895f",
+    "inputRevision": 67,
+    "draftId": "unit_draft_45c82710-a862-4bc6-a51b-c23f9a86b156",
+    "sourceMs": 19400,
+    "projectFrame": 352,
+    "comparisonId": "unit_comparison_a3a1adfe-c2d0-450a-9b46-efc28ad9d426",
+    "reviewId": "unit_review_4986662f-9db6-42d7-a2bb-eeb8bf2e7c14",
+    "observation": "### 完整模板覆盖\n\n原材料与突出数字同时存在、活动计算与核验窗交叠、结果留场与横线接后场；完整覆盖 F293–569。\n\n### 同状态对照\n\n对照 0–2 秒为原片 19.400 秒与 F352 的同状态对照。原材料和数值读位同屏。\n\n### 连续过程对照\n\n对照 2.000–13.500 秒一左一右连续。19.400 秒/F342 后原文锚定并离开，23.600 秒/F434 右侧播放并让位，26.900 秒/F520 三层共存。\n\n### 原片时间\n\n134-c02 原片 18.600–28.400 秒。\n\n### 本片帧段\n\nF293–569 半开，24fps。\n\n### 视频窗口替换\n\n原文为 Google DeepMind 快照；施工活动替成通用计算屏 8.000–19.500 秒和同事验证 9.000–15.459 秒。\n\n### 构图与排版保留\n\n左侧来源、右侧数值和下部过程图的层级保留，中文规模和画幅适配。\n\n### 运动与节奏保留\n\nF352/F369 先见词位，F381/F392/F403 同字沿线横移，F425 大字可读，F441 验证窗已进入；文献和运动窗仍在。\n\n### 实际差异\n\n原片统计连续数字改变，本片从出处移出准确 23% 字样，以字级变化承担动量；不展示看似测得的途中数字。\n\n### 删减判断\n\n本次接件没有删掉冻结稿所需的原文、计算、核验和结尾共存。\n\n### 逐元素与逐关系复核\n\ne1–e4 与 r1–r3 按同版原创意 confirmed 核对。实料出发点、共同运动与收尾已对照。\n\n### 未通过项与修正要求\n\n本次 F355–403 错行及错误读值已修正。语音重音、整体字幕和下一场交接仍随正式整片复核。",
+    "id": "unit_receipt_39d8a8e6-06bd-413e-8903-0d46c2506482",
+    "comparisonPath": "../07_动态试剪/decision_2-正式对照2.mp4",
+    "comparisonSha256": "044da7e04c2e76ea1d3a2ea2e9783238fbc6f8b6bf44e5e7ef6934d2741116ad",
+    "operationId": "delivery-0a785403-83da-47a5-be95-7fef5ea157a1-0"
+  },
+  {
+    "action": "accept_draft",
+    "assignmentId": "author-fe1a67d3154e5a0bc02d7b51696c895f",
+    "inputRevision": 67,
+    "draftId": "unit_draft_141b69e2-2644-4edb-bfcc-dbe5f5a53e44",
+    "sourceMs": 21300,
+    "projectFrame": 762,
+    "comparisonId": "unit_comparison_19ec95ba-b047-4558-bff7-37fd282d702b",
+    "reviewId": "unit_review_b6f7cde8-2ee9-4b5b-b570-ecb0d23241dd",
+    "observation": "### 完整模板覆盖\n\n公告出处、两条状态、关系线、第三方结果与末端视线接管覆盖 F569–940。\n\n### 同状态对照\n\n对照 0–2 秒为原片 21.300 秒/F762，原片中心锚点与本片公告均在场，相邻对象已有独立读位。\n\n### 连续过程对照\n\n对照 2.000–17.458 秒，按 19.000/F669、21.300/F762、24.800/F873 观察题头稳定、旁层生长、第三方结果被圈出。\n\n### 原片时间\n\n139-c02 原片 16.000–28.400 秒。\n\n### 本片帧段\n\n项目 F569–940 半开，24fps。\n\n### 视频窗口替换\n\n原片报纸与人物中心用 OpenAI 官方公告同一标题快照承担；关系展板为新闻结果层；不展示操作细节。\n\n### 构图与排版保留\n\n公告保持白底可读，旁侧状态卡与下侧结果分开，保留一层出处和一层强调的层级。\n\n### 运动与节奏保留\n\nF736 题头完整，F742 停稳留出右区；F750 首状态从右进，F762 稳定，F774 次状态开始；F867 边缘结果反白圈注。\n\n### 实际差异\n\n原参考围绕人物和照片，本片变为公告及已披露结果，使用抽象展板组织。\n\n### 删减判断\n\n标题三行未删，冻结结果层和红圈接力保存；技术正文不进入画面。\n\n### 逐元素与逐关系复核\n\ne1–e4、r1–r3 按同版原创意 confirmed 核对；已验证源和状态错开。\n\n### 未通过项与修正要求\n\n旧版 F737–754 第一状态盖住题头已修；下一场切点随整片正式渲染复核。",
+    "id": "unit_receipt_9ba8825d-6b9b-4f63-8d6e-d79136c608f6",
+    "comparisonPath": "../07_动态试剪/decision_3-正式对照2.mp4",
+    "comparisonSha256": "d3ae20cf89d71e19ab81938648d9e9d4194588416ca2089007544f51a30049a8",
+    "operationId": "delivery-c64cbeda-95ee-4578-8fa1-eb523909e500-0"
+  },
+  {
+    "action": "accept_draft",
+    "assignmentId": "author-fe1a67d3154e5a0bc02d7b51696c895f",
+    "inputRevision": 67,
+    "draftId": "unit_draft_41c143b1-3027-4748-b587-787fa951f93b",
+    "sourceMs": 26500,
+    "projectFrame": 1065,
+    "comparisonId": "unit_comparison_e80dc759-e328-4a5b-a421-dee0191ab32d",
+    "reviewId": "unit_review_c77ce4a4-bb60-4636-8ebc-c42cda20533d",
+    "observation": "### 完整模板覆盖\n\n通用活动窗、竞速双线、政策页和两个政策结果覆盖 F940–1179。\n\n### 同状态对照\n\n对照 0–2 秒为原片 26.500 秒/F1065，持续推进的实拍与从边缘接入的政策页同屏。\n\n### 连续过程对照\n\n对照 2.000–11.958 秒。22.300/F996 看竞速并行，26.500/F1065 看接管中途，29.500/F1138 看政策阅读层稳定。\n\n### 原片时间\n\n136-c02 原片 20.000–32.700 秒。\n\n### 本片帧段\n\nF940–1179 半开，24fps。\n\n### 视频窗口替换\n\n原输入及活动近景换为同事指向屏幕的通用实拍，绑定 7.000–16.959 秒；政策页为加州议会分析第8页原图。\n\n### 构图与排版保留\n\n状态并排和活动窗持续的层级保留；政策页强调线、来源和建议各有位置。\n\n### 运动与节奏保留\n\n一侧进度线先停，另一侧仍延长；政策页沿右侧方向进来。前窗仍有实拍动作，两项建议错峰。\n\n### 实际差异\n\n原参考多候选图像换为本片竞速两侧与两项政策建议；来源使用公开政策资料。\n\n### 删减判断\n\n未删连续参照和接管。实拍标签与花字不再叠在素材上，来源标注留场。\n\n### 逐元素与逐关系复核\n\n按同版原创意 confirmed 核看 e1–e4 和 r1–r3，备留原范围校样。\n\n### 未通过项与修正要求\n\nF940/F1179 两端整体接续和同版声画须随整片正式复核。",
+    "id": "unit_receipt_cb5f1090-ad1a-4152-ab2d-7396cfb679bc",
+    "comparisonPath": "../07_动态试剪/decision_4-正式对照1.mp4",
+    "comparisonSha256": "1a06819d6f1a9524f8c8ed6acb4f49261eb7ae53794bae84574cfdd0921eabca",
+    "operationId": "delivery-fcaee414-3eff-421a-aa58-d9a4f1edb177-0"
+  },
+  {
+    "action": "accept_draft",
+    "assignmentId": "author-fe1a67d3154e5a0bc02d7b51696c895f",
+    "inputRevision": 67,
+    "draftId": "unit_draft_9ae4ef37-b962-4e9e-b2a9-373a197cc701",
+    "sourceMs": 4000,
+    "projectFrame": 1273,
+    "comparisonId": "unit_comparison_33983c90-166b-4af0-993a-93a19826bca7",
+    "reviewId": "unit_review_659bb8e6-81a6-4da0-a639-da04941dbc60",
+    "observation": "### 完整模板覆盖\n\n键盘大窗、右侧小窗、局部手势窗、中轴结论保持，覆盖 F1179–1361。\n\n### 同状态对照\n\n对照 0–2 秒为原片 4.000 秒/F1273，同一窗口放大接手时能见旧画面与嵌套。\n\n### 连续过程对照\n\n对照 2.000–9.583 秒；1.080/F1216、4.000/F1273、7.200/F1334 对应小窗现身、接管和结论。\n\n### 原片时间\n\n130-c01 原片 0–10.500 秒。\n\n### 本片帧段\n\nF1179–1361 半开，24fps。\n\n### 视频窗口替换\n\n大窗以本轮键盘源 4.000–10.959 秒表示职业问题，验证窗以通用实拍 11.000–17.834 秒表示控制问题。\n\n### 构图与排版保留\n\n大窗、小窗、前景细节及中央收束各有独立大小层级。\n\n### 运动与节奏保留\n\nF1216 旧与新共同可见，F1273 同窗扩大后手势细节接入，F1334 同窗收在中轴并留结论。\n\n### 实际差异\n\n原片嵌套跳到不同画面，本片局部窗来自同一实拍，人物手势可追。\n\n### 删减判断\n\n旧大窗退下时手势窗仍在，结论保持留读，未删接管。\n\n### 逐元素与逐关系复核\n\n按同版原创意 confirmed 核对四元素和三关系，过程保留源相同和中轴。\n\n### 未通过项与修正要求\n\nF1178→1179 的横线长度在整片源码已预设续接；仍需实际成片复看。",
+    "id": "unit_receipt_fd60c3f9-1e9f-4c63-8407-7208ffdab2a9",
+    "comparisonPath": "../07_动态试剪/decision_5-正式对照1.mp4",
+    "comparisonSha256": "da1a1fe9646e770d3de06dd1d25e94fff0425647251d18d5a11ebd2942a347fe",
+    "operationId": "delivery-d5fd8c44-79bf-4b20-948a-3032990b3811-0"
+  },
+  {
+    "action": "accept_draft",
+    "assignmentId": "author-fe1a67d3154e5a0bc02d7b51696c895f",
+    "inputRevision": 67,
+    "draftId": "unit_draft_5775c259-a486-4ba4-a1c3-be054c62d702",
+    "sourceMs": 10400,
+    "projectFrame": 245,
+    "comparisonId": "unit_comparison_d4882146-44ce-42f9-8f6b-9755b2eab977",
+    "reviewId": "unit_review_5460bcc3-967d-4781-ba92-9192d65434e5",
+    "observation": "### 完整模板覆盖\n\n本片中心活动窗、人物来源副窗、文字替位、右侧接管及边界覆盖 F0–293。\n\n### 同状态对照\n\n对照文件 0–2 秒对应原片 10.400 秒和 F245，见同一读位内活动实拍与角色文字。\n\n### 连续过程对照\n\n文件 2.000–14.208 秒连续对照；4.583 秒中心窗，8.583 秒多窗，12.208 秒固定角色替换和右侧承接。\n\n### 原片时间\n\n137-c01 原片 3.450–11.200 秒。\n\n### 本片帧段\n\n本片 F0–293 半开，24fps。\n\n### 视频窗口替换\n\n中心手部取自通用实拍 1.000–10.000 秒；右接管窗为同源 5.790–9.999 秒靠右裁切；副窗为都市快报原页。\n\n### 构图与排版保留\n\n原片中心活动画面和旁侧文字共同构图，本片用深色基底保持层级，右侧出处副窗从边缘进入。\n\n### 运动与节奏保留\n\nF208 同源大小窗并行，F220 小窗接管；F242–254 的角色替位仍可见活动对象；F271–292 右窗就位。\n\n### 实际差异\n\n多人物设备窗换为通用手部和出处；原版背景新闻指向通过旁侧实料说明，人物与通用素材身份分开。\n\n### 删减判断\n\n冻结的中心活动、来源副窗、角色替换与后场右侧锚点均保留。\n\n### 逐元素与逐关系复核\n\ne1–e4 与 r1–r3 按此版原创意 confirmed 及 F208–292 实际校样核看。\n\n### 未通过项与修正要求\n\n冻结范围内第二块亮屏只露边，实际接力主体仍是键盘和笔电。整片首剪点随正式合成复核。",
+    "id": "unit_receipt_3dc67bfc-144c-4fc5-8534-e0fec75a5119",
+    "comparisonPath": "../07_动态试剪/decision_1-正式对照2.mp4",
+    "comparisonSha256": "cf74741a5ff5cf342fda29123efe05976e138b6b316ebaee3f3eb3b99cb69e85",
+    "operationId": "delivery-f855aa5c-f163-489c-93ab-64b645e6c78f-0"
+  }
+]

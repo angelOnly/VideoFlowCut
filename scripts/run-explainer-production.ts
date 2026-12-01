@@ -31,8 +31,13 @@ export async function withProductionMcp<T>(task: ReturnType<typeof taskSchema.pa
       throw new ProductionConnectionError(`源码 MCP 通信失败 ${name}`, { cause: error });
     });
     const item = (response as CallToolResult).content.find(entry => entry.type === "text");
-    if (response.isError || !item?.text) throw new Error(`${name} ${item?.text ?? "缺少回执"}`);
-    return JSON.parse(item.text) as R;
+    if (response.isError) {
+      let code: string | undefined;
+      try { code = JSON.parse(item?.text ?? "").code; } catch { /* 协议错误可能只有文本。 */ }
+      throw Object.assign(new Error(`${name} ${item?.text ?? "缺少回执"}`), { code });
+    }
+    try { return JSON.parse(item?.text ?? "") as R; }
+    catch (error) { throw new ProductionConnectionError(`源码 MCP 回执无法读取 ${name}`, { cause: error }); }
   }));
 }
 

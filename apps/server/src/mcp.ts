@@ -2766,7 +2766,7 @@ const production_start_production_run = server.registerTool("start_production_ru
 const hostAssignmentReceipt = Symbol("hostAssignmentReceipt");
 const production_update_production_run = server.registerTool("update_production_run", {
   title: "更新制作职责与范围",
-  description: "登记分派、接替、任务目标和逐单元交接。watch_job 将原 Job、实际范围、是否必需和回件后的动作关联到当前 Run；完成接回后用 unwatch_job 解除等待。record_unit_handoff 的 submit_draft 原样冻结作者提交的本片正文与素材绑定，完整解说主单元使用 full_reference，提交结构化 template 并绑定实际原片观察；改编引用同项导演批准，独立局部机制使用 local_mechanism。视觉作者用 submit_comparison 冻结完整动态对照，原创意作者用 review_comparison 复核当前版本，视觉作者用 accept_draft 引用当前对照及确认接件。原稿缺口用 return_draft 退回。使用当前审计版本和稳定操作编号，回读 unitHandoffs。",
+  description: "登记分派、接替、任务目标和逐单元交接。watch_job 将原 Job、实际范围、是否必需和回件后的动作关联到当前 Run；完成接回后用 unwatch_job 解除等待。record_unit_handoff 的 submit_draft 原样冻结作者提交的本片正文与素材绑定，完整解说主单元使用 full_reference，提交 V2 ABCDE template 和固定的实料试用并绑定实际原片观察；改编引用同项导演批准，独立局部机制使用 local_mechanism。视觉作者用 submit_comparison 冻结完整动态对照，原创意作者用 review_comparison 复核当前版本，V2 提交 elementReviews 与 relationReviews，视觉作者用 accept_draft 引用当前对照及确认接件。原稿缺口用 return_draft 退回。使用当前审计版本和稳定操作编号，回读 unitHandoffs。",
   inputSchema: {
     project_id: z.string().optional(), run_id: z.string().min(1), expected_audit_version: z.number().int().positive(), operation_id: productionOperationIdSchema,
     action: z.enum(["update_scope", "add_assignment", "replace_assignment", "select_delivery_artifact", "record_unit_handoff", "watch_job", "unwatch_job"]), completion_scope: productionCompletionScopeSchema.optional(), reason: z.string().optional(), artifact_id: z.string().min(1).optional(),
@@ -3333,7 +3333,11 @@ server.registerTool("coordinate_production", {
       const input = await (tool.inputSchema as z.ZodType).parseAsync(args);
       const result = await (tool.handler as import("@modelcontextprotocol/sdk/server/mcp.js").ToolCallback<z.ZodRawShape>)(input, confirmed ? Object.assign({}, extra, { [hostAssignmentReceipt]: true }) : extra);
       const item = result.content.find(entry => entry.type === "text");
-      if (result.isError || !item) throw new Error(`${name} ${item?.text ?? "缺少回执"}`);
+      if (result.isError || !item) {
+        let code: string | undefined;
+        try { code = JSON.parse(item?.text ?? "").code; } catch { /* 协议错误可能只有文本。 */ }
+        throw Object.assign(new Error(`${name} ${item?.text ?? "缺少回执"}`), { code });
+      }
       return JSON.parse(item.text) as T;
     });
   });
@@ -3343,7 +3347,7 @@ server.registerTool("coordinate_production", {
 
 server.registerTool("post_production_author_return", {
   title: "保存本票作者回件",
-  description: "将作者原话、原件与实际缺口持久保存到原委托。完整纯解说的正式创意票使用 manuscript 提交原稿、结构化模板、实料试用和实际研究。主导演通过 deviationDecisions 登记同一制作任务的改编决定。制作宿主办理登记并将回件送达导演。",
+  description: "将作者原话、原件与实际缺口持久保存到原委托。完整纯解说的正式创意票使用 manuscript 提交原稿、V2 ABCDE、实料试用和实际研究；未就绪用原票 progress。主导演通过 deviationDecisions 登记同一制作任务的改编决定。制作宿主办理登记并将回件送达导演。",
   inputSchema: authorReturnSchema.omit({ action: true })
 }, async input => {
   const work = productionQueue.then(() => postAuthorReturn(workspaceRoot, { ...input, action: "returned" },
@@ -3356,7 +3360,7 @@ server.registerTool("post_production_author_return", {
       const director = report.assignments.find(owner => owner.scope.kind === "project" && owner.responsibilities.includes("director")
         && !report.assignments.some(next => next.supersedesAssignmentId === owner.assignmentId));
       return { scenes: view.sceneHandoffs, jobs, director };
-    }));
+    }, async (projectId, revision) => application.readProject(projectId, revision).snapshot.timeline.fps));
   productionQueue = work.catch(() => undefined);
   try { return asText(await work); } catch (error) { return asError(error); }
 });

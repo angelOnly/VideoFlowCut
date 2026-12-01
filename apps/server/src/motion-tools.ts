@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { referenceTemplateSchema } from "../../../packages/contracts/src/production-unit-handoff.js";
+import { normalizeTemplateForComparison, parseIncomingTemplateProjection, referenceMappingSchema, type StoredPrimaryReferenceMapping } from "../../../packages/contracts/src/production-unit-handoff.js";
 import { motionOnSuccessSchema } from "../../../packages/contracts/src/motion-continuation.js";
 import { motionAuthoringRequestSchema, motionAuthoringTargetSchema, type MotionAuthoringSceneTarget } from "../../../packages/contracts/src/motion-authoring.js";
 import { motionRootRangeAtProjectRange } from "../../../packages/contracts/src/frame-rate.js";
@@ -32,13 +32,6 @@ import { extname, join, resolve } from "node:path";
 
 const handoffReferenceSchema = z.object({ id: z.string().min(1), sourceSha256: z.string().min(1),
   usage: z.enum(["study", "adopted"]), purpose: z.string().min(1) }).strict();
-const referenceMappingSchema = z.object({ ...referenceTemplateSchema.shape, referenceId: z.string().min(1).describe("对应本场已采用参考的 ID；来源指纹使用场面 references 中对应记录"),
-  referenceKind: z.enum(["creative", "motion"]).optional().describe("参考类型；同一 ID 同时对应创意和机制时必须填写"),
-  unitId: z.string().trim().min(1).optional(), use: z.enum(["primary", "support"]).optional(),
-  researchDecisionId: z.string().min(1), startMs: z.number().finite().nonnegative(), endMs: z.number().finite().positive(),
-  targetRole: z.string().min(1), treatment: z.string().min(1), preserveRelation: z.string().optional().describe("需要保留的原参考关系"),
-  targetRange: z.object({ startFrame: z.number().int().nonnegative(), endFrame: z.number().int().positive() }).strict().optional()
-    .describe("ready 场面的采用参考必填场面内成片半开帧范围；pending 场面可暂缺") }).strict().partial();
 const performanceSchema = z.object({
   mode: z.enum(["continuous_motion", "quiet_observation", "direct_cut"]),
   openingState: z.string(), primaryRole: z.string(), retainedRoles: z.array(z.string()), respondingRoles: z.array(z.string()),
@@ -193,14 +186,22 @@ export function registerMotionTools(server: McpServer, application: EditingAppli
             || proposed.researchDecisionId && proposed.researchDecisionId !== source.researchDecisionId
             || proposed.startMs !== undefined && proposed.startMs !== source.startMs || proposed.endMs !== undefined && proposed.endMs !== source.endMs)
             return rejectUnit("VISUAL_UNIT_REFERENCE_MAPPING_MISMATCH", "主参考来源或目标帧段与当前接件不一致");
-          for (const field of ["templateElements", "substitutions", "deviations"] as const) {
-            if (proposed[field] !== undefined && !isDeepStrictEqual(proposed[field], draft.template[field]))
-              return rejectUnit("VISUAL_UNIT_TEMPLATE_MISMATCH", "主参考模板与当前接件不一致");
+          try {
+            const projection = parseIncomingTemplateProjection(proposed, draft.template);
+            for (const [field, value] of Object.entries(projection ?? {})) {
+              if (value !== undefined && !isDeepStrictEqual(normalizeTemplateForComparison(value),
+                normalizeTemplateForComparison(Reflect.get(draft.template, field)))) {
+                return rejectUnit("VISUAL_UNIT_TEMPLATE_MISMATCH", "主参考模板与当前接件不一致");
+              }
+            }
+          } catch {
+            return rejectUnit("VISUAL_UNIT_TEMPLATE_MISMATCH", "主参考模板版本与当前接件不一致");
           }
           const { targetRole, treatment } = mappings[mappingIndex]!;
-          mappings[mappingIndex] = { ...draft.template, unitId: unit.id, use: "primary", targetRole, treatment, preserveRelation,
+          const primaryMapping: StoredPrimaryReferenceMapping = { ...draft.template, unitId: unit.id, use: "primary", targetRole, treatment, preserveRelation,
             researchDecisionId: source.researchDecisionId, referenceId: source.id, referenceKind: source.kind,
             startMs: source.startMs, endMs: source.endMs, targetRange: { startFrame: draft.startFrame, endFrame: draft.endFrame } };
+          mappings[mappingIndex] = primaryMapping;
           if (!sceneReferences.some(item => item.id === source.id && item.kind === source.kind
             && item.startMs === source.startMs && item.endMs === source.endMs)) {
             sceneReferences.push({ ...source, purpose: decision.rationale });

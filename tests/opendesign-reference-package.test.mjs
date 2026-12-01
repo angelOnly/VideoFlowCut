@@ -370,3 +370,27 @@ test('对照视频时长按画面解码范围计算，音频尾部不计入', as
     await rm(root, {recursive: true, force: true});
   }
 });
+
+test('V2 按同一素材 ID 分别核验多个源段和静帧', () => {
+  const sourceRange = {startMs: 0, endMs: 1000};
+  const targetRange = {startFrame: 100, endFrame: 125};
+  const mapping = {schemaVersion: 2, ...sourceRange, targetRange,
+    research: {sourceRange, watchEvidence: {watchedRanges: [sourceRange], observations: [{sourceMs: 20}]}},
+    templateElements: [{elementId: 'montage', kind: 'graphic', sourceRange, visualDescription: '并排实拍和资料', layout: '并排', required: true}],
+    substitutions: [{elementId: 'montage', targetType: 'asset', targetRange, assetIds: ['a', 'b', 'photo'],
+      sourceRanges: [{assetId: 'a', startMs: 1000, endMs: 3000}, {assetId: 'a', startMs: 5000, endMs: 7000},
+        {assetId: 'b', startMs: 2000, endMs: 4000}]}],
+    relations: [], migrationReview: {authorConclusion: 'ready', trialEvidence: {coveredRange: targetRange},
+      preservedElementIds: ['montage'], unresolvedElements: []}};
+  const video = (assetId, startMs, endMs) => ({assetId, kind: 'video', mediaUse: 'video_slot', sourceRanges: [{startMs, endMs}]});
+  const bindings = [video('a', 1000, 4000), video('a', 5000, 7000), video('b', 2000, 4000),
+    {assetId: 'photo', kind: 'image', mediaUse: 'still', sourceRanges: []}];
+  assert.deepEqual(templateReplicationIssues(mapping, bindings), []);
+  assert.match(templateReplicationIssues(mapping, bindings.filter(item => item.assetId !== 'b'))[0], /素材 b/u);
+  const gapped = [...bindings.filter(item => item.assetId !== 'b'), video('b', 2000, 2999), video('b', 3000, 4000)];
+  assert.match(templateReplicationIssues(mapping, gapped)[0], /素材 b/u);
+  const replacement = mapping.substitutions[0];
+  const wrongPicture = {...mapping, substitutions: [{...replacement,
+    sourceRanges: [...replacement.sourceRanges, {assetId: 'photo', startMs: 0, endMs: 10}]}]};
+  assert.match(templateReplicationIssues(wrongPicture, bindings)[0], /素材 photo/u);
+});

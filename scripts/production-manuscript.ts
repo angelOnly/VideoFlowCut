@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { link, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { extname, isAbsolute, join } from "node:path";
 import { z } from "zod";
 import { referenceTemplateSchema } from "../packages/contracts/src/production-unit-handoff.js";
@@ -35,7 +35,7 @@ export const manuscriptSchema = z.object({
 }).strict();
 
 export async function freezeManuscript(manuscript: z.infer<typeof manuscriptSchema>,
-  order: DirectorOrder & { draftBaselines?: Record<string, string | null> }, directory: string, assignmentId: string) {
+  order: DirectorOrder & { draftBaselines?: Record<string, string | null> }, directory: string, assignmentId: string, fps: number) {
   const keys = manuscript.research.map(item => item.key);
   const unitKeys = manuscript.units.map(unit => JSON.stringify([unit.sceneId, unit.unitId]));
   if (new Set(keys).size !== keys.length || new Set(unitKeys).size !== unitKeys.length) throw new Error("原稿研究键或单元重复");
@@ -67,16 +67,26 @@ export async function freezeManuscript(manuscript: z.infer<typeof manuscriptSche
   const units = await Promise.all(manuscript.units.map(async (unit, i) => {
     const target = order.draftUnits?.find(target => target.sceneId === unit.sceneId && target.unitId === unit.unitId);
     const researchIndex = "key" in unit.research ? keys.indexOf(unit.research.key) : undefined;
-    if (!target || researchIndex === -1 || !isAbsolute(unit.bodyPath) || !isAbsolute(unit.trialPath)) {
-      throw new Error(`原稿 ${unit.sceneId}/${unit.unitId} 需要当前票的目标、研究及原件绝对路径`);
-    }
     try {
+      if (!target || researchIndex === -1 || !isAbsolute(unit.bodyPath) || !isAbsolute(unit.trialPath)) {
+        throw new Error(`原稿 ${unit.sceneId}/${unit.unitId} 需要当前票的目标、研究及原件绝对路径`);
+      }
+      const { authorConclusion, unresolvedElements, trialEvidence } = unit.template.migrationReview;
+      if (authorConclusion !== "ready" || unresolvedElements.length || !trialEvidence)
+        throw new Error("E 尚未就绪，请在原票提交阶段进展");
+      if (unit.assets.some(asset => !target.assetIds.includes(asset.assetId))) throw new Error("原稿引用了本票未授权的素材");
+      const { startFrame, endFrame } = trialEvidence.coveredRange;
+      if (startFrame < target.startFrame || endFrame > target.endFrame || endFrame <= startFrame)
+        throw new Error("E 的试用范围超出本票帧段");
+      if (!isAbsolute(trialEvidence.path) || await realpath(trialEvidence.path) !== await realpath(unit.trialPath))
+        throw new Error("E 与 trialPath 须引用同一份试用");
       const body = await readFile(unit.bodyPath, "utf8");
       if (!body.trim()) throw new Error("正文为空");
       const extension = extname(unit.trialPath).toLowerCase();
       if (![".mp4", ".mov", ".webm", ".m4v"].includes(extension)) throw new Error("缺少可播放试用");
       const original = await readFile(unit.trialPath);
       const sha256 = createHash("sha256").update(original).digest("hex");
+      if (sha256 !== trialEvidence.sha256) throw new Error("试用 SHA256 与 E 不符");
       const scope = createHash("sha256").update(JSON.stringify([assignmentId, unit.sceneId, unit.unitId])).digest("hex");
       const folder = join(directory, scope);
       await mkdir(folder, { recursive: true });
@@ -87,10 +97,17 @@ export async function freezeManuscript(manuscript: z.infer<typeof manuscriptSche
         await writeFile(staging, original, { flag: "wx" });
         const { durationMs, localDecode } = await probe(staging);
         if (!durationMs || localDecode !== "verified") throw new Error("试用无法解码");
-        await rename(staging, file);
+        if (durationMs + 1 < (endFrame - startFrame) * 1000 / fps) throw new Error("试用时长不足以覆盖 E 的帧段");
+        await link(staging, file).catch(error => {
+          if (error.code !== "EEXIST") throw error;
+        });
+        if (createHash("sha256").update(await readFile(file)).digest("hex") !== sha256)
+          throw new Error("受管试用指纹不符");
+        const template = { ...unit.template, migrationReview: { ...unit.template.migrationReview,
+          trialEvidence: { ...trialEvidence, path: file, sha256 } } };
         return { kind: "handoff" as const, researchIndex, data: {
           action: "submit_draft", mode: "full_reference", sceneId: target.sceneId, unitId: target.unitId,
-          startFrame: target.startFrame, endFrame: target.endFrame, body, assets: unit.assets, template: unit.template,
+          startFrame: target.startFrame, endFrame: target.endFrame, body, assets: unit.assets, template,
           creativeDecisionId: "decisionId" in unit.research ? unit.research.decisionId : undefined,
           manuscriptPrimary: unit.primary, materialTrial: { path: file, sha256, durationMs },
           adoptedRelation: unit.adoptedRelation,

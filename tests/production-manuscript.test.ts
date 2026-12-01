@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, rm, writeFile, readFile } from "node:fs/promises";
+import { mkdtemp, rm, stat, writeFile, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import test from "node:test";
 import { runProcess } from "@videocut/speech";
 import { freezeManuscript, manuscriptSchema } from "../scripts/production-manuscript.js";
-import { readFrozenAuthorRequest } from "../packages/edit-application/src/opendesign-reference-package.mjs";
+import { readFrozenAuthorRequest, templateReplicationIssues } from "../packages/edit-application/src/opendesign-reference-package.mjs";
 
 test("创意原文及试用交一次，制作请求读同一份冻结原文", async () => {
   const root = await mkdtemp(join(tmpdir(), "vfc-manuscript-"));
@@ -17,23 +17,48 @@ test("创意原文及试用交一次，制作请求读同一份冻结原文", as
     await writeFile(bodyPath, body);
     await runProcess("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=s=64x64:r=25:d=1", "-c:v", "libx264", trialPath]);
     const unit = { sceneId: "A", unitId: "u", startFrame: 0, endFrame: 25, assetIds: ["site"] };
+    const fingerprint = createHash("sha256").update(await readFile(trialPath)).digest("hex");
+    const sourceRange = { startMs: 0, endMs: 1000 };
     const form = manuscriptSchema.parse({ research: [], units: [{
       sceneId: "A", unitId: "u", research: { decisionId: "decision" }, primary: { referenceIndex: 0, startMs: 0, endMs: 1000 },
-      template: { templateElements: [{ elementId: "window", kind: "video_slot", sourceRange: { startMs: 0, endMs: 1000 },
-        visualDescription: "活动窗持续播放", layout: "右侧", required: true }],
-        substitutions: [{ elementId: "window", targetType: "asset", assetId: "site",
-          sourceRange: { startMs: 0, endMs: 1000 }, targetRange: { startFrame: 0, endFrame: 25 } }] },
+      template: { schemaVersion: 2,
+        research: { referenceId: "ref", sourceSha256: fingerprint, sourceRange,
+          watchEvidence: { mode: "original_speed", watchedRanges: [sourceRange], observations: [{ sourceMs: 400, observation: "活动窗" }], evidenceRefs: ["原片"] },
+          researchConclusion: "采用右侧活动窗" },
+        relations: [], migrationReview: { authorConclusion: "ready", conclusion: "连续观看通过",
+          preservedElementIds: ["window"], unresolvedElements: [], trialEvidence: { path: trialPath, sha256: fingerprint,
+            coveredRange: { startFrame: 0, endFrame: 25 } } },
+        templateElements: [{ elementId: "window", kind: "video_slot", sourceRange: { startMs: 0, endMs: 1000 },
+        visualRole: "活动窗", visualDescription: "活动窗持续播放", layout: "右侧", required: true }],
+        substitutions: [{ elementId: "window", targetType: "asset", assetIds: ["site"], preservedRole: "活动窗", adaptation: "实拍替换",
+          sourceRanges: [{ ...sourceRange, assetId: "site" }], targetRange: { startFrame: 0, endFrame: 25 } }] },
       bodyPath, trialPath, adoptedRelation: "旧层保持，同时看右窗接手。",
       assets: [{ assetId: "site", role: "活动窗", mediaUse: "video_slot", sourceRange: { startMs: 0, endMs: 1000 } }]
     }] });
     const [delivery] = await freezeManuscript(form, { responsibility: "creative_research", inputRevision: 1,
-      scope: { kind: "objects", objectIds: ["A"] }, draftUnits: [unit] }, join(root, "frozen"), "creative");
+      scope: { kind: "objects", objectIds: ["A"] }, draftUnits: [unit] }, join(root, "frozen"), "creative", 25);
     assert.equal(delivery?.kind, "handoff");
     if (delivery?.kind !== "handoff" || !delivery.data.materialTrial) throw new Error("缺少正式稿");
     assert.equal(delivery.data.body, body);
-    assert.deepEqual(delivery.data.template, form.units[0]!.template);
+    assert.equal(delivery.data.template.schemaVersion, 2);
+    assert.notEqual(delivery.data.materialTrial.path, trialPath);
+    assert.deepEqual(delivery.data.template.migrationReview.trialEvidence, {
+      ...form.units[0]!.template.migrationReview.trialEvidence, path: delivery.data.materialTrial.path
+    });
+    assert.equal(form.units[0]!.template.migrationReview.trialEvidence?.path, trialPath);
     assert.equal(manuscriptSchema.safeParse({ ...form, units: [{ ...form.units[0], template: undefined }] }).success, false);
     assert.equal(delivery.data.adoptedRelation, "旧层保持，同时看右窗接手。");
+    const refreeze = (candidate: typeof form, fps: number) => freezeManuscript(candidate, {
+      responsibility: "creative_research", inputRevision: 1, scope: { kind: "objects", objectIds: ["A"] }, draftUnits: [unit]
+    }, join(root, "frozen"), "creative", fps);
+    const [tooShort] = await refreeze(form, 24);
+    assert.ok(tooShort?.kind === "handoff" && "manuscriptError" in tooShort.data);
+    assert.match(tooShort.data.manuscriptError ?? "", /时长不足/u);
+    const wrongHash = structuredClone(form);
+    wrongHash.units[0]!.template.migrationReview.trialEvidence!.sha256 = "f".repeat(64);
+    const [wrongEvidence] = await refreeze(wrongHash, 25);
+    assert.ok(wrongEvidence?.kind === "handoff" && "manuscriptError" in wrongEvidence.data);
+    assert.match(wrongEvidence.data.manuscriptError ?? "", /SHA256/u);
     const trialBytes = await readFile(trialPath);
     await rm(trialPath);
     assert.deepEqual(await readFile(delivery.data.materialTrial.path), trialBytes);
@@ -56,6 +81,106 @@ test("创意原文及试用交一次，制作请求读同一份冻结原文", as
     assert.equal(result.sha256, hash(result.text));
     await writeFile(bodyPath, "另一份原稿");
     await assert.rejects(readFrozenAuthorRequest(manifest, file), /冻结创意原稿已变化/u);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("134-c02 原件回归保留三张独立照片，缺图时不能冻结或丢掉共存关系", async t => {
+  const archive = resolve("deliveries/20261201-把工作交给AI之后-五场制作档案");
+  const original = join(archive, "04_媒体", "参考原片", "134-c02.mp4");
+  const proofPath = join(archive, "04_媒体", "成片校样", "场2-实际入片校样.mp4");
+  const mediaStats = await Promise.all([original, proofPath].map(path => stat(path)));
+  if (mediaStats.some(file => file.size < 1024)) {
+    t.skip("档案原片和校样需要检出 Git LFS 原件");
+    return;
+  }
+  const root = await mkdtemp(join(tmpdir(), "vfc-134-c02-"));
+  try {
+    const bodyPath = join(archive, "02_创意冻结稿", "作者原稿-2.md");
+    const trialPath = join(archive, "04_媒体", "创意试剪", "trial-2.mp4");
+    const research = JSON.parse(await readFile(join(archive, "02_创意冻结稿", "research-summary.json"), "utf8"));
+    const reference = research.find((entry: { k: { id: string } }) => entry.k.id === "134-c02");
+    assert.match(await readFile(bodyPath, "utf8"), /左下照片先入，中窗次之，右窗最后/u);
+    const sourceRange = { startMs: 18600, endMs: 28400 };
+    const targetRange = { startFrame: 0, endFrame: 245 };
+    const frameRange = (start: number, end: number) => ({ startFrame: Math.round((start - 18600) / 40),
+      endFrame: Math.round((end - 18600) / 40) });
+    // 窗口帧段用于程序回归，原片实际演出和可替换性仍由作者观看判断。
+    const elements = [
+      ["paper", "background", 18600, 28000, "米色背景"], ["document", "graphic", 18600, 22600, "左侧文档"],
+      ["stat", "typography", 18600, 22600, "右侧数字卡"], ["underline", "graphic", 19100, 22600, "红线逐行推进"],
+      ["count", "typography", 22600, 28000, "数值从零变化"], ["photo-1", "image_slot", 22900, 28000, "左窗"],
+      ["photo-2", "image_slot", 23600, 28000, "中窗"], ["photo-3", "image_slot", 24300, 28000, "右窗"],
+      ["quote", "typography", 25000, 28000, "前景斜向引文"], ["exit", "transition", 28000, 28400, "出场"]
+    ] as const;
+    const photos = ["gemini-head.png", "gemini-quote.png", "assessment-report-head.png"];
+    const bindings = await Promise.all(photos.map(async assetId => {
+      const bytes = await readFile(join(archive, "04_媒体", "素材", assetId));
+      assert.equal(bytes.subarray(1, 4).toString(), "PNG");
+      return { assetId, mediaUse: "still" as const, role: "档案实料" };
+    }));
+    const relation = (relationId: string, elementIds: string[], startMs: number, endMs: number) => ({
+      relationId, elementIds, relationType: "overlap", sourceRange: { startMs, endMs },
+      targetRange: frameRange(startMs, endMs), description: "相应对象在画面中共同保留"
+    });
+    const form = manuscriptSchema.parse({ research: [], units: [{
+      sceneId: "scene-134", unitId: "134-c02", research: { decisionId: "archived-research" },
+      primary: { referenceIndex: 0, ...sourceRange }, bodyPath, trialPath, assets: bindings.slice(0, 2),
+      template: { schemaVersion: 2,
+        research: { referenceId: reference.k.id, sourceSha256: reference.k.source_sha256, sourceRange,
+          watchEvidence: { mode: "original_speed", watchedRanges: [sourceRange],
+            observations: [{ sourceMs: 18600, observation: reference.d.obs }], evidenceRefs: [bodyPath] },
+          researchConclusion: "保留档案原文、数字与三窗逐步共存" },
+        templateElements: elements.map(([elementId, kind, startMs, endMs, role]) => ({ elementId, kind,
+          sourceRange: { startMs, endMs }, visualRole: role, visualDescription: role, layout: role, required: true })),
+        substitutions: elements.filter(([id]) => id !== "photo-3").map(([elementId, kind, startMs, endMs, role]) => ({
+          elementId, targetRange: frameRange(startMs, endMs), preservedRole: role, adaptation: "保持入场及留场关系",
+          ...(kind === "image_slot" ? { targetType: "asset", assetIds: [photos[Number(elementId.at(-1)) - 1]], sourceRanges: [] }
+            : { targetType: "retain" })
+        })),
+        relations: [relation("document-stat", ["document", "stat"], 18600, 22600),
+          relation("two-photos", ["photo-1", "photo-2"], 23600, 24300),
+          relation("three-photos-count", ["photo-1", "photo-2", "photo-3", "count"], 24300, 28000),
+          relation("foreground-quote", ["photo-1", "photo-2", "photo-3", "quote"], 25000, 28000)],
+        migrationReview: { authorConclusion: "blocked", conclusion: "第三窗欠料",
+          preservedElementIds: elements.map(([id]) => id).filter(id => id !== "photo-3"), unresolvedElements: [{
+            elementId: "photo-3", reason: "缺少第三窗实料", impact: "三窗累积无法成立", nextAction: "request_assets"
+          }] }
+      }
+    }] });
+    const [delivery] = await freezeManuscript(form, { responsibility: "creative_research", inputRevision: 1,
+      scope: { kind: "objects", objectIds: ["scene-134"] },
+      draftUnits: [{ sceneId: "scene-134", unitId: "134-c02", ...targetRange, assetIds: photos }] }, root, "creative", 25);
+    assert.ok(delivery?.kind === "handoff" && "manuscriptError" in delivery.data);
+    assert.match(delivery.data.manuscriptError ?? "", /阶段进展/u);
+    const template = form.units[0]!.template;
+    assert.equal(template.templateElements.filter(element => element.kind === "image_slot").length, 3);
+    const issues = templateReplicationIssues({ ...template, ...sourceRange, targetRange },
+      bindings.slice(0, 2).map(binding => ({ ...binding, kind: "image", sourceRanges: [] })));
+    assert.ok(issues.some(issue => issue.includes("关系 three-photos-count")));
+
+    await runProcess("ffmpeg", ["-v", "error", "-xerror", "-ss", "18.600", "-i", original,
+      "-t", "9.800", "-map", "0:v:0", "-f", "null", "-"]);
+    const proofHash = createHash("sha256").update(await readFile(proofPath)).digest("hex");
+    const ready = structuredClone(form);
+    const recoveredUnit = ready.units[0]!;
+    recoveredUnit.assets = bindings;
+    recoveredUnit.trialPath = proofPath;
+    recoveredUnit.template.substitutions.push({ elementId: "photo-3", targetType: "asset", assetIds: [photos[2]!],
+      sourceRanges: [], targetRange: frameRange(24300, 28000), adaptation: "静帧填入右窗", preservedRole: "右窗" });
+    recoveredUnit.template.migrationReview = { authorConclusion: "ready", conclusion: "三窗完整映射的程序回归夹具",
+      preservedElementIds: elements.map(([id]) => id), unresolvedElements: [],
+      trialEvidence: { path: proofPath, sha256: proofHash, coveredRange: targetRange } };
+    assert.deepEqual(templateReplicationIssues({ ...recoveredUnit.template, ...sourceRange, targetRange },
+      bindings.map(binding => ({ ...binding, kind: "image", sourceRanges: [] }))), []);
+    const [frozen] = await freezeManuscript(ready, { responsibility: "creative_research", inputRevision: 1,
+      scope: { kind: "objects", objectIds: ["scene-134"] },
+      draftUnits: [{ sceneId: "scene-134", unitId: "134-c02", ...targetRange, assetIds: photos }] }, root, "creative", 25);
+    assert.ok(frozen?.kind === "handoff" && frozen.data.materialTrial);
+    assert.equal(frozen.data.template.schemaVersion, 2);
+    assert.equal(frozen.data.template.migrationReview.trialEvidence?.sha256, proofHash);
+    assert.notEqual(frozen.data.materialTrial.path, proofPath);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

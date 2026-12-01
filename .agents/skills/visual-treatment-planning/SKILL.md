@@ -494,6 +494,65 @@ description: 负责完整新片或主要视觉重做的实际剪辑与整片美�
 
 不得将完整参考重新解释成抽象关系后重新设计。
 
+### 使用创意作者的 ABCDE 冻结稿
+
+以下 `inputs` 指领票返回的 `context.inputs`。以 `inputs.draft.template` 为唯一结构化依据。V2 冻结稿按以下 ABCDE 规则执行，已冻结旧稿用其原票和对应契约继续办理。
+
+**领取本票并核验输入**
+
+使用 `coordinate_production(read)` 打开 `inputs.draft.path` 指向的 Markdown 正文，核对 `inputs.draft.sha256`，并读取同一冻结稿的 `inputs.draft.template`。将 `draft.id`、单元和目标帧范围与本票核对，同时查看 `inputs.reference`、`inputs.original`、`inputs.assets`、`inputs.selection`、`draft.deviationApprovals` 和 `draft.materialTrial`。如有 `inputs.proof`，一并打开实际校样。开始正式制作前须确认本票、冻结稿和素材绑定彼此对应。
+
+**A · 用 `template.research` 理解原片研究依据**
+
+阅读参考 ID、SHA256、原片采用区间、原速观看范围、关键观察时刻、研究结论和记录的观察限制。播放 `inputs.original` 中的真实原片，核对创意作者记录的时刻。发现观察与实际播放不一致时，暂停对应单元，向原创意作者反馈具体原片时间及差异。
+
+**B · 用 `template.templateElements` 建立视觉基准**
+
+逐个 `elementId` 核对 `kind`、`sourceRange`、`visualRole`、`visualDescription`、`layout`、`style`、`motionEvents` 和 `required`。落实每个对象的构图位置、占幅、层级、颜色、字体、材质、明暗，以及进入、运动、保持、变化和退出。保留独立元素和子对象的实际演出。例如三张照片依次进入时，分别核对三张照片的身份、进入时刻和保持关系。信息不足时回看片段并核实，必要时退回原创意作者补齐。
+
+**C · 用 `template.substitutions` 逐元素绑定本片实料**
+
+通过 `elementId` 找到 B 中对应元素，核对 `targetType`（`asset`、`text` 或 `retain`）、`assetIds`、`sourceRanges`、`replacementText`、`targetRange`、`adaptation` 和 `preservedRole`。按 Asset ID 打开真实文件，确认主体、内容、动作、景别和源段。一个元素使用多份素材时逐份核对绑定和范围。多个元素取自同一素材时分别保留元素身份、源段和目标帧段。发现素材缺口时向原创意作者反馈，由主导演协调补材。
+
+**D · 用 `template.relations` 组织连续演出**
+
+用 `elementIds` 将至少两个不同的参与元素回连到 B，按作者的参与顺序、`sequence` 和实际时间核对 D 的 `targetRange` 及 `description`。落实 `enter`、`hold`、`overlap`、`takeover`、`move_together`、`occlusion`、`exit` 所描述的进入、保持、共存、接管、共同运动、遮挡和退出。以关系描述和实际原片确定运动过程，保留背景、花字、独立窗口和真实素材在连续运动中的作用。
+
+**E · 用 `template.migrationReview` 处理未决事项**
+
+查看 `preservedElementIds`、`unresolvedElements`、`trialEvidence`、`authorConclusion` 和 `conclusion`。新版视觉票只使用 `ready` 冻结稿。下列待办由原创意作者和主导演按派工说明的原票进展流程处理。视觉作者发现新缺口时在当票提出，确认为原稿问题后走现有退稿流程。
+
+| `nextAction`          | 处理方式                 |
+| ----------------------- | ------------------------ |
+| `source_replacement`  | 检查其他真实素材         |
+| `source_range_change` | 调整源段并验证           |
+| `request_assets`      | 向主导演提出补材需求     |
+| `select_reference`    | 交原创意作者重新选择参考 |
+| `adaptation_request`  | 沿用主要视觉改编审批流程 |
+
+以 `draft.deviationApprovals` 核对已批准改编。不得把 E 中的未解决事项理解为可以直接删减的授权。按原票保留新发现的缺口及其处理记录。
+
+**制作前核对 B+C+D，再完成完整参考复刻**
+
+按 B 的原有 `elementId` 逐项查看 C 的替换记录和 D 的关联关系。在视觉导演稿或现有制作记录中引用原有 ID，记录 Asset ID、源范围、目标帧段、`motionEvents`、`relationId` 及必保表现。必保元素缺少映射，或关键关系无法定位目标帧段时，属于创意迁移缺项的使用 `return_draft` 退回原创意作者。
+
+以 B 的原片表现为基准，用 C 的真实素材或准确文字逐项替换，按 D 编排共同演出。不得重新合并多个独立元素，不得用一个窗口、一个说明卡或一个统一动画替代多个独立视觉元素。先建立原片布局和背景，落实独立元素、色彩、字体、材质、排印，各元素的进退与保持，多元素的共存、遮挡、接管和共同运动，以及关键中途构图、最终状态、出口和下一场接续。使每个元素在实际画幅和连续播放中成立，再进入整片美术统一。保留原稿规定的独立元素与连续演出，变更主要演出须经主导演审批。
+
+**完成双重对照并按现有流程交件**
+
+- 同状态视觉对照核对构图、背景、色彩、字体、排印、占幅、层级和最终状态。
+- 连续过程动态对照核对进入、运动、保持、共存、遮挡、接管、退出、速度、停留和场间接续。
+
+两类对照均以 B 的元素 ID、C 的替换对象和 D 的关系 ID 定位。视觉作者用 `submit_comparison` 提交对应冻结稿的对照，原创意作者用 `review_comparison` 复核，视觉作者返修后用 `accept_draft` 引用当前对照和复核回执接件。
+
+| 问题                                     | 处理者                   |
+| ---------------------------------------- | ------------------------ |
+| 原片理解错误、漏研究、创意迁移或映射缺项 | 退回原创意作者           |
+| 冻结稿完整但视觉实现偏离或被简化         | 视觉作者修复             |
+| 素材不足                                 | 主导演协调素材作者       |
+| 主要视觉演出需要调整                     | 主导演审批               |
+| 技术实现错误                             | 原制作作者或视觉作者修复 |
+
 ### 一、完整复刻原片
 
 视觉作者接收创意作者正式交付后，必须重新打开原片和本片真实素材。

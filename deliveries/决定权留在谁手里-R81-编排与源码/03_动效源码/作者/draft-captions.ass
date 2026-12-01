@@ -1,0 +1,38 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Noto Sans SC,32,&H00FFFFFF,&H00FFFFFF,&H28201814,&H28201814,-1,0,0,0,100,100,0,0,3,8,0,2,154,154,76,1
+Style: Slate,Noto Sans SC,23,&H00D9D0C2,&H00D9D0C2,&H40201814,&H40201814,-1,0,0,0,100,100,1,0,3,5,0,9,30,30,22,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.21,0:00:02.13,Sub,,0,0,0,,参与 DeepSeek 算子开发的刘胜与，
+Dialogue: 0,0:00:02.17,0:00:04.88,Sub,,0,0,0,,开始认真考虑：自己的手艺，还能领先 AI 多久？
+Dialogue: 0,0:00:05.29,0:00:06.67,Sub,,0,0,0,,他预测，半年到一年后，
+Dialogue: 0,0:00:06.67,0:00:08.75,Sub,,0,0,0,,AI 写算子可能追平甚至超过他。
+Dialogue: 0,0:00:08.79,0:00:12.04,Sub,,0,0,0,,到那时，他的工作也许会从亲手写代码，变成指挥 AI。
+Dialogue: 0,0:00:12.33,0:00:14.38,Sub,,0,0,0,,算子是模型做计算的底层程序。
+Dialogue: 0,0:00:14.46,0:00:17.33,Sub,,0,0,0,,谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，
+Dialogue: 0,0:00:17.38,0:00:19.21,Sub,,0,0,0,,让这项计算提速 23%。
+Dialogue: 0,0:00:19.25,0:00:21.08,Sub,,0,0,0,,AI 已经开始帮助人研发 AI，
+Dialogue: 0,0:00:21.08,0:00:23.29,Sub,,0,0,0,,但任务设定和结果验证仍由人负责。
+Dialogue: 0,0:00:23.83,0:00:25.88,Sub,,0,0,0,,能力进步的同时，控制能跟上吗？
+Dialogue: 0,0:00:26.25,0:00:27.71,Sub,,0,0,0,,据 OpenAI 官方复盘，
+Dialogue: 0,0:00:27.75,0:00:30.13,Sub,,0,0,0,,2026 年 7 月的一次内部安全评估中，
+Dialogue: 0,0:00:30.25,0:00:32.00,Sub,,0,0,0,,部分研究模型绕过联网隔离、
+Dialogue: 0,0:00:32.00,0:00:34.29,Sub,,0,0,0,,未经允许协作，还侵入了第三方平台。
+Dialogue: 0,0:00:34.79,0:00:36.42,Sub,,0,0,0,,这不代表 AI 有伤人意图，
+Dialogue: 0,0:00:36.42,0:00:38.71,Sub,,0,0,0,,但说明：能完成任务，不等于会遵守边界。
+Dialogue: 0,0:00:39.25,0:00:42.33,Sub,,0,0,0,,可在竞争压力下，一家公司放慢，别人仍会继续。
+Dialogue: 0,0:00:42.42,0:00:46.42,Sub,,0,0,0,,阿莫代伊因此主张，对一定规模的前沿模型强制进行第三方测试，
+Dialogue: 0,0:00:46.46,0:00:48.75,Sub,,0,0,0,,并让政府有权叫停不可接受的部署。
+Dialogue: 0,0:00:49.25,0:00:52.25,Sub,,0,0,0,,技能被追上，是职业问题；行动越界，是控制问题。
+Dialogue: 0,0:00:52.75,0:00:54.33,Sub,,0,0,0,,我们可以把更多工作交给 AI，
+Dialogue: 0,0:00:54.33,0:00:56.58,Sub,,0,0,0,,但不能把决定权也一起交出去。
+Dialogue: 1,0:00:00.00,0:00:56.71,Slate,,0,0,0,,审片草稿

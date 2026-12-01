@@ -1,0 +1,85 @@
+{
+  "imageBindings": {
+    "shot1_person": {
+      "assetId": "asset_ca4f3b8d-dcb6-406b-a508-a5788d7e7536",
+      "path": "../05_本轮素材/job_138e15c0-cffc-4074-b936-428a9f33030c/original.png"
+    },
+    "shot2_evidence": {
+      "assetId": "asset_f779422c-1abc-42e7-bad0-d09be1112491",
+      "path": "../05_本轮素材/job_b8ae58ea-83a9-4e94-8d57-2706f0855803/original.png"
+    },
+    "shot3_notice": {
+      "assetId": "asset_ee677f8b-5c42-4fde-87e9-c77375795be9",
+      "path": "../05_本轮素材/官方通报-同坐标题头.png"
+    },
+    "shot4_policy": {
+      "assetId": "asset_070c2f95-f3e3-4be9-b80d-26ede2821a31",
+      "path": "../05_本轮素材/job_b4624ae9-5bd3-4ab3-bdd1-98bd93fb1cd5/page-8.png"
+    }
+  },
+  "videoBindings": {
+    "shot1_hands": {
+      "assetId": "asset_632859a5-87c9-4777-85b9-0314a1a259fa",
+      "startFrame": 0,
+      "endFrame": 216,
+      "sourceStartMs": 1000,
+      "sourceEndMs": 10000,
+      "decodeScale": 0.67,
+      "path": "../05_本轮素材/1191ddcd6113a5d07bef.mp4"
+    },
+    "shot1_screen": {
+      "assetId": "asset_632859a5-87c9-4777-85b9-0314a1a259fa",
+      "startFrame": 192,
+      "endFrame": 293,
+      "sourceStartMs": 5790,
+      "sourceEndMs": 9999,
+      "decodeScale": 0.67,
+      "path": "../05_本轮素材/1191ddcd6113a5d07bef.mp4"
+    },
+    "shot2_code": {
+      "assetId": "asset_13b49bcf-ca51-4d3e-9cea-25cdf4bbb63b",
+      "startFrame": 293,
+      "endFrame": 569,
+      "sourceStartMs": 8000,
+      "sourceEndMs": 19500,
+      "decodeScale": 0.5,
+      "path": "../05_本轮素材/ba49cad6427fbbd8c173.mp4"
+    },
+    "shot2_review": {
+      "assetId": "asset_9422fb1c-2919-428d-b974-645f6631d6da",
+      "startFrame": 414,
+      "endFrame": 569,
+      "sourceStartMs": 9000,
+      "sourceEndMs": 15459,
+      "decodeScale": 0.5,
+      "path": "../05_本轮素材/694bc098eddbd4145ec0.mp4"
+    },
+    "shot4_review": {
+      "assetId": "asset_9422fb1c-2919-428d-b974-645f6631d6da",
+      "startFrame": 940,
+      "endFrame": 1179,
+      "sourceStartMs": 7000,
+      "sourceEndMs": 16959,
+      "decodeScale": 0.5,
+      "path": "../05_本轮素材/694bc098eddbd4145ec0.mp4"
+    },
+    "shot5_hands": {
+      "assetId": "asset_632859a5-87c9-4777-85b9-0314a1a259fa",
+      "startFrame": 1179,
+      "endFrame": 1346,
+      "sourceStartMs": 4000,
+      "sourceEndMs": 10959,
+      "decodeScale": 0.67,
+      "path": "../05_本轮素材/1191ddcd6113a5d07bef.mp4"
+    },
+    "shot5_review": {
+      "assetId": "asset_9422fb1c-2919-428d-b974-645f6631d6da",
+      "startFrame": 1197,
+      "endFrame": 1361,
+      "sourceStartMs": 11000,
+      "sourceEndMs": 17834,
+      "decodeScale": 0.5,
+      "path": "../05_本轮素材/694bc098eddbd4145ec0.mp4"
+    }
+  }
+}

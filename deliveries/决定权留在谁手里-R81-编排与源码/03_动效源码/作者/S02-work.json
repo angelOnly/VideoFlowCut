@@ -1,0 +1,32 @@
+{
+  "compositing": "opaque",
+  "name": "算子单项提速｜原文和实拍接管",
+  "source": "<!doctype html><html><head><meta charset=\"utf-8\"><style>*{box-sizing:border-box}body{margin:0}main{position:relative;width:1920px;height:1080px;overflow:hidden;background:#f1eddf;color:#191916;font-family:\"Microsoft YaHei\",\"SimHei\",sans-serif}.panel{position:absolute;overflow:hidden}.source{font:700 21px Arial;letter-spacing:3px;padding:22px 24px;background:#191916;color:#fff}.crop{position:relative;width:850px;height:450px;overflow:hidden}.crop img{position:absolute;width:1440px;height:11207px;left:-335px;top:-5250px}#sheet{width:850px;height:518px;background:white;box-shadow:0 10px 32px #36271733;transform-origin:0 0}#marker{position:absolute;left:340px;top:296px;width:39px;height:3px;background:#b7251d}#glyphClone{position:absolute;overflow:hidden;width:36px;height:17px;transform-origin:0 0;z-index:4}#glyphClone img{position:absolute;left:-676px;top:-5462px;width:1440px;height:11207px}.movie{background:#222;box-shadow:0 10px 35px #34241740}.movie img{width:100%;height:100%;object-fit:cover}.movie span{position:absolute;left:0;bottom:0;background:#151514;color:white;padding:10px 16px;font-size:23px}#number{position:absolute;color:#b7251d;transform-origin:0 0;white-space:nowrap;z-index:5}#count{font:900 226px/0.84 Arial;letter-spacing:-14px}#unit{font-size:34px;font-weight:700;letter-spacing:.15em;margin-top:16px;color:#201f19}#lead{position:absolute;inset:0;pointer-events:none}#exitRule{position:absolute;left:100px;top:930px;height:5px;background:#b7251d}</style></head><body><main data-composition-id=\"main\" data-start=\"0\" data-width=\"1920\" data-height=\"1080\" data-duration=\"11.5\">\n<div id=\"sheet\" class=\"panel\"><div class=\"source\">GOOGLE DEEPMIND &nbsp; / &nbsp; ALPHAEVOLVE</div><div class=\"crop\"><img data-vfc-image-slot=\"evidence\"></div><div id=\"marker\"></div></div>\n<div id=\"code\" class=\"panel movie\"><img id=\"codeMotion\" data-vfc-video-slot=\"code\"><span>计算过程 · 示意素材</span></div>\n<div id=\"review\" class=\"panel movie\"><img id=\"reviewMotion\" data-vfc-video-slot=\"review\"><span>设定任务 &nbsp; / &nbsp; 验证结果</span></div>\n<div id=\"glyphClone\"><img data-vfc-image-slot=\"evidence\"></div><div id=\"number\"><div id=\"count\">23%</div><div id=\"unit\">单项算子提速</div></div>\n<svg id=\"lead\" viewBox=\"0 0 1920 1080\"><path id=\"line\" fill=\"none\" stroke=\"#b7251d\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>\n<div id=\"exitRule\"></div>\n</main><script>const {config}=window.vfc;\nconst tl=gsap.timeline({paused:true}), state={f:0};\nconst at=(id)=>document.getElementById(id);\nconst ease=(frame,a,b)=>{const x=Math.max(0,Math.min(1,(frame-a)/(b-a)));return x*x*(3-2*x);};\nconst mix=(a,b,u)=>a+(b-a)*u;\nconst rect=(el,x,y,w,h)=>Object.assign(el.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});\nfunction render(){\n const f=Math.round(state.f), open=ease(f,0,41), fold=ease(f,105,180);\n const beginX=96, beginY=188, pageX=mix(beginX,96,fold), pageY=mix(beginY,193,fold), pageS=mix(1.22,0.87,fold);\n const sheet=at('sheet');Object.assign(sheet.style,{left:pageX+'px',top:pageY+'px',transform:'scale('+pageS+')',opacity:String(.84+.16*open)});\n const mark=at('marker');mark.style.opacity=String(ease(f,40,50));\n const x=pageX+341*pageS,y=pageY+280*pageS;\n const k=ease(f,20,50), c=ease(f,120,176), a=ease(f,122,151);\n rect(at('code'),mix(980,934,c),mix(177,488,c),mix(810,440,c),mix(554,330,c));\n at('code').style.opacity=String(k);\n rect(at('review'),mix(1588,1426,a),mix(530,494,a),428,306);\n at('review').style.opacity=String(a);\n const extract=ease(f,57,114);const g=extract;\n const resultX=mix(x,mix(1220,985,fold),extract);\n const resultY=mix(y,mix(285,209,fold),extract)-52*Math.sin(g*Math.PI); Object.assign(at('glyphClone').style,{left:resultX+'px',top:resultY+'px',transform:'scale('+mix(pageS,1.85,g)+')',opacity:String(ease(f,50,56)*(1-ease(f,110,117)))});\n const scale=mix(.14,mix(1.03,.84,fold),ease(f,111,141));\n Object.assign(at('number').style,{left:resultX+'px',top:resultY+'px',transform:'scale('+scale+')',opacity:String(ease(f,110,117))});\n at('unit').style.opacity=String(ease(f,130,145));\n const kinetic=23;\n at('count').textContent=kinetic+'%';\n const lx=mix(x,resultX-16,ease(f,57,111)), ly=mix(y+19,resultY+26,ease(f,57,111));\n at('line').setAttribute('d','M '+x+' '+(y+18)+' Q '+(x+((lx-x)*0.62))+' '+(y+18)+' '+lx+' '+ly);\n at('line').style.opacity=String(ease(f,50,68)*(1-ease(f,107,129))*.75);\n at('exitRule').style.width=(100+1640*ease(f,225,275))+'px';\n at('exitRule').style.opacity=String(ease(f,222,246));\n}\nrender();tl.to(state,{f:config.durationInFrames,duration:config.durationInFrames/config.fps,ease:'none',onUpdate:render});\nwindow.__timelines.main=tl;</script></body></html>",
+  "width": 1920,
+  "height": 1080,
+  "fps": 24,
+  "durationInFrames": 276,
+  "props": {},
+  "imageBindings": {
+    "evidence": "asset_f779422c-1abc-42e7-bad0-d09be1112491"
+  },
+  "videoBindings": {
+    "code": {
+      "assetId": "asset_13b49bcf-ca51-4d3e-9cea-25cdf4bbb63b",
+      "startFrame": 0,
+      "endFrame": 276,
+      "sourceStartMs": 8000,
+      "sourceEndMs": 19500,
+      "decodeScale": 0.5
+    },
+    "review": {
+      "assetId": "asset_9422fb1c-2919-428d-b974-645f6631d6da",
+      "startFrame": 121,
+      "endFrame": 276,
+      "sourceStartMs": 9000,
+      "sourceEndMs": 15459,
+      "decodeScale": 0.5
+    }
+  },
+  "creativeBrief": "以冻结参考的出处同框、照片在计数中陆续进入、结果落定后三层共存为基础。保留单项算子与整体训练时长区别。"
+}
