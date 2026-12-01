@@ -5,7 +5,7 @@ import { isDeepStrictEqual } from "node:util";
 import { extname, join, resolve } from "node:path";
 import type { ProductionAssignment, ProductionCoordinationIssue, ProductionUnitDraft, ProductionUnitHandoffEvent, ProjectSnapshot, SkillExecutionReport } from "@videocut/contracts";
 import { DomainError } from "@videocut/domain";
-import type { ProductionUnitHandoffInput } from "../../contracts/src/production-unit-handoff.js";
+import { referenceTemplateSchema, type DeviationApproval, type ProductionUnitHandoffInput, type ReferenceTemplate } from "../../contracts/src/production-unit-handoff.js";
 import { missingReviewRanges } from "../../quality-system/src/editorial-review.js";
 import type { ReferenceManifest, ReferenceScene } from "./opendesign-reference-package.mjs";
 import { performanceErrors, probe, templateReplicationIssues } from "./opendesign-reference-package.mjs";
@@ -71,6 +71,31 @@ export function readUnitHandoffs(report: SkillExecutionReport, snapshot: Project
   });
 }
 
+// 差异绑定同一场面、原片、作者和半开帧段，防止旧批准用于新的改编。
+function deviationMatches(report: SkillExecutionReport, draft: Pick<ProductionUnitDraft,
+  "sceneId" | "unitId" | "reference" | "assignmentId" | "startFrame" | "endFrame">,
+  deviation: NonNullable<NonNullable<ProductionUnitDraft["template"]>["deviations"]>[number], receipt: DeviationApproval) {
+  const { researchDecisionId, ...reference } = draft.reference;
+  const { startFrame, endFrame } = deviation.targetRange ?? {};
+  return deviation.confirmed && receipt.projectId === report.projectId && receipt.runId === report.id
+    && receipt.creativeAssignmentId === draft.assignmentId && receipt.decision.outcome === "approved"
+    && report.assignments.some(owner => owner.assignmentId === receipt.directorAssignmentId
+      && owner.agentId === receipt.directorAgentId && owner.responsibilities.includes("director"))
+    && receipt.decision.progressId === deviation.approvalProgressId
+    && startFrame !== undefined && endFrame !== undefined
+    && startFrame >= draft.startFrame && startFrame < endFrame && endFrame <= draft.endFrame
+    && isDeepStrictEqual(receipt.request, { sceneId: draft.sceneId, unitId: draft.unitId, reference,
+      elementId: deviation.elementId, original: deviation.original, replacement: deviation.replacement,
+      targetRange: deviation.targetRange });
+}
+
+function draftTemplateIssues(template: ReferenceTemplate, draft: Pick<ProductionUnitDraft, "reference" | "startFrame" | "endFrame" | "assets">,
+  snapshot: ProjectSnapshot) {
+  return templateReplicationIssues({ ...template, startMs: draft.reference.startMs, endMs: draft.reference.endMs, targetRange: draft },
+    draft.assets.map(binding => ({ ...binding, kind: snapshot.assets.find(asset => asset.id === binding.assetId)?.kind,
+      sourceRanges: binding.sourceRange ? [binding.sourceRange] : [] })));
+}
+
 export function readUnitHandoff(report: SkillExecutionReport, snapshot: ProjectSnapshot, scene: Scene, unitId?: string) {
   const events = [...(report.unitHandoffs ?? [])].reverse();
   const submission = events.find(item => item.action === "submit_draft"
@@ -88,11 +113,22 @@ export function readUnitHandoff(report: SkillExecutionReport, snapshot: ProjectS
   const base = { sceneId: scene.id, unitId, draft, comparison, review };
   if (!draft) return { ...base, status: "waiting_for_draft" as const, assignmentId: creative[0]?.assignmentId, gap: undefined,
     nextAction: "续接创意作者提交本单元的本片正文与素材绑定" };
-  if (!unitModeAllowed(report, snapshot, draft.mode) || !draft.reference || draft.mode === "full_reference" && !draft.template && !draft.materialTrial || !unitDraftMatchesSnapshot(draft, snapshot)
+  if (!unitModeAllowed(report, snapshot, draft.mode) || !draft.reference || !unitDraftMatchesSnapshot(draft, snapshot)
     || !creative.some(owner => owner.assignmentId === draft.assignmentId)) {
     return { ...base, status: "waiting_for_draft" as const, assignmentId: creative[0]?.assignmentId,
       gap: "原稿的采用方式、参考、范围、素材或作者与当前任务不符",
       nextAction: "按当前输入重新提交该单元" };
+  }
+  if (draft.mode === "full_reference") {
+    const template = referenceTemplateSchema.safeParse(draft.template);
+    const issues = template.success ? draftTemplateIssues(template.data, draft, snapshot) : ["缺少有效结构化模板"];
+    if (template.success) for (const deviation of template.data.deviations ?? []) {
+      if (!draft.deviationApprovals?.some(receipt => deviationMatches(report, draft, deviation, receipt)))
+        issues.push(`元素 ${deviation.elementId} 缺少有效的改编批准回执`);
+    }
+    if (issues.length) return { ...base, status: "waiting_for_draft" as const, assignmentId: creative[0]?.assignmentId,
+      gap: `场面 ${scene.id} 单元 ${draft.unitId}：${issues.join("；")}`,
+      nextAction: "续接原创意作者按当前输入重新提交该单元" };
   }
   if (response?.action === "return_draft") return { ...base, status: "returned" as const,
     assignmentId: draft.assignmentId, gap: response.gap, sourceMs: response.sourceMs, projectFrame: response.projectFrame, impact: response.impact,
@@ -155,7 +191,7 @@ function observedReferenceGap(report: SkillExecutionReport, current: ProjectSnap
 
 export async function buildUnitHandoffEvent(report: SkillExecutionReport, inputSnapshot: ProjectSnapshot,
   current: ProjectSnapshot, input: ProductionUnitHandoffInput, directory: string,
-  hashFile: (path: string) => Promise<string>): Promise<ProductionUnitHandoffEvent> {
+  hashFile: (path: string) => Promise<string>, approvals: readonly DeviationApproval[] = []): Promise<ProductionUnitHandoffEvent> {
   const reviewedComparison = input.action === "review_comparison"
     ? report.unitHandoffs?.find(event => event.action === "submit_comparison" && event.id === input.comparisonId)
     : undefined;
@@ -180,7 +216,7 @@ export async function buildUnitHandoffEvent(report: SkillExecutionReport, inputS
     const materialTrial = input.materialTrial;
     if (materialTrial) {
       const previous = readUnitHandoff(report, current, scene, input.unitId).draft;
-      if (report.intent !== "full_creation" || current.project.profile !== "visual_explainer" || input.template
+      if (report.intent !== "full_creation" || current.project.profile !== "visual_explainer"
         || input.expectedBaseDraftId !== (previous?.id ?? null)) invalid("原稿路径或前稿版本不符，请重新派工");
       const file = resolve(materialTrial.path);
       const scope = createHash("sha256").update(JSON.stringify([input.assignmentId, input.sceneId, input.unitId])).digest("hex");
@@ -199,7 +235,7 @@ export async function buildUnitHandoffEvent(report: SkillExecutionReport, inputS
     }
     if (!input.body.trim()) invalid("请提交原创意作者实际写出的本片正文");
     if (input.adoptedRelation && !input.body.includes(input.adoptedRelation)) invalid("本片采用要求须引用冻结原稿原话");
-    if (input.mode === "full_reference" && !materialTrial) {
+    if (input.mode === "full_reference") {
       const missing = missingMarkdownSections(input.body, fullReferenceDraftSections);
       if (missing.length) invalid(`完整参考原稿缺少 Markdown 小节或正文：${missing.join("、")}`);
     }
@@ -226,13 +262,20 @@ export async function buildUnitHandoffEvent(report: SkillExecutionReport, inputS
         invalid(`素材 ${assetId} 的画面角色或媒体用途不符`);
       assets.push({ assetId, sourceRange, role, mediaUse, sourceHash: asset.sourceHash });
     }
-    if (input.mode === "full_reference" && !materialTrial) {
-      const issues = templateReplicationIssues({ ...input.template, startMs: source.startMs, endMs: source.endMs, targetRange: input },
-        assets.map(binding => ({ ...binding, kind: current.assets.find(asset => asset.id === binding.assetId)?.kind,
-          sourceRanges: binding.sourceRange ? [binding.sourceRange] : [] })));
+    const deviationApprovals: DeviationApproval[] = [];
+    if (input.mode === "full_reference") {
+      const template = input.template;
+      if (!template) invalid("完整参考单元必须提交结构化模板映射");
+      for (const deviation of template.deviations ?? []) {
+        const approval = approvals.find(receipt => deviationMatches(report, input, deviation, receipt));
+        if (!approval) invalid(`模板元素 ${deviation.elementId} 缺少与表现及范围一致的导演批准`);
+        deviationApprovals.push(approval);
+      }
+      const issues = draftTemplateIssues(template, { ...input, assets }, current);
       if (issues.length) invalid(issues.join("；"));
     }
     // 研究记录保存原片证据，固定稿原样保存作者在本片作出的演出决定。
+    if (input.mode === "local_mechanism" && input.template) invalid("局部机制不提交完整参考模板");
     const body = input.body;
     const id = `unit_draft_${randomUUID()}`;
     const path = join(directory, `${id}.md`);
@@ -240,7 +283,7 @@ export async function buildUnitHandoffEvent(report: SkillExecutionReport, inputS
     await writeFile(path, body, { encoding: "utf8", flag: "wx" });
     return { action: input.action, draft: { id, sceneId: scene.id, unitId: input.unitId, startFrame: input.startFrame, endFrame: input.endFrame,
       assignmentId: assignment.assignmentId, inputRevision: input.inputRevision, creativeDecisionId: creative.id,
-      mode: input.mode, template: input.template, materialTrial, adoptedRelation: input.adoptedRelation,
+      mode: input.mode, template: input.template, deviationApprovals, materialTrial, adoptedRelation: input.adoptedRelation,
       reference: source, assets, path, sha256: createHash("sha256").update(body).digest("hex") } };
   }
 
@@ -335,7 +378,7 @@ export async function buildUnitHandoffEvent(report: SkillExecutionReport, inputS
     if (comparison?.action !== "submit_comparison" || review?.action !== "review_comparison" || review.outcome !== "confirmed"
       || input.comparisonId !== comparison.id || input.reviewId !== review.id || input.comparisonPath !== undefined
       || state.status === "waiting_for_comparison" || input.assignmentId !== comparison.assignmentId || input.inputRevision < review.inputRevision) invalid("正式接件须引用当前对照与原创意作者确认");
-    const missing = submitted.materialTrial ? [] : missingMarkdownSections(input.observation, fullReferenceObservationSections);
+    const missing = missingMarkdownSections(input.observation, fullReferenceObservationSections);
     if (missing.length) invalid(`完整参考接件缺少 Markdown 小节或观察：${missing.join("、")}`);
     if (await hashFile(comparison.comparisonPath).catch(() => "") !== comparison.comparisonSha256) invalid("固定对照文件已变化");
     return { ...input, id, comparisonPath: comparison.comparisonPath, comparisonSha256: comparison.comparisonSha256 };
@@ -431,7 +474,7 @@ export function unitHandoffDeliveryIssues(report: SkillExecutionReport, snapshot
         && (!asset.sourceRange || source.sourceRanges.some(range =>
           range.startMs <= asset.sourceRange!.startMs && range.endMs >= asset.sourceRange!.endMs))));
     const requiredSources = new Set(draft.assets.map(asset => asset.assetId));
-    if (unit.mode !== draft.mode || unit.handoffReceiptId !== receipt.id || unit.creativeDecisionId !== draft.creativeDecisionId
+    if (unit.mode !== draft.mode || draft.mode === "full_reference" && unit.creativeDraftId !== draft.id || unit.handoffReceiptId !== receipt.id || unit.creativeDecisionId !== draft.creativeDecisionId
       || unit.startFrame !== draft.startFrame || unit.endFrame !== draft.endFrame
       || !hasFile(unit.creativeDraftId, draft.sha256)
       || !sequence.some(step => step.action?.trim() && step.transition?.trim()) || !assetsMatch || sources.some(source => !requiredSources.has(source.assetId))
@@ -443,7 +486,7 @@ export function unitHandoffDeliveryIssues(report: SkillExecutionReport, snapshot
       return issue(draft.mode === "full_reference" ? "VISUAL_UNIT_PRIMARY_REFERENCE_MISSING" : "VISUAL_UNIT_REFERENCE_MAPPING_MISMATCH",
         `参考 ${source.id} 的来源、用途或本片 ${unit.startFrame}–${unit.endFrame} 帧覆盖与接件不一致`, "核对接件采用方式和原片、本片区间");
     }
-    if (draft.mode === "full_reference" && mapping && !draft.materialTrial) {
+    if (draft.mode === "full_reference" && mapping) {
       const { templateElements, substitutions, deviations } = mapping;
       const errors = templateReplicationIssues(mapping, sources.map(binding => ({
         ...binding, kind: snapshot.assets.find(asset => asset.id === binding.assetId && asset.status === "ready")?.kind
@@ -454,8 +497,9 @@ export function unitHandoffDeliveryIssues(report: SkillExecutionReport, snapshot
           "核对完整模板、替换源段和差异，发生变更时重新交接");
       }
     }
-    if (draft.materialTrial && (unit.manuscriptSha256 !== draft.sha256
-      || !hasFile(unit.creativeDraftId, draft.materialTrial.sha256, true))) {
+    if (draft.mode === "full_reference" && (unit.manuscriptSha256 !== draft.sha256
+      || unit.comparisonId !== receipt.comparisonId || unit.reviewId !== receipt.reviewId
+      || draft.materialTrial && !hasFile(unit.creativeDraftId, draft.materialTrial.sha256, true))) {
       return issue("VISUAL_UNIT_MANUSCRIPT_MISMATCH", "冻结原稿或实料试用与已接件版本不一致", "按当前视觉接件重新组包");
     }
     if (inputDecisionIds && !inputDecisionIds.includes(draft.creativeDecisionId)) {

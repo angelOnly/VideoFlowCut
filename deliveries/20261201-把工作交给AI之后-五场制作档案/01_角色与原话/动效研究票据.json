@@ -1,0 +1,86 @@
+[
+  {
+    "ticket": "a7b9f996-d18d-481f-8f99-ebe85839e92c",
+    "code": "DIRECTOR_ORDER",
+    "revision": 54,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "motion_research",
+    "assignmentId": "author-09b99e4e07238fc70c4ea970f232d9a0",
+    "sentTo": "/root/visual_design_8ac3402c26ed",
+    "returnedBy": "/root/visual_design_8ac3402c26ed",
+    "context": {
+      "responsibility": "motion_research",
+      "recipientAgentId": "/root/visual_design_8ac3402c26ed",
+      "inputRevision": 54,
+      "scope": {
+        "kind": "project"
+      },
+      "skillIds": [
+        "project-basics",
+        "motion-case-library",
+        "visual-treatment-planning",
+        "effect-timing"
+      ],
+      "expected": "提交真实观看的候选与选择依据、原片时间段及关键中途、落到本片可见对象和预计场面、需要后续对照的动作，不把定格或摘要说成连续观看。",
+      "inputRefs": [
+        "71e2ed86-7637-4ece-8f29-48dde4df2b3b",
+        "asset_13968169-2bbe-452a-a5b0-3dbbb6f4e864"
+      ],
+      "sourceTicket": "c232d22f-cd9d-4c7c-bd51-5e82375d5e94",
+      "deliveryIndex": 0
+    },
+    "reply": "机制研究正式回件。030-m06 走了原速播放器和 6 fps 顺序观察，并用 DeepMind 真实网页做了 5.2 秒动效试用，验证来源页保持和原文提取。其余备选保持实际观察边界。",
+    "deliveryInputs": [
+      {
+        "kind": "research",
+        "path": "动效研究初稿.json",
+        "phase": "motion_research"
+      }
+    ],
+    "deliveryResults": []
+  },
+  {
+    "ticket": "37f6a59e-4b84-40c1-aacb-074596a0439b",
+    "code": "DIRECTOR_ORDER",
+    "revision": 54,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "motion_research",
+    "assignmentId": "author-09b99e4e07238fc70c4ea970f232d9a0",
+    "sentTo": "/root/visual_design_8ac3402c26ed",
+    "returnedBy": "/root/visual_design_8ac3402c26ed",
+    "context": {
+      "responsibility": "motion_research",
+      "assignmentId": "author-09b99e4e07238fc70c4ea970f232d9a0",
+      "inputRevision": 54,
+      "scope": {
+        "kind": "project"
+      },
+      "expected": "确认研究文件符合实时覆盖校验，已核的原片范围、关键中途、实料试用保留可读。",
+      "inputRefs": [
+        "a7b9f996-d18d-481f-8f99-ebe85839e92c"
+      ],
+      "sourceTicket": "c370455c-782b-4850-9893-c3ac2bff7706",
+      "deliveryIndex": 0
+    },
+    "reply": "核对源码后修正正式回件。项目侧三层 research_coverage 只接受 creative_research，motion_research 通过 research_outcome、实际参考和可打开证据验收。新版保留原片区间、关键中途、实料试用和观察限制，并将动作与场面的正文放入 rationale。",
+    "deliveryInputs": [
+      {
+        "kind": "research",
+        "path": "motion-research-explainer-v2.json",
+        "phase": "motion_research"
+      }
+    ],
+    "deliveryResults": [
+      {
+        "auditVersion": 19,
+        "objectIds": [
+          "creative_decision_3a872f2f-c70d-4227-b996-bf73f1c72fee"
+        ]
+      }
+    ]
+  }
+]

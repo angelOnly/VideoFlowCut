@@ -256,7 +256,8 @@ test("同一受管场面逐单元校验完整创意或主机制，局部借用�
     const units = ["开场", "承接", "比较", "结尾"].map((title, i) => ({
       id: `unit-${i}`, title, startFrame: i * 6, endFrame: (i + 1) * 6,
       performance: { mode: "quiet_observation" as const, openingState: "主体建立", primaryRole: "主体", retainedRoles: [], respondingRoles: [], quietPurpose: "观察主体" },
-      mode: "full_reference" as const, creativeDecisionId: creative.id, creativeDraftId: "draft", handoffReceiptId: "receipt-" + i,
+      mode: "full_reference" as const, creativeDecisionId: creative.id, creativeDraftId: `unit-${i}`, manuscriptSha256: "a".repeat(64), handoffReceiptId: "receipt-" + i,
+      comparisonId: "comparison-" + i, reviewId: "review-" + i,
       restage: { resourceId: `restage-${i}`, sourceMs: i === 3 ? 2600 : 1000, projectFrame: i * 6 + 2 }
     }));
     const mappings = units.map((unit, i) => {
@@ -266,10 +267,10 @@ test("同一受管场面逐单元校验完整创意或主机制，局部借用�
         targetRole: "主体", treatment: "沿用完整演出", preserveRelation: ref.observedRelation,
         templateElements: [{ elementId: "graphic", kind: "graphic" as const, sourceRange: { startMs: ref.startMs, endMs: ref.endMs },
           visualDescription: "主体建立", layout: "保持构图", required: true }],
-        substitutions: [{ elementId: "graphic", targetType: "retain" as const, targetRange: { startFrame: unit.startFrame, endFrame: unit.endFrame } }],
+        substitutions: [{ elementId: "graphic", adaptation: "保留原片层级与构图", targetType: "retain" as const, targetRange: { startFrame: unit.startFrame, endFrame: unit.endFrame } }],
         targetRange: { startFrame: unit.startFrame, endFrame: unit.endFrame } };
     });
-    const ids = ["draft", ...units.map(unit => unit.restage.resourceId)];
+    const ids = units.flatMap(unit => [unit.creativeDraftId, unit.restage.resourceId]);
     const delivered: ReferenceScene = { sceneId: scene.id, status: "ready", resourceIds: ids, references,
       visualRoles: [{ role: "主体", referenceFunction: "持续活动", usage: "承担主画面",
         assets: [{ assetId: material.id, deliveredPath: material.managedPath, sourceHash: material.sourceHash!, sourceRanges: [] }] }],
@@ -277,7 +278,7 @@ test("同一受管场面逐单元校验完整创意或主机制，局部借用�
         ({ unitId: unit.id, subjects: ["主体"], action: "主体沿原路径进入并持续", transition: "保留主体直到下一幅接手" })) } };
     const manifest: ReferenceManifest = { projectId: f.projectId, revision: f.revision(), selectedSceneIds: [scene.id], scenes: [delivered], diagnostics: [],
       files: [...ids.map(id => ({ sourcePath: id, deliveredPath: id, sha256: "a".repeat(64), localReadable: true,
-        ...(id === "draft" ? { mimeType: "text/markdown" } : { mimeType: "video/mp4", localDecode: "verified" as const }), uses: [{ kind: "reference" as const, id }] })),
+        ...(id.startsWith("unit-") ? { mimeType: "text/markdown" } : { mimeType: "video/mp4", localDecode: "verified" as const }), uses: [{ kind: "reference" as const, id }] })),
       ...references.map(ref => ({ sourcePath: ref.video, deliveredPath: ref.video, sha256: "a".repeat(64), localReadable: true, localDecode: "verified" as const,
         uses: [{ kind: ref.kind, id: ref.id, usage: "adopted" as const, librarySourceSha256: ref.sourceSha256 }] }))] };
     report.unitHandoffs = units.flatMap((unit, i) => {

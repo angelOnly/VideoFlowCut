@@ -353,6 +353,9 @@ test('完整模板的视频窗口需要就绪视频、有效源段、同一单�
   assert.match(templateReplicationIssues({...mapping, substitutions: []}, [asset])[0], /缺少本片对应/u);
   const deviation = {elementId: 'slot', original: '右侧窗口', reason: '无可用素材', replacement: '移除', confirmed: false};
   assert.match(templateReplicationIssues({...mapping, deviations: [deviation]}, [asset])[0], /尚未确认/u);
+  assert.match(templateReplicationIssues({...mapping, deviations: [{...deviation, confirmed: true}]}, [asset])[0], /缺少批准引用/u);
+  assert.deepEqual(templateReplicationIssues({...mapping, substitutions: [],
+    deviations: [{...deviation, confirmed: true, approvalProgressId: "progress", targetRange}]}, [asset]), []);
 });
 
 test('对照视频时长按画面解码范围计算，音频尾部不计入', async () => {

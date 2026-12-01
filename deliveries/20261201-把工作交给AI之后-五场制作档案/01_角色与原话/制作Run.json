@@ -1,0 +1,1885 @@
+{
+  "id": "production_run_febde572fb5a6f79111fbb5695a4b864",
+  "projectId": "project_f760c6f28affc08ad72b5e22318b2429",
+  "status": "active",
+  "baseRevision": 1,
+  "intent": "full_creation",
+  "completionScope": {
+    "kind": "project"
+  },
+  "deliveryReviewRequired": true,
+  "assignments": [
+    {
+      "assignmentId": "author-7705c2d72a6a621b1b31df852ededa19",
+      "agentId": "/root/director_7705c2d72a6a",
+      "responsibilities": [
+        "director"
+      ],
+      "skillIds": [
+        "project-basics",
+        "production-director",
+        "production-coordinator",
+        "visual-explainer-director"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 1,
+      "operationId": "author-7705c2d72a6a621b1b31df852ededa19"
+    },
+    {
+      "assignmentId": "author-4a8607d9424756455b5a2119960e1da4",
+      "agentId": "/root/narration_4a8607d94247",
+      "responsibilities": [
+        "narration"
+      ],
+      "skillIds": [
+        "narration-writing",
+        "voice-production"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 2,
+      "operationId": "author-4a8607d9424756455b5a2119960e1da4"
+    },
+    {
+      "assignmentId": "author-e667cf8f4a1d1f735679d2074c8069b7",
+      "agentId": "/root/asset_sourcing_e667cf8f4a1d",
+      "responsibilities": [
+        "asset_sourcing"
+      ],
+      "skillIds": [
+        "visual-asset-sourcing"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 2,
+      "operationId": "author-e667cf8f4a1d1f735679d2074c8069b7"
+    },
+    {
+      "assignmentId": "author-8ac3402c26ed30ca3cf1a9d30301c334",
+      "agentId": "/root/visual_design_8ac3402c26ed",
+      "responsibilities": [
+        "visual_design"
+      ],
+      "skillIds": [
+        "visual-treatment-planning",
+        "creative-reference-to-sequence"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 54,
+      "operationId": "author-8ac3402c26ed30ca3cf1a9d30301c334"
+    },
+    {
+      "assignmentId": "author-2790227c06f9b64050497679fbde2840",
+      "agentId": "/root/creative_research_2790227c06f9",
+      "responsibilities": [
+        "creative_research"
+      ],
+      "skillIds": [
+        "creative-sequence-design",
+        "creative-case-library"
+      ],
+      "scope": {
+        "kind": "objects",
+        "objectIds": [
+          "scene_6a1ad49529f0e5ee7025079b26546b1a",
+          "scene_b9c2aef6d63d97b110c5e933fec98b85",
+          "scene_ddd38788e0efc1073227d4b6505bdefe",
+          "scene_b077facb8d52328d9364d4cc5d7d8470",
+          "scene_805336d6f1e5b78db292943c29691705"
+        ]
+      },
+      "inputRevision": 54,
+      "operationId": "author-2790227c06f9b64050497679fbde2840"
+    },
+    {
+      "assignmentId": "author-09b99e4e07238fc70c4ea970f232d9a0",
+      "agentId": "/root/visual_design_8ac3402c26ed",
+      "responsibilities": [
+        "motion_research"
+      ],
+      "skillIds": [
+        "motion-case-library",
+        "project-basics",
+        "visual-treatment-planning",
+        "effect-timing"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 54,
+      "operationId": "author-09b99e4e07238fc70c4ea970f232d9a0"
+    }
+  ],
+  "auditVersion": 30,
+  "operations": [
+    {
+      "id": "explainer-20261201-1796058179455",
+      "hash": "3c3029fa7d2b3f919ae1c6152ee6960c80ef405bd2066c19166ae79421bc5f34"
+    },
+    {
+      "id": "author-7705c2d72a6a621b1b31df852ededa19",
+      "hash": "05689b65d1a9b61ced3062e58ff6ae2fd7420de8fa81c292afd1aad198452c01"
+    },
+    {
+      "id": "author-4a8607d9424756455b5a2119960e1da4",
+      "hash": "75dde059fe74336920eb56051dd2d2a27dd9e73686d04129cae5521a135682a2"
+    },
+    {
+      "id": "author-e667cf8f4a1d1f735679d2074c8069b7",
+      "hash": "b7fcb1556cdf4af121f9ab95ffd5f5af01ba6472b6deae12a841281de74e56d6"
+    },
+    {
+      "id": "watch-3005c0f461d9863acf90d50cd7028aed",
+      "hash": "b4ea9b9715fca6ecdecfbbe00272f2b412721cc6f8dd02c8821a42578be0b29a"
+    },
+    {
+      "id": "author-8ac3402c26ed30ca3cf1a9d30301c334",
+      "hash": "59c5e22642bc756a112c955a1c8b1c6cc5631adf1f755cb27266410790341ede"
+    },
+    {
+      "id": "author-2790227c06f9b64050497679fbde2840",
+      "hash": "5363b8e8ecb109653f686823fe8605f2f840d69d6ff1ce535f47e578ae81a77b"
+    },
+    {
+      "id": "author-09b99e4e07238fc70c4ea970f232d9a0",
+      "hash": "5b3e268b461e5ab984ffc1748ff98b95fd8fd46d3f849b7378b45778178831a2"
+    },
+    {
+      "id": "delivery-b24346af-8bc9-4103-8637-589fc4a7a6f0-0",
+      "hash": "5c2fdf67200c48f2398215d704df8ff5d843e862cf6f46ccb0e007d673192d67"
+    },
+    {
+      "id": "delivery-b24346af-8bc9-4103-8637-589fc4a7a6f0-1",
+      "hash": "24edb79f3a8bbc52e3ee37cd1391aec4e1da72336458203609068f5f79573b62"
+    },
+    {
+      "id": "delivery-b24346af-8bc9-4103-8637-589fc4a7a6f0-2",
+      "hash": "4ed5df97c459896af2d0a1a3d1aece2752924d93bc1ba306da3a6d7f58f83ac3"
+    },
+    {
+      "id": "delivery-b24346af-8bc9-4103-8637-589fc4a7a6f0-3",
+      "hash": "4c01c304bed483cf79da1d54aa65430858ce477521156070fe0c0c901806173a"
+    },
+    {
+      "id": "delivery-b24346af-8bc9-4103-8637-589fc4a7a6f0-4",
+      "hash": "28f36123d2b3e356cc8a7891817e52149540eaf5a0270a00e512d2b45c8fb828"
+    },
+    {
+      "id": "delivery-b24346af-8bc9-4103-8637-589fc4a7a6f0-5",
+      "hash": "930672bea8ee71c981599be45e2b022077ecb74a730ed2d878bc63e33581067c"
+    },
+    {
+      "id": "delivery-b24346af-8bc9-4103-8637-589fc4a7a6f0-6",
+      "hash": "376aac486c87cbee8dc58d38d49aae1791fde003300d7be1dd0a6f7794f6b772"
+    },
+    {
+      "id": "delivery-b24346af-8bc9-4103-8637-589fc4a7a6f0-7",
+      "hash": "f6e3d568f699e057a278c417bab36d4d541dfaf444916ef14ba2ef5ee42fa6cd"
+    },
+    {
+      "id": "delivery-b24346af-8bc9-4103-8637-589fc4a7a6f0-8",
+      "hash": "d4b18009727ec656311a573879d669b5632fdffe0b4820e07c1cf714b21d9b65"
+    },
+    {
+      "id": "delivery-b24346af-8bc9-4103-8637-589fc4a7a6f0-9",
+      "hash": "7b5e88231b6ba727489c61bfb77e95a63a3d072e1f360023a1c0f4b323548be9"
+    },
+    {
+      "id": "delivery-37f6a59e-4b84-40c1-aacb-074596a0439b-0",
+      "hash": "09ab3fa324abec75484714637db79e0722fdec6e910520c0947ee841c5cc9ea1"
+    },
+    {
+      "id": "delivery-e5457f76-fe30-4cd1-b06c-3240712c8aea-0",
+      "hash": "3c89d97908a128c1bf95923c1bd4332f51afde617b132fdfa511fcf06264521d"
+    },
+    {
+      "id": "delivery-fd842a69-2ce4-4165-bf7f-957880e453ad-0",
+      "hash": "8d470aca37e240ca53f65808e90ba2bd76cd69ab626bfa516ee9ef8123fe701b"
+    },
+    {
+      "id": "delivery-2f2aa1e2-a03b-42d7-b4b2-bd9b71e66c69-0",
+      "hash": "3cd0205aa00dd14273ee8ab373ed6fb868b7ab56aa50ff68a78f6c67dced82ae"
+    },
+    {
+      "id": "delivery-206d7a43-0a9f-4203-bc77-3a3e7d1eceaa-0",
+      "hash": "c5d944170bbae6c14f5818bd02b6b95b77eac2f1f202925c6048288008d95631"
+    },
+    {
+      "id": "delivery-320862ce-e957-4c0e-8c5b-67e6538a66e3-0",
+      "hash": "117d111118e7a6aed159f98bd109c153ddaed80faf91793bc2c85c4f0405f1ac"
+    },
+    {
+      "id": "delivery-735186be-1d05-4cdb-b0b5-03cc5fffdf24-0",
+      "hash": "175807375d5e6304692c33af03d06b096c78d6b616a2aad2a23667bc584de5f2"
+    },
+    {
+      "id": "delivery-d15f7ae1-132c-4ed9-9b67-dc9f773bbaee-0",
+      "hash": "5e977cd0167f81e17447a2d6bad94aead8029be714e3a53b354abe100a00cea6"
+    },
+    {
+      "id": "delivery-a1161243-fea4-4299-b8b6-7ddba3fe049a-0",
+      "hash": "f8aa35144e0e7153d7291e42addc6b47537bc78e13828b77990d46690559a3fe"
+    },
+    {
+      "id": "delivery-b0bfd36d-ca86-4fca-b914-fee180444543-0",
+      "hash": "f83980b84000bb5cb84893a3728dbb1520989ee60ec0b546b8688468484acc54"
+    },
+    {
+      "id": "delivery-c520c13f-f88e-4dcb-9319-2f2c6532fd71-0",
+      "hash": "f5033c0d7ce62cce0d00d46be2e03ed5e573e16ff8def63c72a1ecc69aaff379"
+    },
+    {
+      "id": "delivery-23c9ac69-5e5e-4955-b67e-aca3452e42a5-0",
+      "hash": "26e1e921740c5bc11c89d05f7fca017d13250b7d63d8ce94f7d91ca0cc80b162"
+    }
+  ],
+  "loadedSkills": [
+    "project-basics",
+    "production-coordinator"
+  ],
+  "loadedReferences": [],
+  "creativeDecisions": [
+    {
+      "id": "creative_decision_12e5aa34-fac9-489b-b2d2-e23c6af81644",
+      "category": "visual",
+      "decision": "工程师的时间窗口拟用 130-c01",
+      "rationale": "先让下一份真实画面作为小窗与旧画面同时可见，再让它连续扩大接管，不跳过共存的中途。 本轮试用保住两次资料窗接管。原片还有第三次星图接管和图标收束，样片尚未做成完全同状态；正式比对时补验是否需要回收成中部小锚点。",
+      "objectIds": [
+        "scene_6a1ad49529f0e5ee7025079b26546b1a"
+      ],
+      "evidence": [
+        "../04_媒体/参考切片/130-c01.mp4",
+        "../04_媒体/创意试剪/trial-1.mp4",
+        "../02_创意冻结稿/作者原稿-1.md",
+        "../02_创意冻结稿/semantic-candidates.json"
+      ],
+      "alternatives": [
+        "检索结果中另比较 121-c01 的档案与影像组合、139-c02 的多张人物证据墙。现有素材没有可撑起同一人物或同一历史现场的多份实拍，优先使用本轮可追溯材料。"
+      ],
+      "phase": "creative_research",
+      "assignmentId": "author-2790227c06f9b64050497679fbde2840",
+      "inputRevision": 54,
+      "inputDecisionIds": [],
+      "researchOutcome": "researched",
+      "researchCoverage": {
+        "overallVisual": "covered",
+        "sceneComposition": "covered",
+        "motionMechanisms": "covered",
+        "layerNotes": {
+          "overallVisual": "资料层和活动素材共用同一阅读位置，浅底用于取证，暗底用于转向授权。用正文的浅色块与「指挥 AI」建立下一场 DeepMind 证据页的入口，保持阅读区域的位置。",
+          "sceneComposition": "0.0 秒白底大窗建立【帆船海面】，约 0.6 秒桥梁小窗浮在海面近处，2.0 秒【桥梁】放大接管，帆船退出；2.5 秒左上月面窗仍与大桥同画，3.5 秒【月面】接管，大桥留在运动边缘；4.5 秒右侧嵌套【星图】放大时月面仍可见，约 6.0–6.5 秒星图在白底里缩成图标并从下方引出【品牌短句】，结果留到出口。",
+          "motionMechanisms": "推进节奏：原片以桥梁小窗先显、放大时仍见外层画面、放大的结果再显出后续小窗。试用对应新闻题头先露，再成为视野；正文保留下一层空间。"
+        },
+        "notApplicableReasons": {},
+        "blockingQuestions": []
+      },
+      "researchReferences": [
+        {
+          "kind": "creative",
+          "id": "130-c01",
+          "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+          "startMs": 0,
+          "endMs": 10500,
+          "observedRelation": "0.0 秒白底大窗建立【帆船海面】，约 0.6 秒桥梁小窗浮在海面近处，2.0 秒【桥梁】放大接管，帆船退出；2.5 秒左上月面窗仍与大桥同画，3.5 秒【月面】接管，大桥留在运动边缘；4.5 秒右侧嵌套【星图】放大时月面仍可见，约 6.0–6.5 秒星图在白底里缩成图标并从下方引出【品牌短句】，结果留到出口。"
+        }
+      ],
+      "operationId": "delivery-b24346af-8bc9-4103-8637-589fc4a7a6f0-0",
+      "createdAt": "2026-11-30T17:26:28.562Z"
+    },
+    {
+      "id": "creative_decision_72b8ba87-1ba2-42e2-a0f8-785ba16432c1",
+      "category": "visual",
+      "decision": "单项加速与人的审核拟用 134-c02",
+      "rationale": "资料可读时数字也已占位，前景红线在实际原文附近发生作用，接下来真实工序仍与数字保持关联。 试用保留纸面证据、结果数字和实拍窗口。原片有三窗和另一口径，正式演出可加 DeepMind 题头与技术过程实料的两个不同取景以保持多窗组织。总体训练耗时减少 1% 若上屏必须独立标明口径，不做把 23 动画变成 1 的暗示。",
+      "objectIds": [
+        "scene_b9c2aef6d63d97b110c5e933fec98b85"
+      ],
+      "evidence": [
+        "../04_媒体/参考切片/134-c02.mp4",
+        "../04_媒体/创意试剪/trial-2.mp4",
+        "../02_创意冻结稿/作者原稿-2.md",
+        "../02_创意冻结稿/semantic-candidates.json"
+      ],
+      "alternatives": [
+        "检索结果中另比较 121-c01 的档案与影像组合、139-c02 的多张人物证据墙。现有素材没有可撑起同一人物或同一历史现场的多份实拍，优先使用本轮可追溯材料。"
+      ],
+      "phase": "creative_research",
+      "assignmentId": "author-2790227c06f9b64050497679fbde2840",
+      "inputRevision": 54,
+      "inputDecisionIds": [],
+      "researchOutcome": "researched",
+      "researchCoverage": {
+        "overallVisual": "covered",
+        "sceneComposition": "covered",
+        "motionMechanisms": "covered",
+        "layerNotes": {
+          "overallVisual": "资料层和活动素材共用同一阅读位置，浅底用于取证，暗底用于转向授权。留住右侧最后一条验证标记，切入暗色场时在同位续成授权问题的线。",
+          "sceneComposition": "18.6 秒米色页左侧放【统计资料】，右侧竖卡是【每周约四层半】；靠近 19.1 秒红线依次把文档行标出来，文档和数字一直共存。22.6 秒版面退出到米色空间，新版左上【80 小时】从 0 变化，左下照片先入，中窗次之，右窗最后；约 24.6 秒数值与画窗共同落位，25.0 秒斜引文穿在前景，带红色标注。约 28 秒转黑场对人物工作抛出下一题。",
+          "motionMechanisms": "读线节奏：纸面已成立后红线按原文推进，右侧数字一直保持；后半多窗错时进入。试用保留亮线与稳定数字，工序材料在读完后承担下一拍。"
+        },
+        "notApplicableReasons": {},
+        "blockingQuestions": []
+      },
+      "researchReferences": [
+        {
+          "kind": "creative",
+          "id": "134-c02",
+          "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+          "startMs": 18600,
+          "endMs": 28400,
+          "observedRelation": "18.6 秒米色页左侧放【统计资料】，右侧竖卡是【每周约四层半】；靠近 19.1 秒红线依次把文档行标出来，文档和数字一直共存。22.6 秒版面退出到米色空间，新版左上【80 小时】从 0 变化，左下照片先入，中窗次之，右窗最后；约 24.6 秒数值与画窗共同落位，25.0 秒斜引文穿在前景，带红色标注。约 28 秒转黑场对人物工作抛出下一题。"
+        }
+      ],
+      "operationId": "delivery-b24346af-8bc9-4103-8637-589fc4a7a6f0-1",
+      "createdAt": "2026-11-30T17:26:30.444Z"
+    },
+    {
+      "id": "creative_decision_e76b7920-50a8-4301-9311-610b28e4276a",
+      "category": "visual",
+      "decision": "能力与授权边界拟用 051-c01",
+      "rationale": "先让原始来源可辨，从原文关系得到连续的后果阅读，主张与报告封面在同一幅同时存在。 竖版原片被改为 16:9 活动区；试用版的条目先横列再依次向下，以便读清左右来源关系。原片早期的多标题没有对应的多个事件来源，故仅拟借可核实的列队及聚焦区间。",
+      "objectIds": [
+        "scene_ddd38788e0efc1073227d4b6505bdefe"
+      ],
+      "evidence": [
+        "../04_媒体/参考切片/051-c01.mp4",
+        "../04_媒体/创意试剪/trial-3.mp4",
+        "../02_创意冻结稿/作者原稿-3.md",
+        "../02_创意冻结稿/semantic-candidates.json"
+      ],
+      "alternatives": [
+        "检索结果中另比较 121-c01 的档案与影像组合、139-c02 的多张人物证据墙。现有素材没有可撑起同一人物或同一历史现场的多份实拍，优先使用本轮可追溯材料。"
+      ],
+      "phase": "creative_research",
+      "assignmentId": "author-2790227c06f9b64050497679fbde2840",
+      "inputRevision": 54,
+      "inputDecisionIds": [],
+      "researchOutcome": "researched",
+      "researchCoverage": {
+        "overallVisual": "covered",
+        "sceneComposition": "covered",
+        "motionMechanisms": "covered",
+        "layerNotes": {
+          "overallVisual": "资料层和活动素材共用同一阅读位置，浅底用于取证，暗底用于转向授权。报告右边最后一条停在框边，同一水平延展接起跑白线。",
+          "sceneComposition": "0–2.0 秒黑底上不同【新闻标题】依次独立建立；约 2.5–6 秒标题退到背景空间，中央醒目对照文字维持，焦点后来放到一条标题，其余仍能认出。8.0 秒后同一材料从散布收成左侧纵线连接的列表，约 10–12 秒亮蓝扫描条按行经过，随后词语标记和每行属性就位。13 秒后另进分布图。",
+          "motionMechanisms": "层级节奏：原片分散文本先变焦点再排成列，扫线检阅后可继续读。试用把报告封面保持在左，右侧结果逐项被同一线索连接。"
+        },
+        "notApplicableReasons": {},
+        "blockingQuestions": []
+      },
+      "researchReferences": [
+        {
+          "kind": "creative",
+          "id": "051-c01",
+          "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+          "startMs": 0,
+          "endMs": 13000,
+          "observedRelation": "0–2.0 秒黑底上不同【新闻标题】依次独立建立；约 2.5–6 秒标题退到背景空间，中央醒目对照文字维持，焦点后来放到一条标题，其余仍能认出。8.0 秒后同一材料从散布收成左侧纵线连接的列表，约 10–12 秒亮蓝扫描条按行经过，随后词语标记和每行属性就位。13 秒后另进分布图。"
+        }
+      ],
+      "operationId": "delivery-b24346af-8bc9-4103-8637-589fc4a7a6f0-2",
+      "createdAt": "2026-11-30T17:26:30.795Z"
+    },
+    {
+      "id": "creative_decision_fb827f5b-dbdf-4725-a781-936a4f7e3229",
+      "category": "visual",
+      "decision": "竞争与外部评估拟用 122-c01",
+      "rationale": "先建立现场，再让同位的线条与并列观察窗参与解释，结论出现时仍能认出原场。 原片有同一次比赛的双机位。本片目前用体育类比和政策证据对位，不要伪造同机位关系。正式参考缩在实拍、标注、并列和结果的连续段，双机位与两资料窗的差异需导演复核。",
+      "objectIds": [
+        "scene_b077facb8d52328d9364d4cc5d7d8470"
+      ],
+      "evidence": [
+        "../04_媒体/参考切片/122-c01.mp4",
+        "../04_媒体/创意试剪/trial-4.mp4",
+        "../02_创意冻结稿/作者原稿-4.md",
+        "../02_创意冻结稿/semantic-candidates.json"
+      ],
+      "alternatives": [
+        "检索结果中另比较 121-c01 的档案与影像组合、139-c02 的多张人物证据墙。现有素材没有可撑起同一人物或同一历史现场的多份实拍，优先使用本轮可追溯材料。"
+      ],
+      "phase": "creative_research",
+      "assignmentId": "author-2790227c06f9b64050497679fbde2840",
+      "inputRevision": 54,
+      "inputDecisionIds": [],
+      "researchOutcome": "researched",
+      "researchCoverage": {
+        "overallVisual": "covered",
+        "sceneComposition": "covered",
+        "motionMechanisms": "covered",
+        "layerNotes": {
+          "overallVisual": "资料层和活动素材共用同一阅读位置，浅底用于取证，暗底用于转向授权。由黄线在下场回到横跨两份证据画面的文字引导线。",
+          "sceneComposition": "约 5.5 秒黄斜条擦过后【比赛现场】成为满幅，6.5–8.5 秒场地及球员保持、外围压暗、黄色线贴着实拍位置形成。10.5–12.5 秒进入两个同时可辨的观察窗，分界线与标注持续参与，14.5 秒回到大画面，约 15.5 秒覆盖【判定结果】，旧现场作为背景仍在。",
+          "motionMechanisms": "标注节奏：原片先有运动底，再显黄色指引并在对照后结论落位；试用以真实白线建立初始位置，之后把同一线位和观察窗迁走。"
+        },
+        "notApplicableReasons": {},
+        "blockingQuestions": []
+      },
+      "researchReferences": [
+        {
+          "kind": "creative",
+          "id": "122-c01",
+          "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+          "startMs": 5500,
+          "endMs": 18200,
+          "observedRelation": "约 5.5 秒黄斜条擦过后【比赛现场】成为满幅，6.5–8.5 秒场地及球员保持、外围压暗、黄色线贴着实拍位置形成。10.5–12.5 秒进入两个同时可辨的观察窗，分界线与标注持续参与，14.5 秒回到大画面，约 15.5 秒覆盖【判定结果】，旧现场作为背景仍在。"
+        }
+      ],
+      "operationId": "delivery-b24346af-8bc9-4103-8637-589fc4a7a6f0-3",
+      "createdAt": "2026-11-30T17:26:31.969Z"
+    },
+    {
+      "id": "creative_decision_4acf9961-be1c-45a1-8f08-45e7b2368d14",
+      "category": "visual",
+      "decision": "决定权拟用 138-c02",
+      "rationale": "两份真实资料各自留下可辨身份，一根线穿过两份材料的下缘并统一画面，大字在关系成立之后落定。 肖像换料使用可查证的两份原文，而非表现成两位人物。试用前后共有视觉线。原片黑色人像容器和叠字还需验证相同的裁切遮挡关系，特别是右侧的新证据不要压掉左侧。",
+      "objectIds": [
+        "scene_805336d6f1e5b78db292943c29691705"
+      ],
+      "evidence": [
+        "../04_媒体/参考切片/138-c02.mp4",
+        "../04_媒体/创意试剪/trial-5.mp4",
+        "../02_创意冻结稿/作者原稿-5.md",
+        "../02_创意冻结稿/semantic-candidates.json"
+      ],
+      "alternatives": [
+        "检索结果中另比较 121-c01 的档案与影像组合、139-c02 的多张人物证据墙。现有素材没有可撑起同一人物或同一历史现场的多份实拍，优先使用本轮可追溯材料。"
+      ],
+      "phase": "creative_research",
+      "assignmentId": "author-2790227c06f9b64050497679fbde2840",
+      "inputRevision": 54,
+      "inputDecisionIds": [],
+      "researchOutcome": "researched",
+      "researchCoverage": {
+        "overallVisual": "covered",
+        "sceneComposition": "covered",
+        "motionMechanisms": "covered",
+        "layerNotes": {
+          "overallVisual": "资料层和活动素材共用同一阅读位置，浅底用于取证，暗底用于转向授权。保留两份证据与结语，旁白尾字之后静稳收住。",
+          "sceneComposition": "28.2 秒浅色纸面露出黑色容器，约 29.5 秒【牛顿肖像】与大底字、前景姓名同时占位。一根橙色线从左穿过并在约 32.0 秒给下一幅【爱因斯坦像】占位。约 34.3 秒两幅新肖像上场，名字分别跟随，各自仍可读；线从左下经过两个对象，约 37.4 秒让位于深底关系树。",
+          "motionMechanisms": "后景保持：原片同一根线跨两幅肖像，双方仍各有标签；试用以两份证据和独立标题保持左右辨识，整条路径画完后才交键盘和决定权。"
+        },
+        "notApplicableReasons": {},
+        "blockingQuestions": []
+      },
+      "researchReferences": [
+        {
+          "kind": "creative",
+          "id": "138-c02",
+          "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+          "startMs": 28200,
+          "endMs": 37800,
+          "observedRelation": "28.2 秒浅色纸面露出黑色容器，约 29.5 秒【牛顿肖像】与大底字、前景姓名同时占位。一根橙色线从左穿过并在约 32.0 秒给下一幅【爱因斯坦像】占位。约 34.3 秒两幅新肖像上场，名字分别跟随，各自仍可读；线从左下经过两个对象，约 37.4 秒让位于深底关系树。"
+        }
+      ],
+      "operationId": "delivery-b24346af-8bc9-4103-8637-589fc4a7a6f0-4",
+      "createdAt": "2026-11-30T17:26:32.373Z"
+    },
+    {
+      "id": "creative_decision_3a872f2f-c70d-4227-b996-bf73f1c72fee",
+      "category": "visual",
+      "decision": "单项提速场优先试用已有原页内的横片前提，留存原文位置与数字限定。",
+      "rationale": "030-m06 原速播放器由 0 播至 5.200 秒，观察到入口、4.223 秒和收尾状态；6 fps 密集顺序抽帧补查关键中途。该结构适合 DeepMind 原页，不要求把 23% 做成独立图解。已有实际原页动态取景小样。 原片 0–5.2 秒，中央字组先完整后缩上，竖框从下方进。约 3.2 秒竖框整体已经稳定，一枚横片放大浮到前层且原框转虚留在原位，约 4.2 秒下层斜条已出现，前层不随之移走。实际试用中，页面保持，1.3 秒先框住原段，2.3 秒开始前提并从原句位置往右上移，3.45 秒收稳。正式场须在原文层可追溯地标注 23% 的口径，避免 1% 和 23% 读成同一指标；看清之后再接人的验证环节。建议关注本片 15–20 秒，最终点以原稿和实测语音复摆。",
+      "objectIds": [
+        "scene_b9c2aef6d63d97b110c5e933fec98b85"
+      ],
+      "evidence": [
+        "../04_媒体/参考切片/030-m06.mp4",
+        "../04_媒体/创意试剪/030-m06-DeepMind-取景试用.mp4"
+      ],
+      "alternatives": [
+        "016-m02 3.330–4.634 秒，满幅切换后小框内实际换料，旁字最后补上。开场参考备选，不能将两组镜头剪成同人同设备。",
+        "051-m07 15.016–18.017 秒，首行标记留住、亮点沿侧线下行、后续行依次显清。可用于官方复盘旁的结果展开，未进行播放器原速实见。",
+        "061-m09 和 066-m01 已读卡，先保留作为接力备选。语义检索原 Job 正在建索引，已用精确编号和类别浏览完成眼前比较。"
+      ],
+      "phase": "motion_research",
+      "assignmentId": "author-09b99e4e07238fc70c4ea970f232d9a0",
+      "inputRevision": 54,
+      "inputDecisionIds": [],
+      "researchOutcome": "researched",
+      "researchReferences": [
+        {
+          "kind": "motion",
+          "id": "030-m06",
+          "sourceSha256": "c06dd335bbce35e029f74c62be124e13d3a084f797fe6cacf71c113949f5d44f",
+          "startMs": 0,
+          "endMs": 5200,
+          "observedRelation": "中央字组从中向上收，让竖框从下方建立。约 3.2 秒保留竖框位置，从里面取出的横片升到前层，原框退虚；约 4.2 秒斜长条进入，原框和前横片保持，最后三层共同收稳。"
+        }
+      ],
+      "operationId": "delivery-37f6a59e-4b84-40c1-aacb-074596a0439b-0",
+      "createdAt": "2026-11-30T17:28:10.520Z"
+    }
+  ],
+  "quietRanges": [],
+  "effectDecisions": [],
+  "rejectedAlternatives": [],
+  "mcpCommands": [
+    {
+      "name": "start_production_run",
+      "revision": 1,
+      "createdAt": "2026-11-30T17:03:52.905Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-11-30T17:04:07.425Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-11-30T17:06:27.133Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-11-30T17:06:27.153Z"
+    },
+    {
+      "name": "watch_job",
+      "createdAt": "2026-11-30T17:06:57.430Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-11-30T17:12:39.038Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-11-30T17:12:39.878Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-11-30T17:18:49.602Z"
+    },
+    {
+      "name": "record_unit_handoff",
+      "revision": 54,
+      "createdAt": "2026-11-30T17:26:32.611Z"
+    },
+    {
+      "name": "record_unit_handoff",
+      "revision": 54,
+      "createdAt": "2026-11-30T17:26:32.831Z"
+    },
+    {
+      "name": "record_unit_handoff",
+      "revision": 54,
+      "createdAt": "2026-11-30T17:26:33.040Z"
+    },
+    {
+      "name": "record_unit_handoff",
+      "revision": 54,
+      "createdAt": "2026-11-30T17:26:33.269Z"
+    },
+    {
+      "name": "record_unit_handoff",
+      "revision": 54,
+      "createdAt": "2026-11-30T17:26:33.479Z"
+    },
+    {
+      "name": "record_unit_handoff",
+      "revision": 54,
+      "createdAt": "2026-11-30T17:48:23.159Z"
+    },
+    {
+      "name": "record_unit_handoff",
+      "revision": 54,
+      "createdAt": "2026-11-30T17:55:36.085Z"
+    },
+    {
+      "name": "record_unit_handoff",
+      "revision": 57,
+      "createdAt": "2026-11-30T17:55:36.675Z"
+    },
+    {
+      "name": "record_unit_handoff",
+      "revision": 60,
+      "createdAt": "2026-11-30T17:59:36.196Z"
+    },
+    {
+      "name": "record_unit_handoff",
+      "revision": 88,
+      "createdAt": "2026-11-30T17:59:36.446Z"
+    },
+    {
+      "name": "record_unit_handoff",
+      "revision": 87,
+      "createdAt": "2026-11-30T18:00:59.366Z"
+    },
+    {
+      "name": "record_unit_handoff",
+      "revision": 89,
+      "createdAt": "2026-11-30T18:00:59.585Z"
+    },
+    {
+      "name": "record_unit_handoff",
+      "revision": 89,
+      "createdAt": "2026-11-30T18:04:47.321Z"
+    },
+    {
+      "name": "record_unit_handoff",
+      "revision": 89,
+      "createdAt": "2026-11-30T18:04:47.621Z"
+    },
+    {
+      "name": "record_unit_handoff",
+      "revision": 89,
+      "createdAt": "2026-11-30T18:06:28.335Z"
+    },
+    {
+      "name": "record_unit_handoff",
+      "revision": 90,
+      "createdAt": "2026-11-30T18:06:28.526Z"
+    }
+  ],
+  "previewEvidence": [],
+  "composedFrameEvidence": [],
+  "qualityReview": [],
+  "completionBlockers": [],
+  "createdAt": "2026-11-30T17:03:52.905Z",
+  "watchedJobs": [
+    {
+      "jobId": "job_c1453767-6789-406e-8dd5-ee27530af3d3",
+      "scope": {
+        "kind": "project"
+      },
+      "required": true,
+      "nextAction": "把原作业结果交回主导演和原作者",
+      "assignmentId": "author-4a8607d9424756455b5a2119960e1da4"
+    }
+  ],
+  "unitHandoffs": [
+    {
+      "action": "submit_draft",
+      "draft": {
+        "id": "unit_draft_bca10fc8-0771-4bd7-a607-4219c5096f7d",
+        "sceneId": "scene_6a1ad49529f0e5ee7025079b26546b1a",
+        "unitId": "visual-1",
+        "startFrame": 0,
+        "endFrame": 291,
+        "assignmentId": "author-2790227c06f9b64050497679fbde2840",
+        "inputRevision": 54,
+        "creativeDecisionId": "creative_decision_12e5aa34-fac9-489b-b2d2-e23c6af81644",
+        "mode": "full_reference",
+        "template": {
+          "templateElements": [
+            {
+              "elementId": "main",
+              "kind": "video_slot",
+              "sourceRange": {
+                "startMs": 0,
+                "endMs": 2200
+              },
+              "visualDescription": "白底中横向主体窗口，下一层在窗内先出现",
+              "layout": "中央宽窗",
+              "motion": "保留外侧主体活动",
+              "required": true
+            },
+            {
+              "elementId": "next",
+              "kind": "graphic",
+              "sourceRange": {
+                "startMs": 400,
+                "endMs": 3700
+              },
+              "visualDescription": "嵌入画中的桥梁小图直接放大为主体，月面小窗在放大阶段有同画关系",
+              "layout": "先左下后近满幅",
+              "motion": "连续放大，旧层到被遮挡才退场",
+              "required": true
+            },
+            {
+              "elementId": "focus",
+              "kind": "graphic",
+              "sourceRange": {
+                "startMs": 2300,
+                "endMs": 10500
+              },
+              "visualDescription": "月面、星图层层接手，最终识别锚点在白底收束",
+              "layout": "第二小窗先左上、第三小窗偏右，末段回中",
+              "motion": "由小窗放大接管并留读",
+              "required": true
+            },
+            {
+              "elementId": "words",
+              "kind": "typography",
+              "sourceRange": {
+                "startMs": 6200,
+                "endMs": 10500
+              },
+              "visualDescription": "较小图标之后引出底部短句",
+              "layout": "中下部，避开旧小图",
+              "motion": "短句接回图标的下缘",
+              "required": true
+            }
+          ],
+          "substitutions": [
+            {
+              "elementId": "main",
+              "targetType": "asset",
+              "assetId": "asset_e5756169-29e3-4068-9c73-4f406a82f7cf",
+              "sourceRange": {
+                "startMs": 2000,
+                "endMs": 8100
+              },
+              "adaptation": "按所列源段位移和取景，本片原声关闭",
+              "targetRange": {
+                "startFrame": 0,
+                "endFrame": 61
+              }
+            },
+            {
+              "elementId": "next",
+              "targetType": "retain",
+              "adaptation": "保留空间和连续动作，由 liu-head.png 承担换料来源。连续放大，旧层到被遮挡才退场",
+              "targetRange": {
+                "startFrame": 11,
+                "endFrame": 103
+              }
+            },
+            {
+              "elementId": "focus",
+              "targetType": "retain",
+              "adaptation": "保留空间和连续动作，由 liu-quote.png 承担换料来源。由小窗放大接管并留读",
+              "targetRange": {
+                "startFrame": 64,
+                "endFrame": 291
+              }
+            },
+            {
+              "elementId": "words",
+              "targetType": "text",
+              "replacementText": "半年到一年｜亲手写代码 → 指挥 AI",
+              "targetRange": {
+                "startFrame": 172,
+                "endFrame": 291
+              }
+            }
+          ]
+        },
+        "deviationApprovals": [],
+        "materialTrial": {
+          "path": "../04_媒体/创意试剪/98cb88df6246d17545fc65d74dc0e5bed8466499eb59a5b5754e00432af8589a.mp4",
+          "sha256": "98cb88df6246d17545fc65d74dc0e5bed8466499eb59a5b5754e00432af8589a",
+          "durationMs": 12125
+        },
+        "adoptedRelation": "先让下一份真实画面作为小窗与旧画面同时可见，再让它连续扩大接管，不跳过共存的中途。",
+        "reference": {
+          "researchDecisionId": "creative_decision_12e5aa34-fac9-489b-b2d2-e23c6af81644",
+          "kind": "creative",
+          "id": "130-c01",
+          "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+          "startMs": 0,
+          "endMs": 10500
+        },
+        "assets": [
+          {
+            "assetId": "asset_e5756169-29e3-4068-9c73-4f406a82f7cf",
+            "sourceRange": {
+              "startMs": 2000,
+              "endMs": 8100
+            },
+            "role": "首要画面",
+            "mediaUse": "video_slot",
+            "sourceHash": "d8c5bfe376838848daf2fe0557d46979c192ec204a15254e72a0e72a6416e99a"
+          },
+          {
+            "assetId": "asset_4640ec1e-2258-4c28-8ed2-f42013721f3f",
+            "role": "辅助证据",
+            "mediaUse": "still",
+            "sourceHash": "fa953360831a193d4b968a25fd98e4b39555bb53a62ba81b0cc33d91713ec1f7"
+          },
+          {
+            "assetId": "asset_3d9048ae-0ac9-4271-bcc2-2354f75126ed",
+            "role": "接续画面",
+            "mediaUse": "still",
+            "sourceHash": "6bade00ba070969ab225031677d0843e5d858166aee54f29b63c93972742489b"
+          }
+        ],
+        "path": "../02_创意冻结稿/unit_draft_bca10fc8-0771-4bd7-a607-4219c5096f7d.md",
+        "sha256": "f8c8bb5b6b4a1e015297af34cc64638d60d427c178ef622f3a46300079ac8574"
+      },
+      "operationId": "delivery-b24346af-8bc9-4103-8637-589fc4a7a6f0-5"
+    },
+    {
+      "action": "submit_draft",
+      "draft": {
+        "id": "unit_draft_7d8c99ce-033d-4ff7-92a6-5b1beffc90cd",
+        "sceneId": "scene_b9c2aef6d63d97b110c5e933fec98b85",
+        "unitId": "visual-2",
+        "startFrame": 291,
+        "endFrame": 553,
+        "assignmentId": "author-2790227c06f9b64050497679fbde2840",
+        "inputRevision": 54,
+        "creativeDecisionId": "creative_decision_72b8ba87-1ba2-42e2-a0f8-785ba16432c1",
+        "mode": "full_reference",
+        "template": {
+          "templateElements": [
+            {
+              "elementId": "paper",
+              "kind": "graphic",
+              "sourceRange": {
+                "startMs": 18600,
+                "endMs": 22600
+              },
+              "visualDescription": "偏左浅色档案及右侧同在其下的工作线索",
+              "layout": "左版，带以红线强调的原句",
+              "motion": "原文保持，亮线强调短句",
+              "required": true
+            },
+            {
+              "elementId": "figure",
+              "kind": "typography",
+              "sourceRange": {
+                "startMs": 18600,
+                "endMs": 28130
+              },
+              "visualDescription": "随档案同屏数字及新版中的工时数字",
+              "layout": "前版数字右侧、后版重心在左上",
+              "motion": "先给口径、后给大数字",
+              "required": true
+            },
+            {
+              "elementId": "work",
+              "kind": "video_slot",
+              "sourceRange": {
+                "startMs": 22500,
+                "endMs": 27900
+              },
+              "visualDescription": "新版左、中、右三个工序视野陆续出现",
+              "layout": "从左下起向右递增",
+              "motion": "保留先入对象，并用真实过程承接数字",
+              "required": true
+            },
+            {
+              "elementId": "proof",
+              "kind": "graphic",
+              "sourceRange": {
+                "startMs": 24600,
+                "endMs": 28400
+              },
+              "visualDescription": "斜放的窄引文在前景跨实拍边缘",
+              "layout": "右下向中央",
+              "motion": "前景抬起，停到下一题",
+              "required": true
+            }
+          ],
+          "substitutions": [
+            {
+              "elementId": "paper",
+              "targetType": "retain",
+              "adaptation": "保留空间和连续动作，由 gemini-quote.png 承担换料来源。原文保持，亮线强调短句",
+              "targetRange": {
+                "startFrame": 291,
+                "endFrame": 398
+              }
+            },
+            {
+              "elementId": "figure",
+              "targetType": "text",
+              "replacementText": "23%｜Gemini 单项算子提速",
+              "targetRange": {
+                "startFrame": 291,
+                "endFrame": 546
+              }
+            },
+            {
+              "elementId": "work",
+              "targetType": "asset",
+              "assetId": "asset_94ef860b-6538-4686-ae9e-035dec0264cb",
+              "sourceRange": {
+                "startMs": 1000,
+                "endMs": 6000
+              },
+              "adaptation": "按所列源段位移和取景，本片原声关闭",
+              "targetRange": {
+                "startFrame": 395,
+                "endFrame": 540
+              }
+            },
+            {
+              "elementId": "proof",
+              "targetType": "retain",
+              "adaptation": "保留空间和连续动作，由 gemini-head.png 承担换料来源。前景抬起，停到下一题",
+              "targetRange": {
+                "startFrame": 451,
+                "endFrame": 553
+              }
+            }
+          ]
+        },
+        "deviationApprovals": [],
+        "materialTrial": {
+          "path": "../04_媒体/创意试剪/0ac27c1f075dd3639489076852ec2fd1c0f291c6c621118f888695a9a788f6d9.mp4",
+          "sha256": "0ac27c1f075dd3639489076852ec2fd1c0f291c6c621118f888695a9a788f6d9",
+          "durationMs": 10917
+        },
+        "adoptedRelation": "资料可读时数字也已占位，前景红线在实际原文附近发生作用，接下来真实工序仍与数字保持关联。",
+        "reference": {
+          "researchDecisionId": "creative_decision_72b8ba87-1ba2-42e2-a0f8-785ba16432c1",
+          "kind": "creative",
+          "id": "134-c02",
+          "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+          "startMs": 18600,
+          "endMs": 28400
+        },
+        "assets": [
+          {
+            "assetId": "asset_f1ce6c05-5817-4ac9-bbcd-7e10e1cf2796",
+            "role": "首要画面",
+            "mediaUse": "still",
+            "sourceHash": "6967fdd90b014d752a4620ddc7743692c517ae587b370f28830916a778f04628"
+          },
+          {
+            "assetId": "asset_c19febd8-3be8-4ea9-93ec-6dc10e0eba05",
+            "role": "辅助证据",
+            "mediaUse": "still",
+            "sourceHash": "0996cb63bc49fbb0869271eb2dee91584eb9c5a5e52bab856a7c306cdb5992b7"
+          },
+          {
+            "assetId": "asset_94ef860b-6538-4686-ae9e-035dec0264cb",
+            "sourceRange": {
+              "startMs": 1000,
+              "endMs": 6000
+            },
+            "role": "接续画面",
+            "mediaUse": "video_slot",
+            "sourceHash": "9ce46f68d7e5b574cfcfbc0372c433bc8428423f50387c69f31a19b13dbacb10"
+          }
+        ],
+        "path": "../02_创意冻结稿/unit_draft_7d8c99ce-033d-4ff7-92a6-5b1beffc90cd.md",
+        "sha256": "d5029a7152ddbdeba6d345c318cc9819da8348bdef06125b37bfb7d2d170a6e1"
+      },
+      "operationId": "delivery-b24346af-8bc9-4103-8637-589fc4a7a6f0-6"
+    },
+    {
+      "action": "submit_draft",
+      "draft": {
+        "id": "unit_draft_dde49bbd-c236-4798-80b2-13aeb732c00b",
+        "sceneId": "scene_ddd38788e0efc1073227d4b6505bdefe",
+        "unitId": "visual-3",
+        "startFrame": 553,
+        "endFrame": 921,
+        "assignmentId": "author-2790227c06f9b64050497679fbde2840",
+        "inputRevision": 54,
+        "creativeDecisionId": "creative_decision_e76b7920-50a8-4301-9311-610b28e4276a",
+        "mode": "full_reference",
+        "template": {
+          "templateElements": [
+            {
+              "elementId": "cover",
+              "kind": "graphic",
+              "sourceRange": {
+                "startMs": 0,
+                "endMs": 8200
+              },
+              "visualDescription": "标题先进入焦点，其他来源缩到暗底",
+              "layout": "中央建立，随后留在较暗外侧",
+              "motion": "由暗底中多份字面转为当前来源",
+              "required": true
+            },
+            {
+              "elementId": "focus",
+              "kind": "typography",
+              "sourceRange": {
+                "startMs": 2100,
+                "endMs": 8000
+              },
+              "visualDescription": "主要对比语句居中，周围其他标题保持",
+              "layout": "暗底中间，句重转折清楚",
+              "motion": "起先逐条现，后续主副归位",
+              "required": true
+            },
+            {
+              "elementId": "queue",
+              "kind": "graphic",
+              "sourceRange": {
+                "startMs": 7900,
+                "endMs": 13000
+              },
+              "visualDescription": "同一批文字由分布状态归为行列，扫描经过已有条目",
+              "layout": "纵轴右侧，行距一致",
+              "motion": "先成列后点亮，由上到下到结果",
+              "required": true
+            },
+            {
+              "elementId": "read",
+              "kind": "typography",
+              "sourceRange": {
+                "startMs": 9300,
+                "endMs": 13000
+              },
+              "visualDescription": "亮线读过后已出现的文字获得同位短签",
+              "layout": "紧贴右侧结果条目",
+              "motion": "出现结果，不演示原事件的具体行动",
+              "required": true
+            }
+          ],
+          "substitutions": [
+            {
+              "elementId": "cover",
+              "targetType": "retain",
+              "adaptation": "保留空间和连续动作，由 assessment-report-cover.png 承担换料来源。由暗底中多份字面转为当前来源",
+              "targetRange": {
+                "startFrame": 553,
+                "endFrame": 785
+              }
+            },
+            {
+              "elementId": "focus",
+              "targetType": "text",
+              "replacementText": "控制能跟上吗？",
+              "targetRange": {
+                "startFrame": 612,
+                "endFrame": 779
+              }
+            },
+            {
+              "elementId": "queue",
+              "targetType": "retain",
+              "adaptation": "保留空间和连续动作，由 assessment-report-head.png 承担换料来源。先成列后点亮，由上到下到结果",
+              "targetRange": {
+                "startFrame": 777,
+                "endFrame": 921
+              }
+            },
+            {
+              "elementId": "read",
+              "targetType": "text",
+              "replacementText": "联网隔离被绕过｜发生未经允许的协作｜第三方平台受影响",
+              "targetRange": {
+                "startFrame": 816,
+                "endFrame": 921
+              }
+            }
+          ]
+        },
+        "deviationApprovals": [],
+        "materialTrial": {
+          "path": "../04_媒体/创意试剪/86fab8c45e6672630a25c719052c70dfae9e4293f5117d38c3878bc22e72c4f4.mp4",
+          "sha256": "86fab8c45e6672630a25c719052c70dfae9e4293f5117d38c3878bc22e72c4f4",
+          "durationMs": 15333
+        },
+        "adoptedRelation": "先让原始来源可辨，从原文关系得到连续的后果阅读，主张与报告封面在同一幅同时存在。",
+        "reference": {
+          "researchDecisionId": "creative_decision_e76b7920-50a8-4301-9311-610b28e4276a",
+          "kind": "creative",
+          "id": "051-c01",
+          "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+          "startMs": 0,
+          "endMs": 13000
+        },
+        "assets": [
+          {
+            "assetId": "asset_fbf481b1-e8cb-4631-86a8-21327b8f5dee",
+            "role": "首要画面",
+            "mediaUse": "still",
+            "sourceHash": "2e50a356bb34a44c0468c51eed8e32857094938ce1fb90dbf13bf016f9ea1746"
+          },
+          {
+            "assetId": "asset_a207528c-79d9-4573-bbec-90bcfe2c7bd1",
+            "role": "辅助证据",
+            "mediaUse": "still",
+            "sourceHash": "a4b463e179a95e6f8ca59007c3f91e7c948a6e8a8c21278c52d80d67acf972f5"
+          },
+          {
+            "assetId": "asset_94ef860b-6538-4686-ae9e-035dec0264cb",
+            "sourceRange": {
+              "startMs": 1000,
+              "endMs": 6000
+            },
+            "role": "接续画面",
+            "mediaUse": "video_slot",
+            "sourceHash": "9ce46f68d7e5b574cfcfbc0372c433bc8428423f50387c69f31a19b13dbacb10"
+          }
+        ],
+        "path": "../02_创意冻结稿/unit_draft_dde49bbd-c236-4798-80b2-13aeb732c00b.md",
+        "sha256": "e2b947d4e7dca77441cb66e41dc1d2256495cf1b3aaf316ba99f210d968e0588"
+      },
+      "operationId": "delivery-b24346af-8bc9-4103-8637-589fc4a7a6f0-7"
+    },
+    {
+      "action": "submit_draft",
+      "draft": {
+        "id": "unit_draft_810ea6ba-51b0-4e0f-a76b-cf1b4a887133",
+        "sceneId": "scene_b077facb8d52328d9364d4cc5d7d8470",
+        "unitId": "visual-4",
+        "startFrame": 921,
+        "endFrame": 1162,
+        "assignmentId": "author-2790227c06f9b64050497679fbde2840",
+        "inputRevision": 54,
+        "creativeDecisionId": "creative_decision_fb827f5b-dbdf-4725-a781-936a4f7e3229",
+        "mode": "full_reference",
+        "template": {
+          "templateElements": [
+            {
+              "elementId": "track",
+              "kind": "video_slot",
+              "sourceRange": {
+                "startMs": 5500,
+                "endMs": 18200
+              },
+              "visualDescription": "大画面建立现场，标注、并列和判定期间留场",
+              "layout": "满幅转左窗再回到大画面",
+              "motion": "贴近线条标注，保留来源中可辨动作",
+              "required": true
+            },
+            {
+              "elementId": "analysis",
+              "kind": "graphic",
+              "sourceRange": {
+                "startMs": 9600,
+                "endMs": 15300
+              },
+              "visualDescription": "大画面切出同时可辨的第二观察窗",
+              "layout": "右窗与左侧同高",
+              "motion": "第二窗先接位，完成比较后保留作为结论依据",
+              "required": true
+            },
+            {
+              "elementId": "line",
+              "kind": "graphic",
+              "sourceRange": {
+                "startMs": 6200,
+                "endMs": 18200
+              },
+              "visualDescription": "黄色线始终与现场和比对层有实物空间关系",
+              "layout": "前景贴场地线与局部分界",
+              "motion": "沿现场绘制，末端守在结论附近",
+              "required": true
+            },
+            {
+              "elementId": "result",
+              "kind": "typography",
+              "sourceRange": {
+                "startMs": 15100,
+                "endMs": 18200
+              },
+              "visualDescription": "判定标识压在回来的现场主体前方",
+              "layout": "结果短签留出场地轴线",
+              "motion": "后出并收稳",
+              "required": true
+            }
+          ],
+          "substitutions": [
+            {
+              "elementId": "track",
+              "targetType": "asset",
+              "assetId": "asset_5bdb4d59-c888-4491-b6dd-a46b0be876ae",
+              "sourceRange": {
+                "startMs": 3500,
+                "endMs": 10000
+              },
+              "adaptation": "按所列源段位移和取景，本片原声关闭",
+              "targetRange": {
+                "startFrame": 921,
+                "endFrame": 1162
+              }
+            },
+            {
+              "elementId": "analysis",
+              "targetType": "retain",
+              "adaptation": "保留空间和连续动作，由 policy-quote.png 承担换料来源。第二窗先接位，完成比较后保留作为结论依据",
+              "targetRange": {
+                "startFrame": 999,
+                "endFrame": 1107
+              }
+            },
+            {
+              "elementId": "line",
+              "targetType": "retain",
+              "adaptation": "保留空间和连续动作，由 policy-head.png 承担换料来源。沿现场绘制，末端守在结论附近",
+              "targetRange": {
+                "startFrame": 934,
+                "endFrame": 1162
+              }
+            },
+            {
+              "elementId": "result",
+              "targetType": "text",
+              "replacementText": "第三方测试｜政府有权叫停",
+              "targetRange": {
+                "startFrame": 1103,
+                "endFrame": 1162
+              }
+            }
+          ]
+        },
+        "deviationApprovals": [],
+        "materialTrial": {
+          "path": "../04_媒体/创意试剪/c76284ce9f6b501106bf37faffb11c60075f0c6f0f7b03b49fb9cd0fd3220ade.mp4",
+          "sha256": "c76284ce9f6b501106bf37faffb11c60075f0c6f0f7b03b49fb9cd0fd3220ade",
+          "durationMs": 10042
+        },
+        "adoptedRelation": "先建立现场，再让同位的线条与并列观察窗参与解释，结论出现时仍能认出原场。",
+        "reference": {
+          "researchDecisionId": "creative_decision_fb827f5b-dbdf-4725-a781-936a4f7e3229",
+          "kind": "creative",
+          "id": "122-c01",
+          "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+          "startMs": 5500,
+          "endMs": 18200
+        },
+        "assets": [
+          {
+            "assetId": "asset_5bdb4d59-c888-4491-b6dd-a46b0be876ae",
+            "sourceRange": {
+              "startMs": 3500,
+              "endMs": 10000
+            },
+            "role": "首要画面",
+            "mediaUse": "video_slot",
+            "sourceHash": "ca1e726c08eb8af63b0a94784e243a13ebbdbaf3f9f8561d2b678201cf4fbf3e"
+          },
+          {
+            "assetId": "asset_896caaee-3870-4aba-b65c-6f7a337022aa",
+            "role": "辅助证据",
+            "mediaUse": "still",
+            "sourceHash": "99b932febcfb35d057f16b517e761ed4a3ec568c6a4dc5dc35e3aa0fd6f1a82c"
+          },
+          {
+            "assetId": "asset_929a6f65-6107-4031-a6a2-f077643fab8a",
+            "role": "接续画面",
+            "mediaUse": "still",
+            "sourceHash": "fb5e155da184d5301e646ee2c2b39a5ba3d99b0f43a2be27efd68ad5e2f72bdd"
+          }
+        ],
+        "path": "../02_创意冻结稿/unit_draft_810ea6ba-51b0-4e0f-a76b-cf1b4a887133.md",
+        "sha256": "7dd47c8902e6214e1228aa860bd1c54b47ccb00e0cdb9a390bfbac9450810d64"
+      },
+      "operationId": "delivery-b24346af-8bc9-4103-8637-589fc4a7a6f0-8"
+    },
+    {
+      "action": "submit_draft",
+      "draft": {
+        "id": "unit_draft_2e6d3d34-398e-42b5-aeb0-ef639d532d48",
+        "sceneId": "scene_805336d6f1e5b78db292943c29691705",
+        "unitId": "visual-5",
+        "startFrame": 1162,
+        "endFrame": 1341,
+        "assignmentId": "author-2790227c06f9b64050497679fbde2840",
+        "inputRevision": 54,
+        "creativeDecisionId": "creative_decision_4acf9961-be1c-45a1-8f08-45e7b2368d14",
+        "mode": "full_reference",
+        "template": {
+          "templateElements": [
+            {
+              "elementId": "left",
+              "kind": "graphic",
+              "sourceRange": {
+                "startMs": 28200,
+                "endMs": 34400
+              },
+              "visualDescription": "左侧单主体以容器出现，并与前后景字组重叠",
+              "layout": "先独立，再收向左枢纽",
+              "motion": "沿纸面共享线过渡，保持来源归属",
+              "required": true
+            },
+            {
+              "elementId": "right",
+              "kind": "graphic",
+              "sourceRange": {
+                "startMs": 31600,
+                "endMs": 37700
+              },
+              "visualDescription": "第二者同类容器出现，随即有并列的可辨位置",
+              "layout": "右框，留双方边界",
+              "motion": "接住线继续进入，与左对象共在",
+              "required": true
+            },
+            {
+              "elementId": "end",
+              "kind": "graphic",
+              "sourceRange": {
+                "startMs": 34100,
+                "endMs": 37800
+              },
+              "visualDescription": "前一主体的运动交给另一个在画面里可辨的对象",
+              "layout": "下方再出现一个低位对象",
+              "motion": "带着仍可辨线条退场并交最后信息",
+              "required": true
+            },
+            {
+              "elementId": "words",
+              "kind": "typography",
+              "sourceRange": {
+                "startMs": 29300,
+                "endMs": 37800
+              },
+              "visualDescription": "两组不同的名字位于各自对象附近",
+              "layout": "左、右一一对应，最后留结论",
+              "motion": "随对象进入，对比可辨",
+              "required": true
+            }
+          ],
+          "substitutions": [
+            {
+              "elementId": "left",
+              "targetType": "retain",
+              "adaptation": "保留空间和连续动作，由 liu-quote.png 承担换料来源。沿纸面共享线过渡，保持来源归属",
+              "targetRange": {
+                "startFrame": 1162,
+                "endFrame": 1278
+              }
+            },
+            {
+              "elementId": "right",
+              "targetType": "retain",
+              "adaptation": "保留空间和连续动作，由 policy-quote.png 承担换料来源。接住线继续进入，与左对象共在",
+              "targetRange": {
+                "startFrame": 1225,
+                "endFrame": 1339
+              }
+            },
+            {
+              "elementId": "end",
+              "targetType": "retain",
+              "adaptation": "保留空间和连续动作，由 pexels-29474195.mp4 承担换料来源。带着仍可辨线条退场并交最后信息",
+              "targetRange": {
+                "startFrame": 1272,
+                "endFrame": 1341
+              }
+            },
+            {
+              "elementId": "words",
+              "targetType": "text",
+              "replacementText": "职业问题｜控制问题｜决定权",
+              "targetRange": {
+                "startFrame": 1183,
+                "endFrame": 1341
+              }
+            }
+          ]
+        },
+        "deviationApprovals": [],
+        "materialTrial": {
+          "path": "../04_媒体/创意试剪/4fd3578de8c615b4e8ac66559dc0b90826fccfe87dcd8028283895323c264dad.mp4",
+          "sha256": "4fd3578de8c615b4e8ac66559dc0b90826fccfe87dcd8028283895323c264dad",
+          "durationMs": 7458
+        },
+        "adoptedRelation": "两份真实资料各自留下可辨身份，一根线穿过两份材料的下缘并统一画面，大字在关系成立之后落定。",
+        "reference": {
+          "researchDecisionId": "creative_decision_4acf9961-be1c-45a1-8f08-45e7b2368d14",
+          "kind": "creative",
+          "id": "138-c02",
+          "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+          "startMs": 28200,
+          "endMs": 37800
+        },
+        "assets": [
+          {
+            "assetId": "asset_3d9048ae-0ac9-4271-bcc2-2354f75126ed",
+            "role": "首要画面",
+            "mediaUse": "still",
+            "sourceHash": "6bade00ba070969ab225031677d0843e5d858166aee54f29b63c93972742489b"
+          },
+          {
+            "assetId": "asset_929a6f65-6107-4031-a6a2-f077643fab8a",
+            "role": "辅助证据",
+            "mediaUse": "still",
+            "sourceHash": "fb5e155da184d5301e646ee2c2b39a5ba3d99b0f43a2be27efd68ad5e2f72bdd"
+          },
+          {
+            "assetId": "asset_e5756169-29e3-4068-9c73-4f406a82f7cf",
+            "sourceRange": {
+              "startMs": 7000,
+              "endMs": 9500
+            },
+            "role": "接续画面",
+            "mediaUse": "video_slot",
+            "sourceHash": "d8c5bfe376838848daf2fe0557d46979c192ec204a15254e72a0e72a6416e99a"
+          }
+        ],
+        "path": "../02_创意冻结稿/unit_draft_2e6d3d34-398e-42b5-aeb0-ef639d532d48.md",
+        "sha256": "4b0551a83466f2c7200973ef83e837317f1e1447fe80c403757388d76a904b24"
+      },
+      "operationId": "delivery-b24346af-8bc9-4103-8637-589fc4a7a6f0-9"
+    },
+    {
+      "action": "submit_comparison",
+      "assignmentId": "author-8ac3402c26ed30ca3cf1a9d30301c334",
+      "inputRevision": 54,
+      "draftId": "unit_draft_810ea6ba-51b0-4e0f-a76b-cf1b4a887133",
+      "comparisonPath": "../04_媒体/正式对照/unit_comparison_e1f59241-a8b5-4642-9008-0878ebfc8d68.mp4",
+      "trialSource": {
+        "comparisonReceiptId": "844c12145c9c071979410cfeb56fb41052498bd13814465bf139138d4fd09f5e",
+        "ticket": "e5457f76-fe30-4cd1-b06c-3240712c8aea",
+        "workId": "motion_work_2c588f48cfed4edbcf8478eaa6539bb9f16fa6c375531346ffa742701567ebbe",
+        "definitionHash": "2c588f48cfed4edbcf8478eaa6539bb9f16fa6c375531346ffa742701567ebbe",
+        "proofJobId": "job_e73ea2a2-6eb6-447d-a19f-fb1fcca1e526",
+        "previewHash": "099c623551c43384f0ff367c7492e3a5dd17bb5ea4319e5655f25607ca022392",
+        "projectRange": {
+          "startFrame": 921,
+          "endFrame": 1162,
+          "kind": "frames"
+        },
+        "rootRange": {
+          "startFrame": 0,
+          "endFrame": 241
+        }
+      },
+      "stillRange": {
+        "startMs": 0,
+        "endMs": 2000
+      },
+      "timeMapping": [
+        {
+          "fileMs": 2000,
+          "sourceMs": 5500,
+          "projectFrame": 921
+        },
+        {
+          "fileMs": 2541.6666666666665,
+          "sourceMs": 6200,
+          "projectFrame": 934
+        },
+        {
+          "fileMs": 5250,
+          "sourceMs": 9600,
+          "projectFrame": 999
+        },
+        {
+          "fileMs": 9583.333333333332,
+          "sourceMs": 15100,
+          "projectFrame": 1103
+        },
+        {
+          "fileMs": 9750,
+          "sourceMs": 15300,
+          "projectFrame": 1107
+        },
+        {
+          "fileMs": 12041.666666666666,
+          "sourceMs": 18200,
+          "projectFrame": 1162
+        }
+      ],
+      "id": "unit_comparison_e1f59241-a8b5-4642-9008-0878ebfc8d68",
+      "comparisonSha256": "37c413b394dd4398793835e747db7e1ea96c3625f2d24f44e1a8083418a67d1e",
+      "operationId": "delivery-e5457f76-fe30-4cd1-b06c-3240712c8aea-0"
+    },
+    {
+      "action": "submit_comparison",
+      "assignmentId": "author-8ac3402c26ed30ca3cf1a9d30301c334",
+      "inputRevision": 54,
+      "draftId": "unit_draft_2e6d3d34-398e-42b5-aeb0-ef639d532d48",
+      "comparisonPath": "../04_媒体/正式对照/unit_comparison_697f04ea-f198-49fc-bd91-34565cbcd888.mp4",
+      "trialSource": {
+        "comparisonReceiptId": "533d3257695991c811dd73ff8bf2621437a137bff801a7f22a7e44ae82e79217",
+        "ticket": "fd842a69-2ce4-4165-bf7f-957880e453ad",
+        "workId": "motion_work_87ad363e2bf432aece68cfdb3b483f519727dc9d1f8f969e9c6e46f914f8d568",
+        "definitionHash": "87ad363e2bf432aece68cfdb3b483f519727dc9d1f8f969e9c6e46f914f8d568",
+        "proofJobId": "job_ba263baf-d2a1-4049-b182-a497ad194752",
+        "previewHash": "dd7ab1426b0561146f8eeb76f163a42a39047494d507ff208a89ae72e4cc06f0",
+        "projectRange": {
+          "startFrame": 1162,
+          "endFrame": 1341,
+          "kind": "frames"
+        },
+        "rootRange": {
+          "startFrame": 0,
+          "endFrame": 179
+        }
+      },
+      "stillRange": {
+        "startMs": 0,
+        "endMs": 2000
+      },
+      "timeMapping": [
+        {
+          "fileMs": 2000,
+          "sourceMs": 28200,
+          "projectFrame": 1162
+        },
+        {
+          "fileMs": 2875,
+          "sourceMs": 29300,
+          "projectFrame": 1183
+        },
+        {
+          "fileMs": 4625,
+          "sourceMs": 31600,
+          "projectFrame": 1225
+        },
+        {
+          "fileMs": 6583.333333333333,
+          "sourceMs": 34100,
+          "projectFrame": 1272
+        },
+        {
+          "fileMs": 6833.333333333333,
+          "sourceMs": 34400,
+          "projectFrame": 1278
+        },
+        {
+          "fileMs": 9375,
+          "sourceMs": 37700,
+          "projectFrame": 1339
+        },
+        {
+          "fileMs": 9458.333333333332,
+          "sourceMs": 37800,
+          "projectFrame": 1341
+        }
+      ],
+      "id": "unit_comparison_697f04ea-f198-49fc-bd91-34565cbcd888",
+      "comparisonSha256": "dcc54145a43468c2319d26e01d2ad2b1291dc5e8232d35dd542c7c154000ddf4",
+      "operationId": "delivery-fd842a69-2ce4-4165-bf7f-957880e453ad-0"
+    },
+    {
+      "action": "submit_comparison",
+      "assignmentId": "author-8ac3402c26ed30ca3cf1a9d30301c334",
+      "inputRevision": 57,
+      "draftId": "unit_draft_bca10fc8-0771-4bd7-a607-4219c5096f7d",
+      "comparisonPath": "../04_媒体/正式对照/unit_comparison_93aa52d5-64a1-4219-b76d-1973f0bf7429.mp4",
+      "trialSource": {
+        "comparisonReceiptId": "3987fe17d00fa6f94194645751b6e903233251ca86220cfc6f7d2fe89c7f9daa",
+        "ticket": "2f2aa1e2-a03b-42d7-b4b2-bd9b71e66c69",
+        "workId": "motion_work_6e8f738b40aea1a0731318327901a5c8238d6d8d87f9eeb6d87a70d81d3130e8",
+        "definitionHash": "6e8f738b40aea1a0731318327901a5c8238d6d8d87f9eeb6d87a70d81d3130e8",
+        "proofJobId": "job_45804892-e10e-40db-b54e-44c68f4cc490",
+        "previewHash": "94afbc25797c05bb62d365375b344578fbec9236a299d91504df6df52d953e0d",
+        "projectRange": {
+          "startFrame": 0,
+          "endFrame": 291,
+          "kind": "frames"
+        },
+        "rootRange": {
+          "startFrame": 0,
+          "endFrame": 291
+        }
+      },
+      "stillRange": {
+        "startMs": 0,
+        "endMs": 2000
+      },
+      "timeMapping": [
+        {
+          "fileMs": 2000,
+          "sourceMs": 0,
+          "projectFrame": 0
+        },
+        {
+          "fileMs": 2458.3333333333335,
+          "sourceMs": 400,
+          "projectFrame": 11
+        },
+        {
+          "fileMs": 4541.666666666666,
+          "sourceMs": 2200,
+          "projectFrame": 61
+        },
+        {
+          "fileMs": 4666.666666666666,
+          "sourceMs": 2300,
+          "projectFrame": 64
+        },
+        {
+          "fileMs": 6291.666666666667,
+          "sourceMs": 3700,
+          "projectFrame": 103
+        },
+        {
+          "fileMs": 9166.666666666668,
+          "sourceMs": 6200,
+          "projectFrame": 172
+        },
+        {
+          "fileMs": 14125,
+          "sourceMs": 10500,
+          "projectFrame": 291
+        }
+      ],
+      "id": "unit_comparison_93aa52d5-64a1-4219-b76d-1973f0bf7429",
+      "comparisonSha256": "62c186ce0b8192a8dc1d45c510e0ff5b49d5b88349a5ea0b0c41569b73d9f30a",
+      "operationId": "delivery-2f2aa1e2-a03b-42d7-b4b2-bd9b71e66c69-0"
+    },
+    {
+      "action": "submit_comparison",
+      "assignmentId": "author-8ac3402c26ed30ca3cf1a9d30301c334",
+      "inputRevision": 60,
+      "draftId": "unit_draft_7d8c99ce-033d-4ff7-92a6-5b1beffc90cd",
+      "comparisonPath": "../04_媒体/正式对照/unit_comparison_a229d99e-07d7-4316-bc3e-9fa61ffa19c8.mp4",
+      "trialSource": {
+        "comparisonReceiptId": "608410ff872a14e4ad93a93a895fb523beaa46c44782de1cc23de1780a2ec971",
+        "ticket": "206d7a43-0a9f-4203-bc77-3a3e7d1eceaa",
+        "workId": "motion_work_b9fed1a7ff87dd093f9201e25d7fefc9aed64af6d628c63be46832f34d3c4f1a",
+        "definitionHash": "b9fed1a7ff87dd093f9201e25d7fefc9aed64af6d628c63be46832f34d3c4f1a",
+        "proofJobId": "job_a9905c4c-09ef-4acf-a2db-f368fb87a2a5",
+        "previewHash": "0e91f9bad61a1f022070bbf00d0b1327c00ca93342ae9ab822f7c623ccdf8a17",
+        "projectRange": {
+          "startFrame": 291,
+          "endFrame": 553,
+          "kind": "frames"
+        },
+        "rootRange": {
+          "startFrame": 0,
+          "endFrame": 262
+        }
+      },
+      "stillRange": {
+        "startMs": 0,
+        "endMs": 2000
+      },
+      "timeMapping": [
+        {
+          "fileMs": 2000,
+          "sourceMs": 18600,
+          "projectFrame": 291
+        },
+        {
+          "fileMs": 6333.333333333333,
+          "sourceMs": 22500,
+          "projectFrame": 395
+        },
+        {
+          "fileMs": 6458.333333333333,
+          "sourceMs": 22600,
+          "projectFrame": 398
+        },
+        {
+          "fileMs": 8666.666666666668,
+          "sourceMs": 24600,
+          "projectFrame": 451
+        },
+        {
+          "fileMs": 12375,
+          "sourceMs": 27900,
+          "projectFrame": 540
+        },
+        {
+          "fileMs": 12625,
+          "sourceMs": 28130,
+          "projectFrame": 546
+        },
+        {
+          "fileMs": 12916.666666666666,
+          "sourceMs": 28400,
+          "projectFrame": 553
+        }
+      ],
+      "id": "unit_comparison_a229d99e-07d7-4316-bc3e-9fa61ffa19c8",
+      "comparisonSha256": "6beda1a7930731c64552827aa1edf5e4c9e5a863fae76b65cc00bc6372a27540",
+      "operationId": "delivery-206d7a43-0a9f-4203-bc77-3a3e7d1eceaa-0"
+    },
+    {
+      "action": "review_comparison",
+      "assignmentId": "author-2790227c06f9b64050497679fbde2840",
+      "inputRevision": 88,
+      "comparisonId": "unit_comparison_e1f59241-a8b5-4642-9008-0878ebfc8d68",
+      "observedRange": {
+        "startMs": 2000,
+        "endMs": 12041.666666666666
+      },
+      "outcome": "issue",
+      "observation": "核对方式为已固定的合看 MP4 逐半秒画序。合看片 0–2 秒为静帧对照，2.000–12.042 秒为动态范围。原片 5.500–18.200 秒，本片 F921–1162，即 38.375–48.417 秒。F921 斜片擦过后，起跑脚步实际向白线接近；中途 F999–1107 实拍保留在左，右侧政策题头及正文接手，两个信息来源同时可辨。原片约 14.5–15.5 秒从双窗回到大场，在仍可认出的现场上叠判定；本片从同一出口区间到场尾仍保持原大小的两栏，叫停字仅附于右文档边。下一场需要承接的决定权尚缺同原稿一致的场面收束。保留右边证据，末拍让出实拍面积并把叫停短字放回能同时认出场地线的位置，或由导演核准维持双栏这一改编。",
+      "finding": {
+        "sourceMs": 15100,
+        "projectFrame": 1103,
+        "gap": "约 45.96 秒起右侧最后结论作为小签贴文档，画面一直保持原大小的双栏，未兑现原片由双窗回到较大现场叠结论的末拍。",
+        "impact": "现场建立与并列成立，最终裁决却没有回到现场，两窗先后关系因而缺少最后一次重心切换。"
+      },
+      "id": "unit_review_e91bb6ab-7422-42c7-b734-700b1652b63d",
+      "draftId": "unit_draft_810ea6ba-51b0-4e0f-a76b-cf1b4a887133",
+      "operationId": "delivery-320862ce-e957-4c0e-8c5b-67e6538a66e3-0"
+    },
+    {
+      "action": "submit_comparison",
+      "assignmentId": "author-8ac3402c26ed30ca3cf1a9d30301c334",
+      "inputRevision": 87,
+      "draftId": "unit_draft_dde49bbd-c236-4798-80b2-13aeb732c00b",
+      "comparisonPath": "../04_媒体/正式对照/unit_comparison_1f7fff97-b847-4524-bdea-73723641b330.mp4",
+      "trialSource": {
+        "comparisonReceiptId": "a4d575652fc46b750a7fdaa0e08ef61436717ec651ca1d34637a1270256c325a",
+        "ticket": "735186be-1d05-4cdb-b0b5-03cc5fffdf24",
+        "workId": "motion_work_55eaa5a7d45c7e282f448edd3c9b5727efa628b30afc9df8345c0647bd7d2090",
+        "definitionHash": "55eaa5a7d45c7e282f448edd3c9b5727efa628b30afc9df8345c0647bd7d2090",
+        "proofJobId": "job_00b1e29a-d384-43d9-997b-5fa42ad30546",
+        "previewHash": "089edfb832a81146fc9e1889af5a295da553e9c6bdcf4cb296e2ed6d4a00324d",
+        "projectRange": {
+          "startFrame": 553,
+          "endFrame": 921,
+          "kind": "frames"
+        },
+        "rootRange": {
+          "startFrame": 0,
+          "endFrame": 368
+        }
+      },
+      "stillRange": {
+        "startMs": 0,
+        "endMs": 2000
+      },
+      "timeMapping": [
+        {
+          "fileMs": 2000,
+          "sourceMs": 0,
+          "projectFrame": 553
+        },
+        {
+          "fileMs": 4458.333333333334,
+          "sourceMs": 2100,
+          "projectFrame": 612
+        },
+        {
+          "fileMs": 11333.333333333334,
+          "sourceMs": 7900,
+          "projectFrame": 777
+        },
+        {
+          "fileMs": 11416.666666666666,
+          "sourceMs": 8000,
+          "projectFrame": 779
+        },
+        {
+          "fileMs": 11666.666666666666,
+          "sourceMs": 8200,
+          "projectFrame": 785
+        },
+        {
+          "fileMs": 12958.333333333334,
+          "sourceMs": 9300,
+          "projectFrame": 816
+        },
+        {
+          "fileMs": 17333.333333333336,
+          "sourceMs": 13000,
+          "projectFrame": 921
+        }
+      ],
+      "id": "unit_comparison_1f7fff97-b847-4524-bdea-73723641b330",
+      "comparisonSha256": "b82228f6f40a68dbb9f343e2b543d6a53050f41298f46ce600d1ee83ab96eec0",
+      "operationId": "delivery-735186be-1d05-4cdb-b0b5-03cc5fffdf24-0"
+    },
+    {
+      "action": "review_comparison",
+      "assignmentId": "author-2790227c06f9b64050497679fbde2840",
+      "inputRevision": 89,
+      "comparisonId": "unit_comparison_697f04ea-f198-49fc-bd91-34565cbcd888",
+      "observedRange": {
+        "startMs": 2000,
+        "endMs": 9458.333333333332
+      },
+      "outcome": "confirmed",
+      "observation": "对已冻结合看片的动态 2.000–9.458 秒逐半秒读帧，原片对应 28.200–37.800 秒，本片 F1162–1341（48.417–55.875 秒）。原片约 30.8–32.4 秒线索绕过独立肖像后接手下一肖像，约 34.1–37.7 秒两个肖像及各自姓名并列，橙线经过下缘。本片约 49.4 秒先立刘胜与报道和「职业问题」，约 50.0–50.9 秒右侧政策原文随窗展开后「控制问题」才出现，左侧正文仍在。共享线约 50.4 秒从左侧描入，随后连过两份实料的下缘；约 53.9–55.9 秒两个原文窗仍可识别，右下键盘活动框进入，左下的「决定权留在人手里」在窗体关系成立后落定。原片出口转深色关系树，本片采用结片停稳，作品正文两份保留，其中右窗稍压低亮度给结论让位。未见需退稿的中途缺口。案头画序可判断两份资料位置及新旧层级，未独立核听本支合看，也未在这次逐帧回放中核验相邻第四场正式交界帧。",
+      "id": "unit_review_659fc5bb-78b4-479e-bdfe-b19e968e95b8",
+      "draftId": "unit_draft_2e6d3d34-398e-42b5-aeb0-ef639d532d48",
+      "operationId": "delivery-d15f7ae1-132c-4ed9-9b67-dc9f773bbaee-0"
+    },
+    {
+      "action": "review_comparison",
+      "assignmentId": "author-2790227c06f9b64050497679fbde2840",
+      "inputRevision": 89,
+      "comparisonId": "unit_comparison_93aa52d5-64a1-4219-b76d-1973f0bf7429",
+      "observedRange": {
+        "startMs": 2000,
+        "endMs": 14125
+      },
+      "outcome": "confirmed",
+      "observation": "原片 130-c01 在首轮已于案例播放器 1 倍速运行 0.000–10.500 秒，关键状态另有源帧核看。本轮对冻结合看片 2.000–14.125 秒逐半秒检查，映射本片 0.000–12.125 秒；另逐一核看本片 5.97、7.50 秒的 768 像素右幅。约 1.50 秒键盘仍在活动，题头小窗已贴入并扩大；约 2.50–3.50 秒正文局部在题头内部先露，之后连续增长接管，两层在中途可辨。5.97 秒正文大窗已经可读出半年到一年的预测，后景较弱；7.50 秒已清理背景，以独立原文切片和蓝色原句高亮保留阅读。与原片星图由大画面回收成白底中部图标的动作对应，试剪约 8.5–9.5 秒把已读切片收成中部小锚，再落下「半年到一年」并接出「亲手写代码→指挥 AI」。锚点及阅读位置留给下一场。未发现前次遮挡导致的可读性缺口。相邻场结合后的完整切点及声音未按本票独立核听。",
+      "id": "unit_review_9bc90db7-e3e4-4383-9dc6-a3bf4cf9ce15",
+      "draftId": "unit_draft_bca10fc8-0771-4bd7-a607-4219c5096f7d",
+      "operationId": "delivery-a1161243-fea4-4299-b8b6-7ddba3fe049a-0"
+    },
+    {
+      "action": "review_comparison",
+      "assignmentId": "author-2790227c06f9b64050497679fbde2840",
+      "inputRevision": 89,
+      "comparisonId": "unit_comparison_a229d99e-07d7-4316-bc3e-9fa61ffa19c8",
+      "observedRange": {
+        "startMs": 2000,
+        "endMs": 12916.666666666666
+      },
+      "outcome": "issue",
+      "observation": "原片 134-c02 18.600–28.400 秒已在首轮案例播放器按原速播放过，原文亮线、后续三个工序窗口及结尾题签均有截图或源帧佐证。本轮逐半秒读固定合看片动态 2.000–12.917 秒（本片 12.125–23.042 秒），另查 16.60、18.70、22.70 秒高清帧。16.60 秒红线确实从正文区域建立，但压在 by 23% 所在英文行的字身中段，像删去字句，另一条下移到无关的成本句。18.70 秒原文、右侧单项算子提速 23% 及明确分开写的总体训练耗时减少 1% 同时成立。后半三窗错落展开，手在键盘画面仍活动，人设定任务和人验证结果先后加入，末尾蓝线向右延伸。22.70 秒浮于前景的证据摘录略过次要数值标签的开头，仍留下 1%，但损失总体口径的完整读法。建议保留两版演出与前景斜条，首段改为命中数字原句的细下划或透明底色，后段前景摘录略向左下挪以避口径。蓝线收尾已见，正式拼接处待检查。",
+      "finding": {
+        "sourceMs": 22600,
+        "projectFrame": 398,
+        "gap": "约 16.6 秒原文红线压在 23% 英文行字身上，另一条扫到无关句；约 22.7 秒新增摘录遮住「总体训练耗时减少 1%」标签的头部。",
+        "impact": "首处容易被看成删去原文，尾处看得见 1% 却不能完整读懂它的总体训练口径。"
+      },
+      "id": "unit_review_66bcb10e-dd70-4ddb-bbd2-2d294c21b1f4",
+      "draftId": "unit_draft_7d8c99ce-033d-4ff7-92a6-5b1beffc90cd",
+      "operationId": "delivery-b0bfd36d-ca86-4fca-b914-fee180444543-0"
+    },
+    {
+      "action": "submit_comparison",
+      "assignmentId": "author-8ac3402c26ed30ca3cf1a9d30301c334",
+      "inputRevision": 89,
+      "draftId": "unit_draft_810ea6ba-51b0-4e0f-a76b-cf1b4a887133",
+      "comparisonPath": "../04_媒体/正式对照/unit_comparison_97b3dc05-be26-4184-9601-8228a3dec51a.mp4",
+      "trialSource": {
+        "comparisonReceiptId": "d49e8977974d6a916cf7475f4859ec1112245ab1b774073435369553025fc950",
+        "ticket": "c520c13f-f88e-4dcb-9319-2f2c6532fd71",
+        "workId": "motion_work_0077f6dfde0010688dc026ad19aa86e49a792a4bfc3833997fe4ac7fd7dcdbaa",
+        "definitionHash": "0077f6dfde0010688dc026ad19aa86e49a792a4bfc3833997fe4ac7fd7dcdbaa",
+        "proofJobId": "job_51595cf1-6b28-46fb-b436-c13444ab3a91",
+        "previewHash": "05af545935765a0b73911f9fe35299e729789fc576e58040d59b264ec798df9b",
+        "projectRange": {
+          "startFrame": 921,
+          "endFrame": 1162,
+          "kind": "frames"
+        },
+        "rootRange": {
+          "startFrame": 0,
+          "endFrame": 241
+        }
+      },
+      "stillRange": {
+        "startMs": 0,
+        "endMs": 2000
+      },
+      "timeMapping": [
+        {
+          "fileMs": 2000,
+          "sourceMs": 5500,
+          "projectFrame": 921
+        },
+        {
+          "fileMs": 2541.6666666666665,
+          "sourceMs": 6200,
+          "projectFrame": 934
+        },
+        {
+          "fileMs": 5250,
+          "sourceMs": 9600,
+          "projectFrame": 999
+        },
+        {
+          "fileMs": 9583.333333333332,
+          "sourceMs": 15100,
+          "projectFrame": 1103
+        },
+        {
+          "fileMs": 9750,
+          "sourceMs": 15300,
+          "projectFrame": 1107
+        },
+        {
+          "fileMs": 12041.666666666666,
+          "sourceMs": 18200,
+          "projectFrame": 1162
+        }
+      ],
+      "id": "unit_comparison_97b3dc05-be26-4184-9601-8228a3dec51a",
+      "comparisonSha256": "3a49d8a5569f7660e043ddf91c65fef7335cc7ee7a70e8e9ec4aa521f5289683",
+      "operationId": "delivery-c520c13f-f88e-4dcb-9319-2f2c6532fd71-0"
+    },
+    {
+      "action": "review_comparison",
+      "assignmentId": "author-2790227c06f9b64050497679fbde2840",
+      "inputRevision": 90,
+      "comparisonId": "unit_comparison_1f7fff97-b847-4524-bdea-73723641b330",
+      "observedRange": {
+        "startMs": 2000,
+        "endMs": 17333.333333333336
+      },
+      "outcome": "confirmed",
+      "observation": "原片 051-c01 0.000–13.000 秒在首轮案例播放器以 1 倍速运行至该范围之后，结合逐半秒源画序定位散布文字约 2–6 秒、列表成形约 8–9 秒、蓝光自上而下约 10–12 秒。本轮对已固定合看片动态 2.000–17.333 秒（项目 23.042–38.375 秒）逐半秒核画面。开头先有控制提问与实拍余影，约 26–29 秒报告封面从中部成为左侧独立证据，保留到场尾。约 30–33 秒三张事后结果从不同横向位置逐项进入，视觉上先有位置差，再向同一列靠齐。约 33.5–35 秒蓝扫光经过已经出现的条目，被扫行依次提白，未扫描行仍可辨，封面不被盖住。约 36–38 秒仍有读完三条结果后出现的结句，横线从条目区向右延伸并留到出口，适合作为跑道线入口锚点。内容层始终只有官方报告封面和事后摘要，没有操作过程图示。本次可确认本场构图和动作，实际下一场切点及声音待整片检查。",
+      "id": "unit_review_85d366b9-9eeb-468e-9bd3-eb6d9bb5af8d",
+      "draftId": "unit_draft_dde49bbd-c236-4798-80b2-13aeb732c00b",
+      "operationId": "delivery-23c9ac69-5e5e-4955-b67e-aca3452e42a5-0"
+    }
+  ]
+}

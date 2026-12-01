@@ -1,0 +1,26 @@
+{
+  "compositing": "opaque",
+  "name": "第一场｜工程师的时间窗口",
+  "source": "<!doctype html><html><head><meta charset=\"utf-8\"><style>\nhtml,body{margin:0;background:#edf1f2}main{width:1920px;height:1080px;position:relative;overflow:hidden;background:#edf1f2;color:#162630;font-family:\"Microsoft YaHei\",\"Noto Sans SC\",sans-serif}.panel{position:absolute;overflow:hidden;background:white;box-shadow:0 0 0 2px #f6ffff,0 16px 42px #20384329;transform-origin:center center}.panel img{position:absolute;display:block;width:100%;height:100%;object-fit:cover}.end{position:absolute;text-align:center;opacity:0;left:0;width:1920px}.fact{position:absolute;color:#0b4263;background:#e3f0f5;border-radius:80px;padding:14px 34px;white-space:nowrap}.label{position:absolute;font-weight:700;white-space:nowrap}.line{background:#197bb0;height:5px;position:absolute;transform-origin:left center;border-radius:4px}\n</style></head><body><main data-composition-id=\"main\" data-start=\"0\" data-duration=\"12.125\" data-width=\"1920\" data-height=\"1080\">\n<div id=\"keys\" class=\"panel\"><img id=\"keysFrame\" data-vfc-video-slot=\"keys\"></div>\n<div id=\"head\" class=\"panel\"><img data-vfc-image-slot=\"head\" style=\"object-fit:cover;object-position:40% 20%\"></div>\n<div id=\"quote\" class=\"panel\"><img data-vfc-image-slot=\"quote\" style=\"object-fit:cover;object-position:33% 45%\"></div>\n<div id=\"detail\" class=\"panel\"><img id=\"detailSrc\" data-vfc-image-slot=\"detail\" style=\"object-fit:fill\"><span id=\"detailMark\" style=\"position:absolute;background:#3899bf88;border-radius:6px;mix-blend-mode:multiply\"></span></div>\n<div id=\"topic\" class=\"end\" style=\"top:468px;font-size:38px;color:#31596a\">刘胜与给自己的时间窗口</div>\n<div id=\"period\" class=\"end\" style=\"top:530px;font-size:100px;font-weight:900;letter-spacing:4px;color:#164d72\">半年到一年</div>\n<div id=\"roleA\" class=\"label\" style=\"top:727px;left:527px;font-size:47px\">亲手写代码</div>\n<div id=\"axis\" class=\"line\" style=\"top:762px;left:812px;width:208px\"></div>\n<div id=\"arrow\" class=\"label\" style=\"top:718px;left:1013px;font-size:61px;color:#197bb0\">›</div>\n<div id=\"roleB\" class=\"label\" style=\"top:727px;left:1070px;font-size:47px;color:#164d72\">指挥 AI</div></main><script>\nconst {config}=window.vfc;\nconst tl=gsap.timeline({paused:true}),state={frame:0};\nconst el=id=>document.getElementById(id), clamp=x=>Math.max(0,Math.min(1,x)), phase=(f,a,b)=>clamp((f-a)/(b-a)), ease=(f,a,b)=>{const x=phase(f,a,b);return x*x*(3-2*x)}, mix=(a,b,x)=>a+(b-a)*x;\nconst geom=(id,box,alpha=1)=>{const s=el(id).style;s.left=box[0]+'px';s.top=box[1]+'px';s.width=box[2]+'px';s.height=box[3]+'px';s.borderRadius=box[4]+'px';s.opacity=alpha;};const move=(a,b,x)=>a.map((n,i)=>mix(n,b[i],x));\nconst vis=(id,a,y=0)=>{const s=el(id).style;s.opacity=a;s.transform='translateY('+y+'px)';};function render(){const f=Math.round(state.frame);\nconst full=[0,0,1920,1080,0];\nconst keybox=move([282,184,1356,713,25],[200,148,1520,792,26],ease(f,0,51));\ngeom('keys',keybox,1-ease(f,68,74));\ngeom('head',move([423,566,358,229,13],full,ease(f,44,69)),ease(f,12,18)*(1-ease(f,107,113)));\ngeom('quote',move([236,236,371,222,13],full,ease(f,85,110)),ease(f,61,70)*(1-ease(f,154,161)));\nconst d=move([1280,510,354,212,13],full,ease(f,129,157));\nconst readable=move(d,[365,156,1190,268,18],ease(f,161,179));\nconst b=move(readable,[877,252,166,166,28],ease(f,205,224)), s=b[2]/754;\ngeom('detail',b,ease(f,107,117));const src=el('detailSrc').style;src.width=1440*s+'px';src.height=900*s+'px';src.left=-184*s+'px';src.top=b[3]/2-451*s+'px';\nconst mark=el('detailMark').style;mark.left=422*s+'px';mark.top=b[3]/2-8*s+'px';mark.width=298*s*ease(f,146,164)+'px';mark.height=16*s+'px';mark.opacity=1-ease(f,204,225);\nvis('topic',ease(f,176,195),24*(1-ease(f,176,195)));\nvis('period',ease(f,179,203),38*(1-ease(f,179,203)));\nvis('roleA',ease(f,220,234),17*(1-ease(f,220,234)));\nel('axis').style.transform='scaleX('+ease(f,232,259)+')';\nvis('arrow',ease(f,250,262));\nvis('roleB',ease(f,251,273),17*(1-ease(f,251,273)));\n}render();tl.to(state,{frame:config.durationInFrames,duration:config.durationInFrames/config.fps,ease:'none',onUpdate:render},0);window.__timelines.main=tl;\n</script></body></html>",
+  "props": {},
+  "imageBindings": {
+    "head": "asset_4640ec1e-2258-4c28-8ed2-f42013721f3f",
+    "quote": "asset_3d9048ae-0ac9-4271-bcc2-2354f75126ed",
+    "detail": "asset_3d9048ae-0ac9-4271-bcc2-2354f75126ed"
+  },
+  "width": 1920,
+  "height": 1080,
+  "fps": 24,
+  "durationInFrames": 291,
+  "creativeBrief": "保留参考中实拍、报道、原文、细节相继共存接管，回收为证据图标并带出时间窗口与角色转换。",
+  "videoBindings": {
+    "keys": {
+      "assetId": "asset_e5756169-29e3-4068-9c73-4f406a82f7cf",
+      "sourceStartMs": 2000,
+      "sourceEndMs": 5167,
+      "startFrame": 0,
+      "endFrame": 76,
+      "decodeScale": 0.75
+    }
+  }
+}

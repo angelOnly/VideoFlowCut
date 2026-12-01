@@ -1,0 +1,25 @@
+{
+  "name": "第二场｜单项加速与人的审核",
+  "creativeBrief": "锁定原页与数字的共同画面，逐行拣出实际原文，随后加一组实料窗推进人的设定与核查。",
+  "width": 1920,
+  "height": 1080,
+  "fps": 24,
+  "durationInFrames": 262,
+  "compositing": "opaque",
+  "source": "<!doctype html><html><head><meta charset=\"utf-8\"><style>\nhtml,body{margin:0;background:#edf1f2}main{width:1920px;height:1080px;position:relative;overflow:hidden;background:#edf1f2;color:#162630;font-family:\"Microsoft YaHei\",\"Noto Sans SC\",sans-serif}.panel{position:absolute;overflow:hidden;background:white;box-shadow:0 0 0 2px #f6ffff,0 16px 42px #20384329;transform-origin:center center}.panel img{position:absolute;display:block;width:100%;height:100%;object-fit:cover}.end{position:absolute;text-align:center;opacity:0;left:0;width:1920px}.fact{position:absolute;color:#0b4263;background:#e3f0f5;border-radius:80px;padding:14px 34px;white-space:nowrap}.label{position:absolute;font-weight:700;white-space:nowrap}.line{background:#197bb0;height:5px;position:absolute;transform-origin:left center;border-radius:4px}\n</style></head><body><main data-composition-id=\"main\" data-start=\"0\" data-duration=\"10.916666666666666\" data-width=\"1920\" data-height=\"1080\">\n<div style=\"position:absolute;inset:0;background:#efece4\"></div>\n<div id=\"page\" class=\"panel\"><img data-vfc-image-slot=\"quote\" style=\"width:220%;height:188%;left:-58%;top:-52%;object-fit:fill\"></div>\n<div id=\"underline\" class=\"line\" style=\"background:#b54530;left:179px;top:420px;width:747px;height:3px\"></div>\n<div id=\"number\" style=\"position:absolute;left:1240px;top:216px;font-size:172px;font-weight:900;color:#9c3826\">23%</div>\n<div id=\"metric\" class=\"label\" style=\"left:1260px;top:420px;font-size:59px\">单项算子提速</div>\n<div id=\"limit\" class=\"label\" style=\"left:1260px;top:531px;font-size:36px;color:#566575\">总体训练耗时减少 1%</div>\n<div id=\"heading\" class=\"label\" style=\"left:134px;top:111px;font-size:38px;color:#566575\">Google DeepMind · AlphaEvolve</div>\n<div id=\"titlePage\" class=\"panel\"><img data-vfc-image-slot=\"head\" style=\"object-position:50% 18%\"></div>\n<div id=\"live\" class=\"panel\"><img id=\"liveFrame\" data-vfc-video-slot=\"live\" style=\"object-position:52% 55%\"></div>\n<div id=\"extract\" class=\"panel\"><img id=\"extractSrc\" data-vfc-image-slot=\"extract\" style=\"object-fit:fill\"></div>\n<div id=\"humanA\" class=\"fact label\" style=\"left:975px;top:670px;font-size:37px\">人设定任务</div>\n<div id=\"humanB\" class=\"fact label\" style=\"left:1300px;top:670px;font-size:37px\">人验证结果</div>\n<div id=\"rule\" class=\"line\" style=\"left:1300px;top:770px;width:440px;background:#176a9a\"></div></main><script>\nconst {config}=window.vfc;\nconst tl=gsap.timeline({paused:true}),state={frame:0};\nconst el=id=>document.getElementById(id), clamp=x=>Math.max(0,Math.min(1,x)), phase=(f,a,b)=>clamp((f-a)/(b-a)), ease=(f,a,b)=>{const x=phase(f,a,b);return x*x*(3-2*x)}, mix=(a,b,x)=>a+(b-a)*x;\nconst geom=(id,box,alpha=1)=>{const s=el(id).style;s.left=box[0]+'px';s.top=box[1]+'px';s.width=box[2]+'px';s.height=box[3]+'px';s.borderRadius=box[4]+'px';s.opacity=alpha;};const move=(a,b,x)=>a.map((n,i)=>mix(n,b[i],x));\nconst vis=(id,a,y=0)=>{const s=el(id).style;s.opacity=a;s.transform='translateY('+y+'px)';};function render(){const f=Math.round(state.frame);\ngeom('page',move([135,190,1035,590,18],[124,193,192,459,12],0.28*ease(f,156,220)));\nel('underline').style.transform='scaleX('+ease(f,68,89)*(1-ease(f,149,171))+')';\n\nvis('number',ease(f,108,132),32*(1-ease(f,108,132)));vis('metric',ease(f,107,126),12*(1-ease(f,107,126)));\nvis('limit',ease(f,135,156));vis('heading',1);\ngeom('titlePage',[124,645-(62*ease(f,151,175)),359,231,14],ease(f,151,175));\ngeom('live',[499,686-(84*ease(f,152,173)),384,264,15],ease(f,152,171));\nconst pe=ease(f,172,202), box=move([179,370,746,109,10],[582,478,626,164,13],pe), z=box[2]/675;\ngeom('extract',box,ease(f,172,183));el('extract').style.transform='rotate('+(-3.5*pe)+'deg)';\nconst ei=el('extractSrc').style;ei.width=1440*z+'px';ei.height=900*z+'px';ei.left=-390*z+'px';ei.top=box[3]/2-423*z+'px';\nvis('humanA',ease(f,193,214),19*(1-ease(f,193,214)));vis('humanB',ease(f,218,241),19*(1-ease(f,218,241)));\nel('rule').style.transform='scaleX('+ease(f,226,259)+')';\n}render();tl.to(state,{frame:config.durationInFrames,duration:config.durationInFrames/config.fps,ease:'none',onUpdate:render},0);window.__timelines.main=tl;\n</script></body></html>",
+  "imageBindings": {
+    "quote": "asset_c19febd8-3be8-4ea9-93ec-6dc10e0eba05",
+    "head": "asset_f1ce6c05-5817-4ac9-bbcd-7e10e1cf2796",
+    "extract": "asset_c19febd8-3be8-4ea9-93ec-6dc10e0eba05"
+  },
+  "videoBindings": {
+    "live": {
+      "assetId": "asset_94ef860b-6538-4686-ae9e-035dec0264cb",
+      "sourceStartMs": 1000,
+      "sourceEndMs": 6000,
+      "startFrame": 142,
+      "endFrame": 262,
+      "decodeScale": 0.48
+    }
+  }
+}

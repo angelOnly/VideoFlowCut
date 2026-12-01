@@ -1,0 +1,25 @@
+{
+  "compositing": "opaque",
+  "name": "第五场｜决定权",
+  "source": "<!doctype html><html><head><meta charset=\"utf-8\"><style>\nhtml,body{margin:0;background:#edf1f2}main{width:1920px;height:1080px;position:relative;overflow:hidden;background:#edf1f2;color:#162630;font-family:\"Microsoft YaHei\",\"Noto Sans SC\",sans-serif}.panel{position:absolute;overflow:hidden;background:white;box-shadow:0 0 0 2px #f6ffff,0 16px 42px #20384329;transform-origin:center center}.panel img{position:absolute;display:block;width:100%;height:100%;object-fit:cover}.end{position:absolute;text-align:center;opacity:0;left:0;width:1920px}.fact{position:absolute;color:#0b4263;background:#e3f0f5;border-radius:80px;padding:14px 34px;white-space:nowrap}.label{position:absolute;font-weight:700;white-space:nowrap}.line{background:#197bb0;height:5px;position:absolute;transform-origin:left center;border-radius:4px}\n</style></head><body><main data-composition-id=\"main\" data-start=\"0\" data-duration=\"7.458333333333333\" data-width=\"1920\" data-height=\"1080\">\n<div id=\"bg\" style=\"position:absolute;inset:0;background:#eef0ec\"></div>\n<div id=\"well\" style=\"position:absolute;left:100px;top:122px;width:1720px;height:669px;background:#172a35;border-radius:32px\"></div>\n<div id=\"backWords\" style=\"position:absolute;left:124px;top:126px;letter-spacing:18px;color:#d9edf32a;font-size:121px;font-weight:900\">职业　控制</div>\n<div id=\"a\" class=\"panel\"><img data-vfc-image-slot=\"liu\" style=\"width:154%;left:-16%;top:-8%;height:122%;object-fit:fill\"></div>\n<div id=\"b\" class=\"panel\"><img data-vfc-image-slot=\"policy\" style=\"width:166%;left:-30%;height:128%;top:-11%;object-fit:fill\"></div>\n<div id=\"now\" class=\"panel\"><img id=\"nowFrame\" data-vfc-video-slot=\"now\"></div>\n<div id=\"job\" class=\"fact label\" style=\"left:215px;top:503px;font-size:53px\">职业问题</div>\n<div id=\"control\" class=\"fact label\" style=\"left:1060px;top:501px;font-size:53px\">控制问题</div>\n<svg width=\"1920\" height=\"1080\" viewBox=\"0 0 1920 1080\" style=\"position:absolute;inset:0;pointer-events:none\"><path id=\"railLast\" d=\"M -20 745 C 200 745 248 669 386 651 C 579 625 700 633 905 637 C 1123 642 1329 665 1514 622 C 1660 588 1746 590 1938 630\" fill=\"none\" stroke=\"#efc45d\" stroke-width=\"7\" stroke-linecap=\"round\" pathLength=\"1000\"/></svg>\n<div id=\"controlExtra\" class=\"label\" style=\"left:206px;top:713px;color:#e6f3f6;font-size:44px\">工作可以交给 AI</div>\n<div id=\"final\" class=\"label\" style=\"left:205px;top:774px;color:#0b4b6e;font-size:84px\">决定权留在人手里</div></main><script>\nconst {config}=window.vfc;\nconst tl=gsap.timeline({paused:true}),state={frame:0};\nconst el=id=>document.getElementById(id), clamp=x=>Math.max(0,Math.min(1,x)), phase=(f,a,b)=>clamp((f-a)/(b-a)), ease=(f,a,b)=>{const x=phase(f,a,b);return x*x*(3-2*x)}, mix=(a,b,x)=>a+(b-a)*x;\nconst geom=(id,box,alpha=1)=>{const s=el(id).style;s.left=box[0]+'px';s.top=box[1]+'px';s.width=box[2]+'px';s.height=box[3]+'px';s.borderRadius=box[4]+'px';s.opacity=alpha;};const move=(a,b,x)=>a.map((n,i)=>mix(n,b[i],x));\nconst vis=(id,a,y=0)=>{const s=el(id).style;s.opacity=a;s.transform='translateY('+y+'px)';};function render(){const f=Math.round(state.frame);\ngeom('a',move([240,210,1280,481,14],[165,258,718,354,16],ease(f,24,57)),ease(f,0,19));\ngeom('b',move([1430,247,290,181,14],[979,258,739,354,16],ease(f,37,69)),ease(f,28,48)*(1-0.3*ease(f,113,133)));\ngeom('now',move([1500,525,260,168,15],[1124,567,620,323,19],ease(f,119,140)),ease(f,119,134));\nvis('job',ease(f,15,33),16*(1-ease(f,15,33)));vis('control',ease(f,53,74),16*(1-ease(f,53,74)));\nel('railLast').style.strokeDasharray='1000';el('railLast').style.strokeDashoffset=1000*(1-(0.04+0.96*ease(f,31,105)));\nvis('controlExtra',ease(f,86,113),20*(1-ease(f,86,113)));\nvis('final',ease(f,125,151),27*(1-ease(f,125,151)));\n}render();tl.to(state,{frame:config.durationInFrames,duration:config.durationInFrames/config.fps,ease:'none',onUpdate:render},0);window.__timelines.main=tl;\n</script></body></html>",
+  "props": {},
+  "imageBindings": {
+    "liu": "asset_3d9048ae-0ac9-4271-bcc2-2354f75126ed",
+    "policy": "asset_929a6f65-6107-4031-a6a2-f077643fab8a"
+  },
+  "width": 1920,
+  "height": 1080,
+  "fps": 24,
+  "durationInFrames": 179,
+  "creativeBrief": "两份原文先后归位，黄线穿过二者，键盘活动素材接回开场，决定权明确而稳定。",
+  "videoBindings": {
+    "now": {
+      "assetId": "asset_e5756169-29e3-4068-9c73-4f406a82f7cf",
+      "sourceStartMs": 7000,
+      "sourceEndMs": 9500,
+      "startFrame": 119,
+      "endFrame": 179,
+      "decodeScale": 0.72
+    }
+  }
+}

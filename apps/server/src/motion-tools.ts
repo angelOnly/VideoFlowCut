@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { referenceTemplateSchema } from "../../../packages/contracts/src/production-unit-handoff.js";
 import { motionOnSuccessSchema } from "../../../packages/contracts/src/motion-continuation.js";
 import { motionAuthoringRequestSchema, motionAuthoringTargetSchema, type MotionAuthoringSceneTarget } from "../../../packages/contracts/src/motion-authoring.js";
@@ -21,7 +22,7 @@ import { MOTION_ENGINE_VERSION } from "../../../packages/motion-work/src/compile
 import { frozenMotionBundleSchema, importMotionBundle, readFrozenMotionWork } from "../../../packages/edit-application/src/motion-input.js";
 import { prepareReferencePackage, readFrozenAuthorRequest } from "../../../packages/edit-application/src/opendesign-reference-package.mjs";
 import { readReferenceDecision } from "../../../packages/edit-application/src/reference-comparison.js";
-import { requiresVisualReferenceUnits, unitHandoffDeliveryIssues } from "../../../packages/edit-application/src/production-unit-handoff.js";
+import { readUnitHandoff, requiresVisualReferenceUnits, unitHandoffDeliveryIssues } from "../../../packages/edit-application/src/production-unit-handoff.js";
 import { productionUnitModeSchema } from "../../../packages/contracts/src/production-unit-handoff.js";
 import { MotionAuthoringCoordinationError } from "../../../packages/edit-application/src/motion-coordination-error.js";
 import { DomainError } from "@videocut/domain";
@@ -147,49 +148,81 @@ export function registerMotionTools(server: McpServer, application: EditingAppli
     await writeFile(snapshotPath, JSON.stringify(current), "utf8");
     const trialReferences: NonNullable<typeof references> = [];
     const creativeReferences = new Map((creative ?? []).map(entry => [entry.id, entry]));
+    const motionReferences = new Map((motion ?? []).map(entry => [entry.id, entry]));
     const resolvedScenes = scenes.map(scene => {
       const units = scene.visualPlan?.units;
-      if (!report || !units) return scene;
+      const projectScene = current.snapshot.scenes.find(item => item.id === scene.sceneId);
+      if (!report || !units || !projectScene || scene.status !== "ready" || !selected_scene_ids.includes(scene.sceneId)) return scene;
       const resourceIds = new Set(scene.resourceIds);
       const sceneReferences = [...(scene.references ?? [])];
       const mappings = [...(scene.visualPlan?.referenceMappings ?? [])];
       const resolvedUnits = units.map(unit => {
-        const accepted = report.unitHandoffs?.find(event => event.action === "accept_draft" && event.id === unit.handoffReceiptId);
-        const submission = accepted?.action === "accept_draft" && report.unitHandoffs?.find(event =>
-          event.action === "submit_draft" && event.draft.id === accepted.draftId);
-        const draft = submission && submission.action === "submit_draft" ? submission.draft : undefined;
-        if (draft?.materialTrial) {
+        const state = readUnitHandoff(report, current.snapshot, projectScene, unit.id);
+        const rejectUnit = (code: string, message: string): never => {
+          throw new MotionAuthoringCoordinationError([{ code, state: "pending",
+            scope: { kind: "frames", startFrame: unit.startFrame, endFrame: unit.endFrame },
+            relatedDecisionIds: state.draft ? [state.draft.creativeDecisionId] : [], relatedObjectIds: [scene.sceneId],
+            assignmentId: state.assignmentId, message: `场面 ${scene.sceneId} 单元 ${unit.id}：${message}`,
+            nextAction: "按当前原稿、接件与视觉设计重新组包" }]);
+        };
+        if (state.status !== "accepted" || state.receipt.id !== unit.handoffReceiptId || !state.draft)
+          return rejectUnit(state.status === "waiting_for_draft" ? "VISUAL_UNIT_HANDOFF_DRAFT_REQUIRED"
+            : state.status === "returned" ? "VISUAL_UNIT_HANDOFF_RETURNED" : state.status === "accepted"
+              ? "VISUAL_UNIT_HANDOFF_MISMATCH" : "VISUAL_UNIT_HANDOFF_REVIEW_REQUIRED", ("gap" in state ? state.gap : undefined) ?? state.nextAction);
+        const draft = state.draft;
+        const accepted = state.receipt;
+        const frozenUnit = draft.mode === "full_reference" ? { creativeDraftId: draft.id, creativeDecisionId: draft.creativeDecisionId,
+          manuscriptSha256: draft.sha256, comparisonId: accepted.comparisonId, reviewId: accepted.reviewId } : {};
+        if (draft.mode === "full_reference") {
           const source = draft.reference;
-          const decision = report.creativeDecisions.find(item => item.id === draft.creativeDecisionId);
-          if (!decision || source.kind !== "creative") throw new Error("单元缺少正式创意研究");
+          const decision = report.creativeDecisions.find(item => item.id === source.researchDecisionId);
+          if (!decision || !draft.template) throw new Error("单元缺少正式创意研究");
           const observations = (decision.researchReferences ?? []).filter(item => item.id === source.id
             && item.kind === source.kind && item.sourceSha256 === source.sourceSha256
             && item.startMs !== undefined && item.endMs !== undefined
             && item.startMs < source.endMs && source.startMs < item.endMs);
           const preserveRelation = draft.adoptedRelation
             ?? observations.map(item => `${item.startMs}–${item.endMs} 毫秒 ${item.observedRelation}`).join("\n");
-          const mappingIndex = mappings.findIndex(item => item.unitId === unit.id && item.use === "primary");
-          if (mappingIndex < 0) throw new Error("视觉稿缺少单元主参考的角色和实现");
+          const primaryIndexes = mappings.flatMap((item, index) => item.unitId === unit.id && item.use === "primary" ? [index] : []);
+          if (primaryIndexes.length !== 1)
+            return rejectUnit("VISUAL_UNIT_PRIMARY_REFERENCE_MISSING", "需要恰好一条主参考映射");
+          const mappingIndex = primaryIndexes[0]!;
+          const proposed = mappings[mappingIndex]!;
+          if (proposed.targetRange && (proposed.targetRange.startFrame !== draft.startFrame || proposed.targetRange.endFrame !== draft.endFrame)
+            || proposed.referenceId && proposed.referenceId !== source.id || proposed.referenceKind && proposed.referenceKind !== source.kind
+            || proposed.researchDecisionId && proposed.researchDecisionId !== source.researchDecisionId
+            || proposed.startMs !== undefined && proposed.startMs !== source.startMs || proposed.endMs !== undefined && proposed.endMs !== source.endMs)
+            return rejectUnit("VISUAL_UNIT_REFERENCE_MAPPING_MISMATCH", "主参考来源或目标帧段与当前接件不一致");
+          for (const field of ["templateElements", "substitutions", "deviations"] as const) {
+            if (proposed[field] !== undefined && !isDeepStrictEqual(proposed[field], draft.template[field]))
+              return rejectUnit("VISUAL_UNIT_TEMPLATE_MISMATCH", "主参考模板与当前接件不一致");
+          }
           const { targetRole, treatment } = mappings[mappingIndex]!;
-          mappings[mappingIndex] = { unitId: unit.id, use: "primary", targetRole, treatment, preserveRelation,
+          mappings[mappingIndex] = { ...draft.template, unitId: unit.id, use: "primary", targetRole, treatment, preserveRelation,
             researchDecisionId: source.researchDecisionId, referenceId: source.id, referenceKind: source.kind,
             startMs: source.startMs, endMs: source.endMs, targetRange: { startFrame: draft.startFrame, endFrame: draft.endFrame } };
           if (!sceneReferences.some(item => item.id === source.id && item.kind === source.kind
             && item.startMs === source.startMs && item.endMs === source.endMs)) {
             sceneReferences.push({ ...source, purpose: decision.rationale });
           }
-          creativeReferences.set(source.id, { id: source.id, sourceSha256: source.sourceSha256, usage: "adopted", purpose: decision.rationale });
+          (source.kind === "creative" ? creativeReferences : motionReferences).set(source.id, { id: source.id, sourceSha256: source.sourceSha256, usage: "adopted", purpose: decision.rationale });
           resourceIds.add(draft.id);
           trialReferences.push({ id: draft.id, usage: "adopted", purpose: "原创意作者的冻结原稿",
             files: [
               { path: draft.path, deliveredPath: `references/unit-drafts/${draft.id}.md` },
-              { path: draft.materialTrial.path, deliveredPath: `references/unit-drafts/${draft.id}-trial${extname(draft.materialTrial.path)}` }
+              ...(draft.materialTrial ? [{ path: draft.materialTrial.path,
+                deliveredPath: `references/unit-drafts/${draft.id}-trial${extname(draft.materialTrial.path)}` }] : [])
             ] });
-          unit = { ...unit, creativeDraftId: draft.id, creativeDecisionId: draft.creativeDecisionId };
         }
-        const comparison = accepted?.action === "accept_draft" && report.unitHandoffs?.find(event =>
-          event.action === "submit_comparison" && event.id === accepted.comparisonId);
-        if (!comparison || comparison.action !== "submit_comparison" || !comparison.trialSource) return unit;
+        const comparison = state.comparison;
+        if (!comparison?.trialSource) {
+          if (draft.mode !== "full_reference") return unit;
+          const resourceId = accepted.comparisonId!;
+          resourceIds.add(resourceId);
+          trialReferences.push({ id: resourceId, usage: "adopted", purpose: "当前单元已接件的连续对照",
+            files: [{ path: accepted.comparisonPath, deliveredPath: `references/unit-trials/${resourceId}/comparison.mp4` }] });
+          return { ...unit, ...frozenUnit, restage: { resourceId, sourceMs: accepted.sourceMs, projectFrame: accepted.projectFrame } };
+        }
         const trial = comparison.trialSource;
         const resourceId = comparison.id;
         const proof = application.trackJob(trial.proofJobId);
@@ -204,15 +237,14 @@ export function registerMotionTools(server: McpServer, application: EditingAppli
             { path: resolve(current.snapshot.project.rootPath, work.definitionPath), deliveredPath: `${folder}/source.json` }
           ] });
         resourceIds.add(resourceId);
-        const acceptedReceipt = accepted?.action === "accept_draft" ? accepted : undefined;
-        return { ...unit, ...(draft?.materialTrial ? { manuscriptSha256: draft.sha256 } : {}), trialSource: { ...trial, resourceId }, restage: acceptedReceipt
-          ? { resourceId, sourceMs: acceptedReceipt.sourceMs, projectFrame: acceptedReceipt.projectFrame } : unit.restage };
+        return { ...unit, ...frozenUnit, trialSource: { ...trial, resourceId },
+          restage: { resourceId, sourceMs: accepted.sourceMs, projectFrame: accepted.projectFrame } };
       });
       return { ...scene, references: sceneReferences, resourceIds: [...resourceIds], visualPlan: { ...scene.visualPlan, units: resolvedUnits, referenceMappings: mappings } };
     });
     const manifest = await prepareReferencePackage({ projectId, revision: base_revision_id, projectSnapshot: snapshotPath,
       brief: brief_path, timingPlan: timing_plan_path, deliveryPrefix: `handoffs/${handoffId}`, freezeInputs: true, selectedSceneIds: selected_scene_ids, assets,
-      creative: [...creativeReferences.values()], motion, references: [...(references ?? []), ...trialReferences], scenes: resolvedScenes }, output);
+      creative: [...creativeReferences.values()], motion: [...motionReferences.values()], references: [...(references ?? []), ...trialReferences], scenes: resolvedScenes }, output);
     const manifestPath = join(output, "delivery-manifest.json");
     const manifestSha256 = createHash("sha256").update(await readFile(manifestPath)).digest("hex");
     if (report && (fullCreation || scenes.some(scene => scene.status === "ready" && scene.visualPlan?.units?.length))) {

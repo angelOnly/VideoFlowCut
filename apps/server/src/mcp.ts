@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { createHash } from "node:crypto";
 import { comparisonInputSchema, renderReferenceComparison } from "./render-reference-comparison.js";
-import { HostDispatchLog } from "../../../scripts/production-host-dispatch.js";
+import { HostDispatchLog, readDeviationApprovals } from "../../../scripts/production-host-dispatch.js";
 import { advanceProduction, authorReturnSchema, commandSchema, postAuthorReturn, taskSchema } from "../../../scripts/production-coordination.js";
 import { registerPresenterTools } from "./presenter-tools.js";
 import { creativeBriefSchema, creativeBriefUpdateSchema } from "../../../packages/contracts/src/creative-preferences.js";
@@ -33,7 +33,7 @@ import { EFFECT_QUALITY_RULES, EFFECT_TYPES, type Asset, type AssetProvenance } 
 import { inspectComposedFrames } from "./preview-inspection.js";
 import { inspectAsset } from "./source-review.js";
 import { registerMotionTools } from "./motion-tools.js";
-import { productionUnitHandoffSchema } from "../../../packages/contracts/src/production-unit-handoff.js";
+import { productionUnitHandoffSchema, type DeviationApproval } from "../../../packages/contracts/src/production-unit-handoff.js";
 import { registerObjectResourceTools } from "./object-resource-tools.js";
 import { registerMotionLibraryTools } from "./motion-library-tools.js";
 import { registerCreativeLibraryTools } from "./creative-library-tools.js";
@@ -2766,7 +2766,7 @@ const production_start_production_run = server.registerTool("start_production_ru
 const hostAssignmentReceipt = Symbol("hostAssignmentReceipt");
 const production_update_production_run = server.registerTool("update_production_run", {
   title: "更新制作职责与范围",
-  description: "登记分派、接替、任务目标和逐单元交接。watch_job 将原 Job、实际范围、是否必需和回件后的动作关联到当前 Run；完成接回后用 unwatch_job 解除等待。record_unit_handoff 的 submit_draft 原样冻结作者提交的本片正文与素材绑定，完整解说主单元使用 full_reference 并绑定实际原片观察，独立局部机制使用 local_mechanism。视觉作者用 submit_comparison 冻结完整动态对照，原创意作者用 review_comparison 复核当前版本，视觉作者用 accept_draft 引用当前对照及确认接件。原稿缺口用 return_draft 退回。使用当前审计版本和稳定操作编号，回读 unitHandoffs。",
+  description: "登记分派、接替、任务目标和逐单元交接。watch_job 将原 Job、实际范围、是否必需和回件后的动作关联到当前 Run；完成接回后用 unwatch_job 解除等待。record_unit_handoff 的 submit_draft 原样冻结作者提交的本片正文与素材绑定，完整解说主单元使用 full_reference，提交结构化 template 并绑定实际原片观察；改编引用同项导演批准，独立局部机制使用 local_mechanism。视觉作者用 submit_comparison 冻结完整动态对照，原创意作者用 review_comparison 复核当前版本，视觉作者用 accept_draft 引用当前对照及确认接件。原稿缺口用 return_draft 退回。使用当前审计版本和稳定操作编号，回读 unitHandoffs。",
   inputSchema: {
     project_id: z.string().optional(), run_id: z.string().min(1), expected_audit_version: z.number().int().positive(), operation_id: productionOperationIdSchema,
     action: z.enum(["update_scope", "add_assignment", "replace_assignment", "select_delivery_artifact", "record_unit_handoff", "watch_job", "unwatch_job"]), completion_scope: productionCompletionScopeSchema.optional(), reason: z.string().optional(), artifact_id: z.string().min(1).optional(),
@@ -2790,6 +2790,20 @@ const production_update_production_run = server.registerTool("update_production_
     }
     if (input.action === "record_unit_handoff") {
       if (!input.handoff) throw new DomainError("请交回具体单元的本片正文或视觉接件结果", "PRODUCTION_UNIT_HANDOFF_INVALID");
+      let deviationApprovals: DeviationApproval[] | undefined;
+      if (input.handoff.action === "submit_draft" && input.handoff.template?.deviations?.length) {
+        const directory = join(workspaceRoot, "production-dispatch");
+        if (await access(join(directory, "host-dispatch.sqlite")).then(() => true, error => {
+          if (error.code === "ENOENT") return false;
+          throw error;
+        })) {
+          const report = await application.readSkillExecutionReport({ projectId: base.projectId, runId: base.runId });
+          const log = new HostDispatchLog(directory, true);
+          try {
+            deviationApprovals = readDeviationApprovals(log, report, input.handoff.template.deviations.map(item => item.approvalProgressId));
+          } finally { log.close(); }
+        }
+      }
       if (input.handoff.action === "submit_comparison") {
         const dispatchDirectory = join(workspaceRoot, "production-dispatch");
         const log = await access(join(dispatchDirectory, "host-dispatch.sqlite"))
@@ -2818,7 +2832,7 @@ const production_update_production_run = server.registerTool("update_production_
           }
         } finally { log?.close(); }
       }
-      return asText(await application.updateProductionRun({ ...base, action: input.action, handoff: input.handoff }));
+      return asText(await application.updateProductionRun({ ...base, action: input.action, handoff: input.handoff, deviationApprovals }));
     }
     if (input.action === "watch_job") {
       if (!input.job_id || !input.job_scope || input.required === undefined || !input.next_action) throw new DomainError("等待任务需要 Job、范围、是否必需和回件后的动作", "PRODUCTION_WATCH_INVALID");
@@ -3329,7 +3343,7 @@ server.registerTool("coordinate_production", {
 
 server.registerTool("post_production_author_return", {
   title: "保存本票作者回件",
-  description: "将作者原话、原件与实际缺口持久保存到原委托。完整纯解说的正式创意票使用 manuscript 提交原稿、实料试用和实际研究。制作宿主办理登记并将回件送达导演。",
+  description: "将作者原话、原件与实际缺口持久保存到原委托。完整纯解说的正式创意票使用 manuscript 提交原稿、结构化模板、实料试用和实际研究。主导演通过 deviationDecisions 登记同一制作任务的改编决定。制作宿主办理登记并将回件送达导演。",
   inputSchema: authorReturnSchema.omit({ action: true })
 }, async input => {
   const work = productionQueue.then(() => postAuthorReturn(workspaceRoot, { ...input, action: "returned" },
@@ -3339,7 +3353,9 @@ server.registerTool("post_production_author_return", {
       const view = await productionCoordinationView(status, report, skillsRoot, application);
       const ids = input.handling?.flatMap(entry => entry.resolution.kind === "job" ? [entry.resolution.jobId] : []) ?? [];
       const jobs = ids.map(id => application.trackJob(id)).filter(job => job.projectId === projectId);
-      return { scenes: view.sceneHandoffs, jobs };
+      const director = report.assignments.find(owner => owner.scope.kind === "project" && owner.responsibilities.includes("director")
+        && !report.assignments.some(next => next.supersedesAssignmentId === owner.assignmentId));
+      return { scenes: view.sceneHandoffs, jobs, director };
     }));
   productionQueue = work.catch(() => undefined);
   try { return asText(await work); } catch (error) { return asError(error); }

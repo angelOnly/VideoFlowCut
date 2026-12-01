@@ -5,6 +5,7 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 import { z } from "zod";
 import { motionWorkForCue } from "@videocut/contracts";
 import { ProductionConnectionError } from "./production-source-mcp.js";
+import { deviationDecisionSchema, deviationRequestSchema } from "../packages/contracts/src/production-unit-handoff.js";
 import { freezeManuscript, manuscriptSchema } from "./production-manuscript.js";
 import type { ExportArtifact, JobRecord, ProductionResponsibility, SkillExecutionReport } from "@videocut/contracts";
 import { assignmentCoversScope, assignmentScopesOverlap } from "../packages/edit-application/src/production-coordination.js";
@@ -46,7 +47,8 @@ export const authorReturnSchema = z.object({ action: z.literal("returned"), tick
     manuscript: manuscriptSchema.optional(),
     deliveries: z.array(deliveryInput).optional(), remaining: z.array(textField).optional(),
     attachments: z.array(textField).optional(), materialObservation: materialObservationSchema.optional(),
-    handling: z.array(draftHandlingSchema).optional(), decidedProgressIds: z.array(textField).optional() });
+    handling: z.array(draftHandlingSchema).optional(), decidedProgressIds: z.array(textField).optional(),
+    deviationDecisions: z.array(deviationDecisionSchema).optional() });
 export const commandSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("next") }),
   z.object({ action: z.literal("prepare_unit_trial"), ticket: textField, agentId: textField,
@@ -62,7 +64,7 @@ export const commandSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("progress"), ticket: textField, agentId: textField,
     operationId: textField, revision: z.number().int().positive(), body: originalText,
     refs: z.array(textField).optional(), replyToProgressId: textField.optional(),
-    findingId: textField.optional(), needsDecision: z.boolean().optional(), assetId: textField.optional(),
+    findingId: textField.optional(), needsDecision: z.boolean().optional(), assetId: textField.optional(), deviationRequest: deviationRequestSchema.optional(),
     acquisition: z.object({ candidateId: textField, sourceRangeMs: z.object({
       startMs: z.number().int().nonnegative(), endMs: z.number().int().positive()
     }).strict().optional() }).strict().optional() }).strict(),
@@ -163,7 +165,8 @@ function saveAuthorReturn(cmd: Extract<Command, { action: "returned" }>, item: H
   if (item.reply && (!isDeepStrictEqual(item.attachments, cmd.attachments) || !isDeepStrictEqual(item.remaining, cmd.remaining)
     || !isDeepStrictEqual(item.materialObservation, cmd.materialObservation)
     || !isDeepStrictEqual(item.handling, cmd.handling)
-    || !isDeepStrictEqual(item.deliveryInputs, cmd.deliveries) || !isDeepStrictEqual(item.decidedProgressIds, cmd.decidedProgressIds))) {
+    || !isDeepStrictEqual(item.deliveryInputs, cmd.deliveries) || !isDeepStrictEqual(item.decidedProgressIds, cmd.decidedProgressIds)
+    || !isDeepStrictEqual(item.deviationDecisions, cmd.deviationDecisions))) {
     throw new Error("同一回件号已有不同原件。更正后从原作者的新委托接回");
   }
   item.reply = cmd.reply;
@@ -173,6 +176,7 @@ function saveAuthorReturn(cmd: Extract<Command, { action: "returned" }>, item: H
   item.deliveryInputs ??= cmd.deliveries;
   item.remaining ??= cmd.remaining;
   item.decidedProgressIds ??= cmd.decidedProgressIds;
+  item.deviationDecisions ??= cmd.deviationDecisions;
   log.save(item);
   return { ticket: item.ticket, runId: item.runId, recorded: "returned" as const };
 }
@@ -186,6 +190,7 @@ async function readAuthorDelivery(input: NonNullable<HostTicket["deliveryInputs"
 }
 
 type ReturnFacts = {
+  director?: { assignmentId: string; agentId: string };
   scenes: View["sceneHandoffs"];
   jobs: Pick<JobRecord, "id" | "status">[];
 };
@@ -274,6 +279,20 @@ async function freezeAuthorReturn(input: z.infer<typeof authorReturnSchema>, ite
       if (!handling && input.deliveries?.some(delivery => delivery.kind === "director_order"
         && isFix(delivery.data, sceneId, unitId))) continue;
       throw new Error(`照排仍有欠件（${sceneId}/${unitId}）。请在原票续派原创意补稿、补看或请素材作者补材`);
+    }
+  }
+  if (input.deviationDecisions?.length && !item.reply) {
+    const facts = await readFacts?.();
+    const tickets = log.related(item.ticket);
+    const entries = progressEntries(tickets);
+    if (item.responsibility !== "director" || item.sentTo !== input.agentId
+      || facts?.director?.assignmentId !== item.assignmentId || facts?.director?.agentId !== input.agentId
+      || new Set(input.deviationDecisions.map(decision => decision.progressId)).size !== input.deviationDecisions.length
+      || input.deviationDecisions.some(({ progressId }) => !input.decidedProgressIds?.includes(progressId)
+        || !entries.some(entry => entry.item.runId === item.runId && entry.item.responsibility === "creative_research"
+          && entry.progress.id === progressId && entry.progress.needsDecision && entry.progress.deviationRequest)
+        || tickets.some(ticket => ticket.deviationDecisions?.some(decision => decision.progressId === progressId)))) {
+      throw new Error("改编决定须由同一制作任务的现任主导演在原票处理，且每项申请只登记一次");
     }
   }
   const replay = !!item.reply;
@@ -526,11 +545,28 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
       returns: tickets.filter(item => item.reply).map(item => ({ ticket: item.ticket, responsibility: item.responsibility,
         reply: item.reply, materialObservation: item.materialObservation, attachments: item.attachments, remaining: item.remaining, deliveries: deliveryStatus(item), targetResults: targetResults(item) })) };
   }
+  async function currentTrialAction(item: HostTicket, order: DirectorOrder) {
+    const view = await call<View>("read_production_status", { ...context, view: "coordination" });
+    const action = view.actions.find(entry => entry.code === "UNIT_WAITING_FOR_COMPARISON" && entry.draftId === order.draftId
+      && entry.assignmentId === item.assignmentId && entry.inputs.original && entry.inputs.draft);
+    if (!action?.inputs.draft || action.inputError || !isDeepStrictEqual(action.scope, item.scope)) {
+      throw new Error(`试剪原稿 ${order.draftId} 或范围已变化，请按当前稿续派原视觉作者`);
+    }
+    const bytes = await readFile(action.inputs.draft.path).catch(() => undefined);
+    if (!bytes || createHash("sha256").update(bytes).digest("hex") !== action.inputs.draft.sha256)
+      throw new Error(`试剪原稿 ${order.draftId} 的冻结正文无法读取或指纹已变化`);
+    return { view, action };
+  }
   if (cmd.action === "read") {
     const item = lookup(cmd.ticket);
     const sharedProgress = entries.filter(entry => entry.item === item
       || !!item.sentTo && recipients(entry.item, entry.progress).includes(item.sentTo)).map(describe);
     const order = item.context as DirectorOrder & { inputs?: unknown } | undefined;
+    if (order?.expectedHandoff === "submit_comparison" && !item.reply && !item.unavailableReason) {
+      const { action } = await currentTrialAction(item, order);
+      return { ...item, context: { ...order, inputs: { ...(order.inputs as object | undefined), ...action.inputs } },
+        targetResults: targetResults(item), sharedProgress };
+    }
     if (order?.visualTask?.kind === "inspect_material") {
       return { ticket: item.ticket, runId: item.runId, revision: item.revision, scope: item.scope,
         skills: item.skills, sentTo: item.sentTo, assignmentId: item.assignmentId, visualTask: order.visualTask,
@@ -882,10 +918,7 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
       || order?.expectedHandoff !== "submit_comparison"
       || !active.some(owner => owner.assignmentId === item.assignmentId && owner.agentId === cmd.agentId))
       throw new Error("范围校样须由在办试剪票的原视觉作者提交");
-    const view = await call<View>("read_production_status", { ...context, view: "coordination" });
-    const action = view.actions.find(entry => entry.code === "UNIT_WAITING_FOR_COMPARISON" && entry.draftId === order.draftId
-      && entry.assignmentId === item.assignmentId && entry.inputs.original && entry.inputs.draft);
-    if (!action || action.inputError || !isDeepStrictEqual(action.scope, scope)) throw new Error("试剪原稿或范围已变化");
+    const { view } = await currentTrialAction(item, order);
     const { startFrame, endFrame } = scope;
     const key = digest([item.ticket, cmd.action, cmd.operationId]);
     if (cmd.action === "prepare_unit_trial") {
@@ -933,6 +966,9 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
       }));
       if (!owners.some(owner => owner.assignmentId === item.assignmentId && owner.agentId === agentId))
         throw new Error("阶段进展须由现任作者提交");
+      if (input.deviationRequest && (!input.needsDecision || item.responsibility !== "creative_research" || item.runId !== run.id)) {
+        throw new Error("改编申请须由本次制作的原创意作者在原票提交待决进展");
+      }
       const parent = entries.find(entry => entry.progress.id === input.replyToProgressId);
       if (input.replyToProgressId && (!parent || !recipients(parent.item, parent.progress).includes(agentId)
         || input.revision !== parent.progress.revision)) throw new Error("回复须引用本作者收到的同版进展");
@@ -983,7 +1019,7 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
     const view = await call<View>("read_production_status", { ...context, view: "coordination" });
     const ids = cmd.handling?.flatMap(entry => entry.resolution.kind === "job" ? [entry.resolution.jobId] : []) ?? [];
     const jobs = await Promise.all(ids.map(id => call<JobRecord>("track_job", { job_id: id })));
-    return { scenes: view.sceneHandoffs, jobs: jobs.filter(job => job.projectId === run.projectId) };
+    return { scenes: view.sceneHandoffs, jobs: jobs.filter(job => job.projectId === run.projectId), director };
   });
   if (cmd.action === "sent" && !item.needsAssignment && !item.sentTo) {
     const owner = item.runId === run.id ? active : current(await call<SkillExecutionReport>("read_skill_execution_report", {

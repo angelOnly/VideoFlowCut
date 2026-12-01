@@ -17,10 +17,35 @@ export const referenceTemplateSchema = z.object({
     adaptation: identifier.optional(), targetRange: rangeFrames
   }).strict()),
   deviations: z.array(z.object({
-    elementId: identifier, original: identifier, reason: identifier, replacement: identifier, confirmed: z.boolean()
+    elementId: identifier, original: identifier, reason: identifier, replacement: identifier, confirmed: z.boolean(),
+    approvalProgressId: identifier, targetRange: rangeFrames
   }).strict()).optional()
 }).strict();
 export type ReferenceTemplate = z.infer<typeof referenceTemplateSchema>;
+
+export const deviationRequestSchema = z.object({
+  sceneId: identifier, unitId: identifier,
+  reference: rangeMs.extend({ kind: z.enum(["creative", "motion"]), id: identifier,
+    sourceSha256: z.string().regex(/^[a-f0-9]{64}$/u) }),
+  elementId: identifier, original: identifier, replacement: identifier, targetRange: rangeFrames
+}).strict().refine(item => item.reference.startMs < item.reference.endMs && item.targetRange.startFrame < item.targetRange.endFrame,
+  "改编申请须有有效的原片与本片范围");
+
+export const deviationDecisionSchema = z.object({
+  progressId: identifier, outcome: z.enum(["approved", "rejected"]), reason: identifier
+}).strict();
+
+export type DeviationApproval = {
+  request: z.infer<typeof deviationRequestSchema>;
+  decision: z.infer<typeof deviationDecisionSchema>;
+  projectId: string;
+  runId: string;
+  creativeAssignmentId: string;
+  directorAssignmentId: string;
+  directorAgentId: string;
+  requestTicket: string;
+  decisionTicket: string;
+};
 
 export const productionUnitModeSchema = z.enum(["full_reference", "local_mechanism"]);
 export type ProductionUnitMode = z.infer<typeof productionUnitModeSchema>;
@@ -82,6 +107,12 @@ export const productionUnitHandoffSchema = z.discriminatedUnion("action", [
     action: z.literal("return_draft"), ...author, draftId: identifier, sourceMs,
     projectFrame: frame, gap: identifier, impact: identifier
   }).strict()
-]);
+]).superRefine((input, ctx) => {
+  if (input.action !== "submit_draft") return;
+  if ((input.mode === "full_reference") !== !!input.template) {
+    ctx.addIssue({ code: "custom", path: ["template"],
+      message: input.mode === "full_reference" ? `完整参考 ${input.sceneId}/${input.unitId} 必须提交结构化模板` : "局部机制不提交完整参考模板" });
+  }
+});
 
 export type ProductionUnitHandoffInput = z.infer<typeof productionUnitHandoffSchema>;

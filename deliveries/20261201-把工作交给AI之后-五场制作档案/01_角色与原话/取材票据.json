@@ -1,0 +1,1857 @@
+[
+  {
+    "ticket": "9315a23b-85e1-499f-bd80-9c3a7a410605",
+    "code": "DIRECTOR_ORDER",
+    "revision": 2,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "asset_sourcing",
+    "assignmentId": "author-e667cf8f4a1d1f735679d2074c8069b7",
+    "sentTo": "/root/asset_sourcing_e667cf8f4a1d",
+    "returnedBy": "/root/asset_sourcing_e667cf8f4a1d",
+    "context": {
+      "responsibility": "asset_sourcing",
+      "inputRevision": 2,
+      "scope": {
+        "kind": "project"
+      },
+      "expected": "已实际取得并登记的素材、观看范围、主要可见内容与缺口。",
+      "sourceTicket": "b9b3f2b3-24b9-40b4-b189-221be3ae979b",
+      "deliveryIndex": 1
+    },
+    "reply": "正式交付本轮取得并在项目 ready 的四组证据素材、四条实拍。优先核看键盘 29474195 的源 2–8 秒，起跑准备 8456204 的源 4–10 秒，与过线 8533917 的源 4.6–6.16 秒。完整资产、实际文件、来源、重点位置和区间在附件。",
+    "deliveryInputs": [
+      {
+        "kind": "receipt",
+        "data": {
+          "objectType": "asset",
+          "id": "asset_3d9048ae-0ac9-4271-bcc2-2354f75126ed"
+        }
+      },
+      {
+        "kind": "receipt",
+        "data": {
+          "objectType": "asset",
+          "id": "asset_4640ec1e-2258-4c28-8ed2-f42013721f3f"
+        }
+      },
+      {
+        "kind": "receipt",
+        "data": {
+          "objectType": "asset",
+          "id": "asset_c19febd8-3be8-4ea9-93ec-6dc10e0eba05"
+        }
+      },
+      {
+        "kind": "receipt",
+        "data": {
+          "objectType": "asset",
+          "id": "asset_f1ce6c05-5817-4ac9-bbcd-7e10e1cf2796"
+        }
+      },
+      {
+        "kind": "receipt",
+        "data": {
+          "objectType": "asset",
+          "id": "asset_929a6f65-6107-4031-a6a2-f077643fab8a"
+        }
+      },
+      {
+        "kind": "receipt",
+        "data": {
+          "objectType": "asset",
+          "id": "asset_896caaee-3870-4aba-b65c-6f7a337022aa"
+        }
+      },
+      {
+        "kind": "receipt",
+        "data": {
+          "objectType": "asset",
+          "id": "asset_a207528c-79d9-4573-bbec-90bcfe2c7bd1"
+        }
+      },
+      {
+        "kind": "receipt",
+        "data": {
+          "objectType": "asset",
+          "id": "asset_e5756169-29e3-4068-9c73-4f406a82f7cf"
+        }
+      },
+      {
+        "kind": "receipt",
+        "data": {
+          "objectType": "asset",
+          "id": "asset_94ef860b-6538-4686-ae9e-035dec0264cb"
+        }
+      },
+      {
+        "kind": "receipt",
+        "data": {
+          "objectType": "asset",
+          "id": "asset_5bdb4d59-c888-4491-b6dd-a46b0be876ae"
+        }
+      },
+      {
+        "kind": "receipt",
+        "data": {
+          "objectType": "asset",
+          "id": "asset_fbf481b1-e8cb-4631-86a8-21327b8f5dee"
+        }
+      },
+      {
+        "kind": "receipt",
+        "data": {
+          "objectType": "asset",
+          "id": "asset_13968169-2bbe-452a-a5b0-3dbbb6f4e864"
+        }
+      }
+    ],
+    "deliveryResults": [
+      {
+        "objectIds": [
+          "asset_3d9048ae-0ac9-4271-bcc2-2354f75126ed"
+        ],
+        "readback": {
+          "diagnostics": {
+            "status": "complete",
+            "requestedFrames": 0,
+            "generatedFrames": 0,
+            "components": {
+              "contactSheet": "not_requested",
+              "proxy": "not_requested",
+              "waveform": "not_requested",
+              "audioAnalysis": "not_requested"
+            },
+            "continuousReview": "not_requested",
+            "issues": [],
+            "recovery": "none",
+            "sideEffects": "review_cache_only"
+          },
+          "projectId": "project_f760c6f28affc08ad72b5e22318b2429",
+          "assetId": "asset_3d9048ae-0ac9-4271-bcc2-2354f75126ed",
+          "revision": 54,
+          "mode": "overview",
+          "asset": {
+            "id": "asset_3d9048ae-0ac9-4271-bcc2-2354f75126ed",
+            "name": "liu-quote.png",
+            "kind": "image",
+            "status": "ready",
+            "managedPath": "../04_媒体/素材/liu-quote.png",
+            "originalPath": "../04_媒体/素材/liu-quote.png",
+            "sourceHash": "6bade00ba070969ab225031677d0843e5d858166aee54f29b63c93972742489b",
+            "role": "evidence",
+            "provenance": {
+              "source": "local_import",
+              "sourceUrl": "../05_来源/出处-01.txt",
+              "creator": "界面新闻",
+              "acquiredAt": "2026-11-30T17:08:07.619Z"
+            },
+            "tags": [
+              "原始网页截图"
+            ],
+            "createdAt": "2026-11-30T17:08:07.621Z",
+            "metadata": {
+              "durationMs": 0,
+              "width": 1440,
+              "height": 900,
+              "fps": 25,
+              "hasAudio": false,
+              "videoCodec": "png",
+              "pixelFormat": "rgb24",
+              "hasAlpha": false,
+              "mime": "png_pipe"
+            }
+          },
+          "sourceMedia": {
+            "relativePath": "../04_媒体/素材/liu-quote.png",
+            "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/assets/source/1796058487617-6bade00ba0.png"
+          },
+          "contactSheet": {
+            "frames": [],
+            "density": "low"
+          },
+          "audio": {
+            "hasAudio": false,
+            "silenceRanges": [],
+            "onsetFrames": [],
+            "limitations": [
+              "素材分析没有检测到音轨，因此没有波形、静音或响度证据。"
+            ]
+          },
+          "shots": {
+            "overlapping": []
+          },
+          "usage": {
+            "timelineItems": [],
+            "scenes": [],
+            "cutaways": [],
+            "effectCues": [],
+            "actorPerformances": [],
+            "evidenceCaptures": []
+          },
+          "requestableRanges": [],
+          "evidenceBoundaries": [
+            "overview 的低密度抽帧只能证明被采样时刻的画面；动作、微表情、口型和精确切口必须通过 range 或 dense 连续复核。",
+            "素材没有音轨，不能从该素材推断对白、停顿或现场声。",
+            "当前素材没有转写；不能从文件名、缩略图或技术 Shot Boundary 反推语言内容。",
+            "素材没有可用时长；此入口不伪造静态文件或文档的连续声画审阅。"
+          ]
+        }
+      },
+      {
+        "objectIds": [
+          "asset_4640ec1e-2258-4c28-8ed2-f42013721f3f"
+        ],
+        "readback": {
+          "diagnostics": {
+            "status": "complete",
+            "requestedFrames": 0,
+            "generatedFrames": 0,
+            "components": {
+              "contactSheet": "not_requested",
+              "proxy": "not_requested",
+              "waveform": "not_requested",
+              "audioAnalysis": "not_requested"
+            },
+            "continuousReview": "not_requested",
+            "issues": [],
+            "recovery": "none",
+            "sideEffects": "review_cache_only"
+          },
+          "projectId": "project_f760c6f28affc08ad72b5e22318b2429",
+          "assetId": "asset_4640ec1e-2258-4c28-8ed2-f42013721f3f",
+          "revision": 54,
+          "mode": "overview",
+          "asset": {
+            "id": "asset_4640ec1e-2258-4c28-8ed2-f42013721f3f",
+            "name": "liu-head.png",
+            "kind": "image",
+            "status": "ready",
+            "managedPath": "../04_媒体/素材/liu-head.png",
+            "originalPath": "../04_媒体/素材/liu-head.png",
+            "sourceHash": "fa953360831a193d4b968a25fd98e4b39555bb53a62ba81b0cc33d91713ec1f7",
+            "role": "evidence",
+            "provenance": {
+              "source": "local_import",
+              "sourceUrl": "../05_来源/出处-01.txt",
+              "creator": "界面新闻",
+              "acquiredAt": "2026-11-30T17:08:07.633Z"
+            },
+            "tags": [
+              "原始网页截图"
+            ],
+            "createdAt": "2026-11-30T17:08:07.634Z",
+            "metadata": {
+              "durationMs": 0,
+              "width": 1440,
+              "height": 900,
+              "fps": 25,
+              "hasAudio": false,
+              "videoCodec": "png",
+              "pixelFormat": "rgb24",
+              "hasAlpha": false,
+              "mime": "png_pipe"
+            }
+          },
+          "sourceMedia": {
+            "relativePath": "../04_媒体/素材/liu-head.png",
+            "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/assets/source/1796058487632-fa95336083.png"
+          },
+          "contactSheet": {
+            "frames": [],
+            "density": "low"
+          },
+          "audio": {
+            "hasAudio": false,
+            "silenceRanges": [],
+            "onsetFrames": [],
+            "limitations": [
+              "素材分析没有检测到音轨，因此没有波形、静音或响度证据。"
+            ]
+          },
+          "shots": {
+            "overlapping": []
+          },
+          "usage": {
+            "timelineItems": [],
+            "scenes": [],
+            "cutaways": [],
+            "effectCues": [],
+            "actorPerformances": [],
+            "evidenceCaptures": []
+          },
+          "requestableRanges": [],
+          "evidenceBoundaries": [
+            "overview 的低密度抽帧只能证明被采样时刻的画面；动作、微表情、口型和精确切口必须通过 range 或 dense 连续复核。",
+            "素材没有音轨，不能从该素材推断对白、停顿或现场声。",
+            "当前素材没有转写；不能从文件名、缩略图或技术 Shot Boundary 反推语言内容。",
+            "素材没有可用时长；此入口不伪造静态文件或文档的连续声画审阅。"
+          ]
+        }
+      },
+      {
+        "objectIds": [
+          "asset_c19febd8-3be8-4ea9-93ec-6dc10e0eba05"
+        ],
+        "readback": {
+          "diagnostics": {
+            "status": "complete",
+            "requestedFrames": 0,
+            "generatedFrames": 0,
+            "components": {
+              "contactSheet": "not_requested",
+              "proxy": "not_requested",
+              "waveform": "not_requested",
+              "audioAnalysis": "not_requested"
+            },
+            "continuousReview": "not_requested",
+            "issues": [],
+            "recovery": "none",
+            "sideEffects": "review_cache_only"
+          },
+          "projectId": "project_f760c6f28affc08ad72b5e22318b2429",
+          "assetId": "asset_c19febd8-3be8-4ea9-93ec-6dc10e0eba05",
+          "revision": 54,
+          "mode": "overview",
+          "asset": {
+            "id": "asset_c19febd8-3be8-4ea9-93ec-6dc10e0eba05",
+            "name": "gemini-quote.png",
+            "kind": "image",
+            "status": "ready",
+            "managedPath": "../04_媒体/素材/gemini-quote.png",
+            "originalPath": "../04_媒体/素材/gemini-quote.png",
+            "sourceHash": "0996cb63bc49fbb0869271eb2dee91584eb9c5a5e52bab856a7c306cdb5992b7",
+            "role": "evidence",
+            "provenance": {
+              "source": "local_import",
+              "sourceUrl": "../05_来源/出处-02.txt",
+              "creator": "Google DeepMind",
+              "acquiredAt": "2026-11-30T17:08:07.642Z"
+            },
+            "tags": [
+              "原始网页截图"
+            ],
+            "createdAt": "2026-11-30T17:08:07.643Z",
+            "metadata": {
+              "durationMs": 0,
+              "width": 1440,
+              "height": 900,
+              "fps": 25,
+              "hasAudio": false,
+              "videoCodec": "png",
+              "pixelFormat": "rgb24",
+              "hasAlpha": false,
+              "mime": "png_pipe"
+            }
+          },
+          "sourceMedia": {
+            "relativePath": "../04_媒体/素材/gemini-quote.png",
+            "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/assets/source/1796058487641-0996cb63bc.png"
+          },
+          "contactSheet": {
+            "frames": [],
+            "density": "low"
+          },
+          "audio": {
+            "hasAudio": false,
+            "silenceRanges": [],
+            "onsetFrames": [],
+            "limitations": [
+              "素材分析没有检测到音轨，因此没有波形、静音或响度证据。"
+            ]
+          },
+          "shots": {
+            "overlapping": []
+          },
+          "usage": {
+            "timelineItems": [],
+            "scenes": [],
+            "cutaways": [],
+            "effectCues": [],
+            "actorPerformances": [],
+            "evidenceCaptures": []
+          },
+          "requestableRanges": [],
+          "evidenceBoundaries": [
+            "overview 的低密度抽帧只能证明被采样时刻的画面；动作、微表情、口型和精确切口必须通过 range 或 dense 连续复核。",
+            "素材没有音轨，不能从该素材推断对白、停顿或现场声。",
+            "当前素材没有转写；不能从文件名、缩略图或技术 Shot Boundary 反推语言内容。",
+            "素材没有可用时长；此入口不伪造静态文件或文档的连续声画审阅。"
+          ]
+        }
+      },
+      {
+        "objectIds": [
+          "asset_f1ce6c05-5817-4ac9-bbcd-7e10e1cf2796"
+        ],
+        "readback": {
+          "diagnostics": {
+            "status": "complete",
+            "requestedFrames": 0,
+            "generatedFrames": 0,
+            "components": {
+              "contactSheet": "not_requested",
+              "proxy": "not_requested",
+              "waveform": "not_requested",
+              "audioAnalysis": "not_requested"
+            },
+            "continuousReview": "not_requested",
+            "issues": [],
+            "recovery": "none",
+            "sideEffects": "review_cache_only"
+          },
+          "projectId": "project_f760c6f28affc08ad72b5e22318b2429",
+          "assetId": "asset_f1ce6c05-5817-4ac9-bbcd-7e10e1cf2796",
+          "revision": 54,
+          "mode": "overview",
+          "asset": {
+            "id": "asset_f1ce6c05-5817-4ac9-bbcd-7e10e1cf2796",
+            "name": "gemini-head.png",
+            "kind": "image",
+            "status": "ready",
+            "managedPath": "../04_媒体/素材/gemini-head.png",
+            "originalPath": "../04_媒体/素材/gemini-head.png",
+            "sourceHash": "6967fdd90b014d752a4620ddc7743692c517ae587b370f28830916a778f04628",
+            "role": "evidence",
+            "provenance": {
+              "source": "local_import",
+              "sourceUrl": "../05_来源/出处-02.txt",
+              "creator": "Google DeepMind",
+              "acquiredAt": "2026-11-30T17:08:07.650Z"
+            },
+            "tags": [
+              "原始网页截图"
+            ],
+            "createdAt": "2026-11-30T17:08:07.650Z",
+            "metadata": {
+              "durationMs": 0,
+              "width": 1440,
+              "height": 900,
+              "fps": 25,
+              "hasAudio": false,
+              "videoCodec": "png",
+              "pixelFormat": "rgb24",
+              "hasAlpha": false,
+              "mime": "png_pipe"
+            }
+          },
+          "sourceMedia": {
+            "relativePath": "../04_媒体/素材/gemini-head.png",
+            "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/assets/source/1796058487649-6967fdd90b.png"
+          },
+          "contactSheet": {
+            "frames": [],
+            "density": "low"
+          },
+          "audio": {
+            "hasAudio": false,
+            "silenceRanges": [],
+            "onsetFrames": [],
+            "limitations": [
+              "素材分析没有检测到音轨，因此没有波形、静音或响度证据。"
+            ]
+          },
+          "shots": {
+            "overlapping": []
+          },
+          "usage": {
+            "timelineItems": [],
+            "scenes": [],
+            "cutaways": [],
+            "effectCues": [],
+            "actorPerformances": [],
+            "evidenceCaptures": []
+          },
+          "requestableRanges": [],
+          "evidenceBoundaries": [
+            "overview 的低密度抽帧只能证明被采样时刻的画面；动作、微表情、口型和精确切口必须通过 range 或 dense 连续复核。",
+            "素材没有音轨，不能从该素材推断对白、停顿或现场声。",
+            "当前素材没有转写；不能从文件名、缩略图或技术 Shot Boundary 反推语言内容。",
+            "素材没有可用时长；此入口不伪造静态文件或文档的连续声画审阅。"
+          ]
+        }
+      },
+      {
+        "objectIds": [
+          "asset_929a6f65-6107-4031-a6a2-f077643fab8a"
+        ],
+        "readback": {
+          "diagnostics": {
+            "status": "complete",
+            "requestedFrames": 0,
+            "generatedFrames": 0,
+            "components": {
+              "contactSheet": "not_requested",
+              "proxy": "not_requested",
+              "waveform": "not_requested",
+              "audioAnalysis": "not_requested"
+            },
+            "continuousReview": "not_requested",
+            "issues": [],
+            "recovery": "none",
+            "sideEffects": "review_cache_only"
+          },
+          "projectId": "project_f760c6f28affc08ad72b5e22318b2429",
+          "assetId": "asset_929a6f65-6107-4031-a6a2-f077643fab8a",
+          "revision": 54,
+          "mode": "overview",
+          "asset": {
+            "id": "asset_929a6f65-6107-4031-a6a2-f077643fab8a",
+            "name": "policy-quote.png",
+            "kind": "image",
+            "status": "ready",
+            "managedPath": "../04_媒体/素材/policy-quote.png",
+            "originalPath": "../04_媒体/素材/policy-quote.png",
+            "sourceHash": "fb5e155da184d5301e646ee2c2b39a5ba3d99b0f43a2be27efd68ad5e2f72bdd",
+            "role": "evidence",
+            "provenance": {
+              "source": "local_import",
+              "sourceUrl": "../05_来源/出处-03.txt",
+              "creator": "Dario Amodei",
+              "acquiredAt": "2026-11-30T17:08:07.658Z"
+            },
+            "tags": [
+              "原始网页截图"
+            ],
+            "createdAt": "2026-11-30T17:08:07.658Z",
+            "metadata": {
+              "durationMs": 0,
+              "width": 1440,
+              "height": 900,
+              "fps": 25,
+              "hasAudio": false,
+              "videoCodec": "png",
+              "pixelFormat": "rgb24",
+              "hasAlpha": false,
+              "mime": "png_pipe"
+            }
+          },
+          "sourceMedia": {
+            "relativePath": "../04_媒体/素材/policy-quote.png",
+            "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/assets/source/1796058487657-fb5e155da1.png"
+          },
+          "contactSheet": {
+            "frames": [],
+            "density": "low"
+          },
+          "audio": {
+            "hasAudio": false,
+            "silenceRanges": [],
+            "onsetFrames": [],
+            "limitations": [
+              "素材分析没有检测到音轨，因此没有波形、静音或响度证据。"
+            ]
+          },
+          "shots": {
+            "overlapping": []
+          },
+          "usage": {
+            "timelineItems": [],
+            "scenes": [],
+            "cutaways": [],
+            "effectCues": [],
+            "actorPerformances": [],
+            "evidenceCaptures": []
+          },
+          "requestableRanges": [],
+          "evidenceBoundaries": [
+            "overview 的低密度抽帧只能证明被采样时刻的画面；动作、微表情、口型和精确切口必须通过 range 或 dense 连续复核。",
+            "素材没有音轨，不能从该素材推断对白、停顿或现场声。",
+            "当前素材没有转写；不能从文件名、缩略图或技术 Shot Boundary 反推语言内容。",
+            "素材没有可用时长；此入口不伪造静态文件或文档的连续声画审阅。"
+          ]
+        }
+      },
+      {
+        "objectIds": [
+          "asset_896caaee-3870-4aba-b65c-6f7a337022aa"
+        ],
+        "readback": {
+          "diagnostics": {
+            "status": "complete",
+            "requestedFrames": 0,
+            "generatedFrames": 0,
+            "components": {
+              "contactSheet": "not_requested",
+              "proxy": "not_requested",
+              "waveform": "not_requested",
+              "audioAnalysis": "not_requested"
+            },
+            "continuousReview": "not_requested",
+            "issues": [],
+            "recovery": "none",
+            "sideEffects": "review_cache_only"
+          },
+          "projectId": "project_f760c6f28affc08ad72b5e22318b2429",
+          "assetId": "asset_896caaee-3870-4aba-b65c-6f7a337022aa",
+          "revision": 54,
+          "mode": "overview",
+          "asset": {
+            "id": "asset_896caaee-3870-4aba-b65c-6f7a337022aa",
+            "name": "policy-head.png",
+            "kind": "image",
+            "status": "ready",
+            "managedPath": "../04_媒体/素材/policy-head.png",
+            "originalPath": "../04_媒体/素材/policy-head.png",
+            "sourceHash": "99b932febcfb35d057f16b517e761ed4a3ec568c6a4dc5dc35e3aa0fd6f1a82c",
+            "role": "evidence",
+            "provenance": {
+              "source": "local_import",
+              "sourceUrl": "../05_来源/出处-03.txt",
+              "creator": "Dario Amodei",
+              "acquiredAt": "2026-11-30T17:08:07.664Z"
+            },
+            "tags": [
+              "原始网页截图"
+            ],
+            "createdAt": "2026-11-30T17:08:07.665Z",
+            "metadata": {
+              "durationMs": 0,
+              "width": 1440,
+              "height": 900,
+              "fps": 25,
+              "hasAudio": false,
+              "videoCodec": "png",
+              "pixelFormat": "rgb24",
+              "hasAlpha": false,
+              "mime": "png_pipe"
+            }
+          },
+          "sourceMedia": {
+            "relativePath": "../04_媒体/素材/policy-head.png",
+            "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/assets/source/1796058487663-99b932febc.png"
+          },
+          "contactSheet": {
+            "frames": [],
+            "density": "low"
+          },
+          "audio": {
+            "hasAudio": false,
+            "silenceRanges": [],
+            "onsetFrames": [],
+            "limitations": [
+              "素材分析没有检测到音轨，因此没有波形、静音或响度证据。"
+            ]
+          },
+          "shots": {
+            "overlapping": []
+          },
+          "usage": {
+            "timelineItems": [],
+            "scenes": [],
+            "cutaways": [],
+            "effectCues": [],
+            "actorPerformances": [],
+            "evidenceCaptures": []
+          },
+          "requestableRanges": [],
+          "evidenceBoundaries": [
+            "overview 的低密度抽帧只能证明被采样时刻的画面；动作、微表情、口型和精确切口必须通过 range 或 dense 连续复核。",
+            "素材没有音轨，不能从该素材推断对白、停顿或现场声。",
+            "当前素材没有转写；不能从文件名、缩略图或技术 Shot Boundary 反推语言内容。",
+            "素材没有可用时长；此入口不伪造静态文件或文档的连续声画审阅。"
+          ]
+        }
+      },
+      {
+        "objectIds": [
+          "asset_a207528c-79d9-4573-bbec-90bcfe2c7bd1"
+        ],
+        "readback": {
+          "diagnostics": {
+            "status": "complete",
+            "requestedFrames": 0,
+            "generatedFrames": 0,
+            "components": {
+              "contactSheet": "not_requested",
+              "proxy": "not_requested",
+              "waveform": "not_requested",
+              "audioAnalysis": "not_requested"
+            },
+            "continuousReview": "not_requested",
+            "issues": [],
+            "recovery": "none",
+            "sideEffects": "review_cache_only"
+          },
+          "projectId": "project_f760c6f28affc08ad72b5e22318b2429",
+          "assetId": "asset_a207528c-79d9-4573-bbec-90bcfe2c7bd1",
+          "revision": 54,
+          "mode": "overview",
+          "asset": {
+            "id": "asset_a207528c-79d9-4573-bbec-90bcfe2c7bd1",
+            "name": "assessment-report-head.png",
+            "kind": "image",
+            "status": "ready",
+            "managedPath": "../04_媒体/素材/assessment-report-head.png",
+            "originalPath": "../04_媒体/素材/assessment-report-head.png",
+            "sourceHash": "a4b463e179a95e6f8ca59007c3f91e7c948a6e8a8c21278c52d80d67acf972f5",
+            "role": "evidence",
+            "provenance": {
+              "source": "local_import",
+              "sourceUrl": "../05_来源/出处-04.txt",
+              "creator": "OpenAI",
+              "acquiredAt": "2026-11-30T17:08:51.156Z"
+            },
+            "tags": [
+              "原始网页截图"
+            ],
+            "createdAt": "2026-11-30T17:08:51.157Z",
+            "metadata": {
+              "durationMs": 0,
+              "width": 1224,
+              "height": 470,
+              "fps": 25,
+              "hasAudio": false,
+              "videoCodec": "png",
+              "pixelFormat": "rgb24",
+              "hasAlpha": false,
+              "mime": "png_pipe"
+            }
+          },
+          "sourceMedia": {
+            "relativePath": "../04_媒体/素材/assessment-report-head.png",
+            "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/assets/source/1796058531154-a4b463e179.png"
+          },
+          "contactSheet": {
+            "frames": [],
+            "density": "low"
+          },
+          "audio": {
+            "hasAudio": false,
+            "silenceRanges": [],
+            "onsetFrames": [],
+            "limitations": [
+              "素材分析没有检测到音轨，因此没有波形、静音或响度证据。"
+            ]
+          },
+          "shots": {
+            "overlapping": []
+          },
+          "usage": {
+            "timelineItems": [],
+            "scenes": [],
+            "cutaways": [],
+            "effectCues": [],
+            "actorPerformances": [],
+            "evidenceCaptures": []
+          },
+          "requestableRanges": [],
+          "evidenceBoundaries": [
+            "overview 的低密度抽帧只能证明被采样时刻的画面；动作、微表情、口型和精确切口必须通过 range 或 dense 连续复核。",
+            "素材没有音轨，不能从该素材推断对白、停顿或现场声。",
+            "当前素材没有转写；不能从文件名、缩略图或技术 Shot Boundary 反推语言内容。",
+            "素材没有可用时长；此入口不伪造静态文件或文档的连续声画审阅。"
+          ]
+        }
+      },
+      {
+        "objectIds": [
+          "asset_e5756169-29e3-4068-9c73-4f406a82f7cf"
+        ],
+        "readback": {
+          "diagnostics": {
+            "status": "complete",
+            "requestedFrames": 20,
+            "generatedFrames": 20,
+            "components": {
+              "contactSheet": "complete",
+              "proxy": "not_requested",
+              "waveform": "not_requested",
+              "audioAnalysis": "not_requested"
+            },
+            "continuousReview": "not_requested",
+            "issues": [],
+            "recovery": "none",
+            "sideEffects": "review_cache_only"
+          },
+          "projectId": "project_f760c6f28affc08ad72b5e22318b2429",
+          "assetId": "asset_e5756169-29e3-4068-9c73-4f406a82f7cf",
+          "revision": 54,
+          "mode": "overview",
+          "asset": {
+            "id": "asset_e5756169-29e3-4068-9c73-4f406a82f7cf",
+            "name": "pexels-29474195.mp4",
+            "kind": "video",
+            "status": "ready",
+            "managedPath": "../04_媒体/素材/pexels-29474195.mp4",
+            "sourceHash": "d8c5bfe376838848daf2fe0557d46979c192ec204a15254e72a0e72a6416e99a",
+            "role": "b_roll",
+            "provenance": {
+              "source": "provider",
+              "provider": "pexels",
+              "sourceUrl": "../05_来源/出处-05.txt",
+              "originalAssetId": "29474195",
+              "acquisition": {
+                "qualityHeight": 1080,
+                "candidateId": "asset_candidate_bf2d158b-c99a-4ac0-921f-14a83a6eb934"
+              },
+              "acquiredAt": "2026-11-30T17:09:34.965Z"
+            },
+            "tags": [
+              "pexels",
+              "selected_page"
+            ],
+            "createdAt": "2026-11-30T17:09:34.965Z",
+            "metadata": {
+              "durationMs": 12292,
+              "width": 1920,
+              "height": 1080,
+              "fps": 24,
+              "hasAudio": false,
+              "videoCodec": "h264",
+              "pixelFormat": "yuv420p",
+              "hasAlpha": false,
+              "mime": "mov,mp4,m4a,3gp,3g2,mj2",
+              "thumbnailPath": "../04_媒体/核验图/asset_e5756169-29e3-4068-9c73-4f406a82f7cf.jpg"
+            }
+          },
+          "sourceMedia": {
+            "relativePath": "../04_媒体/素材/pexels-29474195.mp4",
+            "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/assets/source/d8c5bfe376838848daf2.mp4",
+            "reviewPath": "/review/project_f760c6f28affc08ad72b5e22318b2429/assets/source/d8c5bfe376838848daf2.mp4"
+          },
+          "sourceRange": {
+            "startFrame": 0,
+            "endFrame": 295,
+            "startMs": 0,
+            "endMs": 12292,
+            "fps": 24
+          },
+          "contactSheet": {
+            "frames": [
+              {
+                "relativePath": "cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/00-0.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/00-0.jpg",
+                "sourceFrame": 0,
+                "sourceMs": 0,
+                "timecode": "00:00:00.000"
+              },
+              {
+                "relativePath": "cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/01-15.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/01-15.jpg",
+                "sourceFrame": 15,
+                "sourceMs": 625,
+                "timecode": "00:00:00.625"
+              },
+              {
+                "relativePath": "cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/02-31.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/02-31.jpg",
+                "sourceFrame": 31,
+                "sourceMs": 1292,
+                "timecode": "00:00:01.292"
+              },
+              {
+                "relativePath": "cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/03-46.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/03-46.jpg",
+                "sourceFrame": 46,
+                "sourceMs": 1917,
+                "timecode": "00:00:01.917"
+              },
+              {
+                "relativePath": "cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/04-62.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/04-62.jpg",
+                "sourceFrame": 62,
+                "sourceMs": 2583,
+                "timecode": "00:00:02.583"
+              },
+              {
+                "relativePath": "cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/05-77.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/05-77.jpg",
+                "sourceFrame": 77,
+                "sourceMs": 3208,
+                "timecode": "00:00:03.208"
+              },
+              {
+                "relativePath": "cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/06-93.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/06-93.jpg",
+                "sourceFrame": 93,
+                "sourceMs": 3875,
+                "timecode": "00:00:03.875"
+              },
+              {
+                "relativePath": "cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/07-108.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/07-108.jpg",
+                "sourceFrame": 108,
+                "sourceMs": 4500,
+                "timecode": "00:00:04.500"
+              },
+              {
+                "relativePath": "cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/08-124.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/08-124.jpg",
+                "sourceFrame": 124,
+                "sourceMs": 5167,
+                "timecode": "00:00:05.167"
+              },
+              {
+                "relativePath": "cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/09-139.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/09-139.jpg",
+                "sourceFrame": 139,
+                "sourceMs": 5792,
+                "timecode": "00:00:05.792"
+              },
+              {
+                "relativePath": "cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/10-155.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/10-155.jpg",
+                "sourceFrame": 155,
+                "sourceMs": 6458,
+                "timecode": "00:00:06.458"
+              },
+              {
+                "relativePath": "cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/11-170.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/11-170.jpg",
+                "sourceFrame": 170,
+                "sourceMs": 7083,
+                "timecode": "00:00:07.083"
+              },
+              {
+                "relativePath": "cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/12-186.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/12-186.jpg",
+                "sourceFrame": 186,
+                "sourceMs": 7750,
+                "timecode": "00:00:07.750"
+              },
+              {
+                "relativePath": "cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/13-201.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/13-201.jpg",
+                "sourceFrame": 201,
+                "sourceMs": 8375,
+                "timecode": "00:00:08.375"
+              },
+              {
+                "relativePath": "cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/14-217.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/14-217.jpg",
+                "sourceFrame": 217,
+                "sourceMs": 9042,
+                "timecode": "00:00:09.042"
+              },
+              {
+                "relativePath": "cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/15-232.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/15-232.jpg",
+                "sourceFrame": 232,
+                "sourceMs": 9667,
+                "timecode": "00:00:09.667"
+              },
+              {
+                "relativePath": "cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/16-248.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/16-248.jpg",
+                "sourceFrame": 248,
+                "sourceMs": 10333,
+                "timecode": "00:00:10.333"
+              },
+              {
+                "relativePath": "cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/17-263.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/17-263.jpg",
+                "sourceFrame": 263,
+                "sourceMs": 10958,
+                "timecode": "00:00:10.958"
+              },
+              {
+                "relativePath": "cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/18-279.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/18-279.jpg",
+                "sourceFrame": 279,
+                "sourceMs": 11625,
+                "timecode": "00:00:11.625"
+              },
+              {
+                "relativePath": "cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/19-294.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/bf93bb84a14fb9afb3bf28de205278f2a6c89d60656a17534eeb7761da7139e9/frames/19-294.jpg",
+                "sourceFrame": 294,
+                "sourceMs": 12250,
+                "timecode": "00:00:12.250"
+              }
+            ],
+            "density": "low"
+          },
+          "audio": {
+            "hasAudio": false,
+            "silenceRanges": [],
+            "onsetFrames": [],
+            "limitations": [
+              "素材分析没有检测到音轨，因此没有波形、静音或响度证据。"
+            ]
+          },
+          "shots": {
+            "overlapping": []
+          },
+          "usage": {
+            "timelineItems": [],
+            "scenes": [],
+            "cutaways": [],
+            "effectCues": [],
+            "actorPerformances": [],
+            "evidenceCaptures": []
+          },
+          "requestableRanges": [
+            {
+              "startFrame": 0,
+              "endFrame": 295,
+              "startMs": 0,
+              "endMs": 12292,
+              "fps": 24,
+              "reason": "按时间均匀分段，便于继续请求短范围复核；不代表技术镜头或叙事事件边界。"
+            }
+          ],
+          "evidenceBoundaries": [
+            "overview 的低密度抽帧只能证明被采样时刻的画面；动作、微表情、口型和精确切口必须通过 range 或 dense 连续复核。",
+            "素材没有音轨，不能从该素材推断对白、停顿或现场声。",
+            "当前素材没有转写；不能从文件名、缩略图或技术 Shot Boundary 反推语言内容。"
+          ]
+        }
+      },
+      {
+        "objectIds": [
+          "asset_94ef860b-6538-4686-ae9e-035dec0264cb"
+        ],
+        "readback": {
+          "diagnostics": {
+            "status": "complete",
+            "requestedFrames": 20,
+            "generatedFrames": 20,
+            "components": {
+              "contactSheet": "complete",
+              "proxy": "not_requested",
+              "waveform": "not_requested",
+              "audioAnalysis": "not_requested"
+            },
+            "continuousReview": "not_requested",
+            "issues": [],
+            "recovery": "none",
+            "sideEffects": "review_cache_only"
+          },
+          "projectId": "project_f760c6f28affc08ad72b5e22318b2429",
+          "assetId": "asset_94ef860b-6538-4686-ae9e-035dec0264cb",
+          "revision": 54,
+          "mode": "overview",
+          "asset": {
+            "id": "asset_94ef860b-6538-4686-ae9e-035dec0264cb",
+            "name": "pexels-12893577.mp4",
+            "kind": "video",
+            "status": "ready",
+            "managedPath": "../04_媒体/素材/pexels-12893577.mp4",
+            "sourceHash": "9ce46f68d7e5b574cfcfbc0372c433bc8428423f50387c69f31a19b13dbacb10",
+            "role": "b_roll",
+            "provenance": {
+              "source": "provider",
+              "provider": "pexels",
+              "sourceUrl": "../05_来源/出处-06.txt",
+              "originalAssetId": "12893577",
+              "acquisition": {
+                "qualityHeight": 1080,
+                "candidateId": "asset_candidate_95de91a2-a915-472c-81e9-e60748348224"
+              },
+              "acquiredAt": "2026-11-30T17:09:46.798Z"
+            },
+            "tags": [
+              "pexels",
+              "selected_page"
+            ],
+            "createdAt": "2026-11-30T17:09:46.798Z",
+            "metadata": {
+              "durationMs": 10010,
+              "width": 2160,
+              "height": 3840,
+              "fps": 23.976023976023978,
+              "hasAudio": false,
+              "videoCodec": "h264",
+              "pixelFormat": "yuv420p",
+              "hasAlpha": false,
+              "mime": "mov,mp4,m4a,3gp,3g2,mj2",
+              "thumbnailPath": "../04_媒体/核验图/asset_94ef860b-6538-4686-ae9e-035dec0264cb.jpg"
+            }
+          },
+          "sourceMedia": {
+            "relativePath": "../04_媒体/素材/pexels-12893577.mp4",
+            "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/assets/source/9ce46f68d7e5b574cfcf.mp4",
+            "reviewPath": "/review/project_f760c6f28affc08ad72b5e22318b2429/assets/source/9ce46f68d7e5b574cfcf.mp4"
+          },
+          "sourceRange": {
+            "startFrame": 0,
+            "endFrame": 240,
+            "startMs": 0,
+            "endMs": 10000,
+            "fps": 24
+          },
+          "contactSheet": {
+            "frames": [
+              {
+                "relativePath": "cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/00-0.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/00-0.jpg",
+                "sourceFrame": 0,
+                "sourceMs": 0,
+                "timecode": "00:00:00.000"
+              },
+              {
+                "relativePath": "cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/01-13.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/01-13.jpg",
+                "sourceFrame": 13,
+                "sourceMs": 542,
+                "timecode": "00:00:00.542"
+              },
+              {
+                "relativePath": "cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/02-25.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/02-25.jpg",
+                "sourceFrame": 25,
+                "sourceMs": 1042,
+                "timecode": "00:00:01.042"
+              },
+              {
+                "relativePath": "cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/03-38.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/03-38.jpg",
+                "sourceFrame": 38,
+                "sourceMs": 1583,
+                "timecode": "00:00:01.583"
+              },
+              {
+                "relativePath": "cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/04-50.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/04-50.jpg",
+                "sourceFrame": 50,
+                "sourceMs": 2083,
+                "timecode": "00:00:02.083"
+              },
+              {
+                "relativePath": "cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/05-63.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/05-63.jpg",
+                "sourceFrame": 63,
+                "sourceMs": 2625,
+                "timecode": "00:00:02.625"
+              },
+              {
+                "relativePath": "cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/06-75.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/06-75.jpg",
+                "sourceFrame": 75,
+                "sourceMs": 3125,
+                "timecode": "00:00:03.125"
+              },
+              {
+                "relativePath": "cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/07-88.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/07-88.jpg",
+                "sourceFrame": 88,
+                "sourceMs": 3667,
+                "timecode": "00:00:03.667"
+              },
+              {
+                "relativePath": "cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/08-101.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/08-101.jpg",
+                "sourceFrame": 101,
+                "sourceMs": 4208,
+                "timecode": "00:00:04.208"
+              },
+              {
+                "relativePath": "cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/09-113.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/09-113.jpg",
+                "sourceFrame": 113,
+                "sourceMs": 4708,
+                "timecode": "00:00:04.708"
+              },
+              {
+                "relativePath": "cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/10-126.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/10-126.jpg",
+                "sourceFrame": 126,
+                "sourceMs": 5250,
+                "timecode": "00:00:05.250"
+              },
+              {
+                "relativePath": "cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/11-138.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/11-138.jpg",
+                "sourceFrame": 138,
+                "sourceMs": 5750,
+                "timecode": "00:00:05.750"
+              },
+              {
+                "relativePath": "cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/12-151.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/12-151.jpg",
+                "sourceFrame": 151,
+                "sourceMs": 6292,
+                "timecode": "00:00:06.292"
+              },
+              {
+                "relativePath": "cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/13-164.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/13-164.jpg",
+                "sourceFrame": 164,
+                "sourceMs": 6833,
+                "timecode": "00:00:06.833"
+              },
+              {
+                "relativePath": "cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/14-176.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/14-176.jpg",
+                "sourceFrame": 176,
+                "sourceMs": 7333,
+                "timecode": "00:00:07.333"
+              },
+              {
+                "relativePath": "cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/15-189.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/15-189.jpg",
+                "sourceFrame": 189,
+                "sourceMs": 7875,
+                "timecode": "00:00:07.875"
+              },
+              {
+                "relativePath": "cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/16-201.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/16-201.jpg",
+                "sourceFrame": 201,
+                "sourceMs": 8375,
+                "timecode": "00:00:08.375"
+              },
+              {
+                "relativePath": "cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/17-214.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/17-214.jpg",
+                "sourceFrame": 214,
+                "sourceMs": 8917,
+                "timecode": "00:00:08.917"
+              },
+              {
+                "relativePath": "cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/18-226.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/18-226.jpg",
+                "sourceFrame": 226,
+                "sourceMs": 9417,
+                "timecode": "00:00:09.417"
+              },
+              {
+                "relativePath": "cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/19-239.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/f4ae3763d3ce848a5505374354af1d0eb07d7334d182149b3b77c1bdfae583a7/frames/19-239.jpg",
+                "sourceFrame": 239,
+                "sourceMs": 9958,
+                "timecode": "00:00:09.958"
+              }
+            ],
+            "density": "low"
+          },
+          "audio": {
+            "hasAudio": false,
+            "silenceRanges": [],
+            "onsetFrames": [],
+            "limitations": [
+              "素材分析没有检测到音轨，因此没有波形、静音或响度证据。"
+            ]
+          },
+          "shots": {
+            "overlapping": []
+          },
+          "usage": {
+            "timelineItems": [],
+            "scenes": [],
+            "cutaways": [],
+            "effectCues": [],
+            "actorPerformances": [],
+            "evidenceCaptures": []
+          },
+          "requestableRanges": [
+            {
+              "startFrame": 0,
+              "endFrame": 240,
+              "startMs": 0,
+              "endMs": 10000,
+              "fps": 24,
+              "reason": "按时间均匀分段，便于继续请求短范围复核；不代表技术镜头或叙事事件边界。"
+            }
+          ],
+          "evidenceBoundaries": [
+            "overview 的低密度抽帧只能证明被采样时刻的画面；动作、微表情、口型和精确切口必须通过 range 或 dense 连续复核。",
+            "素材没有音轨，不能从该素材推断对白、停顿或现场声。",
+            "当前素材没有转写；不能从文件名、缩略图或技术 Shot Boundary 反推语言内容。"
+          ]
+        }
+      },
+      {
+        "objectIds": [
+          "asset_5bdb4d59-c888-4491-b6dd-a46b0be876ae"
+        ],
+        "readback": {
+          "diagnostics": {
+            "status": "complete",
+            "requestedFrames": 20,
+            "generatedFrames": 20,
+            "components": {
+              "contactSheet": "complete",
+              "proxy": "not_requested",
+              "waveform": "not_requested",
+              "audioAnalysis": "not_requested"
+            },
+            "continuousReview": "not_requested",
+            "issues": [],
+            "recovery": "none",
+            "sideEffects": "review_cache_only"
+          },
+          "projectId": "project_f760c6f28affc08ad72b5e22318b2429",
+          "assetId": "asset_5bdb4d59-c888-4491-b6dd-a46b0be876ae",
+          "revision": 54,
+          "mode": "overview",
+          "asset": {
+            "id": "asset_5bdb4d59-c888-4491-b6dd-a46b0be876ae",
+            "name": "pexels-8456204.mp4",
+            "kind": "video",
+            "status": "ready",
+            "managedPath": "../04_媒体/素材/pexels-8456204.mp4",
+            "sourceHash": "ca1e726c08eb8af63b0a94784e243a13ebbdbaf3f9f8561d2b678201cf4fbf3e",
+            "role": "b_roll",
+            "provenance": {
+              "source": "provider",
+              "provider": "pexels",
+              "sourceUrl": "../05_来源/出处-07.txt",
+              "originalAssetId": "8456204",
+              "acquisition": {
+                "qualityHeight": 1080,
+                "candidateId": "asset_candidate_25b5de38-5048-4b30-9c0e-41f9faed7b01"
+              },
+              "acquiredAt": "2026-11-30T17:09:51.625Z"
+            },
+            "tags": [
+              "pexels",
+              "selected_page"
+            ],
+            "createdAt": "2026-11-30T17:09:51.625Z",
+            "metadata": {
+              "durationMs": 13800,
+              "width": 1920,
+              "height": 1080,
+              "fps": 25,
+              "hasAudio": false,
+              "videoCodec": "h264",
+              "pixelFormat": "yuv420p",
+              "hasAlpha": false,
+              "mime": "mov,mp4,m4a,3gp,3g2,mj2",
+              "thumbnailPath": "../04_媒体/核验图/asset_5bdb4d59-c888-4491-b6dd-a46b0be876ae.jpg"
+            }
+          },
+          "sourceMedia": {
+            "relativePath": "../04_媒体/素材/pexels-8456204.mp4",
+            "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/assets/source/ca1e726c08eb8af63b0a.mp4",
+            "reviewPath": "/review/project_f760c6f28affc08ad72b5e22318b2429/assets/source/ca1e726c08eb8af63b0a.mp4"
+          },
+          "sourceRange": {
+            "startFrame": 0,
+            "endFrame": 331,
+            "startMs": 0,
+            "endMs": 13792,
+            "fps": 24
+          },
+          "contactSheet": {
+            "frames": [
+              {
+                "relativePath": "cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/00-0.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/00-0.jpg",
+                "sourceFrame": 0,
+                "sourceMs": 0,
+                "timecode": "00:00:00.000"
+              },
+              {
+                "relativePath": "cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/01-17.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/01-17.jpg",
+                "sourceFrame": 17,
+                "sourceMs": 708,
+                "timecode": "00:00:00.708"
+              },
+              {
+                "relativePath": "cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/02-35.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/02-35.jpg",
+                "sourceFrame": 35,
+                "sourceMs": 1458,
+                "timecode": "00:00:01.458"
+              },
+              {
+                "relativePath": "cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/03-52.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/03-52.jpg",
+                "sourceFrame": 52,
+                "sourceMs": 2167,
+                "timecode": "00:00:02.167"
+              },
+              {
+                "relativePath": "cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/04-69.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/04-69.jpg",
+                "sourceFrame": 69,
+                "sourceMs": 2875,
+                "timecode": "00:00:02.875"
+              },
+              {
+                "relativePath": "cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/05-87.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/05-87.jpg",
+                "sourceFrame": 87,
+                "sourceMs": 3625,
+                "timecode": "00:00:03.625"
+              },
+              {
+                "relativePath": "cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/06-104.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/06-104.jpg",
+                "sourceFrame": 104,
+                "sourceMs": 4333,
+                "timecode": "00:00:04.333"
+              },
+              {
+                "relativePath": "cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/07-122.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/07-122.jpg",
+                "sourceFrame": 122,
+                "sourceMs": 5083,
+                "timecode": "00:00:05.083"
+              },
+              {
+                "relativePath": "cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/08-139.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/08-139.jpg",
+                "sourceFrame": 139,
+                "sourceMs": 5792,
+                "timecode": "00:00:05.792"
+              },
+              {
+                "relativePath": "cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/09-156.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/09-156.jpg",
+                "sourceFrame": 156,
+                "sourceMs": 6500,
+                "timecode": "00:00:06.500"
+              },
+              {
+                "relativePath": "cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/10-174.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/10-174.jpg",
+                "sourceFrame": 174,
+                "sourceMs": 7250,
+                "timecode": "00:00:07.250"
+              },
+              {
+                "relativePath": "cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/11-191.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/11-191.jpg",
+                "sourceFrame": 191,
+                "sourceMs": 7958,
+                "timecode": "00:00:07.958"
+              },
+              {
+                "relativePath": "cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/12-208.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/12-208.jpg",
+                "sourceFrame": 208,
+                "sourceMs": 8667,
+                "timecode": "00:00:08.667"
+              },
+              {
+                "relativePath": "cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/13-226.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/13-226.jpg",
+                "sourceFrame": 226,
+                "sourceMs": 9417,
+                "timecode": "00:00:09.417"
+              },
+              {
+                "relativePath": "cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/14-243.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/14-243.jpg",
+                "sourceFrame": 243,
+                "sourceMs": 10125,
+                "timecode": "00:00:10.125"
+              },
+              {
+                "relativePath": "cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/15-261.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/15-261.jpg",
+                "sourceFrame": 261,
+                "sourceMs": 10875,
+                "timecode": "00:00:10.875"
+              },
+              {
+                "relativePath": "cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/16-278.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/16-278.jpg",
+                "sourceFrame": 278,
+                "sourceMs": 11583,
+                "timecode": "00:00:11.583"
+              },
+              {
+                "relativePath": "cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/17-295.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/17-295.jpg",
+                "sourceFrame": 295,
+                "sourceMs": 12292,
+                "timecode": "00:00:12.292"
+              },
+              {
+                "relativePath": "cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/18-313.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/18-313.jpg",
+                "sourceFrame": 313,
+                "sourceMs": 13042,
+                "timecode": "00:00:13.042"
+              },
+              {
+                "relativePath": "cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/19-330.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/04e382c7b10e501130409a4e9782d8ad8c5379bec3bbc6127c953bb7e3e5d1f8/frames/19-330.jpg",
+                "sourceFrame": 330,
+                "sourceMs": 13750,
+                "timecode": "00:00:13.750"
+              }
+            ],
+            "density": "low"
+          },
+          "audio": {
+            "hasAudio": false,
+            "silenceRanges": [],
+            "onsetFrames": [],
+            "limitations": [
+              "素材分析没有检测到音轨，因此没有波形、静音或响度证据。"
+            ]
+          },
+          "shots": {
+            "overlapping": []
+          },
+          "usage": {
+            "timelineItems": [],
+            "scenes": [],
+            "cutaways": [],
+            "effectCues": [],
+            "actorPerformances": [],
+            "evidenceCaptures": []
+          },
+          "requestableRanges": [
+            {
+              "startFrame": 0,
+              "endFrame": 331,
+              "startMs": 0,
+              "endMs": 13792,
+              "fps": 24,
+              "reason": "按时间均匀分段，便于继续请求短范围复核；不代表技术镜头或叙事事件边界。"
+            }
+          ],
+          "evidenceBoundaries": [
+            "overview 的低密度抽帧只能证明被采样时刻的画面；动作、微表情、口型和精确切口必须通过 range 或 dense 连续复核。",
+            "素材没有音轨，不能从该素材推断对白、停顿或现场声。",
+            "当前素材没有转写；不能从文件名、缩略图或技术 Shot Boundary 反推语言内容。"
+          ]
+        }
+      },
+      {
+        "objectIds": [
+          "asset_fbf481b1-e8cb-4631-86a8-21327b8f5dee"
+        ],
+        "readback": {
+          "diagnostics": {
+            "status": "complete",
+            "requestedFrames": 0,
+            "generatedFrames": 0,
+            "components": {
+              "contactSheet": "not_requested",
+              "proxy": "not_requested",
+              "waveform": "not_requested",
+              "audioAnalysis": "not_requested"
+            },
+            "continuousReview": "not_requested",
+            "issues": [],
+            "recovery": "none",
+            "sideEffects": "review_cache_only"
+          },
+          "projectId": "project_f760c6f28affc08ad72b5e22318b2429",
+          "assetId": "asset_fbf481b1-e8cb-4631-86a8-21327b8f5dee",
+          "revision": 54,
+          "mode": "overview",
+          "asset": {
+            "id": "asset_fbf481b1-e8cb-4631-86a8-21327b8f5dee",
+            "name": "assessment-report-cover.png",
+            "kind": "image",
+            "status": "ready",
+            "managedPath": "../04_媒体/素材/assessment-report-cover.png",
+            "originalPath": "../04_媒体/素材/assessment-report-cover.png",
+            "sourceHash": "2e50a356bb34a44c0468c51eed8e32857094938ce1fb90dbf13bf016f9ea1746",
+            "role": "evidence",
+            "provenance": {
+              "source": "local_import",
+              "sourceUrl": "../05_来源/出处-04.txt",
+              "creator": "OpenAI",
+              "acquiredAt": "2026-11-30T17:10:15.128Z"
+            },
+            "tags": [
+              "原始网页截图"
+            ],
+            "createdAt": "2026-11-30T17:10:15.130Z",
+            "metadata": {
+              "durationMs": 0,
+              "width": 1224,
+              "height": 1584,
+              "fps": 25,
+              "hasAudio": false,
+              "videoCodec": "png",
+              "pixelFormat": "rgb24",
+              "hasAlpha": false,
+              "mime": "png_pipe"
+            }
+          },
+          "sourceMedia": {
+            "relativePath": "../04_媒体/素材/assessment-report-cover.png",
+            "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/assets/source/1796058615127-2e50a356bb.png"
+          },
+          "contactSheet": {
+            "frames": [],
+            "density": "low"
+          },
+          "audio": {
+            "hasAudio": false,
+            "silenceRanges": [],
+            "onsetFrames": [],
+            "limitations": [
+              "素材分析没有检测到音轨，因此没有波形、静音或响度证据。"
+            ]
+          },
+          "shots": {
+            "overlapping": []
+          },
+          "usage": {
+            "timelineItems": [],
+            "scenes": [],
+            "cutaways": [],
+            "effectCues": [],
+            "actorPerformances": [],
+            "evidenceCaptures": []
+          },
+          "requestableRanges": [],
+          "evidenceBoundaries": [
+            "overview 的低密度抽帧只能证明被采样时刻的画面；动作、微表情、口型和精确切口必须通过 range 或 dense 连续复核。",
+            "素材没有音轨，不能从该素材推断对白、停顿或现场声。",
+            "当前素材没有转写；不能从文件名、缩略图或技术 Shot Boundary 反推语言内容。",
+            "素材没有可用时长；此入口不伪造静态文件或文档的连续声画审阅。"
+          ]
+        }
+      },
+      {
+        "objectIds": [
+          "asset_13968169-2bbe-452a-a5b0-3dbbb6f4e864"
+        ],
+        "readback": {
+          "diagnostics": {
+            "status": "complete",
+            "requestedFrames": 20,
+            "generatedFrames": 20,
+            "components": {
+              "contactSheet": "complete",
+              "proxy": "not_requested",
+              "waveform": "not_requested",
+              "audioAnalysis": "not_requested"
+            },
+            "continuousReview": "not_requested",
+            "issues": [],
+            "recovery": "none",
+            "sideEffects": "review_cache_only"
+          },
+          "projectId": "project_f760c6f28affc08ad72b5e22318b2429",
+          "assetId": "asset_13968169-2bbe-452a-a5b0-3dbbb6f4e864",
+          "revision": 54,
+          "mode": "overview",
+          "asset": {
+            "id": "asset_13968169-2bbe-452a-a5b0-3dbbb6f4e864",
+            "name": "pexels-8533917.mp4",
+            "kind": "video",
+            "status": "ready",
+            "managedPath": "../04_媒体/素材/pexels-8533917.mp4",
+            "sourceHash": "0237942ebfaf6b64a1130e57c63e745ec65912604857f16b9ef8ab2129a816de",
+            "role": "b_roll",
+            "provenance": {
+              "source": "provider",
+              "provider": "pexels",
+              "sourceUrl": "../05_来源/出处-08.txt",
+              "originalAssetId": "8533917",
+              "acquisition": {
+                "qualityHeight": 1080,
+                "candidateId": "asset_candidate_d91695a0-8a05-434d-b9d4-e868488ecd79"
+              },
+              "acquiredAt": "2026-11-30T17:11:28.896Z"
+            },
+            "tags": [
+              "pexels",
+              "selected_page"
+            ],
+            "createdAt": "2026-11-30T17:11:28.896Z",
+            "metadata": {
+              "durationMs": 8360,
+              "width": 3840,
+              "height": 2160,
+              "fps": 25,
+              "hasAudio": false,
+              "videoCodec": "h264",
+              "pixelFormat": "yuv420p",
+              "hasAlpha": false,
+              "mime": "mov,mp4,m4a,3gp,3g2,mj2",
+              "thumbnailPath": "../04_媒体/核验图/asset_13968169-2bbe-452a-a5b0-3dbbb6f4e864.jpg"
+            }
+          },
+          "sourceMedia": {
+            "relativePath": "../04_媒体/素材/pexels-8533917.mp4",
+            "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/assets/source/0237942ebfaf6b64a113.mp4",
+            "reviewPath": "/review/project_f760c6f28affc08ad72b5e22318b2429/assets/source/0237942ebfaf6b64a113.mp4"
+          },
+          "sourceRange": {
+            "startFrame": 0,
+            "endFrame": 200,
+            "startMs": 0,
+            "endMs": 8333,
+            "fps": 24
+          },
+          "contactSheet": {
+            "frames": [
+              {
+                "relativePath": "cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/00-0.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/00-0.jpg",
+                "sourceFrame": 0,
+                "sourceMs": 0,
+                "timecode": "00:00:00.000"
+              },
+              {
+                "relativePath": "cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/01-10.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/01-10.jpg",
+                "sourceFrame": 10,
+                "sourceMs": 417,
+                "timecode": "00:00:00.417"
+              },
+              {
+                "relativePath": "cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/02-21.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/02-21.jpg",
+                "sourceFrame": 21,
+                "sourceMs": 875,
+                "timecode": "00:00:00.875"
+              },
+              {
+                "relativePath": "cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/03-31.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/03-31.jpg",
+                "sourceFrame": 31,
+                "sourceMs": 1292,
+                "timecode": "00:00:01.292"
+              },
+              {
+                "relativePath": "cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/04-42.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/04-42.jpg",
+                "sourceFrame": 42,
+                "sourceMs": 1750,
+                "timecode": "00:00:01.750"
+              },
+              {
+                "relativePath": "cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/05-52.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/05-52.jpg",
+                "sourceFrame": 52,
+                "sourceMs": 2167,
+                "timecode": "00:00:02.167"
+              },
+              {
+                "relativePath": "cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/06-63.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/06-63.jpg",
+                "sourceFrame": 63,
+                "sourceMs": 2625,
+                "timecode": "00:00:02.625"
+              },
+              {
+                "relativePath": "cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/07-73.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/07-73.jpg",
+                "sourceFrame": 73,
+                "sourceMs": 3042,
+                "timecode": "00:00:03.042"
+              },
+              {
+                "relativePath": "cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/08-84.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/08-84.jpg",
+                "sourceFrame": 84,
+                "sourceMs": 3500,
+                "timecode": "00:00:03.500"
+              },
+              {
+                "relativePath": "cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/09-94.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/09-94.jpg",
+                "sourceFrame": 94,
+                "sourceMs": 3917,
+                "timecode": "00:00:03.917"
+              },
+              {
+                "relativePath": "cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/10-105.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/10-105.jpg",
+                "sourceFrame": 105,
+                "sourceMs": 4375,
+                "timecode": "00:00:04.375"
+              },
+              {
+                "relativePath": "cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/11-115.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/11-115.jpg",
+                "sourceFrame": 115,
+                "sourceMs": 4792,
+                "timecode": "00:00:04.792"
+              },
+              {
+                "relativePath": "cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/12-126.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/12-126.jpg",
+                "sourceFrame": 126,
+                "sourceMs": 5250,
+                "timecode": "00:00:05.250"
+              },
+              {
+                "relativePath": "cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/13-136.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/13-136.jpg",
+                "sourceFrame": 136,
+                "sourceMs": 5667,
+                "timecode": "00:00:05.667"
+              },
+              {
+                "relativePath": "cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/14-147.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/14-147.jpg",
+                "sourceFrame": 147,
+                "sourceMs": 6125,
+                "timecode": "00:00:06.125"
+              },
+              {
+                "relativePath": "cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/15-157.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/15-157.jpg",
+                "sourceFrame": 157,
+                "sourceMs": 6542,
+                "timecode": "00:00:06.542"
+              },
+              {
+                "relativePath": "cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/16-168.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/16-168.jpg",
+                "sourceFrame": 168,
+                "sourceMs": 7000,
+                "timecode": "00:00:07.000"
+              },
+              {
+                "relativePath": "cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/17-178.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/17-178.jpg",
+                "sourceFrame": 178,
+                "sourceMs": 7417,
+                "timecode": "00:00:07.417"
+              },
+              {
+                "relativePath": "cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/18-189.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/18-189.jpg",
+                "sourceFrame": 189,
+                "sourceMs": 7875,
+                "timecode": "00:00:07.875"
+              },
+              {
+                "relativePath": "cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/19-199.jpg",
+                "mediaPath": "/media/project_f760c6f28affc08ad72b5e22318b2429/cache/source-review/cde2742f6a32c04ee20077a5e7a8231733801d9c6c8d0509d53a61e3f7715e42/frames/19-199.jpg",
+                "sourceFrame": 199,
+                "sourceMs": 8292,
+                "timecode": "00:00:08.292"
+              }
+            ],
+            "density": "low"
+          },
+          "audio": {
+            "hasAudio": false,
+            "silenceRanges": [],
+            "onsetFrames": [],
+            "limitations": [
+              "素材分析没有检测到音轨，因此没有波形、静音或响度证据。"
+            ]
+          },
+          "shots": {
+            "overlapping": []
+          },
+          "usage": {
+            "timelineItems": [],
+            "scenes": [],
+            "cutaways": [],
+            "effectCues": [],
+            "actorPerformances": [],
+            "evidenceCaptures": []
+          },
+          "requestableRanges": [
+            {
+              "startFrame": 0,
+              "endFrame": 200,
+              "startMs": 0,
+              "endMs": 8333,
+              "fps": 24,
+              "reason": "按时间均匀分段，便于继续请求短范围复核；不代表技术镜头或叙事事件边界。"
+            }
+          ],
+          "evidenceBoundaries": [
+            "overview 的低密度抽帧只能证明被采样时刻的画面；动作、微表情、口型和精确切口必须通过 range 或 dense 连续复核。",
+            "素材没有音轨，不能从该素材推断对白、停顿或现场声。",
+            "当前素材没有转写；不能从文件名、缩略图或技术 Shot Boundary 反推语言内容。"
+          ]
+        }
+      }
+    ]
+  }
+]

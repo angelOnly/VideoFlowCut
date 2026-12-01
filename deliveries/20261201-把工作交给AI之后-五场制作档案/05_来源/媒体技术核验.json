@@ -1,0 +1,877 @@
+[
+  {
+    "file": "04_媒体/创意试剪/030-m06-DeepMind-取景试用.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1280,
+        "height": 720,
+        "nb_frames": "125"
+      }
+    ],
+    "format": {
+      "duration": "5.208333"
+    }
+  },
+  {
+    "file": "04_媒体/创意试剪/0ac27c1f075dd3639489076852ec2fd1c0f291c6c621118f888695a9a788f6d9.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 960,
+        "height": 540,
+        "nb_frames": "262"
+      }
+    ],
+    "format": {
+      "duration": "10.916667"
+    }
+  },
+  {
+    "file": "04_媒体/创意试剪/4fd3578de8c615b4e8ac66559dc0b90826fccfe87dcd8028283895323c264dad.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 960,
+        "height": 540,
+        "nb_frames": "179"
+      }
+    ],
+    "format": {
+      "duration": "7.458333"
+    }
+  },
+  {
+    "file": "04_媒体/创意试剪/86fab8c45e6672630a25c719052c70dfae9e4293f5117d38c3878bc22e72c4f4.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 960,
+        "height": 540,
+        "nb_frames": "368"
+      }
+    ],
+    "format": {
+      "duration": "15.333333"
+    }
+  },
+  {
+    "file": "04_媒体/创意试剪/98cb88df6246d17545fc65d74dc0e5bed8466499eb59a5b5754e00432af8589a.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 960,
+        "height": 540,
+        "nb_frames": "291"
+      }
+    ],
+    "format": {
+      "duration": "12.125000"
+    }
+  },
+  {
+    "file": "04_媒体/创意试剪/c76284ce9f6b501106bf37faffb11c60075f0c6f0f7b03b49fb9cd0fd3220ade.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 960,
+        "height": 540,
+        "nb_frames": "241"
+      }
+    ],
+    "format": {
+      "duration": "10.041667"
+    }
+  },
+  {
+    "file": "04_媒体/创意试剪/trial-1.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 960,
+        "height": 540,
+        "nb_frames": "291"
+      }
+    ],
+    "format": {
+      "duration": "12.125000"
+    }
+  },
+  {
+    "file": "04_媒体/创意试剪/trial-2.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 960,
+        "height": 540,
+        "nb_frames": "262"
+      }
+    ],
+    "format": {
+      "duration": "10.916667"
+    }
+  },
+  {
+    "file": "04_媒体/创意试剪/trial-3.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 960,
+        "height": 540,
+        "nb_frames": "368"
+      }
+    ],
+    "format": {
+      "duration": "15.333333"
+    }
+  },
+  {
+    "file": "04_媒体/创意试剪/trial-4.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 960,
+        "height": 540,
+        "nb_frames": "241"
+      }
+    ],
+    "format": {
+      "duration": "10.041667"
+    }
+  },
+  {
+    "file": "04_媒体/创意试剪/trial-5.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 960,
+        "height": 540,
+        "nb_frames": "179"
+      }
+    ],
+    "format": {
+      "duration": "7.458333"
+    }
+  },
+  {
+    "file": "04_媒体/参考切片/030-m06.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 590,
+        "height": 1280,
+        "nb_frames": "156"
+      }
+    ],
+    "format": {
+      "duration": "5.200000"
+    }
+  },
+  {
+    "file": "04_媒体/参考切片/051-c01.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 720,
+        "height": 1280,
+        "nb_frames": "690"
+      }
+    ],
+    "format": {
+      "duration": "23.000000"
+    }
+  },
+  {
+    "file": "04_媒体/参考切片/122-c01.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "546"
+      }
+    ],
+    "format": {
+      "duration": "18.200000"
+    }
+  },
+  {
+    "file": "04_媒体/参考切片/130-c01.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "315"
+      }
+    ],
+    "format": {
+      "duration": "10.500000"
+    }
+  },
+  {
+    "file": "04_媒体/参考切片/134-c02.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "235",
+        "side_data_list": [
+          {}
+        ]
+      }
+    ],
+    "format": {
+      "duration": "9.832683"
+    }
+  },
+  {
+    "file": "04_媒体/参考切片/138-c02.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1280,
+        "height": 720,
+        "nb_frames": "240"
+      }
+    ],
+    "format": {
+      "duration": "9.600000"
+    }
+  },
+  {
+    "file": "04_媒体/参考原片/030-m06.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 590,
+        "height": 1280,
+        "nb_frames": "842"
+      }
+    ],
+    "format": {
+      "duration": "28.096000"
+    }
+  },
+  {
+    "file": "04_媒体/参考原片/051-c01.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 720,
+        "height": 1280,
+        "nb_frames": "1021"
+      }
+    ],
+    "format": {
+      "duration": "34.087007"
+    }
+  },
+  {
+    "file": "04_媒体/参考原片/122-c01.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "1632"
+      }
+    ],
+    "format": {
+      "duration": "54.400000"
+    }
+  },
+  {
+    "file": "04_媒体/参考原片/130-c01.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "315"
+      }
+    ],
+    "format": {
+      "duration": "10.500000"
+    }
+  },
+  {
+    "file": "04_媒体/参考原片/134-c02.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "1440",
+        "side_data_list": [
+          {}
+        ]
+      }
+    ],
+    "format": {
+      "duration": "60.000000"
+    }
+  },
+  {
+    "file": "04_媒体/参考原片/138-c02.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1280,
+        "height": 720,
+        "nb_frames": "1169"
+      }
+    ],
+    "format": {
+      "duration": "46.762993"
+    }
+  },
+  {
+    "file": "04_媒体/成片校样/00b1e29a-d384-43d9-997b-5fa42ad30546.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "368"
+      }
+    ],
+    "format": {
+      "duration": "15.333333"
+    }
+  },
+  {
+    "file": "04_媒体/成片校样/270e3a89-300a-4c8c-863a-f9147a03e68d.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "179"
+      }
+    ],
+    "format": {
+      "duration": "7.458333"
+    }
+  },
+  {
+    "file": "04_媒体/成片校样/2e4d182a-4563-4e93-a062-f0642077f3a8.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "291"
+      }
+    ],
+    "format": {
+      "duration": "12.125000"
+    }
+  },
+  {
+    "file": "04_媒体/成片校样/4f715cc4-34c1-440c-9220-a7d58f6c4901.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "262"
+      }
+    ],
+    "format": {
+      "duration": "10.916667"
+    }
+  },
+  {
+    "file": "04_媒体/成片校样/7fc70427-b4ca-4f00-8e73-2cf2bd8cbe6b.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "368"
+      }
+    ],
+    "format": {
+      "duration": "15.333333"
+    }
+  },
+  {
+    "file": "04_媒体/成片校样/885ab8bc-43db-4424-bb54-c057076214e9.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "241"
+      }
+    ],
+    "format": {
+      "duration": "10.041667"
+    }
+  },
+  {
+    "file": "04_媒体/成片校样/a9905c4c-09ef-4acf-a2db-f368fb87a2a5.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "262"
+      }
+    ],
+    "format": {
+      "duration": "10.916667"
+    }
+  },
+  {
+    "file": "04_媒体/成片校样/af0b2316-fdd1-4b65-a9a5-df303458dcf0.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "291"
+      }
+    ],
+    "format": {
+      "duration": "12.125000"
+    }
+  },
+  {
+    "file": "04_媒体/成片校样/e73ea2a2-6eb6-447d-a19f-fb1fcca1e526.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "241"
+      }
+    ],
+    "format": {
+      "duration": "10.041667"
+    }
+  },
+  {
+    "file": "04_媒体/成片校样/proof-reel.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "1341"
+      }
+    ],
+    "format": {
+      "duration": "55.875000"
+    }
+  },
+  {
+    "file": "04_媒体/成片校样/场1-实际入片校样.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "291"
+      }
+    ],
+    "format": {
+      "duration": "12.125000"
+    }
+  },
+  {
+    "file": "04_媒体/成片校样/场2-实际入片校样.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "262"
+      }
+    ],
+    "format": {
+      "duration": "10.916667"
+    }
+  },
+  {
+    "file": "04_媒体/成片校样/场3-实际入片校样.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "368"
+      }
+    ],
+    "format": {
+      "duration": "15.333333"
+    }
+  },
+  {
+    "file": "04_媒体/成片校样/场4-实际入片校样.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "241"
+      }
+    ],
+    "format": {
+      "duration": "10.041667"
+    }
+  },
+  {
+    "file": "04_媒体/成片校样/场5-实际入片校样.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "179"
+      }
+    ],
+    "format": {
+      "duration": "7.458333"
+    }
+  },
+  {
+    "file": "04_媒体/成片校样/把工作交给 AI 之后.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "1341"
+      }
+    ],
+    "format": {
+      "duration": "55.875000"
+    }
+  },
+  {
+    "file": "04_媒体/正式对照/unit_comparison_1f7fff97-b847-4524-bdea-73723641b330.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 540,
+        "nb_frames": "416"
+      }
+    ],
+    "format": {
+      "duration": "17.333333"
+    }
+  },
+  {
+    "file": "04_媒体/正式对照/unit_comparison_697f04ea-f198-49fc-bd91-34565cbcd888.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 540,
+        "nb_frames": "227"
+      }
+    ],
+    "format": {
+      "duration": "9.458333"
+    }
+  },
+  {
+    "file": "04_媒体/正式对照/unit_comparison_93aa52d5-64a1-4219-b76d-1973f0bf7429.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 540,
+        "nb_frames": "339"
+      }
+    ],
+    "format": {
+      "duration": "14.125000"
+    }
+  },
+  {
+    "file": "04_媒体/正式对照/unit_comparison_97b3dc05-be26-4184-9601-8228a3dec51a.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 540,
+        "nb_frames": "289"
+      }
+    ],
+    "format": {
+      "duration": "12.041667"
+    }
+  },
+  {
+    "file": "04_媒体/正式对照/unit_comparison_a229d99e-07d7-4316-bc3e-9fa61ffa19c8.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 540,
+        "nb_frames": "310",
+        "side_data_list": [
+          {}
+        ]
+      }
+    ],
+    "format": {
+      "duration": "12.916667"
+    }
+  },
+  {
+    "file": "04_媒体/正式对照/unit_comparison_e1f59241-a8b5-4642-9008-0878ebfc8d68.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 540,
+        "nb_frames": "289"
+      }
+    ],
+    "format": {
+      "duration": "12.041667"
+    }
+  },
+  {
+    "file": "04_媒体/素材/pexels-12893577.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 2160,
+        "height": 3840,
+        "nb_frames": "240"
+      }
+    ],
+    "format": {
+      "duration": "10.010000"
+    }
+  },
+  {
+    "file": "04_媒体/素材/pexels-29474195.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080
+      }
+    ],
+    "format": {
+      "duration": "12.291667"
+    }
+  },
+  {
+    "file": "04_媒体/素材/pexels-8456204.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "345"
+      }
+    ],
+    "format": {
+      "duration": "13.800000"
+    }
+  },
+  {
+    "file": "04_媒体/素材/pexels-8533917.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 3840,
+        "height": 2160,
+        "nb_frames": "209"
+      }
+    ],
+    "format": {
+      "duration": "8.360000"
+    }
+  },
+  {
+    "file": "04_媒体/质量对照/R40参考-016-c01.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1280,
+        "height": 720,
+        "nb_frames": "900"
+      }
+    ],
+    "format": {
+      "duration": "15.061000"
+    }
+  },
+  {
+    "file": "04_媒体/质量对照/R40参考-026-m07.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 720,
+        "height": 1280,
+        "nb_frames": "717"
+      }
+    ],
+    "format": {
+      "duration": "11.950000"
+    }
+  },
+  {
+    "file": "04_媒体/质量对照/R40参考-032-m09.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 720,
+        "height": 1280,
+        "nb_frames": "472"
+      }
+    ],
+    "format": {
+      "duration": "7.882683"
+    }
+  },
+  {
+    "file": "04_媒体/质量对照/R40完整预览.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "1463"
+      }
+    ],
+    "format": {
+      "duration": "48.766667"
+    }
+  },
+  {
+    "file": "04_媒体/质量对照/《AI的油门与刹车》R144原版成片.mp4",
+    "status": 0,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "3692",
+        "side_data_list": [
+          {}
+        ]
+      }
+    ],
+    "format": {
+      "duration": "123.114000"
+    }
+  }
+]

@@ -1,8 +1,11 @@
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
-import type { ProductionCompletionScope, ProductionResponsibility } from "@videocut/contracts";
+import type { ProductionCompletionScope, ProductionResponsibility, SkillExecutionReport } from "@videocut/contracts";
 import type { AuthorDelivery, DeliveryResult } from "./production-author-deliveries.js";
+
+import { deviationDecisionSchema, deviationRequestSchema, type DeviationApproval } from "../packages/contracts/src/production-unit-handoff.js";
+import type { z } from "zod";
 
 export type AuthorProgress = {
   id: string;
@@ -16,6 +19,7 @@ export type AuthorProgress = {
   replyToProgressId?: string;
   findingId?: string;
   needsDecision?: boolean;
+  deviationRequest?: z.infer<typeof deviationRequestSchema>;
   sentTo?: string[];
 };
 
@@ -63,6 +67,7 @@ export type HostTicket = HostOrder & {
   unavailableReason?: string;
   progress?: AuthorProgress[];
   decidedProgressIds?: string[];
+  deviationDecisions?: z.infer<typeof deviationDecisionSchema>[];
 };
 
 /** 事务只跨一次短命令。进程退出即释放锁，等作者期间没有持锁进程。 */
@@ -117,4 +122,24 @@ export class HostDispatchLog {
   commit() { if (!this.readOnly) this.db.exec("COMMIT"); }
   checkpoint() { this.db.exec("COMMIT; BEGIN IMMEDIATE"); }
   close() { this.db.close(); }
+}
+
+export function readDeviationApprovals(log: HostDispatchLog, run: SkillExecutionReport, progressIds: readonly string[]): DeviationApproval[] {
+  const tickets = log.list(JSON.stringify([run.projectId, run.id]));
+  const approvals: DeviationApproval[] = [];
+  for (const progressId of new Set(progressIds)) {
+    const requestTicket = tickets.find(ticket => ticket.runId === run.id && ticket.responsibility === "creative_research"
+      && ticket.sentTo && !ticket.unavailableReason && ticket.progress?.some(progress => progress.id === progressId && progress.needsDecision));
+    const request = deviationRequestSchema.safeParse(requestTicket?.progress?.find(progress => progress.id === progressId)?.deviationRequest);
+    const decisionTicket = tickets.find(ticket => ticket.runId === run.id && ticket.responsibility === "director"
+      && ticket.sentTo && ticket.sentTo === ticket.returnedBy && ticket.reply && !ticket.unavailableReason
+      && ticket.decidedProgressIds?.includes(progressId) && ticket.deviationDecisions?.some(item => item.progressId === progressId));
+    const decision = deviationDecisionSchema.safeParse(decisionTicket?.deviationDecisions?.find(item => item.progressId === progressId));
+    if (!request.success || !decision.success || decision.data.outcome !== "approved" || !requestTicket?.assignmentId
+      || !decisionTicket?.assignmentId || !decisionTicket.sentTo) continue;
+    approvals.push({ request: request.data, decision: decision.data, projectId: run.projectId, runId: run.id,
+      creativeAssignmentId: requestTicket.assignmentId, directorAssignmentId: decisionTicket.assignmentId,
+      directorAgentId: decisionTicket.sentTo, requestTicket: requestTicket.ticket, decisionTicket: decisionTicket.ticket });
+  }
+  return approvals;
 }

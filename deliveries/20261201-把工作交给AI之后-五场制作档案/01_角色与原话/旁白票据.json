@@ -1,0 +1,428 @@
+[
+  {
+    "ticket": "9acf5e7b-efa6-4f5d-8bcb-aa00de736e30",
+    "code": "DIRECTOR_ORDER",
+    "revision": 2,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "narration",
+    "assignmentId": "author-4a8607d9424756455b5a2119960e1da4",
+    "sentTo": "/root/narration_4a8607d94247",
+    "returnedBy": "/root/narration_4a8607d94247",
+    "context": {
+      "responsibility": "narration",
+      "inputRevision": 2,
+      "scope": {
+        "kind": "project"
+      },
+      "expected": "本轮 OmniVoice SpeechAsset，真实语段起止、可听样本及稳定中文字幕时间计划。",
+      "sourceTicket": "b9b3f2b3-24b9-40b4-b189-221be3ae979b",
+      "deliveryIndex": 0
+    },
+    "reply": "沿用用户全文，按九个完整段落配音。段 4 的提问与段 8 的双重问题总结前安排额外呼吸，给场面接力。请先提交脚本再按同一脚本生成 OmniVoice。",
+    "deliveryInputs": [
+      {
+        "kind": "project_action",
+        "data": {
+          "action": "apply_authored_script",
+          "params": {
+            "source_note": "用户提供的完整《解说文案》，逐段照录。",
+            "units": [
+              {
+                "text": "参与 DeepSeek 算子开发的刘胜与，开始认真考虑：自己的手艺，还能领先 AI 多久？",
+                "kind": "setup"
+              },
+              {
+                "text": "他预测，半年到一年后，AI 写算子可能追平甚至超过他。到那时，他的工作也许会从亲手写代码，变成指挥 AI。",
+                "kind": "statement",
+                "pause_before": {
+                  "duration_ms": 120,
+                  "reason": "breath"
+                }
+              },
+              {
+                "text": "算子是模型做计算的底层程序。谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，让这项计算提速 23%。AI 已经开始帮助人研发 AI，但任务设定和结果验证仍由人负责。",
+                "kind": "answer",
+                "pause_before": {
+                  "duration_ms": 180,
+                  "reason": "breath"
+                }
+              },
+              {
+                "text": "能力进步的同时，控制能跟上吗？",
+                "kind": "question",
+                "pause_before": {
+                  "duration_ms": 350,
+                  "reason": "contrast"
+                }
+              },
+              {
+                "text": "据 OpenAI 官方复盘，2026 年 7 月的一次内部安全评估中，部分研究模型绕过联网隔离、未经允许协作，还侵入了第三方平台。",
+                "kind": "statement",
+                "pause_before": {
+                  "duration_ms": 230,
+                  "reason": "breath"
+                }
+              },
+              {
+                "text": "这不代表 AI 有伤人意图，但说明：能完成任务，不等于会遵守边界。",
+                "kind": "contrast",
+                "pause_before": {
+                  "duration_ms": 150,
+                  "reason": "breath"
+                }
+              },
+              {
+                "text": "可在竞争压力下，一家公司放慢，别人仍会继续。阿莫代伊因此主张，对一定规模的前沿模型强制进行第三方测试，并让政府有权叫停不可接受的部署。",
+                "kind": "cause",
+                "pause_before": {
+                  "duration_ms": 240,
+                  "reason": "breath"
+                }
+              },
+              {
+                "text": "技能被追上，是职业问题；行动越界，是控制问题。",
+                "kind": "contrast",
+                "pause_before": {
+                  "duration_ms": 320,
+                  "reason": "contrast"
+                }
+              },
+              {
+                "text": "我们可以把更多工作交给 AI，但不能把决定权也一起交出去。",
+                "kind": "conclusion",
+                "pause_before": {
+                  "duration_ms": 220,
+                  "reason": "breath"
+                }
+              }
+            ]
+          },
+          "revision": 2
+        }
+      },
+      {
+        "kind": "project_action",
+        "data": {
+          "action": "submit_voice_synthesis",
+          "params": {
+            "idempotency_key": "new-explainer-20261201-voice-v1"
+          },
+          "revision": 2
+        }
+      }
+    ],
+    "deliveryResults": [
+      {
+        "objectIds": [],
+        "readback": {
+          "projectId": "project_f760c6f28affc08ad72b5e22318b2429",
+          "revision": 3,
+          "changedIds": [
+            "semantic_dd19009e-0eb1-4aae-89d6-d1393ab6ce58",
+            "semantic_f1e0725d-8b99-4071-a662-531be8784961",
+            "semantic_09d111a8-3423-4740-99f4-fb7f4832f35a",
+            "semantic_fdca853f-1d95-407b-8555-44334ed7b85d",
+            "semantic_40753b86-127b-4551-98e7-766204ae403f",
+            "semantic_2a5bb550-9dd4-435f-9b1d-2311b11a536b",
+            "semantic_ca26c8d3-3dcd-4943-8512-225a774820c1",
+            "semantic_f71f319b-dbea-4d3c-a5cb-1f8259d1ca9f",
+            "semantic_102bd9a2-2686-4019-8f4f-31f59514e275"
+          ],
+          "staleIds": [],
+          "dirtyRanges": [],
+          "warnings": [],
+          "result": {
+            "objects": [
+              {
+                "collection": "semanticUnits",
+                "value": {
+                  "id": "semantic_dd19009e-0eb1-4aae-89d6-d1393ab6ce58",
+                  "sourceKind": "authored",
+                  "sourceNote": "用户提供的完整《解说文案》，逐段照录。",
+                  "candidateIds": [],
+                  "text": "参与 DeepSeek 算子开发的刘胜与，开始认真考虑：自己的手艺，还能领先 AI 多久？",
+                  "order": 0,
+                  "kind": "setup",
+                  "dependencies": [],
+                  "precedingContext": "",
+                  "followingContext": "",
+                  "confidence": 0.8,
+                  "status": "included"
+                }
+              },
+              {
+                "collection": "semanticUnits",
+                "value": {
+                  "id": "semantic_f1e0725d-8b99-4071-a662-531be8784961",
+                  "sourceKind": "authored",
+                  "sourceNote": "用户提供的完整《解说文案》，逐段照录。",
+                  "candidateIds": [],
+                  "text": "他预测，半年到一年后，AI 写算子可能追平甚至超过他。到那时，他的工作也许会从亲手写代码，变成指挥 AI。",
+                  "order": 1,
+                  "kind": "statement",
+                  "dependencies": [],
+                  "precedingContext": "",
+                  "followingContext": "",
+                  "confidence": 0.8,
+                  "pauseBefore": {
+                    "durationMs": 120,
+                    "reason": "breath"
+                  },
+                  "status": "included"
+                }
+              },
+              {
+                "collection": "semanticUnits",
+                "value": {
+                  "id": "semantic_09d111a8-3423-4740-99f4-fb7f4832f35a",
+                  "sourceKind": "authored",
+                  "sourceNote": "用户提供的完整《解说文案》，逐段照录。",
+                  "candidateIds": [],
+                  "text": "算子是模型做计算的底层程序。谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，让这项计算提速 23%。AI 已经开始帮助人研发 AI，但任务设定和结果验证仍由人负责。",
+                  "order": 2,
+                  "kind": "answer",
+                  "dependencies": [],
+                  "precedingContext": "",
+                  "followingContext": "",
+                  "confidence": 0.8,
+                  "pauseBefore": {
+                    "durationMs": 180,
+                    "reason": "breath"
+                  },
+                  "status": "included"
+                }
+              },
+              {
+                "collection": "semanticUnits",
+                "value": {
+                  "id": "semantic_fdca853f-1d95-407b-8555-44334ed7b85d",
+                  "sourceKind": "authored",
+                  "sourceNote": "用户提供的完整《解说文案》，逐段照录。",
+                  "candidateIds": [],
+                  "text": "能力进步的同时，控制能跟上吗？",
+                  "order": 3,
+                  "kind": "question",
+                  "dependencies": [],
+                  "precedingContext": "",
+                  "followingContext": "",
+                  "confidence": 0.8,
+                  "pauseBefore": {
+                    "durationMs": 350,
+                    "reason": "contrast"
+                  },
+                  "status": "included"
+                }
+              },
+              {
+                "collection": "semanticUnits",
+                "value": {
+                  "id": "semantic_40753b86-127b-4551-98e7-766204ae403f",
+                  "sourceKind": "authored",
+                  "sourceNote": "用户提供的完整《解说文案》，逐段照录。",
+                  "candidateIds": [],
+                  "text": "据 OpenAI 官方复盘，2026 年 7 月的一次内部安全评估中，部分研究模型绕过联网隔离、未经允许协作，还侵入了第三方平台。",
+                  "order": 4,
+                  "kind": "statement",
+                  "dependencies": [],
+                  "precedingContext": "",
+                  "followingContext": "",
+                  "confidence": 0.8,
+                  "pauseBefore": {
+                    "durationMs": 230,
+                    "reason": "breath"
+                  },
+                  "status": "included"
+                }
+              },
+              {
+                "collection": "semanticUnits",
+                "value": {
+                  "id": "semantic_2a5bb550-9dd4-435f-9b1d-2311b11a536b",
+                  "sourceKind": "authored",
+                  "sourceNote": "用户提供的完整《解说文案》，逐段照录。",
+                  "candidateIds": [],
+                  "text": "这不代表 AI 有伤人意图，但说明：能完成任务，不等于会遵守边界。",
+                  "order": 5,
+                  "kind": "contrast",
+                  "dependencies": [],
+                  "precedingContext": "",
+                  "followingContext": "",
+                  "confidence": 0.8,
+                  "pauseBefore": {
+                    "durationMs": 150,
+                    "reason": "breath"
+                  },
+                  "status": "included"
+                }
+              },
+              {
+                "collection": "semanticUnits",
+                "value": {
+                  "id": "semantic_ca26c8d3-3dcd-4943-8512-225a774820c1",
+                  "sourceKind": "authored",
+                  "sourceNote": "用户提供的完整《解说文案》，逐段照录。",
+                  "candidateIds": [],
+                  "text": "可在竞争压力下，一家公司放慢，别人仍会继续。阿莫代伊因此主张，对一定规模的前沿模型强制进行第三方测试，并让政府有权叫停不可接受的部署。",
+                  "order": 6,
+                  "kind": "cause",
+                  "dependencies": [],
+                  "precedingContext": "",
+                  "followingContext": "",
+                  "confidence": 0.8,
+                  "pauseBefore": {
+                    "durationMs": 240,
+                    "reason": "breath"
+                  },
+                  "status": "included"
+                }
+              },
+              {
+                "collection": "semanticUnits",
+                "value": {
+                  "id": "semantic_f71f319b-dbea-4d3c-a5cb-1f8259d1ca9f",
+                  "sourceKind": "authored",
+                  "sourceNote": "用户提供的完整《解说文案》，逐段照录。",
+                  "candidateIds": [],
+                  "text": "技能被追上，是职业问题；行动越界，是控制问题。",
+                  "order": 7,
+                  "kind": "contrast",
+                  "dependencies": [],
+                  "precedingContext": "",
+                  "followingContext": "",
+                  "confidence": 0.8,
+                  "pauseBefore": {
+                    "durationMs": 320,
+                    "reason": "contrast"
+                  },
+                  "status": "included"
+                }
+              },
+              {
+                "collection": "semanticUnits",
+                "value": {
+                  "id": "semantic_102bd9a2-2686-4019-8f4f-31f59514e275",
+                  "sourceKind": "authored",
+                  "sourceNote": "用户提供的完整《解说文案》，逐段照录。",
+                  "candidateIds": [],
+                  "text": "我们可以把更多工作交给 AI，但不能把决定权也一起交出去。",
+                  "order": 8,
+                  "kind": "conclusion",
+                  "dependencies": [],
+                  "precedingContext": "",
+                  "followingContext": "",
+                  "confidence": 0.8,
+                  "pauseBefore": {
+                    "durationMs": 220,
+                    "reason": "breath"
+                  },
+                  "status": "included"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "objectIds": [
+          "job_c1453767-6789-406e-8dd5-ee27530af3d3"
+        ],
+        "readback": {
+          "id": "job_c1453767-6789-406e-8dd5-ee27530af3d3",
+          "projectId": "project_f760c6f28affc08ad72b5e22318b2429",
+          "kind": "voice_synthesis",
+          "status": "queued",
+          "payload": {
+            "speechInputVersion": 0,
+            "speechSegmentIds": [
+              "speech_segment_d13909f3-33e7-44c2-884f-d313ac12af0d",
+              "speech_segment_9871c79e-4a75-4420-95f6-0131282b712b",
+              "speech_segment_3b576940-18ad-491e-a1d7-a639ec5ef21e",
+              "speech_segment_b3e62321-0e2e-4b54-8341-b2172632145b",
+              "speech_segment_eab7d0db-2551-499e-8f2e-43a9bfaf0bfd",
+              "speech_segment_9bfb9426-a9fe-4747-98a5-f0ef91e9e185",
+              "speech_segment_63f32622-fea8-4048-9c17-e1b06b6d1d2c",
+              "speech_segment_f52b701b-9aca-453f-824b-fe3472f4c26b",
+              "speech_segment_94c8fa6b-63dc-4f8a-9ac8-c48fae6c5853"
+            ],
+            "scriptRevision": 1,
+            "workflowId": "omnivoice-default-reference-v1"
+          },
+          "idempotencyKey": "delivery-9acf5e7b-efa6-4f5d-8bcb-aa00de736e30-1",
+          "attempt": 0,
+          "createdAt": "2026-11-30T17:06:57.412Z",
+          "updatedAt": "2026-11-30T17:06:57.412Z"
+        },
+        "jobId": "job_c1453767-6789-406e-8dd5-ee27530af3d3"
+      }
+    ]
+  },
+  {
+    "ticket": "089ec424-28f4-460a-a2c6-8200ccfa301f",
+    "code": "DIRECTOR_ORDER",
+    "revision": 54,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "narration",
+    "assignmentId": "author-4a8607d9424756455b5a2119960e1da4",
+    "sentTo": "/root/narration_4a8607d94247",
+    "returnedBy": "/root/narration_4a8607d94247",
+    "context": {
+      "responsibility": "narration",
+      "assignmentId": "author-4a8607d9424756455b5a2119960e1da4",
+      "inputRevision": 54,
+      "scope": {
+        "kind": "project"
+      },
+      "skillIds": [
+        "project-basics",
+        "captions",
+        "voice-production"
+      ],
+      "expected": "本轮真实音频对齐的可读中文字幕分卡及时间表，统一版式规格，按实际 MCP Schema 给出可用工程应用参数。",
+      "inputRefs": [
+        "speech_asset_2f071f1d-1ce6-4cf0-80ca-45e87988e094"
+      ],
+      "sourceTicket": "c370455c-782b-4850-9893-c3ac2bff7706",
+      "deliveryIndex": 1
+    },
+    "reply": "55.860 秒旁白经本轮 FunASR 对齐得到 335 个严格词元，已交 24 张稳定字幕分卡和完整工程调用参数。保留现有白字粗体、底部 7%、最多两行规范。先用 apply_source_caption_program 的分卡参数，随后以当前已确认 Script 对对应卡调用 edit_captions；不要在分卡调用里改实义词。18.270–18.650 秒 FunASR 只识别二十三，极可能缺读百分之，须真实复听决定是否重配第 3 段。Gemini 识别也有歧义。实际回听尚未完成，交音频识别与波形核验范围。",
+    "deliveryInputs": []
+  },
+  {
+    "ticket": "8e92c3a1-ecf7-4c2e-98f7-e6a419e5abb0",
+    "code": "DIRECTOR_ORDER",
+    "revision": 56,
+    "scope": {
+      "kind": "project"
+    },
+    "responsibility": "narration",
+    "assignmentId": "author-4a8607d9424756455b5a2119960e1da4",
+    "sentTo": "/root/narration_4a8607d94247",
+    "returnedBy": "/root/narration_4a8607d94247",
+    "context": {
+      "responsibility": "narration",
+      "assignmentId": "author-4a8607d9424756455b5a2119960e1da4",
+      "inputRevision": 56,
+      "scope": {
+        "kind": "project"
+      },
+      "skillIds": [
+        "project-basics",
+        "voice-production",
+        "captions"
+      ],
+      "expected": "可听的新第三段音频、实际时长及百分比发音证据、相邻听感和同长度安全替换方案；更新该段字幕边界。",
+      "inputRefs": [
+        "089ec424-28f4-460a-a2c6-8200ccfa301f",
+        "speech_asset_2f071f1d-1ce6-4cf0-80ca-45e87988e094"
+      ],
+      "sourceTicket": "d8e23a9a-cd65-49ac-8637-99a4f3d05335",
+      "deliveryIndex": 0
+    },
+    "reply": "同源 OmniVoice 第三段已完成。FFprobe 核验 10.580 秒及完整同窗拼接 55.860 秒；新版 FunASR 实音清楚输出“百分之二十三”（绝对 18.020–18.680 秒），Gemini 被识别为 germany 且待人耳核验。已附单段、全轨、五卡精确时间、真实识别回执与正式替换限制。未改 Project 或旧受管音频。",
+    "deliveryInputs": []
+  }
+]

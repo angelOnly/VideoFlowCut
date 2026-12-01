@@ -28,7 +28,7 @@ import { readLibraryMechanism } from "../references/motion-cases/skillry/tools/l
 import { motionFixture } from "./fixtures/managed-motion.js";
 import { motionHtml, sizeMotionFixture } from "./fixtures/hyperframes.js";
 import { completeResearchCoverage, directorBrief, researchPlan } from "./fixtures/visual-plan.mjs";
-import { fullReferenceObservationSections, productionUnitHandoffSchema, type ProductionUnitHandoffInput } from "../packages/contracts/src/production-unit-handoff.js";
+import { fullReferenceObservationSections, productionUnitHandoffSchema, type DeviationApproval, type ProductionUnitHandoffInput } from "../packages/contracts/src/production-unit-handoff.js";
 import type { EditorialQualityReview, ProductionUnitDraft, ProductionUnitHandoffEvent } from "@videocut/contracts";
 
 for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_adoption", "direct_whole", "direct_whole_conflict"] as const) test({
@@ -144,32 +144,45 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
     registerMotionTools(mcpServer, app, () => projectId);
     mcpClient = new Client({ name: "range-test-client", version: "1.0.0" });
     const candidateRelease = wholeFilm ? process.env.VFC_DIRECT_WHOLE_CANDIDATE : undefined;
-    if (candidateRelease) {
-      const manifest = JSON.parse(await readFile(join(candidateRelease, "manifest.json"), "utf8")) as { releaseId: string };
+    const sourceWhole = scenario === "direct_whole" && !candidateRelease;
+    if (candidateRelease || sourceWhole) {
+      const releaseId = candidateRelease ? (JSON.parse(await readFile(join(candidateRelease, "manifest.json"), "utf8")) as { releaseId: string }).releaseId : "manual";
       // 候选 MCP 在独立进程，使用隔离 HTTP 服务返回与内存测试相同的阶段回件。
       runtimeServer = createServer((request, response) => {
         if (!request.url?.startsWith(`/api/projects/${projectId}/motion-authoring/`) || !request.url.includes("/wait?")) {
           response.writeHead(404).end(); return;
         }
-        response.writeHead(200, { "content-type": "application/json", "x-videoflowcut-release-id": manifest.releaseId });
+        response.writeHead(200, { "content-type": "application/json", "x-videoflowcut-release-id": releaseId });
         response.end(JSON.stringify({ authoring: returnedAuthoring }));
       });
       await new Promise<void>(resolveListen => runtimeServer!.listen(0, "127.0.0.1", resolveListen));
       const address = runtimeServer.address();
       assert.ok(address && typeof address !== "string");
-      await mcpClient.connect(new StdioClientTransport({ command: process.execPath, args: [join(candidateRelease, "mcp.cjs")], cwd: process.cwd(),
-        env: { ...process.env, VIDEOCUT_WORKSPACE: root, VIDEOFLOWCUT_REPO_ROOT: process.cwd(), VIDEOFLOWCUT_RUNTIME_DIST: candidateRelease,
-          VIDEOFLOWCUT_RELEASE_ID: manifest.releaseId, WEB_ORIGIN: `http://127.0.0.1:${address.port}`,
+      const args = candidateRelease ? [join(candidateRelease, "mcp.cjs")] : ["--import", "tsx", "apps/server/src/mcp.ts"];
+      await mcpClient.connect(new StdioClientTransport({ command: process.execPath, args, cwd: process.cwd(),
+        env: { ...process.env, VIDEOCUT_WORKSPACE: root, VIDEOFLOWCUT_REPO_ROOT: process.cwd(),
+          ...(candidateRelease ? { VIDEOFLOWCUT_RUNTIME_DIST: candidateRelease } : {}),
+          VIDEOFLOWCUT_RELEASE_ID: releaseId, WEB_ORIGIN: `http://127.0.0.1:${address.port}`,
           NODE_PATH: join(process.cwd(), "node_modules") } as Record<string, string>, stderr: "pipe" }));
     } else {
       const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
       await mcpServer.connect(serverTransport); await mcpClient.connect(clientTransport);
     }
+    const sourceCall = async <T>(name: string, args: Record<string, unknown>): Promise<T> => {
+      const response = await mcpClient!.callTool({ name, arguments: args });
+      const data = JSON.parse((response.content as Array<{ text: string }>)[0]!.text);
+      if (response.isError) throw Object.assign(new Error(data.message ?? data.error), data);
+      return data as T;
+    };
     const drafts = new Map<string, { draft: ProductionUnitDraft; receipt: string }>();
-    const handoff = async (input: ProductionUnitHandoffInput, runId = run.id) => {
+    const handoff = async (input: ProductionUnitHandoffInput, runId = run.id, deviationApprovals?: readonly DeviationApproval[]) => {
       const current = await app.readSkillExecutionReport({ projectId, runId });
-      const updated = await app.updateProductionRun({ projectId, runId, expectedAuditVersion: current.auditVersion,
-        operationId: randomUUID(), action: "record_unit_handoff", handoff: input });
+      const operationId = randomUUID();
+      const updated = sourceWhole ? await sourceCall<typeof current>("update_production_run", {
+        project_id: projectId, run_id: runId, expected_audit_version: current.auditVersion, operation_id: operationId,
+        action: "record_unit_handoff", handoff: input
+      }) : await app.updateProductionRun({ projectId, runId, expectedAuditVersion: current.auditVersion,
+        operationId, action: "record_unit_handoff", handoff: input, deviationApprovals });
       return updated.unitHandoffs!.at(-1)!;
     };
     type Submission = Extract<ProductionUnitHandoffInput, { action: "submit_draft" }>;
@@ -190,7 +203,7 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       template: {
         templateElements: [{ elementId: "graphic", kind: "graphic", sourceRange: { startMs: 100, endMs: 900 },
           visualDescription: "主体建立", layout: "保持主体与构图", required: true }],
-        substitutions: [{ elementId: "graphic", targetType: "retain", targetRange: { startFrame: item.startFrame, endFrame: item.endFrame } }]
+        substitutions: [{ elementId: "graphic", adaptation: "保留原片层级与构图", targetType: "retain", targetRange: { startFrame: item.startFrame, endFrame: item.endFrame } }]
       },
       reference: { researchDecisionId: research.id, kind: "creative", id: "002-c01", sourceSha256: fingerprint, startMs: 100, endMs: 900 }
     });
@@ -202,13 +215,13 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
         const target = { sceneId: item.id, unitId: item.id, startFrame: item.startFrame, endFrame: item.endFrame, assetIds: [asset.id] };
         const [delivery] = await freezeManuscript(manuscriptSchema.parse({ research: [], units: [{
           sceneId: item.id, unitId: item.id, bodyPath, trialPath: restagePath, research: { decisionId: research.id },
-          primary: { referenceIndex: 0, startMs: 100, endMs: 900 },
+          primary: { referenceIndex: 0, startMs: 100, endMs: 900 }, template: input.template,
           assets: [{ assetId: asset.id, role: "主体", mediaUse: "still" }]
         }] }), { responsibility: "creative_research", inputRevision: rev(), scope: { kind: "objects", objectIds: [item.id] },
-          draftUnits: [target], draftBaselines: { [JSON.stringify([item.id, item.id])]: null } },
+          draftUnits: [target], draftBaselines: { [JSON.stringify([item.id, item.id])]: drafts.get(item.id)?.draft.id ?? null } },
         join(app.getProjectRoot(projectId), "reports", "unit-drafts", run.id, "material-trials"), "creative");
         if (delivery?.kind !== "handoff" || !delivery.data.materialTrial) throw new Error("创意原稿未冻结");
-        input = { ...input, template: undefined, assets: delivery.data.assets, materialTrial: delivery.data.materialTrial,
+        input = { ...input, template: delivery.data.template, assets: delivery.data.assets, materialTrial: delivery.data.materialTrial,
           expectedBaseDraftId: delivery.data.expectedBaseDraftId };
       }
       const result = await handoff(input);
@@ -264,6 +277,11 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
           const coordinate = (action: string, parameters: Record<string, unknown>) => call("coordinate_production", {
             task, command: { action, agentId, ticket: ticket.ticket, ...parameters }
           });
+          const claimed = await coordinate("read", {});
+          assert.equal(claimed.context.inputs.draft.id, draft.id);
+          assert.equal(claimed.context.inputs.draft.sha256, draft.sha256);
+          assert.deepEqual(claimed.context.inputs.draft.template, draft.template);
+          assert.ok(claimed.context.inputs.original.path);
           const unbound = await client.callTool({ name: "update_production_run", arguments: {
             project_id: projectId, run_id: run.id,
             expected_audit_version: (await app.readSkillExecutionReport({ projectId, runId: run.id })).auditVersion,
@@ -312,6 +330,7 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
         const dispatch = view.actions.find(action => action.code === "UNIT_WAITING_FOR_COMPARISON" && action.draftId === draft.id);
         assert.equal(dispatch?.inputs.draft?.path, draft.path);
         assert.equal(dispatch?.inputs.draft?.sha256, draft.sha256);
+        assert.deepEqual(dispatch?.inputs.draft?.template, draft.template);
         assert.equal(dispatch?.inputs.assets?.[0]?.assetId, asset.id);
         assert.equal(dispatch?.inputs.reference?.startMs, 100);
         assert.ok(dispatch?.inputs.original?.path);
@@ -327,14 +346,16 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       }
       const receiptInput = { action: "accept_draft" as const, draftId: draft.id, assignmentId: "authors", inputRevision: rev(),
         sourceMs: draft.reference.startMs, projectFrame: draft.startFrame, comparisonId: comparison.id,
-        observation: draft.materialTrial ? "全幅主体保留到右窗接手，源片和本版都有可见停留。"
-          : fullReferenceObservationSections.map(section => `## ${section}\n同版观察。`).join("\n\n") };
+        observation: fullReferenceObservationSections.map(section => `## ${section}\n同版观察。`).join("\n\n") };
       if (!drafts.has(draft.unitId)) {
         await assert.rejects(handoff({ ...receiptInput, reviewId: "missing" }), /原创意作者确认/u);
       }
       const review = await handoff({ action: "review_comparison", assignmentId: "creative", inputRevision: rev(), comparisonId: comparison.id,
         observedRange: { startMs: comparison.timeMapping[0]!.fileMs, endMs: comparison.timeMapping.at(-1)!.fileMs }, outcome: "confirmed", observation: "完整观察入口、接管和出口" });
       assert.equal(review.action, "review_comparison");
+      if (draft.materialTrial) {
+        await assert.rejects(handoff({ ...receiptInput, reviewId: review.id, observation: "只有一句观察" }), /缺少 Markdown 小节/u);
+      }
       let finalComparisonId = comparison.id;
       let finalReviewId = review.id;
       if (scenario === "general" && !drafts.has(draft.unitId)) {
@@ -369,11 +390,40 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
     await assert.rejects(handoff({ ...input, reference: { ...input.reference, startMs: 50 } }), /50–100 ms/u);
     await assert.rejects(handoff({ ...input, body: "002-c01" }), /缺少 Markdown 小节/u);
     await assert.rejects(handoff({ ...input, assets: [] }), /真实素材/u);
-    await assert.rejects(handoff({ ...input, mode: "local_mechanism", reference: { ...motionSource, researchDecisionId: motion.id } }),
+    await assert.rejects(handoff({ ...input, mode: "local_mechanism", template: undefined, reference: { ...motionSource, researchDecisionId: motion.id } }),
       /主要单元须使用完整参考/u);
     const statusOnly = await record("creative_research", { researchOutcome: "researched", researchCoverage: completeResearchCoverage, evidence: ["写了研究正文"] });
     await assert.rejects(handoff({ ...input, creativeDecisionId: statusOnly.id, reference: { ...input.reference, researchDecisionId: statusOnly.id } }),
       /缺少实际原片观察/u);
+    if (scenario === "general") {
+      for (const materialTrial of [undefined, { path: restagePath, sha256: "a".repeat(64), durationMs: 1400 }]) {
+        assert.equal(productionUnitHandoffSchema.safeParse({ ...input, template: undefined, materialTrial }).success, false);
+      }
+      assert.equal(productionUnitHandoffSchema.safeParse({ ...input, mode: "local_mechanism" }).success, false);
+      await assert.rejects(handoff({ ...input, template: { ...input.template!, substitutions: [] } }), /缺少本片对应/u);
+      const { researchDecisionId, ...reference } = input.reference;
+      const targetRange = { startFrame: input.startFrame, endFrame: input.endFrame };
+      const deviation = { elementId: "graphic", original: "完整色面", replacement: "局部色面", reason: "本片素材遮挡",
+        confirmed: true, approvalProgressId: "decision-progress", targetRange };
+      const deviated = { ...input, template: { ...input.template!, deviations: [deviation] } };
+      const director = (await app.readSkillExecutionReport({ projectId, runId: run.id })).assignments.find(item =>
+        item.responsibilities.includes("director"))!;
+      const approval: DeviationApproval = { projectId, runId: run.id, creativeAssignmentId: input.assignmentId,
+        directorAssignmentId: director.assignmentId, directorAgentId: director.agentId, requestTicket: "creative-ticket", decisionTicket: "director-ticket",
+        decision: { progressId: deviation.approvalProgressId, reason: "保留可读区", outcome: "approved" },
+        request: { sceneId: input.sceneId, unitId: deviated.unitId, reference, targetRange,
+          elementId: deviation.elementId, original: deviation.original, replacement: deviation.replacement } };
+      for (const receipts of [[], [{ ...approval, runId: "other-run" }],
+        [{ ...approval, decision: { ...approval.decision, outcome: "rejected" as const } }],
+        [{ ...approval, request: { ...approval.request, replacement: "另一个表现" } }]]) {
+        await assert.rejects(handoff(deviated, run.id, receipts), /graphic.*导演批准/u);
+      }
+      const approved = await handoff(deviated, run.id, [approval]);
+      assert.equal(approved.action, "submit_draft");
+      assert.deepEqual(approved.draft.deviationApprovals, [approval]);
+      await handoff({ action: "return_draft", draftId: approved.draft.id, assignmentId: "authors", inputRevision: rev(),
+        sourceMs: reference.startMs, projectFrame: input.startFrame, gap: "独立测试稿停止制作", impact: "测试其它单元" });
+    }
     const sceneDraft = await submit(scene);
     await assert.rejects(handoff(comparisonInput(sceneDraft, imagePath)), /视频对照/u);
     const tooShort = comparisonInput(sceneDraft);
@@ -401,7 +451,7 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       const localMotion = await record("motion_research", { researchOutcome: "researched",
         researchReferences: [{ ...motionSource, observedRelation: "辅层进入后保持主体" }] }, local.id);
       const submitted = await handoff({ ...input, startFrame: 102, endFrame: 112,
-        mode: "local_mechanism", creativeDecisionId: localCreative.id, reference: { ...motionSource, researchDecisionId: localMotion.id } }, local.id);
+        mode: "local_mechanism", template: undefined, creativeDecisionId: localCreative.id, reference: { ...motionSource, researchDecisionId: localMotion.id } }, local.id);
       assert.equal(submitted.action, "submit_draft");
       await handoff({ action: "accept_draft", draftId: submitted.draft.id, assignmentId: "authors", inputRevision: rev(),
         sourceMs: 4000, projectFrame: 105, comparisonPath: imagePath, observation: "主体仍留在原布局" }, local.id);
@@ -472,18 +522,21 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       await assert.rejects(accept(firstDraft, false), { code: "PRODUCTION_UNIT_HANDOFF_INVALID" });
       await accept(await submit(secondScene, "第二场继续运行"));
       scenePlans[1]!.units[0]!.handoffReceiptId = drafts.get(secondScene.id)!.receipt;
-      const forged = payload();
-      forged.references[scenario === "whole_film" ? 1 : 0]!.files[0]!.path = forgedDraftPath;
+      const forged = structuredClone(payload());
+      forged.scenes[1]!.visualPlan.units[0]!.handoffReceiptId = "stale-receipt";
       assert.equal((await prepare(sceneIds, forged)).issues[0].code, "VISUAL_UNIT_HANDOFF_MISMATCH");
     } else {
       const mapping = scenePlans[0]!.referenceMappings[0]!;
       if (!("researchDecisionId" in mapping) || !mapping.targetRange) throw new Error("旧映射测试缺少输入");
       mapping.targetRange.endFrame--;
-      assert.match((await prepare()).issues[0].message, /目标帧段超出单元采用范围/u);
+      assert.match((await prepare()).issues[0].message, /目标帧段与当前接件不一致/u);
       mapping.targetRange.endFrame++;
+      const duplicate = structuredClone(payload());
+      duplicate.scenes[0]!.visualPlan.referenceMappings.push(mapping);
+      assert.equal((await prepare(sceneIds, duplicate)).issues[0].code, "VISUAL_UNIT_PRIMARY_REFERENCE_MISSING");
       const researchDecisionId = mapping.researchDecisionId;
       mapping.researchDecisionId = "missing-research";
-      assert.equal((await prepare()).issues[0].code, "VISUAL_UNIT_PRIMARY_REFERENCE_MISSING");
+      assert.equal((await prepare()).issues[0].code, "VISUAL_UNIT_REFERENCE_MAPPING_MISMATCH");
       mapping.researchDecisionId = researchDecisionId;
       await writeFile(brief, latestBrief.replace(sceneRequest, sceneRequest.replace("保持主体与构图。", "")));
       assert.match((await prepare()).issues[0].message, /缺少锁定视觉关系/u);
@@ -494,14 +547,34 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
     const prepared = await prepare();
     assert.deepEqual(prepared.authorRequest?.sceneIds, sceneIds, JSON.stringify(prepared));
     const { manifestPath, manifestSha256 } = prepared;
+    const delivered = JSON.parse(await readFile(manifestPath, "utf8"));
+    for (const { visualPlan } of delivered.scenes.filter((item: { status: string }) => item.status === "ready")) {
+      for (const unit of visualPlan.units) {
+        const { draft } = drafts.get(unit.id)!;
+        const primary = visualPlan.referenceMappings.filter((item: { unitId: string; use: string }) => item.unitId === unit.id && item.use === "primary");
+        assert.equal(primary.length, 1);
+        assert.equal(unit.creativeDraftId, draft.id);
+        assert.equal(unit.manuscriptSha256, draft.sha256);
+        assert.deepEqual(primary[0].templateElements, draft.template?.templateElements);
+        assert.deepEqual(primary[0].substitutions, draft.template?.substitutions);
+      }
+    }
     await assert.rejects(record("visual_design", { inputDecisionIds: [motion.id], deliveryRef: { manifestPath, manifestSha256, sceneIds } }),
       (error: unknown) => (error as { issues?: Array<{ code: string }> }).issues?.[0]?.code === "REFERENCE_RESEARCH_UNLINKED");
 
-    const design = await record("visual_design", { inputDecisionIds: [research.id, motion.id], deliveryRef: { manifestPath, manifestSha256, sceneIds } });
+    const recordPackageDecision = async (phase: "visual_design" | "adoption", inputDecisionIds: string[]) => {
+      if (!sourceWhole) return record(phase, { inputDecisionIds, deliveryRef: { manifestPath, manifestSha256, sceneIds } });
+      const updated = await sourceCall<Awaited<ReturnType<typeof app.readSkillExecutionReport>>>("record_creative_decision", {
+        project_id: projectId, run_id: run.id, operation_id: randomUUID(), phase, category: "visual",
+        decision: "采用同版实际素材", rationale: "验证源码 MCP 正式交付", object_ids: sceneIds, assignment_id: "authors",
+        input_revision: rev(), input_decision_ids: inputDecisionIds,
+        delivery_ref: { manifest_path: manifestPath, manifest_sha256: manifestSha256, scene_ids: sceneIds }
+      });
+      return updated.creativeDecisions.at(-1)!;
+    };
+    const design = await recordPackageDecision("visual_design", [research.id, motion.id]);
     const candidate = await app.readProductionStatus(projectId, { runId: run.id, referenceDecisionId: design.id });
-    assert.ok("authorRequest" in candidate && (scenario === "whole_film"
-      ? candidate.authorRequest?.text.startsWith(sceneRequest + "\n\n")
-      : candidate.authorRequest?.text === sceneRequest));
+    assert.ok("authorRequest" in candidate && candidate.authorRequest?.text.startsWith(sceneRequest + "\n\n"));
     if (wholeFilm) {
       assert.ok("referenceUnitCoverage" in candidate);
       assert.deepEqual(candidate.referenceUnitCoverage?.map(unit => [unit.mode, unit.ready]), [["full_reference", true], ["full_reference", true]]);
@@ -513,12 +586,11 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
     const comparison = candidate.referenceComparisons![0]!;
     assert.deepEqual(comparison.observations.map(item => [item.startMs, item.endMs, item.observedRelation]),
       [[100, 500, firstBeat], [400, 900, secondBeat]]);
-    if (scenario === "whole_film") assert.ok(comparison.preserveRelation?.includes(firstBeat));
-    else assert.equal(comparison.preserveRelation, "主体接管");
+    assert.ok(comparison.preserveRelation?.includes(firstBeat));
     assert.equal(comparison.purpose, "主体进入小窗");
     assert.deepEqual(comparison.performance, scenePlans[0]!.units[0]!.performance);
     assert.deepEqual(comparison.sequence, scenePlans[0]?.sequence);
-    const adoption = await record("adoption", { inputDecisionIds: [design.id], deliveryRef: { manifestPath, manifestSha256, sceneIds } });
+    const adoption = await recordPackageDecision("adoption", [design.id]);
     const treatment = app.manageVisualTreatment({ projectId, baseRevision: rev(), action: "upsert", sceneId: scene.id, mode: "b_roll", intensity: "medium",
       primaryAttention: "主体", narrativePurpose: "说明", adoptedMaterialAssetIds: [asset.id], adoptedDecisionRef: { productionRunId: run.id, decisionId: adoption.id } }).snapshot.visualTreatments[0]!;
     if (directWhole) {
@@ -581,6 +653,20 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       assert.equal(changedRequest.isError, true);
       assert.equal(JSON.parse((changedRequest.content as Array<{ text: string }>)[0]!.text).code, "MOTION_IDEMPOTENCY_CONFLICT");
       if (scenario === "direct_whole_conflict") {
+        const currentDraft = drafts.get(secondScene!.id)!.draft;
+        const nextInput = draftSubmission(secondScene!, "第二场继续运行");
+        nextInput.template!.templateElements[0]!.visualDescription = "同正文的新模板";
+        const nextDraft = await handoff(nextInput);
+        assert.equal(nextDraft.action, "submit_draft");
+        assert.equal(nextDraft.draft.sha256, currentDraft.sha256);
+        assert.notEqual(nextDraft.draft.id, currentDraft.id);
+        await assert.rejects(handoff(comparisonInput(currentDraft)), { code: "PRODUCTION_UNIT_HANDOFF_INVALID" });
+        await assert.rejects(record("adoption", { inputDecisionIds: [design.id], deliveryRef: { manifestPath, manifestSha256, sceneIds } }),
+          (error: unknown) => (error as { issues?: Array<{ code: string }> }).issues?.some(issue => issue.code === "VISUAL_UNIT_HANDOFF_REVIEW_REQUIRED") === true);
+        const stale = await mcpClient!.callTool({ name: "register_visual_author_motion_work", arguments: {
+          ...registration, idempotency_key: "stale-manifest" } });
+        assert.equal(stale.isError, true);
+        assert.match(JSON.stringify(stale.content), /VISUAL_UNIT_HANDOFF_REVIEW_REQUIRED/u);
         app.repository.commit(projectId, rev(), "调整第二场", snapshot => { snapshot.scenes.find(item => item.id === secondScene!.id)!.title = "修改的第二场"; });
       }
       const output = await runMotionJob(app, app.trackJob(job.id));

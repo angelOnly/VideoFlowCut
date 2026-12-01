@@ -1,0 +1,59 @@
+{
+  "originalWindowMs": [
+    12130,
+    22710
+  ],
+  "candidateAudio": "../04_媒体/声音字幕/旁白第三段重录-10.580秒.wav",
+  "previewFullAudio": "../04_媒体/声音字幕/旁白全轨-第三段候选试听.wav",
+  "precision": "候选 WAV 的 FunASR 严格词元",
+  "ASR": {
+    "runId": "51366a59-f619-4096-a0ea-71b94b022968",
+    "percentageMs": [
+      18020,
+      18680
+    ],
+    "percentageText": "百分之二十三",
+    "geminiMs": [
+      15640,
+      16000
+    ],
+    "geminiRecognized": "germany"
+  },
+  "cards": [
+    {
+      "startMs": 12320,
+      "endMs": 14200,
+      "startFrame": 296,
+      "endFrame": 341,
+      "text": "算子是模型做计算的底层程序。"
+    },
+    {
+      "startMs": 14340,
+      "endMs": 17000,
+      "startFrame": 344,
+      "endFrame": 408,
+      "text": "谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，"
+    },
+    {
+      "startMs": 17060,
+      "endMs": 18680,
+      "startFrame": 409,
+      "endFrame": 448,
+      "text": "让这项计算提速 23%。"
+    },
+    {
+      "startMs": 18680,
+      "endMs": 20380,
+      "startFrame": 448,
+      "endFrame": 489,
+      "text": "AI 已经开始帮助人研发 AI，"
+    },
+    {
+      "startMs": 20440,
+      "endMs": 22535,
+      "startFrame": 491,
+      "endFrame": 541,
+      "text": "但任务设定和结果验证仍由人负责。"
+    }
+  ]
+}

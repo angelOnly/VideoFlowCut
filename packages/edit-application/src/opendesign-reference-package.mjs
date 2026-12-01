@@ -110,8 +110,11 @@ export function templateReplicationIssues(mapping, assets) {
     if (!['video_slot', 'typography', 'graphic', 'background', 'camera', 'transition'].includes(kind)
       || typeof element.required !== 'boolean' || !hasText(element.layout) || !hasText(element.visualDescription)
       || !fits(sourceRange, mapping.startMs, mapping.endMs, 'startMs', 'endMs')) fail('缺少有效的原片结构或范围');
-    const confirmed = deviation?.confirmed === true && [deviation.original, deviation.reason, deviation.replacement].every(hasText);
-    if (deviation && !confirmed) fail('差异尚未确认或记录不完整');
+    const confirmed = deviation?.confirmed === true
+      && [deviation.original, deviation.reason, deviation.replacement, deviation.approvalProgressId].every(hasText)
+      && Number.isSafeInteger(deviation.targetRange?.startFrame) && Number.isSafeInteger(deviation.targetRange?.endFrame)
+      && fits(deviation.targetRange, mapping.targetRange?.startFrame, mapping.targetRange?.endFrame, 'startFrame', 'endFrame');
+    if (deviation && !confirmed) fail('差异尚未确认或缺少批准引用及有效目标帧段');
     if (!replacement) {
       if (element.required && !confirmed) fail('缺少本片对应');
       continue;
@@ -125,7 +128,8 @@ export function templateReplicationIssues(mapping, assets) {
         && asset.sourceRanges.some(range => fits(replacement.sourceRange, range.startMs, range.endMs, 'startMs', 'endMs')))) {
         fail('需要已就绪的视频及已绑定的有效源段');
       }
-    } else if (targetType !== 'retain' && !(kind === 'typography' && targetType === 'text' && hasText(replacement.replacementText))) {
+    } else if (!(targetType === 'retain' && hasText(replacement.adaptation))
+      && !(kind === 'typography' && targetType === 'text' && hasText(replacement.replacementText))) {
       fail('须记录明确保留或文字替换');
     }
   }
@@ -195,11 +199,18 @@ function visualPlanErrors(plan, visualRoles, briefText) {
       || !present(layer?.researchDecisionId)) fail('研究层次需要有效层次及研究决定 ID');
     text(layer?.designExcerpt,'研究层次的导演稿设计');
   }
-  for (const mapping of Array.isArray(plan.referenceMappings) ? plan.referenceMappings : []) {
+  const mappings = Array.isArray(plan.referenceMappings) ? plan.referenceMappings : [];
+  for (const unit of Array.isArray(plan.units) ? plan.units : []) {
+    if (unit?.mode !== 'full_reference') continue;
+    const primaries = mappings.filter(mapping => mapping?.use === 'primary' && mapping.unitId === unit.id);
+    if (primaries.length !== 1 || primaries[0].targetRange?.startFrame !== unit.startFrame
+      || primaries[0].targetRange?.endFrame !== unit.endFrame) fail(`单元 ${unit.id} 需要恰好一条覆盖单元完整帧段的主参考映射`);
+  }
+  for (const mapping of mappings) {
     if (present(mapping?.treatment)) excerpts.push(['参考迁移方式',mapping.treatment.trim()]);
     if (present(mapping?.preserveRelation) && !isManuscriptMapping(plan, mapping)) excerpts.push(['参考保持关系',mapping.preserveRelation.trim()]);
     if (isFullReferenceTemplate(plan, mapping)) {
-      for (const value of templateRequestExcerpts(mapping)) excerpts.push(['完整参考模板', value]);
+      if (!isManuscriptMapping(plan, mapping)) for (const value of templateRequestExcerpts(mapping)) excerpts.push(['完整参考模板', value]);
       for (const error of templateReplicationIssues(mapping, visualRoles.flatMap(role => role.assets))) fail(error);
     }
   }
@@ -211,7 +222,7 @@ function visualPlanErrors(plan, visualRoles, briefText) {
 
 function isFullReferenceTemplate(plan, mapping) {
   return mapping?.use === 'primary' && Array.isArray(plan.units)
-    && plan.units.some(unit => unit?.mode === 'full_reference' && unit.id === mapping.unitId && !unit.manuscriptSha256);
+    && plan.units.some(unit => unit?.mode === 'full_reference' && unit.id === mapping.unitId);
 }
 
 function isManuscriptMapping(plan, mapping) {
@@ -247,7 +258,7 @@ function lockedAuthorRequestErrors(plan, sceneId, briefText) {
     if (!request.text.includes(normalizeAuthorRequest(value))) errors.push('发给 OD 的场面请求缺少动态演出：' + value);
   }
   for (const mapping of Array.isArray(plan.referenceMappings) ? plan.referenceMappings : []) {
-    if (!isFullReferenceTemplate(plan, mapping)) continue;
+    if (!isFullReferenceTemplate(plan, mapping) || isManuscriptMapping(plan, mapping)) continue;
     for (const value of new Set(templateRequestExcerpts(mapping))) {
       if (!request.text.includes(normalizeAuthorRequest(value))) errors.push('发给 OD 的场面请求缺少完整参考模板内容：' + value);
     }

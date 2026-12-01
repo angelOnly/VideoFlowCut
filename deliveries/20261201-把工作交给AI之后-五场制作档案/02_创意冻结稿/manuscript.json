@@ -1,0 +1,876 @@
+{
+  "research": [
+    {
+      "key": "scene-1",
+      "study": {
+        "choice": "工程师的时间窗口拟用 130-c01",
+        "why": "先让下一份真实画面作为小窗与旧画面同时可见，再让它连续扩大接管，不跳过共存的中途。 本轮试用保住两次资料窗接管。原片还有第三次星图接管和图标收束，样片尚未做成完全同状态；正式比对时补验是否需要回收成中部小锚点。",
+        "sceneIds": [
+          "scene_6a1ad49529f0e5ee7025079b26546b1a"
+        ],
+        "outcome": "researched",
+        "sources": [
+          {
+            "id": "130-c01",
+            "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+            "startMs": 0,
+            "endMs": 10500,
+            "observation": "0.0 秒白底大窗建立【帆船海面】，约 0.6 秒桥梁小窗浮在海面近处，2.0 秒【桥梁】放大接管，帆船退出；2.5 秒左上月面窗仍与大桥同画，3.5 秒【月面】接管，大桥留在运动边缘；4.5 秒右侧嵌套【星图】放大时月面仍可见，约 6.0–6.5 秒星图在白底里缩成图标并从下方引出【品牌短句】，结果留到出口。"
+          }
+        ],
+        "layers": {
+          "overallVisual": {
+            "state": "covered",
+            "note": "资料层和活动素材共用同一阅读位置，浅底用于取证，暗底用于转向授权。用正文的浅色块与「指挥 AI」建立下一场 DeepMind 证据页的入口，保持阅读区域的位置。"
+          },
+          "sceneComposition": {
+            "state": "covered",
+            "sourceIndexes": [
+              0
+            ]
+          },
+          "motionMechanisms": {
+            "state": "covered",
+            "note": "推进节奏：原片以桥梁小窗先显、放大时仍见外层画面、放大的结果再显出后续小窗。试用对应新闻题头先露，再成为视野；正文保留下一层空间。"
+          }
+        },
+        "evidence": [
+          "../04_媒体/参考切片/130-c01.mp4",
+          "../04_媒体/创意试剪/trial-1.mp4",
+          "作者原稿-1.md",
+          "semantic-candidates.json"
+        ],
+        "alternatives": [
+          "检索结果中另比较 121-c01 的档案与影像组合、139-c02 的多张人物证据墙。现有素材没有可撑起同一人物或同一历史现场的多份实拍，优先使用本轮可追溯材料。"
+        ]
+      }
+    },
+    {
+      "key": "scene-2",
+      "study": {
+        "choice": "单项加速与人的审核拟用 134-c02",
+        "why": "资料可读时数字也已占位，前景红线在实际原文附近发生作用，接下来真实工序仍与数字保持关联。 试用保留纸面证据、结果数字和实拍窗口。原片有三窗和另一口径，正式演出可加 DeepMind 题头与技术过程实料的两个不同取景以保持多窗组织。总体训练耗时减少 1% 若上屏必须独立标明口径，不做把 23 动画变成 1 的暗示。",
+        "sceneIds": [
+          "scene_b9c2aef6d63d97b110c5e933fec98b85"
+        ],
+        "outcome": "researched",
+        "sources": [
+          {
+            "id": "134-c02",
+            "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+            "startMs": 18600,
+            "endMs": 28400,
+            "observation": "18.6 秒米色页左侧放【统计资料】，右侧竖卡是【每周约四层半】；靠近 19.1 秒红线依次把文档行标出来，文档和数字一直共存。22.6 秒版面退出到米色空间，新版左上【80 小时】从 0 变化，左下照片先入，中窗次之，右窗最后；约 24.6 秒数值与画窗共同落位，25.0 秒斜引文穿在前景，带红色标注。约 28 秒转黑场对人物工作抛出下一题。"
+          }
+        ],
+        "layers": {
+          "overallVisual": {
+            "state": "covered",
+            "note": "资料层和活动素材共用同一阅读位置，浅底用于取证，暗底用于转向授权。留住右侧最后一条验证标记，切入暗色场时在同位续成授权问题的线。"
+          },
+          "sceneComposition": {
+            "state": "covered",
+            "sourceIndexes": [
+              0
+            ]
+          },
+          "motionMechanisms": {
+            "state": "covered",
+            "note": "读线节奏：纸面已成立后红线按原文推进，右侧数字一直保持；后半多窗错时进入。试用保留亮线与稳定数字，工序材料在读完后承担下一拍。"
+          }
+        },
+        "evidence": [
+          "../04_媒体/参考切片/134-c02.mp4",
+          "../04_媒体/创意试剪/trial-2.mp4",
+          "作者原稿-2.md",
+          "semantic-candidates.json"
+        ],
+        "alternatives": [
+          "检索结果中另比较 121-c01 的档案与影像组合、139-c02 的多张人物证据墙。现有素材没有可撑起同一人物或同一历史现场的多份实拍，优先使用本轮可追溯材料。"
+        ]
+      }
+    },
+    {
+      "key": "scene-3",
+      "study": {
+        "choice": "能力与授权边界拟用 051-c01",
+        "why": "先让原始来源可辨，从原文关系得到连续的后果阅读，主张与报告封面在同一幅同时存在。 竖版原片被改为 16:9 活动区；试用版的条目先横列再依次向下，以便读清左右来源关系。原片早期的多标题没有对应的多个事件来源，故仅拟借可核实的列队及聚焦区间。",
+        "sceneIds": [
+          "scene_ddd38788e0efc1073227d4b6505bdefe"
+        ],
+        "outcome": "researched",
+        "sources": [
+          {
+            "id": "051-c01",
+            "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+            "startMs": 0,
+            "endMs": 13000,
+            "observation": "0–2.0 秒黑底上不同【新闻标题】依次独立建立；约 2.5–6 秒标题退到背景空间，中央醒目对照文字维持，焦点后来放到一条标题，其余仍能认出。8.0 秒后同一材料从散布收成左侧纵线连接的列表，约 10–12 秒亮蓝扫描条按行经过，随后词语标记和每行属性就位。13 秒后另进分布图。"
+          }
+        ],
+        "layers": {
+          "overallVisual": {
+            "state": "covered",
+            "note": "资料层和活动素材共用同一阅读位置，浅底用于取证，暗底用于转向授权。报告右边最后一条停在框边，同一水平延展接起跑白线。"
+          },
+          "sceneComposition": {
+            "state": "covered",
+            "sourceIndexes": [
+              0
+            ]
+          },
+          "motionMechanisms": {
+            "state": "covered",
+            "note": "层级节奏：原片分散文本先变焦点再排成列，扫线检阅后可继续读。试用把报告封面保持在左，右侧结果逐项被同一线索连接。"
+          }
+        },
+        "evidence": [
+          "../04_媒体/参考切片/051-c01.mp4",
+          "../04_媒体/创意试剪/trial-3.mp4",
+          "作者原稿-3.md",
+          "semantic-candidates.json"
+        ],
+        "alternatives": [
+          "检索结果中另比较 121-c01 的档案与影像组合、139-c02 的多张人物证据墙。现有素材没有可撑起同一人物或同一历史现场的多份实拍，优先使用本轮可追溯材料。"
+        ]
+      }
+    },
+    {
+      "key": "scene-4",
+      "study": {
+        "choice": "竞争与外部评估拟用 122-c01",
+        "why": "先建立现场，再让同位的线条与并列观察窗参与解释，结论出现时仍能认出原场。 原片有同一次比赛的双机位。本片目前用体育类比和政策证据对位，不要伪造同机位关系。正式参考缩在实拍、标注、并列和结果的连续段，双机位与两资料窗的差异需导演复核。",
+        "sceneIds": [
+          "scene_b077facb8d52328d9364d4cc5d7d8470"
+        ],
+        "outcome": "researched",
+        "sources": [
+          {
+            "id": "122-c01",
+            "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+            "startMs": 5500,
+            "endMs": 18200,
+            "observation": "约 5.5 秒黄斜条擦过后【比赛现场】成为满幅，6.5–8.5 秒场地及球员保持、外围压暗、黄色线贴着实拍位置形成。10.5–12.5 秒进入两个同时可辨的观察窗，分界线与标注持续参与，14.5 秒回到大画面，约 15.5 秒覆盖【判定结果】，旧现场作为背景仍在。"
+          }
+        ],
+        "layers": {
+          "overallVisual": {
+            "state": "covered",
+            "note": "资料层和活动素材共用同一阅读位置，浅底用于取证，暗底用于转向授权。由黄线在下场回到横跨两份证据画面的文字引导线。"
+          },
+          "sceneComposition": {
+            "state": "covered",
+            "sourceIndexes": [
+              0
+            ]
+          },
+          "motionMechanisms": {
+            "state": "covered",
+            "note": "标注节奏：原片先有运动底，再显黄色指引并在对照后结论落位；试用以真实白线建立初始位置，之后把同一线位和观察窗迁走。"
+          }
+        },
+        "evidence": [
+          "../04_媒体/参考切片/122-c01.mp4",
+          "../04_媒体/创意试剪/trial-4.mp4",
+          "作者原稿-4.md",
+          "semantic-candidates.json"
+        ],
+        "alternatives": [
+          "检索结果中另比较 121-c01 的档案与影像组合、139-c02 的多张人物证据墙。现有素材没有可撑起同一人物或同一历史现场的多份实拍，优先使用本轮可追溯材料。"
+        ]
+      }
+    },
+    {
+      "key": "scene-5",
+      "study": {
+        "choice": "决定权拟用 138-c02",
+        "why": "两份真实资料各自留下可辨身份，一根线穿过两份材料的下缘并统一画面，大字在关系成立之后落定。 肖像换料使用可查证的两份原文，而非表现成两位人物。试用前后共有视觉线。原片黑色人像容器和叠字还需验证相同的裁切遮挡关系，特别是右侧的新证据不要压掉左侧。",
+        "sceneIds": [
+          "scene_805336d6f1e5b78db292943c29691705"
+        ],
+        "outcome": "researched",
+        "sources": [
+          {
+            "id": "138-c02",
+            "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+            "startMs": 28200,
+            "endMs": 37800,
+            "observation": "28.2 秒浅色纸面露出黑色容器，约 29.5 秒【牛顿肖像】与大底字、前景姓名同时占位。一根橙色线从左穿过并在约 32.0 秒给下一幅【爱因斯坦像】占位。约 34.3 秒两幅新肖像上场，名字分别跟随，各自仍可读；线从左下经过两个对象，约 37.4 秒让位于深底关系树。"
+          }
+        ],
+        "layers": {
+          "overallVisual": {
+            "state": "covered",
+            "note": "资料层和活动素材共用同一阅读位置，浅底用于取证，暗底用于转向授权。保留两份证据与结语，旁白尾字之后静稳收住。"
+          },
+          "sceneComposition": {
+            "state": "covered",
+            "sourceIndexes": [
+              0
+            ]
+          },
+          "motionMechanisms": {
+            "state": "covered",
+            "note": "后景保持：原片同一根线跨两幅肖像，双方仍各有标签；试用以两份证据和独立标题保持左右辨识，整条路径画完后才交键盘和决定权。"
+          }
+        },
+        "evidence": [
+          "../04_媒体/参考切片/138-c02.mp4",
+          "../04_媒体/创意试剪/trial-5.mp4",
+          "作者原稿-5.md",
+          "semantic-candidates.json"
+        ],
+        "alternatives": [
+          "检索结果中另比较 121-c01 的档案与影像组合、139-c02 的多张人物证据墙。现有素材没有可撑起同一人物或同一历史现场的多份实拍，优先使用本轮可追溯材料。"
+        ]
+      }
+    }
+  ],
+  "units": [
+    {
+      "sceneId": "scene_6a1ad49529f0e5ee7025079b26546b1a",
+      "unitId": "visual-1",
+      "research": {
+        "key": "scene-1"
+      },
+      "primary": {
+        "referenceIndex": 0,
+        "startMs": 0,
+        "endMs": 10500
+      },
+      "bodyPath": "作者原稿-1.md",
+      "trialPath": "../04_媒体/创意试剪/trial-1.mp4",
+      "template": {
+        "templateElements": [
+          {
+            "elementId": "main",
+            "kind": "video_slot",
+            "sourceRange": {
+              "startMs": 0,
+              "endMs": 2200
+            },
+            "visualDescription": "白底中横向主体窗口，下一层在窗内先出现",
+            "layout": "中央宽窗",
+            "motion": "保留外侧主体活动",
+            "required": true
+          },
+          {
+            "elementId": "next",
+            "kind": "graphic",
+            "sourceRange": {
+              "startMs": 400,
+              "endMs": 3700
+            },
+            "visualDescription": "嵌入画中的桥梁小图直接放大为主体，月面小窗在放大阶段有同画关系",
+            "layout": "先左下后近满幅",
+            "motion": "连续放大，旧层到被遮挡才退场",
+            "required": true
+          },
+          {
+            "elementId": "focus",
+            "kind": "graphic",
+            "sourceRange": {
+              "startMs": 2300,
+              "endMs": 10500
+            },
+            "visualDescription": "月面、星图层层接手，最终识别锚点在白底收束",
+            "layout": "第二小窗先左上、第三小窗偏右，末段回中",
+            "motion": "由小窗放大接管并留读",
+            "required": true
+          },
+          {
+            "elementId": "words",
+            "kind": "typography",
+            "sourceRange": {
+              "startMs": 6200,
+              "endMs": 10500
+            },
+            "visualDescription": "较小图标之后引出底部短句",
+            "layout": "中下部，避开旧小图",
+            "motion": "短句接回图标的下缘",
+            "required": true
+          }
+        ],
+        "substitutions": [
+          {
+            "elementId": "main",
+            "targetType": "asset",
+            "assetId": "asset_e5756169-29e3-4068-9c73-4f406a82f7cf",
+            "sourceRange": {
+              "startMs": 2000,
+              "endMs": 8100
+            },
+            "targetRange": {
+              "startFrame": 0,
+              "endFrame": 61
+            },
+            "adaptation": "按所列源段位移和取景，本片原声关闭"
+          },
+          {
+            "elementId": "next",
+            "targetType": "retain",
+            "adaptation": "保留空间和连续动作，由 liu-head.png 承担换料来源。连续放大，旧层到被遮挡才退场",
+            "targetRange": {
+              "startFrame": 11,
+              "endFrame": 103
+            }
+          },
+          {
+            "elementId": "focus",
+            "targetType": "retain",
+            "adaptation": "保留空间和连续动作，由 liu-quote.png 承担换料来源。由小窗放大接管并留读",
+            "targetRange": {
+              "startFrame": 64,
+              "endFrame": 291
+            }
+          },
+          {
+            "elementId": "words",
+            "targetType": "text",
+            "replacementText": "半年到一年｜亲手写代码 → 指挥 AI",
+            "targetRange": {
+              "startFrame": 172,
+              "endFrame": 291
+            }
+          }
+        ]
+      },
+      "assets": [
+        {
+          "assetId": "asset_e5756169-29e3-4068-9c73-4f406a82f7cf",
+          "role": "首要画面",
+          "mediaUse": "video_slot",
+          "sourceRange": {
+            "startMs": 2000,
+            "endMs": 8100
+          }
+        },
+        {
+          "assetId": "asset_4640ec1e-2258-4c28-8ed2-f42013721f3f",
+          "role": "辅助证据",
+          "mediaUse": "still"
+        },
+        {
+          "assetId": "asset_3d9048ae-0ac9-4271-bcc2-2354f75126ed",
+          "role": "接续画面",
+          "mediaUse": "still"
+        }
+      ],
+      "adoptedRelation": "先让下一份真实画面作为小窗与旧画面同时可见，再让它连续扩大接管，不跳过共存的中途。"
+    },
+    {
+      "sceneId": "scene_b9c2aef6d63d97b110c5e933fec98b85",
+      "unitId": "visual-2",
+      "research": {
+        "key": "scene-2"
+      },
+      "primary": {
+        "referenceIndex": 0,
+        "startMs": 18600,
+        "endMs": 28400
+      },
+      "bodyPath": "作者原稿-2.md",
+      "trialPath": "../04_媒体/创意试剪/trial-2.mp4",
+      "template": {
+        "templateElements": [
+          {
+            "elementId": "paper",
+            "kind": "graphic",
+            "sourceRange": {
+              "startMs": 18600,
+              "endMs": 22600
+            },
+            "visualDescription": "偏左浅色档案及右侧同在其下的工作线索",
+            "layout": "左版，带以红线强调的原句",
+            "motion": "原文保持，亮线强调短句",
+            "required": true
+          },
+          {
+            "elementId": "figure",
+            "kind": "typography",
+            "sourceRange": {
+              "startMs": 18600,
+              "endMs": 28130
+            },
+            "visualDescription": "随档案同屏数字及新版中的工时数字",
+            "layout": "前版数字右侧、后版重心在左上",
+            "motion": "先给口径、后给大数字",
+            "required": true
+          },
+          {
+            "elementId": "work",
+            "kind": "video_slot",
+            "sourceRange": {
+              "startMs": 22500,
+              "endMs": 27900
+            },
+            "visualDescription": "新版左、中、右三个工序视野陆续出现",
+            "layout": "从左下起向右递增",
+            "motion": "保留先入对象，并用真实过程承接数字",
+            "required": true
+          },
+          {
+            "elementId": "proof",
+            "kind": "graphic",
+            "sourceRange": {
+              "startMs": 24600,
+              "endMs": 28400
+            },
+            "visualDescription": "斜放的窄引文在前景跨实拍边缘",
+            "layout": "右下向中央",
+            "motion": "前景抬起，停到下一题",
+            "required": true
+          }
+        ],
+        "substitutions": [
+          {
+            "elementId": "paper",
+            "targetType": "retain",
+            "adaptation": "保留空间和连续动作，由 gemini-quote.png 承担换料来源。原文保持，亮线强调短句",
+            "targetRange": {
+              "startFrame": 291,
+              "endFrame": 398
+            }
+          },
+          {
+            "elementId": "figure",
+            "targetType": "text",
+            "replacementText": "23%｜Gemini 单项算子提速",
+            "targetRange": {
+              "startFrame": 291,
+              "endFrame": 546
+            }
+          },
+          {
+            "elementId": "work",
+            "targetType": "asset",
+            "assetId": "asset_94ef860b-6538-4686-ae9e-035dec0264cb",
+            "sourceRange": {
+              "startMs": 1000,
+              "endMs": 6000
+            },
+            "targetRange": {
+              "startFrame": 395,
+              "endFrame": 540
+            },
+            "adaptation": "按所列源段位移和取景，本片原声关闭"
+          },
+          {
+            "elementId": "proof",
+            "targetType": "retain",
+            "adaptation": "保留空间和连续动作，由 gemini-head.png 承担换料来源。前景抬起，停到下一题",
+            "targetRange": {
+              "startFrame": 451,
+              "endFrame": 553
+            }
+          }
+        ]
+      },
+      "assets": [
+        {
+          "assetId": "asset_f1ce6c05-5817-4ac9-bbcd-7e10e1cf2796",
+          "role": "首要画面",
+          "mediaUse": "still"
+        },
+        {
+          "assetId": "asset_c19febd8-3be8-4ea9-93ec-6dc10e0eba05",
+          "role": "辅助证据",
+          "mediaUse": "still"
+        },
+        {
+          "assetId": "asset_94ef860b-6538-4686-ae9e-035dec0264cb",
+          "role": "接续画面",
+          "mediaUse": "video_slot",
+          "sourceRange": {
+            "startMs": 1000,
+            "endMs": 6000
+          }
+        }
+      ],
+      "adoptedRelation": "资料可读时数字也已占位，前景红线在实际原文附近发生作用，接下来真实工序仍与数字保持关联。"
+    },
+    {
+      "sceneId": "scene_ddd38788e0efc1073227d4b6505bdefe",
+      "unitId": "visual-3",
+      "research": {
+        "key": "scene-3"
+      },
+      "primary": {
+        "referenceIndex": 0,
+        "startMs": 0,
+        "endMs": 13000
+      },
+      "bodyPath": "作者原稿-3.md",
+      "trialPath": "../04_媒体/创意试剪/trial-3.mp4",
+      "template": {
+        "templateElements": [
+          {
+            "elementId": "cover",
+            "kind": "graphic",
+            "sourceRange": {
+              "startMs": 0,
+              "endMs": 8200
+            },
+            "visualDescription": "标题先进入焦点，其他来源缩到暗底",
+            "layout": "中央建立，随后留在较暗外侧",
+            "motion": "由暗底中多份字面转为当前来源",
+            "required": true
+          },
+          {
+            "elementId": "focus",
+            "kind": "typography",
+            "sourceRange": {
+              "startMs": 2100,
+              "endMs": 8000
+            },
+            "visualDescription": "主要对比语句居中，周围其他标题保持",
+            "layout": "暗底中间，句重转折清楚",
+            "motion": "起先逐条现，后续主副归位",
+            "required": true
+          },
+          {
+            "elementId": "queue",
+            "kind": "graphic",
+            "sourceRange": {
+              "startMs": 7900,
+              "endMs": 13000
+            },
+            "visualDescription": "同一批文字由分布状态归为行列，扫描经过已有条目",
+            "layout": "纵轴右侧，行距一致",
+            "motion": "先成列后点亮，由上到下到结果",
+            "required": true
+          },
+          {
+            "elementId": "read",
+            "kind": "typography",
+            "sourceRange": {
+              "startMs": 9300,
+              "endMs": 13000
+            },
+            "visualDescription": "亮线读过后已出现的文字获得同位短签",
+            "layout": "紧贴右侧结果条目",
+            "motion": "出现结果，不演示原事件的具体行动",
+            "required": true
+          }
+        ],
+        "substitutions": [
+          {
+            "elementId": "cover",
+            "targetType": "retain",
+            "adaptation": "保留空间和连续动作，由 assessment-report-cover.png 承担换料来源。由暗底中多份字面转为当前来源",
+            "targetRange": {
+              "startFrame": 553,
+              "endFrame": 785
+            }
+          },
+          {
+            "elementId": "focus",
+            "targetType": "text",
+            "replacementText": "控制能跟上吗？",
+            "targetRange": {
+              "startFrame": 612,
+              "endFrame": 779
+            }
+          },
+          {
+            "elementId": "queue",
+            "targetType": "retain",
+            "adaptation": "保留空间和连续动作，由 assessment-report-head.png 承担换料来源。先成列后点亮，由上到下到结果",
+            "targetRange": {
+              "startFrame": 777,
+              "endFrame": 921
+            }
+          },
+          {
+            "elementId": "read",
+            "targetType": "text",
+            "replacementText": "联网隔离被绕过｜发生未经允许的协作｜第三方平台受影响",
+            "targetRange": {
+              "startFrame": 816,
+              "endFrame": 921
+            }
+          }
+        ]
+      },
+      "assets": [
+        {
+          "assetId": "asset_fbf481b1-e8cb-4631-86a8-21327b8f5dee",
+          "role": "首要画面",
+          "mediaUse": "still"
+        },
+        {
+          "assetId": "asset_a207528c-79d9-4573-bbec-90bcfe2c7bd1",
+          "role": "辅助证据",
+          "mediaUse": "still"
+        },
+        {
+          "assetId": "asset_94ef860b-6538-4686-ae9e-035dec0264cb",
+          "role": "接续画面",
+          "mediaUse": "video_slot",
+          "sourceRange": {
+            "startMs": 1000,
+            "endMs": 6000
+          }
+        }
+      ],
+      "adoptedRelation": "先让原始来源可辨，从原文关系得到连续的后果阅读，主张与报告封面在同一幅同时存在。"
+    },
+    {
+      "sceneId": "scene_b077facb8d52328d9364d4cc5d7d8470",
+      "unitId": "visual-4",
+      "research": {
+        "key": "scene-4"
+      },
+      "primary": {
+        "referenceIndex": 0,
+        "startMs": 5500,
+        "endMs": 18200
+      },
+      "bodyPath": "作者原稿-4.md",
+      "trialPath": "../04_媒体/创意试剪/trial-4.mp4",
+      "template": {
+        "templateElements": [
+          {
+            "elementId": "track",
+            "kind": "video_slot",
+            "sourceRange": {
+              "startMs": 5500,
+              "endMs": 18200
+            },
+            "visualDescription": "大画面建立现场，标注、并列和判定期间留场",
+            "layout": "满幅转左窗再回到大画面",
+            "motion": "贴近线条标注，保留来源中可辨动作",
+            "required": true
+          },
+          {
+            "elementId": "analysis",
+            "kind": "graphic",
+            "sourceRange": {
+              "startMs": 9600,
+              "endMs": 15300
+            },
+            "visualDescription": "大画面切出同时可辨的第二观察窗",
+            "layout": "右窗与左侧同高",
+            "motion": "第二窗先接位，完成比较后保留作为结论依据",
+            "required": true
+          },
+          {
+            "elementId": "line",
+            "kind": "graphic",
+            "sourceRange": {
+              "startMs": 6200,
+              "endMs": 18200
+            },
+            "visualDescription": "黄色线始终与现场和比对层有实物空间关系",
+            "layout": "前景贴场地线与局部分界",
+            "motion": "沿现场绘制，末端守在结论附近",
+            "required": true
+          },
+          {
+            "elementId": "result",
+            "kind": "typography",
+            "sourceRange": {
+              "startMs": 15100,
+              "endMs": 18200
+            },
+            "visualDescription": "判定标识压在回来的现场主体前方",
+            "layout": "结果短签留出场地轴线",
+            "motion": "后出并收稳",
+            "required": true
+          }
+        ],
+        "substitutions": [
+          {
+            "elementId": "track",
+            "targetType": "asset",
+            "assetId": "asset_5bdb4d59-c888-4491-b6dd-a46b0be876ae",
+            "sourceRange": {
+              "startMs": 3500,
+              "endMs": 10000
+            },
+            "targetRange": {
+              "startFrame": 921,
+              "endFrame": 1162
+            },
+            "adaptation": "按所列源段位移和取景，本片原声关闭"
+          },
+          {
+            "elementId": "analysis",
+            "targetType": "retain",
+            "adaptation": "保留空间和连续动作，由 policy-quote.png 承担换料来源。第二窗先接位，完成比较后保留作为结论依据",
+            "targetRange": {
+              "startFrame": 999,
+              "endFrame": 1107
+            }
+          },
+          {
+            "elementId": "line",
+            "targetType": "retain",
+            "adaptation": "保留空间和连续动作，由 policy-head.png 承担换料来源。沿现场绘制，末端守在结论附近",
+            "targetRange": {
+              "startFrame": 934,
+              "endFrame": 1162
+            }
+          },
+          {
+            "elementId": "result",
+            "targetType": "text",
+            "replacementText": "第三方测试｜政府有权叫停",
+            "targetRange": {
+              "startFrame": 1103,
+              "endFrame": 1162
+            }
+          }
+        ]
+      },
+      "assets": [
+        {
+          "assetId": "asset_5bdb4d59-c888-4491-b6dd-a46b0be876ae",
+          "role": "首要画面",
+          "mediaUse": "video_slot",
+          "sourceRange": {
+            "startMs": 3500,
+            "endMs": 10000
+          }
+        },
+        {
+          "assetId": "asset_896caaee-3870-4aba-b65c-6f7a337022aa",
+          "role": "辅助证据",
+          "mediaUse": "still"
+        },
+        {
+          "assetId": "asset_929a6f65-6107-4031-a6a2-f077643fab8a",
+          "role": "接续画面",
+          "mediaUse": "still"
+        }
+      ],
+      "adoptedRelation": "先建立现场，再让同位的线条与并列观察窗参与解释，结论出现时仍能认出原场。"
+    },
+    {
+      "sceneId": "scene_805336d6f1e5b78db292943c29691705",
+      "unitId": "visual-5",
+      "research": {
+        "key": "scene-5"
+      },
+      "primary": {
+        "referenceIndex": 0,
+        "startMs": 28200,
+        "endMs": 37800
+      },
+      "bodyPath": "作者原稿-5.md",
+      "trialPath": "../04_媒体/创意试剪/trial-5.mp4",
+      "template": {
+        "templateElements": [
+          {
+            "elementId": "left",
+            "kind": "graphic",
+            "sourceRange": {
+              "startMs": 28200,
+              "endMs": 34400
+            },
+            "visualDescription": "左侧单主体以容器出现，并与前后景字组重叠",
+            "layout": "先独立，再收向左枢纽",
+            "motion": "沿纸面共享线过渡，保持来源归属",
+            "required": true
+          },
+          {
+            "elementId": "right",
+            "kind": "graphic",
+            "sourceRange": {
+              "startMs": 31600,
+              "endMs": 37700
+            },
+            "visualDescription": "第二者同类容器出现，随即有并列的可辨位置",
+            "layout": "右框，留双方边界",
+            "motion": "接住线继续进入，与左对象共在",
+            "required": true
+          },
+          {
+            "elementId": "end",
+            "kind": "graphic",
+            "sourceRange": {
+              "startMs": 34100,
+              "endMs": 37800
+            },
+            "visualDescription": "前一主体的运动交给另一个在画面里可辨的对象",
+            "layout": "下方再出现一个低位对象",
+            "motion": "带着仍可辨线条退场并交最后信息",
+            "required": true
+          },
+          {
+            "elementId": "words",
+            "kind": "typography",
+            "sourceRange": {
+              "startMs": 29300,
+              "endMs": 37800
+            },
+            "visualDescription": "两组不同的名字位于各自对象附近",
+            "layout": "左、右一一对应，最后留结论",
+            "motion": "随对象进入，对比可辨",
+            "required": true
+          }
+        ],
+        "substitutions": [
+          {
+            "elementId": "left",
+            "targetType": "retain",
+            "adaptation": "保留空间和连续动作，由 liu-quote.png 承担换料来源。沿纸面共享线过渡，保持来源归属",
+            "targetRange": {
+              "startFrame": 1162,
+              "endFrame": 1278
+            }
+          },
+          {
+            "elementId": "right",
+            "targetType": "retain",
+            "adaptation": "保留空间和连续动作，由 policy-quote.png 承担换料来源。接住线继续进入，与左对象共在",
+            "targetRange": {
+              "startFrame": 1225,
+              "endFrame": 1339
+            }
+          },
+          {
+            "elementId": "end",
+            "targetType": "retain",
+            "adaptation": "保留空间和连续动作，由 pexels-29474195.mp4 承担换料来源。带着仍可辨线条退场并交最后信息",
+            "targetRange": {
+              "startFrame": 1272,
+              "endFrame": 1341
+            }
+          },
+          {
+            "elementId": "words",
+            "targetType": "text",
+            "replacementText": "职业问题｜控制问题｜决定权",
+            "targetRange": {
+              "startFrame": 1183,
+              "endFrame": 1341
+            }
+          }
+        ]
+      },
+      "assets": [
+        {
+          "assetId": "asset_3d9048ae-0ac9-4271-bcc2-2354f75126ed",
+          "role": "首要画面",
+          "mediaUse": "still"
+        },
+        {
+          "assetId": "asset_929a6f65-6107-4031-a6a2-f077643fab8a",
+          "role": "辅助证据",
+          "mediaUse": "still"
+        },
+        {
+          "assetId": "asset_e5756169-29e3-4068-9c73-4f406a82f7cf",
+          "role": "接续画面",
+          "mediaUse": "video_slot",
+          "sourceRange": {
+            "startMs": 7000,
+            "endMs": 9500
+          }
+        }
+      ],
+      "adoptedRelation": "两份真实资料各自留下可辨身份，一根线穿过两份材料的下缘并统一画面，大字在关系成立之后落定。"
+    }
+  ]
+}

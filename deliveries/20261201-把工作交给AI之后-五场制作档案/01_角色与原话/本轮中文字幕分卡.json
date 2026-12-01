@@ -1,0 +1,421 @@
+{
+  "alignmentId": "source_alignment_9d292153-a48a-4b49-b580-63cb3665d61e",
+  "revision": 55,
+  "speechAssetId": "speech_asset_2f071f1d-1ce6-4cf0-80ca-45e87988e094",
+  "scriptRevision": 1,
+  "precision": "FunASR provider_token_timed，仅字幕对齐使用",
+  "style": {
+    "fontSize": 32,
+    "fontWeight": 700,
+    "color": "#ffffff",
+    "bottomPercent": 7,
+    "horizontalInsetPercent": 8,
+    "textAlign": "center",
+    "maxLines": 2,
+    "lineHeight": 1.36,
+    "boxWidth": "content",
+    "fontId": "noto-sans-sc-bold",
+    "font": {
+      "fontId": "noto-sans-sc-bold",
+      "hash": "c6cb5a93abaa9edc8ee7463b7ebb7f42d618d40e6ed2f7a5371c97b0b64767c0",
+      "family": "VFC_c6cb5a93abaa9edc8ee7463b7ebb7f42d618d40e6ed2f7a5371c97b0b64767c0",
+      "weight": 700,
+      "style": "normal"
+    }
+  },
+  "limitations": [
+    "18.27–18.65 秒只识别“二十三”，百分号朗读待复核。",
+    "本稿依据实音 FunASR 词元和信号扫描，未以人工回听身份登记。"
+  ],
+  "applySourceCaptionProgram": {
+    "alignment_id": "source_alignment_9d292153-a48a-4b49-b580-63cb3665d61e",
+    "cards": [
+      {
+        "token_start_index": 0,
+        "token_end_index": 18,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 18,
+        "token_end_index": 30,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 30,
+        "token_end_index": 39,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 39,
+        "token_end_index": 52,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 52,
+        "token_end_index": 73,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 73,
+        "token_end_index": 86,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 86,
+        "token_end_index": 104,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 104,
+        "token_end_index": 114,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 114,
+        "token_end_index": 125,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 125,
+        "token_end_index": 140,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 140,
+        "token_end_index": 153,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 153,
+        "token_end_index": 177,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 177,
+        "token_end_index": 189,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 189,
+        "token_end_index": 204,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 204,
+        "token_end_index": 217,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 217,
+        "token_end_index": 230,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 230,
+        "token_end_index": 249,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 249,
+        "token_end_index": 267,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 267,
+        "token_end_index": 276,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 276,
+        "token_end_index": 291,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 291,
+        "token_end_index": 301,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 301,
+        "token_end_index": 310,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 310,
+        "token_end_index": 322,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      },
+      {
+        "token_start_index": 322,
+        "token_end_index": 335,
+        "rationale": "依据实测词元边界，保持专名、条件和完整语义。"
+      }
+    ]
+  },
+  "cards": [
+    {
+      "start": 0,
+      "end": 18,
+      "text": "参与 DeepSeek 算子开发的刘胜与，开始认真考虑：",
+      "startMs": 190,
+      "endMs": 3050,
+      "speechSegmentIds": [
+        "speech_segment_d13909f3-33e7-44c2-884f-d313ac12af0d"
+      ],
+      "providerText": "参 与 deep sik 算 子 开 发 的 刘 胜 宇 开 始 认 真 考 虑"
+    },
+    {
+      "start": 18,
+      "end": 30,
+      "text": "自己的手艺，还能领先 AI 多久？",
+      "startMs": 3050,
+      "endMs": 4890,
+      "speechSegmentIds": [
+        "speech_segment_d13909f3-33e7-44c2-884f-d313ac12af0d"
+      ],
+      "providerText": "自 己 的 手 艺 还 能 领 先 AI 多 久"
+    },
+    {
+      "start": 30,
+      "end": 39,
+      "text": "他预测，半年到一年后，",
+      "startMs": 5250,
+      "endMs": 6590,
+      "speechSegmentIds": [
+        "speech_segment_9871c79e-4a75-4420-95f6-0131282b712b"
+      ],
+      "providerText": "他 预 测 半 年 到 一 年 后"
+    },
+    {
+      "start": 39,
+      "end": 52,
+      "text": "AI 写算子可能追平甚至超过他。",
+      "startMs": 6590,
+      "endMs": 8670,
+      "speechSegmentIds": [
+        "speech_segment_9871c79e-4a75-4420-95f6-0131282b712b"
+      ],
+      "providerText": "AI 写 算 子 可 能 追 平 甚 至 超 过 他"
+    },
+    {
+      "start": 52,
+      "end": 73,
+      "text": "到那时，他的工作也许会从亲手写代码，变成指挥 AI。",
+      "startMs": 8750,
+      "endMs": 11950,
+      "speechSegmentIds": [
+        "speech_segment_9871c79e-4a75-4420-95f6-0131282b712b"
+      ],
+      "providerText": "到 那 时 他 的 工 作 也 许 会 从 亲 手 写 代 码 变 成 指 挥 AI"
+    },
+    {
+      "start": 73,
+      "end": 86,
+      "text": "算子是模型做计算的底层程序。",
+      "startMs": 12270,
+      "endMs": 14410,
+      "speechSegmentIds": [
+        "speech_segment_3b576940-18ad-491e-a1d7-a639ec5ef21e"
+      ],
+      "providerText": "算 子 被 模 型 做 计 算 的 底 层 程 序"
+    },
+    {
+      "start": 86,
+      "end": 104,
+      "text": "谷歌曾披露，AI 改进了 Gemini 训练中的一项计算，",
+      "startMs": 14430,
+      "endMs": 17130,
+      "speechSegmentIds": [
+        "speech_segment_3b576940-18ad-491e-a1d7-a639ec5ef21e"
+      ],
+      "providerText": "谷 歌 曾 披 露 AI 改 进 了 jamminan 训 练 中 的 一 项 计 算"
+    },
+    {
+      "start": 104,
+      "end": 114,
+      "text": "让这项计算提速 23%。",
+      "startMs": 17250,
+      "endMs": 18650,
+      "speechSegmentIds": [
+        "speech_segment_3b576940-18ad-491e-a1d7-a639ec5ef21e"
+      ],
+      "providerText": "让 这 项 计 算 提 速 二 十 三"
+    },
+    {
+      "start": 114,
+      "end": 125,
+      "text": "AI 已经开始帮助人研发 AI，",
+      "startMs": 18650,
+      "endMs": 20310,
+      "speechSegmentIds": [
+        "speech_segment_3b576940-18ad-491e-a1d7-a639ec5ef21e"
+      ],
+      "providerText": "AI 已 经 开 始 帮 助 人 研 发 AI"
+    },
+    {
+      "start": 125,
+      "end": 140,
+      "text": "但任务设定和结果验证仍由人负责。",
+      "startMs": 20410,
+      "endMs": 22650,
+      "speechSegmentIds": [
+        "speech_segment_3b576940-18ad-491e-a1d7-a639ec5ef21e"
+      ],
+      "providerText": "但 任 务 设 定 和 结 果 验 证 仍 由 人 负 责"
+    },
+    {
+      "start": 140,
+      "end": 153,
+      "text": "能力进步的同时，控制能跟上吗？",
+      "startMs": 23210,
+      "endMs": 25210,
+      "speechSegmentIds": [
+        "speech_segment_b3e62321-0e2e-4b54-8341-b2172632145b"
+      ],
+      "providerText": "能 力 进 步 的 同 时 控 制 能 跟 上 吗"
+    },
+    {
+      "start": 153,
+      "end": 177,
+      "text": "据 OpenAI 官方复盘，2026 年 7 月的一次内部安全评估中，",
+      "startMs": 25590,
+      "endMs": 29470,
+      "speechSegmentIds": [
+        "speech_segment_eab7d0db-2551-499e-8f2e-43a9bfaf0bfd"
+      ],
+      "providerText": "据 open AI 官 方 复 盘 二 零 二 六 年 七 月 的 一 次 内 部 安 全 评 估 中"
+    },
+    {
+      "start": 177,
+      "end": 189,
+      "text": "部分研究模型绕过联网隔离、",
+      "startMs": 29590,
+      "endMs": 31350,
+      "speechSegmentIds": [
+        "speech_segment_eab7d0db-2551-499e-8f2e-43a9bfaf0bfd"
+      ],
+      "providerText": "部 分 研 究 模 型 绕 过 联 网 隔 离"
+    },
+    {
+      "start": 189,
+      "end": 204,
+      "text": "未经允许协作，还侵入了第三方平台。",
+      "startMs": 31350,
+      "endMs": 33670,
+      "speechSegmentIds": [
+        "speech_segment_eab7d0db-2551-499e-8f2e-43a9bfaf0bfd"
+      ],
+      "providerText": "未 经 允 许 协 作 还 侵 入 了 第 三 方 平 台"
+    },
+    {
+      "start": 204,
+      "end": 217,
+      "text": "这不代表 AI 有伤人意图，但说明：",
+      "startMs": 34050,
+      "endMs": 36110,
+      "speechSegmentIds": [
+        "speech_segment_9bfb9426-a9fe-4747-98a5-f0ef91e9e185"
+      ],
+      "providerText": "这 不 代 表 AI 有 商 人 意 图 但 说 明"
+    },
+    {
+      "start": 217,
+      "end": 230,
+      "text": "能完成任务，不等于会遵守边界。",
+      "startMs": 36110,
+      "endMs": 37970,
+      "speechSegmentIds": [
+        "speech_segment_9bfb9426-a9fe-4747-98a5-f0ef91e9e185"
+      ],
+      "providerText": "能 完 成 任 务 不 等 于 会 遵 守 边 界"
+    },
+    {
+      "start": 230,
+      "end": 249,
+      "text": "可在竞争压力下，一家公司放慢，别人仍会继续。",
+      "startMs": 38510,
+      "endMs": 41570,
+      "speechSegmentIds": [
+        "speech_segment_63f32622-fea8-4048-9c17-e1b06b6d1d2c"
+      ],
+      "providerText": "可 在 竞 争 压 力 下 一 家 公 司 放 慢 别 人 仍 会 继 续"
+    },
+    {
+      "start": 249,
+      "end": 267,
+      "text": "阿莫代伊因此主张，对一定规模的前沿模型",
+      "startMs": 41670,
+      "endMs": 44250,
+      "speechSegmentIds": [
+        "speech_segment_63f32622-fea8-4048-9c17-e1b06b6d1d2c"
+      ],
+      "providerText": "阿 姆 戴 伊 因 此 主 张 对 一 定 规 模 的 前 沿 模 型"
+    },
+    {
+      "start": 267,
+      "end": 276,
+      "text": "强制进行第三方测试，",
+      "startMs": 44290,
+      "endMs": 45630,
+      "speechSegmentIds": [
+        "speech_segment_63f32622-fea8-4048-9c17-e1b06b6d1d2c"
+      ],
+      "providerText": "强 制 进 行 第 三 方 测 试"
+    },
+    {
+      "start": 276,
+      "end": 291,
+      "text": "并让政府有权叫停不可接受的部署。",
+      "startMs": 45710,
+      "endMs": 47970,
+      "speechSegmentIds": [
+        "speech_segment_63f32622-fea8-4048-9c17-e1b06b6d1d2c"
+      ],
+      "providerText": "并 让 政 府 有 权 叫 停 不 可 接 受 的 部 署"
+    },
+    {
+      "start": 291,
+      "end": 301,
+      "text": "技能被追上，是职业问题；",
+      "startMs": 48510,
+      "endMs": 50070,
+      "speechSegmentIds": [
+        "speech_segment_f52b701b-9aca-453f-824b-fe3472f4c26b"
+      ],
+      "providerText": "技 能 被 追 上 是 职 业 问 题"
+    },
+    {
+      "start": 301,
+      "end": 310,
+      "text": "行动越界，是控制问题。",
+      "startMs": 50090,
+      "endMs": 51510,
+      "speechSegmentIds": [
+        "speech_segment_f52b701b-9aca-453f-824b-fe3472f4c26b"
+      ],
+      "providerText": "行 动 越 界 是 控 制 问 题"
+    },
+    {
+      "start": 310,
+      "end": 322,
+      "text": "我们可以把更多工作交给 AI，",
+      "startMs": 51930,
+      "endMs": 53670,
+      "speechSegmentIds": [
+        "speech_segment_94c8fa6b-63dc-4f8a-9ac8-c48fae6c5853"
+      ],
+      "providerText": "我 们 可 以 把 更 多 工 作 交 给 AI"
+    },
+    {
+      "start": 322,
+      "end": 335,
+      "text": "但不能把决定权也一起交出去。",
+      "startMs": 53810,
+      "endMs": 55705,
+      "speechSegmentIds": [
+        "speech_segment_94c8fa6b-63dc-4f8a-9ac8-c48fae6c5853"
+      ],
+      "providerText": "但 不 能 把 决 定 权 也 一 起 交 出 去"
+    }
+  ]
+}

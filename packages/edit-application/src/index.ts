@@ -14,7 +14,7 @@ import { applyMotionAdoption, motionHandoffDependencyHash, motionTargetDependenc
 import { motionAuthoringInputsCurrent, motionTreatmentSignature } from "./motion-dependencies.js";
 import { sameVisualDelivery, visualDesignCovers, visualScopeSceneIds } from "./visual-design-revisions.js";
 import { buildUnitHandoffEvent, requiresVisualReferenceUnits, unitHandoffDeliveryIssues } from "./production-unit-handoff.js";
-import { productionUnitHandoffSchema, type ProductionUnitHandoffInput } from "../../contracts/src/production-unit-handoff.js";
+import { productionUnitHandoffSchema, type DeviationApproval, type ProductionUnitHandoffInput } from "../../contracts/src/production-unit-handoff.js";
 import { motionOnSuccessSchema } from "../../contracts/src/motion-continuation.js";
 import { motionAuthoringInputSchema, type MotionAuthoringInput, type MotionAuthoringSceneTarget } from "../../contracts/src/motion-authoring.js";
 import { motionRootRangeAtProjectRange } from "../../contracts/src/frame-rate.js";
@@ -2518,7 +2518,7 @@ export class EditingApplication {
     | { action: "watch_job"; jobId: Id; scope: ProductionCompletionScope; required: boolean; nextAction: string; assignmentId?: Id }
     | { action: "unwatch_job"; jobId: Id }
     | { action: "add_assignment" | "replace_assignment"; assignment: Omit<ProductionAssignment, "operationId"> }
-    | { action: "record_unit_handoff"; handoff: ProductionUnitHandoffInput })): Promise<SkillExecutionReport> {
+    | { action: "record_unit_handoff"; handoff: ProductionUnitHandoffInput; deviationApprovals?: readonly DeviationApproval[] })): Promise<SkillExecutionReport> {
     return this.withProductionAuditLock(input.projectId, async () => {
       const report = await this.readSkillExecutionReport({ projectId: input.projectId, runId: input.runId });
       if (!report.operations) throw new DomainError("旧制作记录只保留审计", "PRODUCTION_RUN_LEGACY_READ_ONLY");
@@ -2564,7 +2564,7 @@ export class EditingApplication {
         const current = this.readProject(input.projectId).snapshot;
         const source = this.repository.getRevision(input.projectId, handoff.inputRevision).snapshot;
         const event = await buildUnitHandoffEvent(report, source, current, handoff,
-          join(this.getProjectRoot(input.projectId), "reports", "unit-drafts", report.id), sha256File);
+          join(this.getProjectRoot(input.projectId), "reports", "unit-drafts", report.id), sha256File, input.deviationApprovals);
         (report.unitHandoffs ??= []).push({ ...event, operationId: input.operationId });
         report.mcpCommands.push({ name: input.action, revision: handoff.inputRevision, createdAt: now() });
       } else {
@@ -2858,6 +2858,15 @@ export class EditingApplication {
           throw new DomainError(`场面 ${sceneId} 缺少：${closest.join("、")}。请由创意或视觉作者补充后重新采用`, "PRODUCTION_RESEARCH_LAYERS_INCOMPLETE");
         }
       }
+      const handoffIssues = input.deliveryRef.sceneIds.flatMap(sceneId => {
+        const scene = snapshot.scenes.find(item => item.id === sceneId);
+        const delivered = manifest.scenes?.find(item => item.sceneId === sceneId);
+        return scene && delivered && (requiresVisualReferenceUnits(report, snapshot) || delivered.visualPlan?.units?.length)
+          ? unitHandoffDeliveryIssues(report, snapshot, manifest, scene, delivered, designs.filter(design =>
+            visualScopeSceneIds(snapshot, design.objectIds).includes(sceneId)).flatMap(design => design.assignmentId ? [design.assignmentId] : []))
+          : [];
+      });
+      if (handoffIssues.length) throw new ProductionReferenceResearchError(handoffIssues);
       assertReferenceResearch(report, snapshot, manifest, designs, input.deliveryRef.sceneIds, input.operationId);
     }
     report.creativeDecisions.push({

@@ -1,0 +1,32 @@
+{
+  "name": "第四场｜竞争与外部评估",
+  "creativeBrief": "白线贴住实际跑道并留作分隔，一次看现场，一次看政策。保留现场在结果下可辨的状态。",
+  "width": 1920,
+  "height": 1080,
+  "fps": 24,
+  "durationInFrames": 241,
+  "compositing": "opaque",
+  "source": "<!doctype html><html><head><meta charset=\"utf-8\"><style>\nhtml,body{margin:0;background:#edf1f2}main{width:1920px;height:1080px;position:relative;overflow:hidden;background:#edf1f2;color:#162630;font-family:\"Microsoft YaHei\",\"Noto Sans SC\",sans-serif}.panel{position:absolute;overflow:hidden;background:white;box-shadow:0 0 0 2px #f6ffff,0 16px 42px #20384329;transform-origin:center center}.panel img{position:absolute;display:block;width:100%;height:100%;object-fit:cover}.end{position:absolute;text-align:center;opacity:0;left:0;width:1920px}.fact{position:absolute;color:#0b4263;background:#e3f0f5;border-radius:80px;padding:14px 34px;white-space:nowrap}.label{position:absolute;font-weight:700;white-space:nowrap}.line{background:#197bb0;height:5px;position:absolute;transform-origin:left center;border-radius:4px}\n</style></head><body><main data-composition-id=\"main\" data-start=\"0\" data-duration=\"10.041666666666666\" data-width=\"1920\" data-height=\"1080\">\n<div style=\"position:absolute;inset:0;background:#151a20\"></div>\n<div id=\"run\" class=\"panel\"><img id=\"runFrame\" data-vfc-video-slot=\"run\"></div>\n<div id=\"revisit\" class=\"panel\"><img id=\"revisitFrame\" data-vfc-video-slot=\"revisit\" style=\"object-position:47% 65%;transform:scale(1.13);transform-origin:49% 76%\"></div>\n<div id=\"dark\" style=\"position:absolute;inset:0;background:linear-gradient(transparent 10%,#0d14194f 68%,#101720b0);pointer-events:none\"></div>\n<div id=\"wipe\" style=\"position:absolute;top:-160px;height:1400px;width:210px;background:#e7b745;transform:skewX(-16deg)\"></div>\n<div id=\"threshold\" class=\"line\" style=\"left:0;top:745px;width:1920px;background:#e9c657;height:6px\"></div>\n<div id=\"lead\" class=\"label\" style=\"left:125px;top:138px;color:white;font-size:70px;text-shadow:0 3px 18px #0008\">竞争仍在继续</div>\n<div id=\"policyHead\" class=\"panel\"><img data-vfc-image-slot=\"head\" style=\"object-position:53% 13%\"></div>\n<div id=\"policyQuote\" class=\"panel\"><img data-vfc-image-slot=\"quote\" style=\"object-fit:cover;object-position:50% 46%;width:170%;left:-35%\"></div>\n<div id=\"third\" class=\"fact label\" style=\"left:1042px;top:600px;font-size:41px;color:#51361a;background:#f9e6a4\">第三方测试</div>\n<div id=\"stop\" class=\"fact label\" style=\"left:1349px;top:600px;font-size:41px;color:#51361a;background:#f9e6a4\">政府有权叫停</div>\n<div id=\"proposal\" class=\"label\" style=\"left:1038px;top:799px;color:#f8edc5;font-size:44px;text-shadow:0 3px 24px #0008\">阿莫代伊的政策主张</div></main><script>\nconst {config}=window.vfc;\nconst tl=gsap.timeline({paused:true}),state={frame:0};\nconst el=id=>document.getElementById(id), clamp=x=>Math.max(0,Math.min(1,x)), phase=(f,a,b)=>clamp((f-a)/(b-a)), ease=(f,a,b)=>{const x=phase(f,a,b);return x*x*(3-2*x)}, mix=(a,b,x)=>a+(b-a)*x;\nconst geom=(id,box,alpha=1)=>{const s=el(id).style;s.left=box[0]+'px';s.top=box[1]+'px';s.width=box[2]+'px';s.height=box[3]+'px';s.borderRadius=box[4]+'px';s.opacity=alpha;};const move=(a,b,x)=>a.map((n,i)=>mix(n,b[i],x));\nconst vis=(id,a,y=0)=>{const s=el(id).style;s.opacity=a;s.transform='translateY('+y+'px)';};function render(){const f=Math.round(state.frame);\nconst full=[0,0,1920,1080,0], split=[87,238,806,492,19];\ngeom('run',move(full,split,ease(f,68,100)),f<102?1:0);\nconst returnToTrack=ease(f,148,183);\ngeom('revisit',move(split,full,returnToTrack),f<102?0:1);el('revisitFrame').style.transform='scale('+mix(1.13,1,returnToTrack)+')';\nel('dark').style.opacity=mix(0.46,0.67,returnToTrack);\nel('wipe').style.left=mix(-220,2320,ease(f,0,22))+'px';\nel('threshold').style.transform='scaleX('+ease(f,22,62)+')';\nvis('lead',ease(f,23,45)*(1-ease(f,83,112)),16*(1-ease(f,23,45)));\ngeom('policyHead',[1005,189,800,345,17],ease(f,73,101)*(1-ease(f,135,150)));\nconst evidenceBase=move([1060,245,684,296,14],[1006,208,822,457,18],ease(f,117,151));\ngeom('policyQuote',move(evidenceBase,[1302,140,498,319,15],returnToTrack),ease(f,114,143)*mix(1,0.92,returnToTrack));\nel('third').style.left=mix(1042,130,returnToTrack)+'px';el('third').style.top=mix(600,618,returnToTrack)+'px';\nel('stop').style.left=mix(1349,458,returnToTrack)+'px';el('stop').style.top=mix(600,618,returnToTrack)+'px';\nvis('third',ease(f,132,157),18*(1-ease(f,132,157)));vis('stop',ease(f,179,203),18*(1-ease(f,179,203)));\nel('proposal').style.left='131px';el('proposal').style.top='550px';\nvis('proposal',ease(f,187,214),16*(1-ease(f,187,214)));\n}render();tl.to(state,{frame:config.durationInFrames,duration:config.durationInFrames/config.fps,ease:'none',onUpdate:render},0);window.__timelines.main=tl;\n</script></body></html>",
+  "imageBindings": {
+    "head": "asset_896caaee-3870-4aba-b65c-6f7a337022aa",
+    "quote": "asset_929a6f65-6107-4031-a6a2-f077643fab8a"
+  },
+  "videoBindings": {
+    "run": {
+      "assetId": "asset_5bdb4d59-c888-4491-b6dd-a46b0be876ae",
+      "sourceStartMs": 3500,
+      "sourceEndMs": 8042,
+      "startFrame": 0,
+      "endFrame": 109,
+      "decodeScale": 0.72
+    },
+    "revisit": {
+      "assetId": "asset_5bdb4d59-c888-4491-b6dd-a46b0be876ae",
+      "sourceStartMs": 3875,
+      "sourceEndMs": 10000,
+      "startFrame": 94,
+      "endFrame": 241,
+      "decodeScale": 0.72
+    }
+  }
+}
