@@ -1,0 +1,266 @@
+{
+  "jobId": "job_ad7b49f6-9565-47f2-a107-14c4b36a6980",
+  "version": "3197cb3d3f06e7addeeaf3eb1b15cb942d0729eb6db3e38d691cae04cae43e8c",
+  "releaseId": "manual",
+  "stage": "frame_rendering",
+  "currentFrame": 17,
+  "lastCompletedFrame": 16,
+  "stageStartedAt": "2026-12-02T00:31:19.766Z",
+  "concurrency": 1,
+  "startFrame": 0,
+  "endFrame": 1618,
+  "lane": 0,
+  "stages": [
+    {
+      "stage": "font_preparation",
+      "startedAt": "2026-12-02T00:31:16.147Z",
+      "finishedAt": "2026-12-02T00:31:16.275Z"
+    },
+    {
+      "stage": "image_preparation",
+      "startedAt": "2026-12-02T00:31:16.275Z",
+      "finishedAt": "2026-12-02T00:31:16.971Z"
+    },
+    {
+      "stage": "video_preparation",
+      "startedAt": "2026-12-02T00:31:16.971Z",
+      "finishedAt": "2026-12-02T00:31:17.808Z"
+    },
+    {
+      "stage": "parallel_frame_rendering",
+      "startedAt": "2026-12-02T00:31:17.808Z",
+      "finishedAt": "2026-12-02T00:31:29.239Z"
+    },
+    {
+      "stage": "frame_rendering",
+      "startedAt": "2026-12-02T00:31:29.239Z"
+    }
+  ],
+  "lanes": [
+    {
+      "lane": 0,
+      "startFrame": 0,
+      "endFrame": 1618,
+      "stage": "frame_rendering",
+      "currentFrame": 17,
+      "lastCompletedFrame": 16,
+      "stageStartedAt": "2026-12-02T00:31:19.766Z",
+      "browserVersion": "HeadlessChrome/149.0.7790.0",
+      "documentBytes": 39532713,
+      "operation": "seek_and_image_decode",
+      "lastProgressAt": "2026-12-02T00:31:28.909Z",
+      "terminationRequestedBy": "failure_cleanup",
+      "browserDisconnected": true,
+      "browserExitCode": 0,
+      "browserExitSignal": null,
+      "stages": [
+        {
+          "stage": "source_compilation",
+          "startedAt": "2026-12-02T00:31:17.813Z",
+          "finishedAt": "2026-12-02T00:31:17.993Z"
+        },
+        {
+          "stage": "browser_startup",
+          "startedAt": "2026-12-02T00:31:17.993Z",
+          "finishedAt": "2026-12-02T00:31:18.318Z"
+        },
+        {
+          "stage": "page_navigation",
+          "startedAt": "2026-12-02T00:31:18.318Z",
+          "finishedAt": "2026-12-02T00:31:19.470Z"
+        },
+        {
+          "stage": "animation_initialization",
+          "startedAt": "2026-12-02T00:31:19.470Z",
+          "finishedAt": "2026-12-02T00:31:19.766Z"
+        },
+        {
+          "stage": "frame_rendering",
+          "startedAt": "2026-12-02T00:31:19.766Z"
+        }
+      ]
+    }
+  ],
+  "completedFrames": 17,
+  "totalFrames": 1618,
+  "lastProgressAt": "2026-12-02T00:31:29.242Z",
+  "browserVersion": "HeadlessChrome/149.0.7790.0",
+  "documentBytes": 39532713,
+  "operation": "seek_and_image_decode",
+  "failedLane": 0,
+  "terminationRequestedBy": "failure_cleanup",
+  "browserDisconnected": true,
+  "browserExitCode": 0,
+  "browserExitSignal": null,
+  "error": {
+    "name": "DOMException",
+    "message": "EncodingError: The source image cannot be decoded.",
+    "stack": "DOMException: EncodingError: The source image cannot be decoded.\n    at ExecutionContext.#evaluate (ExecutionContext.ts:473:13)\n    at async ExecutionContext.evaluate (ExecutionContext.ts:310:12)\n    at async IsolatedWorld.evaluate (IsolatedWorld.ts:206:12)\n    at async CdpFrame.evaluate (Frame.ts:512:12)\n    at async CdpPage.evaluate (Page.ts:2481:12)\n    at async <anonymous> (motion-renderer.ts:393:13)\n    at async capture (motion-renderer.ts:390:16)\n    at async renderMotionRange (motion-renderer.ts:444:22)\n    at async <anonymous> (motion-renderer.ts:131:24)"
+  },
+  "firstEvent": {
+    "at": "2026-12-02T00:31:29.242Z",
+    "type": "additional_error",
+    "detail": {
+      "context": "lane_0",
+      "error": {
+        "name": "DOMException",
+        "message": "EncodingError: The source image cannot be decoded.",
+        "stack": "DOMException: EncodingError: The source image cannot be decoded.\n    at ExecutionContext.#evaluate (ExecutionContext.ts:473:13)\n    at async ExecutionContext.evaluate (ExecutionContext.ts:310:12)\n    at async IsolatedWorld.evaluate (IsolatedWorld.ts:206:12)\n    at async CdpFrame.evaluate (Frame.ts:512:12)\n    at async CdpPage.evaluate (Page.ts:2481:12)\n    at async <anonymous> (motion-renderer.ts:393:13)\n    at async capture (motion-renderer.ts:390:16)\n    at async renderMotionRange (motion-renderer.ts:444:22)\n    at async <anonymous> (motion-renderer.ts:131:24)"
+      }
+    }
+  },
+  "events": [
+    {
+      "at": "2026-12-02T00:31:16.147Z",
+      "type": "stage",
+      "detail": {
+        "stage": "font_preparation"
+      }
+    },
+    {
+      "at": "2026-12-02T00:31:16.275Z",
+      "type": "stage",
+      "detail": {
+        "stage": "image_preparation"
+      }
+    },
+    {
+      "at": "2026-12-02T00:31:16.971Z",
+      "type": "stage",
+      "detail": {
+        "stage": "video_preparation"
+      }
+    },
+    {
+      "at": "2026-12-02T00:31:17.808Z",
+      "type": "stage",
+      "detail": {
+        "stage": "parallel_frame_rendering",
+        "concurrency": 1,
+        "startFrame": 0,
+        "endFrame": 1618
+      }
+    },
+    {
+      "at": "2026-12-02T00:31:29.239Z",
+      "type": "stage",
+      "detail": {
+        "stage": "frame_rendering",
+        "failedLane": 0
+      }
+    },
+    {
+      "at": "2026-12-02T00:31:29.242Z",
+      "type": "additional_error",
+      "detail": {
+        "context": "lane_0",
+        "error": {
+          "name": "DOMException",
+          "message": "EncodingError: The source image cannot be decoded.",
+          "stack": "DOMException: EncodingError: The source image cannot be decoded.\n    at ExecutionContext.#evaluate (ExecutionContext.ts:473:13)\n    at async ExecutionContext.evaluate (ExecutionContext.ts:310:12)\n    at async IsolatedWorld.evaluate (IsolatedWorld.ts:206:12)\n    at async CdpFrame.evaluate (Frame.ts:512:12)\n    at async CdpPage.evaluate (Page.ts:2481:12)\n    at async <anonymous> (motion-renderer.ts:393:13)\n    at async capture (motion-renderer.ts:390:16)\n    at async renderMotionRange (motion-renderer.ts:444:22)\n    at async <anonymous> (motion-renderer.ts:131:24)"
+        }
+      }
+    },
+    {
+      "at": "2026-12-02T00:31:17.813Z",
+      "type": "stage",
+      "detail": {
+        "lane": 0,
+        "stage": "source_compilation"
+      }
+    },
+    {
+      "at": "2026-12-02T00:31:17.993Z",
+      "type": "stage",
+      "detail": {
+        "lane": 0,
+        "stage": "browser_startup"
+      }
+    },
+    {
+      "at": "2026-12-02T00:31:18.318Z",
+      "type": "stage",
+      "detail": {
+        "lane": 0,
+        "stage": "page_navigation",
+        "documentBytes": 39532713
+      }
+    },
+    {
+      "at": "2026-12-02T00:31:18.930Z",
+      "type": "frame_navigated",
+      "detail": {
+        "lane": 0,
+        "main": true
+      }
+    },
+    {
+      "at": "2026-12-02T00:31:19.470Z",
+      "type": "stage",
+      "detail": {
+        "lane": 0,
+        "stage": "animation_initialization"
+      }
+    },
+    {
+      "at": "2026-12-02T00:31:19.766Z",
+      "type": "stage",
+      "detail": {
+        "lane": 0,
+        "stage": "frame_rendering"
+      }
+    },
+    {
+      "at": "2026-12-02T00:31:29.016Z",
+      "type": "additional_error",
+      "detail": {
+        "lane": 0,
+        "context": "render_first_failure",
+        "error": {
+          "name": "DOMException",
+          "message": "EncodingError: The source image cannot be decoded.",
+          "stack": "DOMException: EncodingError: The source image cannot be decoded.\n    at ExecutionContext.#evaluate (ExecutionContext.ts:473:13)\n    at async ExecutionContext.evaluate (ExecutionContext.ts:310:12)\n    at async IsolatedWorld.evaluate (IsolatedWorld.ts:206:12)\n    at async CdpFrame.evaluate (Frame.ts:512:12)\n    at async CdpPage.evaluate (Page.ts:2481:12)\n    at async <anonymous> (motion-renderer.ts:393:13)\n    at async capture (motion-renderer.ts:390:16)\n    at async renderMotionRange (motion-renderer.ts:444:22)\n    at async <anonymous> (motion-renderer.ts:131:24)"
+        }
+      }
+    },
+    {
+      "at": "2026-12-02T00:31:29.030Z",
+      "type": "termination_requested",
+      "detail": {
+        "lane": 0,
+        "reason": "failure_cleanup"
+      }
+    },
+    {
+      "at": "2026-12-02T00:31:29.031Z",
+      "type": "page_close",
+      "detail": {
+        "lane": 0
+      }
+    },
+    {
+      "at": "2026-12-02T00:31:29.031Z",
+      "type": "frame_detached",
+      "detail": {
+        "lane": 0,
+        "main": true
+      }
+    },
+    {
+      "at": "2026-12-02T00:31:29.036Z",
+      "type": "browser_disconnected",
+      "detail": {
+        "lane": 0
+      }
+    },
+    {
+      "at": "2026-12-02T00:31:29.232Z",
+      "type": "browser_exit",
+      "detail": {
+        "lane": 0,
+        "code": 0,
+        "signal": null
+      }
+    }
+  ]
+}

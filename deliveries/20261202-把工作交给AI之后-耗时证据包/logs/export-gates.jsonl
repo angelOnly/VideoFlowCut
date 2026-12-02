@@ -1,0 +1,4 @@
+{"at":"2026-12-02T09:00:48.968+08:00","source":"本轮导演会话的工具返回","logOrdinal":5290,"event":"R198 正式导出被拦截","revision":198,"code":"EXPORT_EDITORIAL_BLOCKED","originalTextExcerpt":"正式交付前仍需审核","note":"完整拦截内容在派票错误中 0b716690 开头的票。包含五场叙事关联、11 个参考区间同版对照、连续声画三类问题。"}
+{"at":"2026-12-02T09:20:16.720+08:00","source":"本轮导演会话的工具返回","logOrdinal":5606,"event":"R205 质量报告只剩连续声画缺口","revision":205,"code":"DELIVERY_AV_REVIEW_PENDING","originalTextExcerpt":"当前版本缺少一次从头到尾的连续声画观察。"}
+{"at":"2026-12-02T09:20:30.869+08:00","source":"本轮导演会话的工具返回","logOrdinal":5613,"event":"R205 正式导出复试被拒绝","revision":205,"code":"EXPORT_EDITORIAL_BLOCKED","originalTextExcerpt":"正式交付前仍需审核：当前版本缺少一次从头到尾的连续声画观察。可先导出草稿。","sideEffects":"unknown","safeToRetry":false}
+{"at":"2026-12-02T09:28:08.136+08:00","source":"本轮导演会话的工具返回","logOrdinal":5760,"event":"R205 末轮质量报告读回","revision":205,"code":"DELIVERY_AV_REVIEW_PENDING","originalTextExcerpt":"当前版本缺少一次从头到尾的连续声画观察。"}

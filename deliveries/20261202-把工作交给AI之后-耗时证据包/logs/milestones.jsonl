@@ -1,0 +1,40 @@
+{"at":"2026-12-01T23:43:36.016+08:00","source":"本轮主会话","logOrdinal":12,"recordType":"message","event":"收到制作需求"}
+{"at":"2026-12-01T23:53:27.477+08:00","source":"项目作业档案","timeField":"workerFinishedAt","jobId":"job_2aa88b86-1458-4900-a651-74bc95c6621c","event":"九段旁白组装完成"}
+{"at":"2026-12-01T23:58:46.149+08:00","source":"项目作业档案","timeField":"workerFinishedAt","jobId":"job_b04d8d1c-0c5d-43de-9356-1f51aa27a435","event":"实际旁白字幕对齐完成"}
+{"at":"2026-12-02T00:22:49.135+08:00","source":"项目作业档案","timeField":"workerStartedAt","jobId":"job_5c21f5e0-554a-4cb4-b584-9a9b1d2fe219","event":"首个正式视觉校样开始"}
+{"at":"2026-12-02T01:48:19.872+08:00","source":"项目作业档案","timeField":"submittedAt","jobId":"job_f5567738-699f-475e-906d-c53dbd540b2a","event":"结尾 167 帧校样首次超时的任务提交"}
+{"at":"2026-12-02T02:02:05.856+08:00","source":"项目作业档案","timeField":"workerFinishedAt","jobId":"job_b0d73f94-89e7-4b64-9b7c-c36429f5ed68","event":"结尾同范围校样恢复成功"}
+{"at":"2026-12-02T04:10:48.076+08:00","source":"本轮主会话中的派票记录","logOrdinal":5856,"ticket":"545f6341-52e3-4f52-a3c1-df385a2157a9","event":"已出现核对 f705–709 机柜浅底空段的正式票"}
+{"at":"2026-12-02T05:37:27.731+08:00","source":"项目作业档案","timeField":"workerFinishedAt","jobId":"job_2033e27a-8915-4798-95b2-e2076265b4f1","event":"三帧桥正式校样成功"}
+{"revision":164,"at":"2026-12-02T06:50:39.332+08:00","summary":"采用视觉设计","source":"项目版本档案","event":"采用视觉设计"}
+{"at":"2026-12-02T07:06:03.598+08:00","source":"项目作业档案","timeField":"submittedAt","jobId":"job_0515f4c4-9c26-48b8-8e23-0cba29b0d238","event":"首次整片登记提交，随后在初始化中解码失败"}
+{"at":"2026-12-02T07:24:13.425+08:00","source":"项目作业档案","timeField":"workerFinishedAt","jobId":"job_0b70e4fd-10e6-4a10-8cc9-54f34725ce88","event":"双路全长派生在各自首帧解码失败"}
+{"at":"2026-12-02T07:30:03.141+08:00","source":"项目作业档案","timeField":"workerFinishedAt","jobId":"job_24465383-914b-463f-a295-eae4476159e3","event":"单路全长派生在第 0 帧失败"}
+{"at":"2026-12-02T07:42:06.343+08:00","source":"项目作业档案","timeField":"workerFinishedAt","jobId":"job_23e6d444-3957-4283-a348-20e570d36504","event":"清理隐藏图片后，第 17 帧解码失败"}
+{"at":"2026-12-02T07:46:15.814+08:00","source":"项目作业档案","timeField":"workerStartedAt","jobId":"job_a10a2422-b4b4-48d1-baba-65170b46609f","event":"第一轮成功的全长画面渲染开始"}
+{"at":"2026-12-02T08:02:03.692+08:00","source":"项目作业档案","timeField":"workerFinishedAt","jobId":"job_a10a2422-b4b4-48d1-baba-65170b46609f","event":"第一轮成功的全长画面渲染完成"}
+{"at":"2026-12-02T08:05:15.716+08:00","source":"项目作业档案","timeField":"workerFinishedAt","jobId":"job_9d3a6451-29fd-4fe5-99c1-d388a4a80221","event":"R177 首次全长声画预览完成"}
+{"revision":178,"at":"2026-12-02T08:27:46.385+08:00","summary":"统一全片普通字幕样式","source":"项目版本档案","event":"统一全片普通字幕样式"}
+{"at":"2026-12-02T08:30:31.671+08:00","source":"项目作业档案","timeField":"submittedAt","jobId":"job_dc462eea-0077-46bd-bf2c-3e26a931f7c1","event":"字幕避让版全长渲染提交，随后第 17 帧失败"}
+{"at":"2026-12-02T08:31:29.458+08:00","source":"项目作业档案","timeField":"workerFinishedAt","jobId":"job_ad7b49f6-9565-47f2-a107-14c4b36a6980","event":"同版同帧重试再失败"}
+{"at":"2026-12-02T08:39:58.277+08:00","source":"项目作业档案","timeField":"workerFinishedAt","jobId":"job_b3f224e8-9411-4c4f-a8bc-f0af5a035bd7","event":"恢复旧图集及独立桥后，开场短样通过"}
+{"at":"2026-12-02T08:40:22.762+08:00","source":"项目作业档案","timeField":"workerStartedAt","jobId":"job_464e357f-97a7-4ed5-aad4-032b18b1255f","event":"第二轮成功的全长画面渲染开始"}
+{"revision":198,"at":"2026-12-02T08:56:16.862+08:00","summary":"登记受管 HyperFrames 作品（待审阅）","source":"项目版本档案","event":"登记受管 HyperFrames 作品（待审阅）"}
+{"at":"2026-12-02T08:56:16.868+08:00","source":"项目作业档案","timeField":"workerFinishedAt","jobId":"job_464e357f-97a7-4ed5-aad4-032b18b1255f","event":"字幕返修版全长画面渲染完成"}
+{"at":"2026-12-02T08:56:37.637+08:00","source":"项目作业档案","timeField":"workerFinishedAt","jobId":"job_855dee2e-7f91-45c2-b765-8996d04725fc","event":"R197 旧版本未覆盖派生范围，预览失败"}
+{"at":"2026-12-02T08:58:45.427+08:00","source":"项目作业档案","timeField":"workerFinishedAt","jobId":"job_423b0c47-99ef-44fd-8ed2-d17534e8fc7e","event":"R198 全长声画预览完成"}
+{"at":"2026-12-02T09:00:48.968+08:00","source":"本轮导演会话的工具返回","logOrdinal":5290,"event":"R198 正式导出被拦截","revision":198,"code":"EXPORT_EDITORIAL_BLOCKED","originalTextExcerpt":"正式交付前仍需审核","note":"完整拦截内容在派票错误中 0b716690 开头的票。包含五场叙事关联、11 个参考区间同版对照、连续声画三类问题。"}
+{"at":"2026-12-02T09:03:44.003+08:00","source":"本轮主会话","logOrdinal":10436,"recordType":"function_call","event":"发出听审问题"}
+{"revision":203,"at":"2026-12-02T09:03:47.115+08:00","summary":"调整视觉效果","source":"项目版本档案","event":"调整视觉效果"}
+{"at":"2026-12-02T09:05:19.720+08:00","source":"本轮主会话","logOrdinal":10488,"recordType":"message","event":"收到听审问题回复"}
+{"revision":204,"at":"2026-12-02T09:07:00.883+08:00","summary":"登记并采用受管作品","source":"项目版本档案","event":"登记并采用受管作品"}
+{"at":"2026-12-02T09:08:04.568+08:00","source":"项目作业档案","timeField":"workerFinishedAt","jobId":"job_f489e4dc-0e4d-41e6-928a-a15444b77e4a","event":"机柜 25 帧局部校样完成"}
+{"revision":205,"at":"2026-12-02T09:08:21.204+08:00","summary":"登记受管 HyperFrames 作品（待审阅）","source":"项目版本档案","event":"登记受管 HyperFrames 作品（待审阅）"}
+{"at":"2026-12-02T09:08:21.209+08:00","source":"项目作业档案","timeField":"workerFinishedAt","jobId":"job_0ca82ede-edc7-4416-b937-55d435493465","event":"同短段复用校样并登记资产"}
+{"at":"2026-12-02T09:10:08.811+08:00","source":"项目作业档案","timeField":"workerFinishedAt","jobId":"job_e1972895-7fd9-4989-a5e2-2e4da474c627","event":"R205 全长声画预览完成"}
+{"at":"2026-12-02T09:10:20.535+08:00","source":"项目作业档案","timeField":"workerFinishedAt","jobId":"job_4a14397d-2997-4271-b49b-1b80d6bb66ac","event":"R205 审片 MP4 导出完成"}
+{"at":"2026-12-02T09:20:16.720+08:00","source":"本轮导演会话的工具返回","logOrdinal":5606,"event":"R205 质量报告只剩连续声画缺口","revision":205,"code":"DELIVERY_AV_REVIEW_PENDING","originalTextExcerpt":"当前版本缺少一次从头到尾的连续声画观察。"}
+{"at":"2026-12-02T09:20:30.869+08:00","source":"本轮导演会话的工具返回","logOrdinal":5613,"event":"R205 正式导出复试被拒绝","revision":205,"code":"EXPORT_EDITORIAL_BLOCKED","originalTextExcerpt":"正式交付前仍需审核：当前版本缺少一次从头到尾的连续声画观察。可先导出草稿。","sideEffects":"unknown","safeToRetry":false}
+{"at":"2026-12-02T09:28:08.136+08:00","source":"本轮导演会话的工具返回","logOrdinal":5760,"event":"R205 末轮质量报告读回","revision":205,"code":"DELIVERY_AV_REVIEW_PENDING","originalTextExcerpt":"当前版本缺少一次从头到尾的连续声画观察。"}
+{"at":"2026-12-02T09:28:40.101+08:00","source":"本轮主会话","logOrdinal":11143,"recordType":"message","event":"发出审片版交付回复"}
+{"at":"2026-12-02T09:28:40.133+08:00","source":"本轮主会话","logOrdinal":11146,"recordType":"task_complete","event":"制作会话结束"}

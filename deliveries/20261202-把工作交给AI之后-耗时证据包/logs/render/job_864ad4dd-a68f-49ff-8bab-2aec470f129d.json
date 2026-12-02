@@ -1,0 +1,399 @@
+{
+  "jobId": "job_864ad4dd-a68f-49ff-8bab-2aec470f129d",
+  "version": "7678c75e6913b95243e3179e500a23cbfdb708deb3b455484ad2ec226fef2b85",
+  "releaseId": "manual",
+  "stage": "frame_rendering",
+  "currentFrame": null,
+  "lastCompletedFrame": null,
+  "stageStartedAt": "2026-12-01T17:57:24.550Z",
+  "concurrency": 2,
+  "startFrame": 0,
+  "endFrame": 167,
+  "lanes": [
+    {
+      "lane": 0,
+      "startFrame": 0,
+      "endFrame": 83,
+      "stage": "frame_rendering",
+      "currentFrame": 0,
+      "lastCompletedFrame": 0,
+      "stageStartedAt": "2026-12-01T17:57:12.315Z",
+      "browserVersion": "HeadlessChrome/149.0.7790.0",
+      "documentBytes": 491665,
+      "operation": "frame_write",
+      "lastProgressAt": "2026-12-01T17:57:12.734Z",
+      "terminationRequestedBy": "cancelled",
+      "browserExitCode": null,
+      "browserExitSignal": "SIGTERM",
+      "browserDisconnected": true,
+      "stages": [
+        {
+          "stage": "source_compilation",
+          "startedAt": "2026-12-01T17:57:11.689Z",
+          "finishedAt": "2026-12-01T17:57:11.700Z"
+        },
+        {
+          "stage": "browser_startup",
+          "startedAt": "2026-12-01T17:57:11.700Z",
+          "finishedAt": "2026-12-01T17:57:12.033Z"
+        },
+        {
+          "stage": "page_navigation",
+          "startedAt": "2026-12-01T17:57:12.033Z",
+          "finishedAt": "2026-12-01T17:57:12.124Z"
+        },
+        {
+          "stage": "animation_initialization",
+          "startedAt": "2026-12-01T17:57:12.124Z",
+          "finishedAt": "2026-12-01T17:57:12.315Z"
+        },
+        {
+          "stage": "frame_rendering",
+          "startedAt": "2026-12-01T17:57:12.315Z"
+        }
+      ]
+    },
+    {
+      "lane": 1,
+      "startFrame": 83,
+      "endFrame": 167,
+      "stage": "frame_rendering",
+      "currentFrame": 83,
+      "lastCompletedFrame": null,
+      "stageStartedAt": "2026-12-01T17:57:12.407Z",
+      "browserVersion": "HeadlessChrome/149.0.7790.0",
+      "documentBytes": 491665,
+      "operation": "seek_and_image_decode",
+      "terminationRequestedBy": "frame_timeout",
+      "browserExitCode": null,
+      "browserExitSignal": "SIGTERM",
+      "browserDisconnected": true,
+      "stages": [
+        {
+          "stage": "source_compilation",
+          "startedAt": "2026-12-01T17:57:11.672Z",
+          "finishedAt": "2026-12-01T17:57:11.688Z"
+        },
+        {
+          "stage": "browser_startup",
+          "startedAt": "2026-12-01T17:57:11.688Z",
+          "finishedAt": "2026-12-01T17:57:12.035Z"
+        },
+        {
+          "stage": "page_navigation",
+          "startedAt": "2026-12-01T17:57:12.035Z",
+          "finishedAt": "2026-12-01T17:57:12.124Z"
+        },
+        {
+          "stage": "animation_initialization",
+          "startedAt": "2026-12-01T17:57:12.124Z",
+          "finishedAt": "2026-12-01T17:57:12.407Z"
+        },
+        {
+          "stage": "frame_rendering",
+          "startedAt": "2026-12-01T17:57:12.407Z"
+        }
+      ]
+    }
+  ],
+  "completedFrames": 1,
+  "totalFrames": 167,
+  "lastProgressAt": "2026-12-01T17:57:25.962Z",
+  "failedLane": 1,
+  "stages": [
+    {
+      "stage": "font_preparation",
+      "startedAt": "2026-12-01T17:57:10.796Z",
+      "finishedAt": "2026-12-01T17:57:10.920Z"
+    },
+    {
+      "stage": "image_preparation",
+      "startedAt": "2026-12-01T17:57:10.920Z",
+      "finishedAt": "2026-12-01T17:57:10.922Z"
+    },
+    {
+      "stage": "video_preparation",
+      "startedAt": "2026-12-01T17:57:10.922Z",
+      "finishedAt": "2026-12-01T17:57:11.668Z"
+    },
+    {
+      "stage": "parallel_frame_rendering",
+      "startedAt": "2026-12-01T17:57:11.668Z",
+      "finishedAt": "2026-12-01T17:57:24.550Z"
+    },
+    {
+      "stage": "frame_rendering",
+      "startedAt": "2026-12-01T17:57:24.550Z"
+    }
+  ],
+  "error": {
+    "name": "Error",
+    "message": "MOTION_FRAME_TIMEOUT",
+    "stack": "Error: MOTION_FRAME_TIMEOUT\n    at Timeout.<anonymous> (motion-renderer.ts:422:148)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)"
+  },
+  "firstEvent": {
+    "at": "2026-12-01T17:57:24.554Z",
+    "type": "additional_error",
+    "detail": {
+      "context": "lane_1",
+      "error": {
+        "name": "Error",
+        "message": "MOTION_FRAME_TIMEOUT",
+        "stack": "Error: MOTION_FRAME_TIMEOUT\n    at Timeout.<anonymous> (motion-renderer.ts:422:148)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)"
+      }
+    }
+  },
+  "events": [
+    {
+      "at": "2026-12-01T17:57:10.796Z",
+      "type": "stage",
+      "detail": {
+        "stage": "font_preparation"
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:10.920Z",
+      "type": "stage",
+      "detail": {
+        "stage": "image_preparation"
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:10.922Z",
+      "type": "stage",
+      "detail": {
+        "stage": "video_preparation"
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:11.668Z",
+      "type": "stage",
+      "detail": {
+        "stage": "parallel_frame_rendering",
+        "concurrency": 2,
+        "startFrame": 0,
+        "endFrame": 167
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:24.550Z",
+      "type": "stage",
+      "detail": {
+        "stage": "frame_rendering",
+        "failedLane": 1
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:24.554Z",
+      "type": "additional_error",
+      "detail": {
+        "context": "lane_1",
+        "error": {
+          "name": "Error",
+          "message": "MOTION_FRAME_TIMEOUT",
+          "stack": "Error: MOTION_FRAME_TIMEOUT\n    at Timeout.<anonymous> (motion-renderer.ts:422:148)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)"
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:11.672Z",
+      "type": "stage",
+      "detail": {
+        "lane": 1,
+        "stage": "source_compilation"
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:11.688Z",
+      "type": "stage",
+      "detail": {
+        "lane": 1,
+        "stage": "browser_startup"
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:12.035Z",
+      "type": "stage",
+      "detail": {
+        "lane": 1,
+        "stage": "page_navigation",
+        "documentBytes": 491665
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:12.113Z",
+      "type": "frame_navigated",
+      "detail": {
+        "lane": 1,
+        "main": true
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:12.124Z",
+      "type": "stage",
+      "detail": {
+        "lane": 1,
+        "stage": "animation_initialization"
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:12.407Z",
+      "type": "stage",
+      "detail": {
+        "lane": 1,
+        "stage": "frame_rendering"
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:24.424Z",
+      "type": "termination_requested",
+      "detail": {
+        "lane": 1,
+        "reason": "frame_timeout"
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:24.425Z",
+      "type": "additional_error",
+      "detail": {
+        "lane": 1,
+        "context": "render_first_failure",
+        "error": {
+          "name": "Error",
+          "message": "MOTION_FRAME_TIMEOUT",
+          "stack": "Error: MOTION_FRAME_TIMEOUT\n    at Timeout.<anonymous> (motion-renderer.ts:422:148)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)"
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:24.455Z",
+      "type": "browser_exit",
+      "detail": {
+        "lane": 1,
+        "code": null,
+        "signal": "SIGTERM"
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:24.455Z",
+      "type": "frame_detached",
+      "detail": {
+        "lane": 1,
+        "main": true
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:24.455Z",
+      "type": "browser_disconnected",
+      "detail": {
+        "lane": 1
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:25.962Z",
+      "type": "additional_error",
+      "detail": {
+        "context": "lane_0",
+        "error": {
+          "name": "Error",
+          "message": "MOTION_FRAME_TIMEOUT",
+          "stack": "Error: MOTION_FRAME_TIMEOUT\n    at Timeout.<anonymous> (motion-renderer.ts:422:148)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)"
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:11.689Z",
+      "type": "stage",
+      "detail": {
+        "lane": 0,
+        "stage": "source_compilation"
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:11.700Z",
+      "type": "stage",
+      "detail": {
+        "lane": 0,
+        "stage": "browser_startup"
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:12.033Z",
+      "type": "stage",
+      "detail": {
+        "lane": 0,
+        "stage": "page_navigation",
+        "documentBytes": 491665
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:12.112Z",
+      "type": "frame_navigated",
+      "detail": {
+        "lane": 0,
+        "main": true
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:12.124Z",
+      "type": "stage",
+      "detail": {
+        "lane": 0,
+        "stage": "animation_initialization"
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:12.315Z",
+      "type": "stage",
+      "detail": {
+        "lane": 0,
+        "stage": "frame_rendering"
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:24.554Z",
+      "type": "termination_requested",
+      "detail": {
+        "lane": 0,
+        "reason": "cancelled"
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:24.583Z",
+      "type": "browser_exit",
+      "detail": {
+        "lane": 0,
+        "code": null,
+        "signal": "SIGTERM"
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:24.583Z",
+      "type": "frame_detached",
+      "detail": {
+        "lane": 0,
+        "main": true
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:24.583Z",
+      "type": "browser_disconnected",
+      "detail": {
+        "lane": 0
+      }
+    },
+    {
+      "at": "2026-12-01T17:57:25.961Z",
+      "type": "additional_error",
+      "detail": {
+        "lane": 0,
+        "context": "render_first_failure",
+        "error": {
+          "name": "Error",
+          "message": "MOTION_FRAME_TIMEOUT",
+          "stack": "Error: MOTION_FRAME_TIMEOUT\n    at Timeout.<anonymous> (motion-renderer.ts:422:148)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)"
+        }
+      }
+    }
+  ]
+}

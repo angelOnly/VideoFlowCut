@@ -1,0 +1,440 @@
+{
+  "jobId": "job_18456091-9e42-4d91-bc58-39ef792fcead",
+  "version": "5faa4bf6cc1d885ba185778f73584f190f4b6996320564a496463c4201ab5eb4",
+  "releaseId": "manual",
+  "stage": "determinism_verification",
+  "currentFrame": null,
+  "lastCompletedFrame": null,
+  "stageStartedAt": "2026-12-01T17:56:15.851Z",
+  "concurrency": 2,
+  "startFrame": 0,
+  "endFrame": 167,
+  "lanes": [
+    {
+      "lane": 0,
+      "startFrame": 0,
+      "endFrame": 83,
+      "stage": "determinism_verification",
+      "currentFrame": 82,
+      "lastCompletedFrame": 82,
+      "stageStartedAt": "2026-12-01T17:56:02.588Z",
+      "browserVersion": "HeadlessChrome/149.0.7790.0",
+      "documentBytes": 491529,
+      "operation": "seek_and_image_decode",
+      "lastProgressAt": "2026-12-01T17:55:59.708Z",
+      "terminationRequestedBy": "cancelled",
+      "browserExitCode": null,
+      "browserExitSignal": "SIGTERM",
+      "browserDisconnected": true,
+      "stages": [
+        {
+          "stage": "source_compilation",
+          "startedAt": "2026-12-01T17:52:29.378Z",
+          "finishedAt": "2026-12-01T17:52:29.393Z"
+        },
+        {
+          "stage": "browser_startup",
+          "startedAt": "2026-12-01T17:52:29.393Z",
+          "finishedAt": "2026-12-01T17:52:29.776Z"
+        },
+        {
+          "stage": "page_navigation",
+          "startedAt": "2026-12-01T17:52:29.776Z",
+          "finishedAt": "2026-12-01T17:52:29.877Z"
+        },
+        {
+          "stage": "animation_initialization",
+          "startedAt": "2026-12-01T17:52:29.877Z",
+          "finishedAt": "2026-12-01T17:52:30.058Z"
+        },
+        {
+          "stage": "frame_rendering",
+          "startedAt": "2026-12-01T17:52:30.058Z",
+          "finishedAt": "2026-12-01T17:56:02.588Z"
+        },
+        {
+          "stage": "determinism_verification",
+          "startedAt": "2026-12-01T17:56:02.588Z"
+        }
+      ]
+    },
+    {
+      "lane": 1,
+      "startFrame": 83,
+      "endFrame": 167,
+      "stage": "determinism_verification",
+      "currentFrame": 125,
+      "lastCompletedFrame": 166,
+      "stageStartedAt": "2026-12-01T17:56:02.608Z",
+      "browserVersion": "HeadlessChrome/149.0.7790.0",
+      "documentBytes": 491529,
+      "operation": "seek_and_image_decode",
+      "lastProgressAt": "2026-12-01T17:56:02.590Z",
+      "terminationRequestedBy": "frame_timeout",
+      "browserDisconnected": true,
+      "browserExitCode": null,
+      "browserExitSignal": "SIGTERM",
+      "stages": [
+        {
+          "stage": "source_compilation",
+          "startedAt": "2026-12-01T17:52:29.394Z",
+          "finishedAt": "2026-12-01T17:52:29.405Z"
+        },
+        {
+          "stage": "browser_startup",
+          "startedAt": "2026-12-01T17:52:29.405Z",
+          "finishedAt": "2026-12-01T17:52:29.775Z"
+        },
+        {
+          "stage": "page_navigation",
+          "startedAt": "2026-12-01T17:52:29.775Z",
+          "finishedAt": "2026-12-01T17:52:29.860Z"
+        },
+        {
+          "stage": "animation_initialization",
+          "startedAt": "2026-12-01T17:52:29.860Z",
+          "finishedAt": "2026-12-01T17:52:30.151Z"
+        },
+        {
+          "stage": "frame_rendering",
+          "startedAt": "2026-12-01T17:52:30.151Z",
+          "finishedAt": "2026-12-01T17:56:02.608Z"
+        },
+        {
+          "stage": "determinism_verification",
+          "startedAt": "2026-12-01T17:56:02.608Z"
+        }
+      ]
+    }
+  ],
+  "completedFrames": 167,
+  "totalFrames": 167,
+  "lastProgressAt": "2026-12-01T17:56:16.167Z",
+  "failedLane": 1,
+  "stages": [
+    {
+      "stage": "font_preparation",
+      "startedAt": "2026-12-01T17:52:28.525Z",
+      "finishedAt": "2026-12-01T17:52:28.646Z"
+    },
+    {
+      "stage": "image_preparation",
+      "startedAt": "2026-12-01T17:52:28.646Z",
+      "finishedAt": "2026-12-01T17:52:28.649Z"
+    },
+    {
+      "stage": "video_preparation",
+      "startedAt": "2026-12-01T17:52:28.649Z",
+      "finishedAt": "2026-12-01T17:52:29.375Z"
+    },
+    {
+      "stage": "parallel_frame_rendering",
+      "startedAt": "2026-12-01T17:52:29.375Z",
+      "finishedAt": "2026-12-01T17:56:15.851Z"
+    },
+    {
+      "stage": "determinism_verification",
+      "startedAt": "2026-12-01T17:56:15.851Z"
+    }
+  ],
+  "error": {
+    "name": "Error",
+    "message": "MOTION_FRAME_TIMEOUT",
+    "stack": "Error: MOTION_FRAME_TIMEOUT\n    at Timeout.<anonymous> (motion-renderer.ts:422:148)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)"
+  },
+  "firstEvent": {
+    "at": "2026-12-01T17:56:15.857Z",
+    "type": "additional_error",
+    "detail": {
+      "context": "lane_1",
+      "error": {
+        "name": "Error",
+        "message": "MOTION_FRAME_TIMEOUT",
+        "stack": "Error: MOTION_FRAME_TIMEOUT\n    at Timeout.<anonymous> (motion-renderer.ts:422:148)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)"
+      }
+    }
+  },
+  "events": [
+    {
+      "at": "2026-12-01T17:52:28.526Z",
+      "type": "stage",
+      "detail": {
+        "stage": "font_preparation"
+      }
+    },
+    {
+      "at": "2026-12-01T17:52:28.646Z",
+      "type": "stage",
+      "detail": {
+        "stage": "image_preparation"
+      }
+    },
+    {
+      "at": "2026-12-01T17:52:28.649Z",
+      "type": "stage",
+      "detail": {
+        "stage": "video_preparation"
+      }
+    },
+    {
+      "at": "2026-12-01T17:52:29.375Z",
+      "type": "stage",
+      "detail": {
+        "stage": "parallel_frame_rendering",
+        "concurrency": 2,
+        "startFrame": 0,
+        "endFrame": 167
+      }
+    },
+    {
+      "at": "2026-12-01T17:56:15.851Z",
+      "type": "stage",
+      "detail": {
+        "stage": "determinism_verification",
+        "failedLane": 1
+      }
+    },
+    {
+      "at": "2026-12-01T17:56:15.857Z",
+      "type": "additional_error",
+      "detail": {
+        "context": "lane_1",
+        "error": {
+          "name": "Error",
+          "message": "MOTION_FRAME_TIMEOUT",
+          "stack": "Error: MOTION_FRAME_TIMEOUT\n    at Timeout.<anonymous> (motion-renderer.ts:422:148)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)"
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T17:52:29.394Z",
+      "type": "stage",
+      "detail": {
+        "lane": 1,
+        "stage": "source_compilation"
+      }
+    },
+    {
+      "at": "2026-12-01T17:52:29.405Z",
+      "type": "stage",
+      "detail": {
+        "lane": 1,
+        "stage": "browser_startup"
+      }
+    },
+    {
+      "at": "2026-12-01T17:52:29.775Z",
+      "type": "stage",
+      "detail": {
+        "lane": 1,
+        "stage": "page_navigation",
+        "documentBytes": 491529
+      }
+    },
+    {
+      "at": "2026-12-01T17:52:29.850Z",
+      "type": "frame_navigated",
+      "detail": {
+        "lane": 1,
+        "main": true
+      }
+    },
+    {
+      "at": "2026-12-01T17:52:29.860Z",
+      "type": "stage",
+      "detail": {
+        "lane": 1,
+        "stage": "animation_initialization"
+      }
+    },
+    {
+      "at": "2026-12-01T17:52:30.151Z",
+      "type": "stage",
+      "detail": {
+        "lane": 1,
+        "stage": "frame_rendering"
+      }
+    },
+    {
+      "at": "2026-12-01T17:56:02.608Z",
+      "type": "stage",
+      "detail": {
+        "lane": 1,
+        "stage": "determinism_verification"
+      }
+    },
+    {
+      "at": "2026-12-01T17:56:15.536Z",
+      "type": "termination_requested",
+      "detail": {
+        "lane": 1,
+        "reason": "frame_timeout"
+      }
+    },
+    {
+      "at": "2026-12-01T17:56:15.537Z",
+      "type": "additional_error",
+      "detail": {
+        "lane": 1,
+        "context": "render_first_failure",
+        "error": {
+          "name": "Error",
+          "message": "MOTION_FRAME_TIMEOUT",
+          "stack": "Error: MOTION_FRAME_TIMEOUT\n    at Timeout.<anonymous> (motion-renderer.ts:422:148)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)"
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T17:56:15.544Z",
+      "type": "frame_detached",
+      "detail": {
+        "lane": 1,
+        "main": true
+      }
+    },
+    {
+      "at": "2026-12-01T17:56:15.545Z",
+      "type": "browser_disconnected",
+      "detail": {
+        "lane": 1
+      }
+    },
+    {
+      "at": "2026-12-01T17:56:15.697Z",
+      "type": "browser_exit",
+      "detail": {
+        "lane": 1,
+        "code": null,
+        "signal": "SIGTERM"
+      }
+    },
+    {
+      "at": "2026-12-01T17:56:16.167Z",
+      "type": "additional_error",
+      "detail": {
+        "context": "lane_0",
+        "error": {
+          "name": "TargetCloseError",
+          "message": "Protocol error (Runtime.callFunctionOn): Target closed",
+          "stack": "TargetCloseError: Protocol error (Runtime.callFunctionOn): Target closed\n    at CallbackRegistry.clear (CallbackRegistry.ts:113:30)\n    at CdpCDPSession.onClosed (CdpSession.ts:171:21)\n    at Connection.#onClose (Connection.ts:279:15)\n    at Socket.<anonymous> (PipeTransport.ts:46:22)\n    at Socket.emit (node:events:520:35)\n    at Pipe.<anonymous> (node:net:346:12)",
+          "code": "undefined",
+          "cause": {
+            "name": "ProtocolError",
+            "message": "",
+            "stack": "ProtocolError\n    at Callback.<instance_members_initializer> (CallbackRegistry.ts:139:12)\n    at new Callback (CallbackRegistry.ts:144:3)\n    at CallbackRegistry.create (CallbackRegistry.ts:38:22)\n    at Connection._rawSend (Connection.ts:179:22)\n    at CdpCDPSession.send (CdpSession.ts:107:8)\n    at ExecutionContext.#evaluate (ExecutionContext.ts:441:44)\n    at ExecutionContext.evaluate (ExecutionContext.ts:310:32)\n    at IsolatedWorld.evaluate (IsolatedWorld.ts:206:26)\n    at CdpFrame.evaluate (Frame.ts:512:35)\n    at CdpFrame.<anonymous> (decorators.ts:63:21)",
+            "code": "undefined"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T17:52:29.378Z",
+      "type": "stage",
+      "detail": {
+        "lane": 0,
+        "stage": "source_compilation"
+      }
+    },
+    {
+      "at": "2026-12-01T17:52:29.393Z",
+      "type": "stage",
+      "detail": {
+        "lane": 0,
+        "stage": "browser_startup"
+      }
+    },
+    {
+      "at": "2026-12-01T17:52:29.776Z",
+      "type": "stage",
+      "detail": {
+        "lane": 0,
+        "stage": "page_navigation",
+        "documentBytes": 491529
+      }
+    },
+    {
+      "at": "2026-12-01T17:52:29.850Z",
+      "type": "frame_navigated",
+      "detail": {
+        "lane": 0,
+        "main": true
+      }
+    },
+    {
+      "at": "2026-12-01T17:52:29.877Z",
+      "type": "stage",
+      "detail": {
+        "lane": 0,
+        "stage": "animation_initialization"
+      }
+    },
+    {
+      "at": "2026-12-01T17:52:30.058Z",
+      "type": "stage",
+      "detail": {
+        "lane": 0,
+        "stage": "frame_rendering"
+      }
+    },
+    {
+      "at": "2026-12-01T17:56:02.588Z",
+      "type": "stage",
+      "detail": {
+        "lane": 0,
+        "stage": "determinism_verification"
+      }
+    },
+    {
+      "at": "2026-12-01T17:56:15.856Z",
+      "type": "termination_requested",
+      "detail": {
+        "lane": 0,
+        "reason": "cancelled"
+      }
+    },
+    {
+      "at": "2026-12-01T17:56:16.003Z",
+      "type": "browser_exit",
+      "detail": {
+        "lane": 0,
+        "code": null,
+        "signal": "SIGTERM"
+      }
+    },
+    {
+      "at": "2026-12-01T17:56:16.004Z",
+      "type": "frame_detached",
+      "detail": {
+        "lane": 0,
+        "main": true
+      }
+    },
+    {
+      "at": "2026-12-01T17:56:16.004Z",
+      "type": "browser_disconnected",
+      "detail": {
+        "lane": 0
+      }
+    },
+    {
+      "at": "2026-12-01T17:56:16.007Z",
+      "type": "additional_error",
+      "detail": {
+        "lane": 0,
+        "context": "render_first_failure",
+        "error": {
+          "name": "TargetCloseError",
+          "message": "Protocol error (Runtime.callFunctionOn): Target closed",
+          "stack": "TargetCloseError: Protocol error (Runtime.callFunctionOn): Target closed\n    at CallbackRegistry.clear (CallbackRegistry.ts:113:30)\n    at CdpCDPSession.onClosed (CdpSession.ts:171:21)\n    at Connection.#onClose (Connection.ts:279:15)\n    at Socket.<anonymous> (PipeTransport.ts:46:22)\n    at Socket.emit (node:events:520:35)\n    at Pipe.<anonymous> (node:net:346:12)",
+          "code": "undefined",
+          "cause": {
+            "name": "ProtocolError",
+            "message": "",
+            "stack": "ProtocolError\n    at Callback.<instance_members_initializer> (CallbackRegistry.ts:139:12)\n    at new Callback (CallbackRegistry.ts:144:3)\n    at CallbackRegistry.create (CallbackRegistry.ts:38:22)\n    at Connection._rawSend (Connection.ts:179:22)\n    at CdpCDPSession.send (CdpSession.ts:107:8)\n    at ExecutionContext.#evaluate (ExecutionContext.ts:441:44)\n    at ExecutionContext.evaluate (ExecutionContext.ts:310:32)\n    at IsolatedWorld.evaluate (IsolatedWorld.ts:206:26)\n    at CdpFrame.evaluate (Frame.ts:512:35)\n    at CdpFrame.<anonymous> (decorators.ts:63:21)",
+            "code": "undefined"
+          }
+        }
+      }
+    }
+  ]
+}

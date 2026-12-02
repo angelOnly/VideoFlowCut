@@ -1,0 +1,147 @@
+{
+  "jobId": "job_0515f4c4-9c26-48b8-8e23-0cba29b0d238",
+  "version": "c8b846ea57ea213e2be26c429d2e5beb7a3d7a3408be5d1220bc11fb380eb355",
+  "releaseId": "manual",
+  "stage": "animation_initialization",
+  "currentFrame": null,
+  "lastCompletedFrame": null,
+  "stageStartedAt": "2026-12-01T23:06:08.751Z",
+  "browserVersion": "HeadlessChrome/149.0.7790.0",
+  "documentBytes": 60780017,
+  "terminationRequestedBy": "failure_cleanup",
+  "browserDisconnected": true,
+  "browserExitCode": 0,
+  "browserExitSignal": null,
+  "stages": [
+    {
+      "stage": "font_preparation",
+      "startedAt": "2026-12-01T23:06:04.097Z",
+      "finishedAt": "2026-12-01T23:06:06.056Z"
+    },
+    {
+      "stage": "source_compilation",
+      "startedAt": "2026-12-01T23:06:06.056Z",
+      "finishedAt": "2026-12-01T23:06:06.332Z"
+    },
+    {
+      "stage": "browser_startup",
+      "startedAt": "2026-12-01T23:06:06.332Z",
+      "finishedAt": "2026-12-01T23:06:06.672Z"
+    },
+    {
+      "stage": "page_navigation",
+      "startedAt": "2026-12-01T23:06:06.672Z",
+      "finishedAt": "2026-12-01T23:06:08.751Z"
+    },
+    {
+      "stage": "animation_initialization",
+      "startedAt": "2026-12-01T23:06:08.751Z"
+    }
+  ],
+  "error": {
+    "name": "Error",
+    "message": "EncodingError: The source image cannot be decoded.",
+    "stack": "Error: EncodingError: The source image cannot be decoded.\n    at waitMotionStartup (motion-renderer.ts:69:20)\n    at async renderMotionRange (motion-renderer.ts:367:5)\n    at async initializeManagedMotion (motion-renderer.ts:246:18)\n    at async executeMotionJob (motion-job.ts:90:27)\n    at async runMotionJob (motion-job.ts:26:16)\n    at async processClaimedJob (index.ts:40:20)\n    at async runOneQueuedJob (index.ts:73:3)\n    at async runRenderWorkerForever (index.ts:45:22)\n    at async Promise.all (index 1)\n    at async main (index.ts:88:5)"
+  },
+  "firstEvent": {
+    "at": "2026-12-01T23:06:08.940Z",
+    "type": "additional_error",
+    "detail": {
+      "context": "render_first_failure",
+      "error": {
+        "name": "Error",
+        "message": "EncodingError: The source image cannot be decoded.",
+        "stack": "Error: EncodingError: The source image cannot be decoded.\n    at waitMotionStartup (motion-renderer.ts:69:20)\n    at async renderMotionRange (motion-renderer.ts:367:5)\n    at async initializeManagedMotion (motion-renderer.ts:246:18)\n    at async executeMotionJob (motion-job.ts:90:27)\n    at async runMotionJob (motion-job.ts:26:16)\n    at async processClaimedJob (index.ts:40:20)\n    at async runOneQueuedJob (index.ts:73:3)\n    at async runRenderWorkerForever (index.ts:45:22)\n    at async Promise.all (index 1)\n    at async main (index.ts:88:5)"
+      }
+    }
+  },
+  "events": [
+    {
+      "at": "2026-12-01T23:06:04.097Z",
+      "type": "stage",
+      "detail": {
+        "stage": "font_preparation"
+      }
+    },
+    {
+      "at": "2026-12-01T23:06:06.056Z",
+      "type": "stage",
+      "detail": {
+        "stage": "source_compilation"
+      }
+    },
+    {
+      "at": "2026-12-01T23:06:06.332Z",
+      "type": "stage",
+      "detail": {
+        "stage": "browser_startup"
+      }
+    },
+    {
+      "at": "2026-12-01T23:06:06.672Z",
+      "type": "stage",
+      "detail": {
+        "stage": "page_navigation",
+        "documentBytes": 60780017
+      }
+    },
+    {
+      "at": "2026-12-01T23:06:07.693Z",
+      "type": "frame_navigated",
+      "detail": {
+        "main": true
+      }
+    },
+    {
+      "at": "2026-12-01T23:06:08.751Z",
+      "type": "stage",
+      "detail": {
+        "stage": "animation_initialization"
+      }
+    },
+    {
+      "at": "2026-12-01T23:06:08.940Z",
+      "type": "additional_error",
+      "detail": {
+        "context": "render_first_failure",
+        "error": {
+          "name": "Error",
+          "message": "EncodingError: The source image cannot be decoded.",
+          "stack": "Error: EncodingError: The source image cannot be decoded.\n    at waitMotionStartup (motion-renderer.ts:69:20)\n    at async renderMotionRange (motion-renderer.ts:367:5)\n    at async initializeManagedMotion (motion-renderer.ts:246:18)\n    at async executeMotionJob (motion-job.ts:90:27)\n    at async runMotionJob (motion-job.ts:26:16)\n    at async processClaimedJob (index.ts:40:20)\n    at async runOneQueuedJob (index.ts:73:3)\n    at async runRenderWorkerForever (index.ts:45:22)\n    at async Promise.all (index 1)\n    at async main (index.ts:88:5)"
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T23:06:08.940Z",
+      "type": "termination_requested",
+      "detail": {
+        "reason": "failure_cleanup"
+      }
+    },
+    {
+      "at": "2026-12-01T23:06:08.942Z",
+      "type": "page_close",
+      "detail": {}
+    },
+    {
+      "at": "2026-12-01T23:06:08.942Z",
+      "type": "frame_detached",
+      "detail": {
+        "main": true
+      }
+    },
+    {
+      "at": "2026-12-01T23:06:08.945Z",
+      "type": "browser_disconnected",
+      "detail": {}
+    },
+    {
+      "at": "2026-12-01T23:06:09.122Z",
+      "type": "browser_exit",
+      "detail": {
+        "code": 0,
+        "signal": null
+      }
+    }
+  ]
+}

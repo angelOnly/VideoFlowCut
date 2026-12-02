@@ -1,0 +1,140 @@
+{
+  "timezone": "Asia/Shanghai (UTC+08:00)",
+  "durationUnit": "seconds",
+  "totalWallSeconds": 35104.085,
+  "hearingQuestionGapSeconds": 95.717,
+  "wallMinusHearingQuestionGapSeconds": 35008.368,
+  "stages": [
+    {
+      "phase": "开工至首个正式视觉校样开始",
+      "from": "2026-12-01T23:43:36.016+08:00",
+      "to": "2026-12-02T00:22:49.135+08:00",
+      "wallSeconds": 2353.119
+    },
+    {
+      "phase": "首校样至五场方案采用",
+      "from": "2026-12-02T00:22:49.135+08:00",
+      "to": "2026-12-02T06:50:39.332+08:00",
+      "wallSeconds": 23270.197
+    },
+    {
+      "phase": "采用至 R177 首个全长预览",
+      "from": "2026-12-02T06:50:39.332+08:00",
+      "to": "2026-12-02T08:05:15.716+08:00",
+      "wallSeconds": 4476.384
+    },
+    {
+      "phase": "R177 至 R205 审片导出",
+      "from": "2026-12-02T08:05:15.716+08:00",
+      "to": "2026-12-02T09:10:20.535+08:00",
+      "wallSeconds": 3904.819
+    },
+    {
+      "phase": "R205 审片导出至回复",
+      "from": "2026-12-02T09:10:20.535+08:00",
+      "to": "2026-12-02T09:28:40.101+08:00",
+      "wallSeconds": 1099.566
+    }
+  ],
+  "jobs": 139,
+  "workerSpanIntervalsUnionSeconds": 5448.644,
+  "completeAttemptIntervalsUnionSeconds": 5407.07,
+  "attemptsMissingFinish": 4,
+  "jobsByKindAndStatus": [
+    {
+      "kind": "asset_acquisition",
+      "status": "succeeded",
+      "count": 11
+    },
+    {
+      "kind": "creative_library_search",
+      "status": "succeeded",
+      "count": 2
+    },
+    {
+      "kind": "export",
+      "status": "succeeded",
+      "count": 2
+    },
+    {
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "count": 29
+    },
+    {
+      "kind": "motion_adoption",
+      "status": "succeeded",
+      "count": 12
+    },
+    {
+      "kind": "motion_generation",
+      "status": "failed",
+      "count": 9
+    },
+    {
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "count": 55
+    },
+    {
+      "kind": "motion_library_search",
+      "status": "succeeded",
+      "count": 5
+    },
+    {
+      "kind": "preview",
+      "status": "failed",
+      "count": 1
+    },
+    {
+      "kind": "preview",
+      "status": "succeeded",
+      "count": 3
+    },
+    {
+      "kind": "source_caption_alignment",
+      "status": "succeeded",
+      "count": 1
+    },
+    {
+      "kind": "source_material_acquisition",
+      "status": "failed",
+      "count": 3
+    },
+    {
+      "kind": "source_material_acquisition",
+      "status": "succeeded",
+      "count": 5
+    },
+    {
+      "kind": "voice_synthesis",
+      "status": "succeeded",
+      "count": 1
+    }
+  ],
+  "proofJobsBeforeR164": {
+    "count": 24,
+    "workerSpanSeconds": 1636.664
+  },
+  "decodeFailureJobs": {
+    "count": 6,
+    "workerAttemptSeconds": 68.066
+  },
+  "successfulFullMotionWorkerSeconds": 1901.984,
+  "decodeRecoveryWindows": [
+    {
+      "fromJob": "job_0515f4c4-9c26-48b8-8e23-0cba29b0d238",
+      "toJob": "job_a10a2422-b4b4-48d1-baba-65170b46609f",
+      "from": "2026-12-02T07:06:03.598+08:00",
+      "to": "2026-12-02T07:46:15.814+08:00",
+      "wallSeconds": 2412.216
+    },
+    {
+      "fromJob": "job_dc462eea-0077-46bd-bf2c-3e26a931f7c1",
+      "toJob": "job_464e357f-97a7-4ed5-aad4-032b18b1255f",
+      "from": "2026-12-02T08:30:31.671+08:00",
+      "to": "2026-12-02T08:40:22.762+08:00",
+      "wallSeconds": 591.091
+    }
+  ]
+}

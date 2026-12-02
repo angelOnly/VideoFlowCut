@@ -1,0 +1,39 @@
+{
+  "runStatus": "active",
+  "dispatchRows": 277,
+  "byType": {
+    "DIRECTOR_START": 1,
+    "DIRECTOR_ORDER": 117,
+    "DIRECTOR_RESUME": 43,
+    "AUTHOR_RETURN": 116
+  },
+  "byResponsibility": {
+    "director": 160,
+    "narration": 5,
+    "asset_sourcing": 2,
+    "creative_research": 40,
+    "visual_design": 62,
+    "motion_research": 6,
+    "review": 2
+  },
+  "directOrdersByResponsibility": {
+    "narration": 5,
+    "asset_sourcing": 2,
+    "creative_research": 40,
+    "visual_design": 62,
+    "motion_research": 6,
+    "review": 2
+  },
+  "errorsByType": {
+    "orderErrors": 16,
+    "deliveryErrors": 16
+  },
+  "revisionConflictEntries": 13,
+  "signedUnitHandoffsByAction": {
+    "submit_draft": 21,
+    "submit_comparison": 15,
+    "review_comparison": 14,
+    "return_draft": 7,
+    "accept_draft": 11
+  }
+}

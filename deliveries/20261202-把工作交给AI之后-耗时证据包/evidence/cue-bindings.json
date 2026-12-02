@@ -1,0 +1,349 @@
+{
+  "R198": {
+    "scenes": [
+      {
+        "id": "scene_51e1191febbe6330ce2be7f4874e0e48",
+        "startFrame": 0,
+        "endFrame": 329,
+        "narrativeBeatIds": [
+          "story_beat_50a7ff33-90f3-4cca-901c-c0003c572346"
+        ]
+      },
+      {
+        "id": "scene_8a162762b0edabbf252b40d72d64f20f",
+        "startFrame": 329,
+        "endFrame": 706,
+        "narrativeBeatIds": [
+          "story_beat_3f55e367-4606-4d17-bce4-ca9b165cf471"
+        ]
+      },
+      {
+        "id": "scene_046a2e23d5eff3c6f84c84ad6cad413e",
+        "startFrame": 706,
+        "endFrame": 1152,
+        "narrativeBeatIds": [
+          "story_beat_81689f24-bd6a-4b7f-a78e-0625bc5201fa"
+        ]
+      },
+      {
+        "id": "scene_8e3412128d9766cea6387b4fb5a59fd0",
+        "startFrame": 1152,
+        "endFrame": 1451,
+        "narrativeBeatIds": [
+          "story_beat_92a561b5-8ff0-47ff-bbb7-551b1345f432"
+        ]
+      },
+      {
+        "id": "scene_161d3830a9448858619491796180a920",
+        "startFrame": 1451,
+        "endFrame": 1618,
+        "narrativeBeatIds": [
+          "story_beat_667d7f45-d2ca-42d9-b71a-053fe37f19d7"
+        ]
+      }
+    ],
+    "effectCues": [
+      {
+        "id": "cue_c0b04f39-33e7-407b-a8cf-ad73219d8beb",
+        "startFrame": 0,
+        "endFrame": 329,
+        "sceneId": "scene_51e1191febbe6330ce2be7f4874e0e48",
+        "semanticAnchor": {
+          "type": "scene",
+          "targetId": "scene_51e1191febbe6330ce2be7f4874e0e48",
+          "relation": "land_on"
+        }
+      },
+      {
+        "id": "cue_25b4c77c-ec70-4c39-8d36-3a59234ad21d",
+        "startFrame": 329,
+        "endFrame": 706,
+        "sceneId": "scene_8a162762b0edabbf252b40d72d64f20f",
+        "semanticAnchor": {
+          "type": "scene",
+          "targetId": "scene_8a162762b0edabbf252b40d72d64f20f",
+          "relation": "land_on"
+        }
+      },
+      {
+        "id": "cue_4e244522-5105-4539-8c46-ed9833cb1533",
+        "startFrame": 706,
+        "endFrame": 1152,
+        "sceneId": "scene_046a2e23d5eff3c6f84c84ad6cad413e",
+        "semanticAnchor": {
+          "type": "scene",
+          "targetId": "scene_046a2e23d5eff3c6f84c84ad6cad413e",
+          "relation": "land_on"
+        }
+      },
+      {
+        "id": "cue_f28dc5c4-fa55-4525-8baa-e296fc20b30f",
+        "startFrame": 1152,
+        "endFrame": 1451,
+        "sceneId": "scene_8e3412128d9766cea6387b4fb5a59fd0",
+        "semanticAnchor": {
+          "type": "scene",
+          "targetId": "scene_8e3412128d9766cea6387b4fb5a59fd0",
+          "relation": "land_on"
+        }
+      },
+      {
+        "id": "cue_b7e9434c-e709-461a-bc3e-4620c0eab454",
+        "startFrame": 1451,
+        "endFrame": 1618,
+        "sceneId": "scene_161d3830a9448858619491796180a920",
+        "semanticAnchor": {
+          "type": "scene",
+          "targetId": "scene_161d3830a9448858619491796180a920",
+          "relation": "land_on"
+        }
+      }
+    ]
+  },
+  "R203": {
+    "scenes": [
+      {
+        "id": "scene_51e1191febbe6330ce2be7f4874e0e48",
+        "startFrame": 0,
+        "endFrame": 329,
+        "narrativeBeatIds": [
+          "story_beat_50a7ff33-90f3-4cca-901c-c0003c572346"
+        ]
+      },
+      {
+        "id": "scene_8a162762b0edabbf252b40d72d64f20f",
+        "startFrame": 329,
+        "endFrame": 706,
+        "narrativeBeatIds": [
+          "story_beat_3f55e367-4606-4d17-bce4-ca9b165cf471"
+        ]
+      },
+      {
+        "id": "scene_046a2e23d5eff3c6f84c84ad6cad413e",
+        "startFrame": 706,
+        "endFrame": 1152,
+        "narrativeBeatIds": [
+          "story_beat_81689f24-bd6a-4b7f-a78e-0625bc5201fa"
+        ]
+      },
+      {
+        "id": "scene_8e3412128d9766cea6387b4fb5a59fd0",
+        "startFrame": 1152,
+        "endFrame": 1451,
+        "narrativeBeatIds": [
+          "story_beat_92a561b5-8ff0-47ff-bbb7-551b1345f432"
+        ]
+      },
+      {
+        "id": "scene_161d3830a9448858619491796180a920",
+        "startFrame": 1451,
+        "endFrame": 1618,
+        "narrativeBeatIds": [
+          "story_beat_667d7f45-d2ca-42d9-b71a-053fe37f19d7"
+        ]
+      }
+    ],
+    "effectCues": [
+      {
+        "id": "cue_c0b04f39-33e7-407b-a8cf-ad73219d8beb",
+        "startFrame": 0,
+        "endFrame": 329,
+        "sceneId": "scene_51e1191febbe6330ce2be7f4874e0e48",
+        "semanticAnchor": {
+          "type": "scene",
+          "targetId": "scene_51e1191febbe6330ce2be7f4874e0e48",
+          "relation": "land_on"
+        },
+        "coveredNarrativeBeatIds": [
+          "story_beat_50a7ff33-90f3-4cca-901c-c0003c572346"
+        ]
+      },
+      {
+        "id": "cue_25b4c77c-ec70-4c39-8d36-3a59234ad21d",
+        "startFrame": 329,
+        "endFrame": 706,
+        "sceneId": "scene_8a162762b0edabbf252b40d72d64f20f",
+        "semanticAnchor": {
+          "type": "scene",
+          "targetId": "scene_8a162762b0edabbf252b40d72d64f20f",
+          "relation": "land_on"
+        },
+        "coveredNarrativeBeatIds": [
+          "story_beat_3f55e367-4606-4d17-bce4-ca9b165cf471"
+        ]
+      },
+      {
+        "id": "cue_4e244522-5105-4539-8c46-ed9833cb1533",
+        "startFrame": 706,
+        "endFrame": 1152,
+        "sceneId": "scene_046a2e23d5eff3c6f84c84ad6cad413e",
+        "semanticAnchor": {
+          "type": "scene",
+          "targetId": "scene_046a2e23d5eff3c6f84c84ad6cad413e",
+          "relation": "land_on"
+        },
+        "coveredNarrativeBeatIds": [
+          "story_beat_81689f24-bd6a-4b7f-a78e-0625bc5201fa"
+        ]
+      },
+      {
+        "id": "cue_f28dc5c4-fa55-4525-8baa-e296fc20b30f",
+        "startFrame": 1152,
+        "endFrame": 1451,
+        "sceneId": "scene_8e3412128d9766cea6387b4fb5a59fd0",
+        "semanticAnchor": {
+          "type": "scene",
+          "targetId": "scene_8e3412128d9766cea6387b4fb5a59fd0",
+          "relation": "land_on"
+        },
+        "coveredNarrativeBeatIds": [
+          "story_beat_92a561b5-8ff0-47ff-bbb7-551b1345f432"
+        ]
+      },
+      {
+        "id": "cue_b7e9434c-e709-461a-bc3e-4620c0eab454",
+        "startFrame": 1451,
+        "endFrame": 1618,
+        "sceneId": "scene_161d3830a9448858619491796180a920",
+        "semanticAnchor": {
+          "type": "scene",
+          "targetId": "scene_161d3830a9448858619491796180a920",
+          "relation": "land_on"
+        },
+        "coveredNarrativeBeatIds": [
+          "story_beat_667d7f45-d2ca-42d9-b71a-053fe37f19d7"
+        ]
+      }
+    ]
+  },
+  "R205": {
+    "scenes": [
+      {
+        "id": "scene_51e1191febbe6330ce2be7f4874e0e48",
+        "startFrame": 0,
+        "endFrame": 329,
+        "narrativeBeatIds": [
+          "story_beat_50a7ff33-90f3-4cca-901c-c0003c572346"
+        ]
+      },
+      {
+        "id": "scene_8a162762b0edabbf252b40d72d64f20f",
+        "startFrame": 329,
+        "endFrame": 706,
+        "narrativeBeatIds": [
+          "story_beat_3f55e367-4606-4d17-bce4-ca9b165cf471"
+        ]
+      },
+      {
+        "id": "scene_046a2e23d5eff3c6f84c84ad6cad413e",
+        "startFrame": 706,
+        "endFrame": 1152,
+        "narrativeBeatIds": [
+          "story_beat_81689f24-bd6a-4b7f-a78e-0625bc5201fa"
+        ]
+      },
+      {
+        "id": "scene_8e3412128d9766cea6387b4fb5a59fd0",
+        "startFrame": 1152,
+        "endFrame": 1451,
+        "narrativeBeatIds": [
+          "story_beat_92a561b5-8ff0-47ff-bbb7-551b1345f432"
+        ]
+      },
+      {
+        "id": "scene_161d3830a9448858619491796180a920",
+        "startFrame": 1451,
+        "endFrame": 1618,
+        "narrativeBeatIds": [
+          "story_beat_667d7f45-d2ca-42d9-b71a-053fe37f19d7"
+        ]
+      }
+    ],
+    "effectCues": [
+      {
+        "id": "cue_c0b04f39-33e7-407b-a8cf-ad73219d8beb",
+        "startFrame": 0,
+        "endFrame": 329,
+        "sceneId": "scene_51e1191febbe6330ce2be7f4874e0e48",
+        "semanticAnchor": {
+          "type": "scene",
+          "targetId": "scene_51e1191febbe6330ce2be7f4874e0e48",
+          "relation": "land_on"
+        },
+        "coveredNarrativeBeatIds": [
+          "story_beat_50a7ff33-90f3-4cca-901c-c0003c572346"
+        ]
+      },
+      {
+        "id": "cue_25b4c77c-ec70-4c39-8d36-3a59234ad21d",
+        "startFrame": 329,
+        "endFrame": 706,
+        "sceneId": "scene_8a162762b0edabbf252b40d72d64f20f",
+        "semanticAnchor": {
+          "type": "scene",
+          "targetId": "scene_8a162762b0edabbf252b40d72d64f20f",
+          "relation": "land_on"
+        },
+        "coveredNarrativeBeatIds": [
+          "story_beat_3f55e367-4606-4d17-bce4-ca9b165cf471"
+        ]
+      },
+      {
+        "id": "cue_4e244522-5105-4539-8c46-ed9833cb1533",
+        "startFrame": 706,
+        "endFrame": 731,
+        "sceneId": "scene_046a2e23d5eff3c6f84c84ad6cad413e",
+        "semanticAnchor": {
+          "type": "scene",
+          "targetId": "scene_046a2e23d5eff3c6f84c84ad6cad413e",
+          "relation": "land_on"
+        },
+        "coveredNarrativeBeatIds": [
+          "story_beat_81689f24-bd6a-4b7f-a78e-0625bc5201fa"
+        ]
+      },
+      {
+        "id": "cue_d140bbf3-f32f-4481-ab81-2c56a9f11159",
+        "startFrame": 731,
+        "endFrame": 1152,
+        "sceneId": "scene_046a2e23d5eff3c6f84c84ad6cad413e",
+        "semanticAnchor": {
+          "type": "scene",
+          "targetId": "scene_046a2e23d5eff3c6f84c84ad6cad413e",
+          "relation": "land_on"
+        },
+        "coveredNarrativeBeatIds": [
+          "story_beat_81689f24-bd6a-4b7f-a78e-0625bc5201fa"
+        ]
+      },
+      {
+        "id": "cue_f28dc5c4-fa55-4525-8baa-e296fc20b30f",
+        "startFrame": 1152,
+        "endFrame": 1451,
+        "sceneId": "scene_8e3412128d9766cea6387b4fb5a59fd0",
+        "semanticAnchor": {
+          "type": "scene",
+          "targetId": "scene_8e3412128d9766cea6387b4fb5a59fd0",
+          "relation": "land_on"
+        },
+        "coveredNarrativeBeatIds": [
+          "story_beat_92a561b5-8ff0-47ff-bbb7-551b1345f432"
+        ]
+      },
+      {
+        "id": "cue_b7e9434c-e709-461a-bc3e-4620c0eab454",
+        "startFrame": 1451,
+        "endFrame": 1618,
+        "sceneId": "scene_161d3830a9448858619491796180a920",
+        "semanticAnchor": {
+          "type": "scene",
+          "targetId": "scene_161d3830a9448858619491796180a920",
+          "relation": "land_on"
+        },
+        "coveredNarrativeBeatIds": [
+          "story_beat_667d7f45-d2ca-42d9-b71a-053fe37f19d7"
+        ]
+      }
+    ]
+  }
+}

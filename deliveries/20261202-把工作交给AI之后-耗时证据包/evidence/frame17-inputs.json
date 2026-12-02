@@ -1,0 +1,90 @@
+{
+  "R177": {
+    "imageBindings": {
+      "atlas": "asset_1c04b365-84fb-4a88-8ebd-5dc5c3dfd7cb",
+      "still0": "asset_9b731682-79f4-44be-9b11-0aa398454be5",
+      "still1": "asset_5da67e7b-bb01-4f3d-9784-3424f9ea11b8",
+      "still2": "asset_2d3186b1-2b04-422a-b50d-054ef264e64d",
+      "still3": "asset_18f11bee-7241-4e8f-8344-16e5cc69a1dc",
+      "still4": "asset_1dc3603c-7556-46dd-998a-f841945cbbe6",
+      "still5": "asset_e4b77b1f-ce53-4aac-ad75-c7e142e1a7d5",
+      "still6": "asset_8fa0d5e9-b815-4dcc-b9d1-576287ed2bab"
+    },
+    "videoSlotsActiveAtFrame17": [
+      {
+        "slot": "v0_cpu",
+        "startFrame": 0,
+        "endFrame": 18
+      },
+      {
+        "slot": "v0_near",
+        "startFrame": 17,
+        "endFrame": 33
+      }
+    ]
+  },
+  "R186": {
+    "imageBindings": {
+      "atlas": "asset_ac331b44-55f6-4839-8574-19b85f33b771",
+      "still0": "asset_9b731682-79f4-44be-9b11-0aa398454be5",
+      "still1": "asset_5da67e7b-bb01-4f3d-9784-3424f9ea11b8",
+      "still2": "asset_2d3186b1-2b04-422a-b50d-054ef264e64d",
+      "still3": "asset_18f11bee-7241-4e8f-8344-16e5cc69a1dc",
+      "still4": "asset_1dc3603c-7556-46dd-998a-f841945cbbe6",
+      "still5": "asset_e4b77b1f-ce53-4aac-ad75-c7e142e1a7d5",
+      "still6": "asset_8fa0d5e9-b815-4dcc-b9d1-576287ed2bab"
+    },
+    "videoSlotsActiveAtFrame17": [
+      {
+        "slot": "v0_cpu",
+        "startFrame": 0,
+        "endFrame": 18
+      },
+      {
+        "slot": "v0_near",
+        "startFrame": 17,
+        "endFrame": 33
+      }
+    ]
+  },
+  "R193": {
+    "imageBindings": {
+      "atlas": "asset_1c04b365-84fb-4a88-8ebd-5dc5c3dfd7cb",
+      "still0": "asset_9b731682-79f4-44be-9b11-0aa398454be5",
+      "still1": "asset_5da67e7b-bb01-4f3d-9784-3424f9ea11b8",
+      "still2": "asset_2d3186b1-2b04-422a-b50d-054ef264e64d",
+      "still3": "asset_18f11bee-7241-4e8f-8344-16e5cc69a1dc",
+      "still4": "asset_1dc3603c-7556-46dd-998a-f841945cbbe6",
+      "still5": "asset_e4b77b1f-ce53-4aac-ad75-c7e142e1a7d5",
+      "still6": "asset_c3791126-ae0d-44b9-a0b4-19c3af935d43"
+    },
+    "videoSlotsActiveAtFrame17": [
+      {
+        "slot": "v0_cpu",
+        "startFrame": 0,
+        "endFrame": 18
+      },
+      {
+        "slot": "v0_near",
+        "startFrame": 17,
+        "endFrame": 33
+      }
+    ]
+  },
+  "sameVideoBindingsAcrossVersions": true,
+  "fieldsChangedFromR177ToR186": [
+    "imageBindings",
+    "source"
+  ],
+  "cssSelectorsChangedFromR177ToR186": [
+    "#s2-note",
+    "#s3-note",
+    "#s6-status",
+    ".label"
+  ],
+  "renderDocumentByteCounts": {
+    "firstFullSucceeded": 39470857,
+    "R186Failed": 39532713,
+    "secondFullSucceeded": 41482992
+  }
+}
