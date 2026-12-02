@@ -47,6 +47,8 @@ export type HostTicket = HostOrder & {
   replacedByReviewTicketId?: string;
   reviewReplacedAt?: string;
   lateReviewReturnedAt?: string;
+  createdAt?: string;
+  sentAt?: string;
   sentTo?: string;
   orderErrors?: Record<number, string>;
   reply?: string;
@@ -104,7 +106,7 @@ export class HostDispatchLog {
   }
   issue(runKey: string, order: HostOrder, supersedes?: string): HostTicket {
     const ticket = randomUUID();
-    const item: HostTicket = { ...order, ticket, supersedes };
+    const item: HostTicket = { ...order, ticket, supersedes, createdAt: new Date().toISOString() };
     this.db.prepare("INSERT INTO dispatches(run_id,ticket,data) VALUES (?,?,?)").run(runKey, ticket, JSON.stringify(item));
     return item;
   }

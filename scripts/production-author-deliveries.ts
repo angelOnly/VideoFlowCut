@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import { motionWorkForCue } from "@videocut/contracts";
-import type { ExportArtifact, JobRecord, ProjectSnapshot, SkillExecutionReport } from "@videocut/contracts";
+import type { ExportArtifact, JobRecord, ProjectSnapshot, QualityReport, SkillExecutionReport } from "@videocut/contracts";
 import { productionUnitHandoffSchema } from "../packages/contracts/src/production-unit-handoff.js";
 import { wholeFilmProductionScenes } from "../packages/edit-application/src/production-coordination.js";
 import type { productionCoordinationView } from "../apps/server/src/production-briefs.js";
@@ -294,6 +294,12 @@ export async function submitAuthorDelivery(call: Call, projectId: string, item: 
         ...context, final_revision: revision, completion_scope: { kind: "project" }, operation_id: operationId });
       if (result.status !== "completed" || !result.evaluation.ready) throw new Error(JSON.stringify(result.evaluation));
       return { revision, objectIds: [artifactId], readback: artifact };
+    }
+    if (action === "run_render_preflight" || action === "export_delivery") {
+      const quality = await call<QualityReport>("read_quality_report", { ...target, revision });
+      const gaps = quality.productionReconciliation?.flatMap(({ beatId, sceneIds, frameRanges, structuralGaps }) =>
+        structuralGaps.map(gap => ({ beatId, sceneIds, frameRanges, ...gap }))) ?? [];
+      if (gaps.length) throw new Error(`R${revision} 的全长渲染存在结构缺口，请原视觉作者补齐：${JSON.stringify(gaps)}`);
     }
     const tool = toolByAction[action as keyof typeof toolByAction] ?? action;
     const readback = await call<Record<string, unknown>>(tool, {

@@ -22,7 +22,9 @@ import { prepareMotionImages, type MotionImageDecode } from "./motion-images.js"
 import { DomainError } from "@videocut/domain";
 
 export async function runMotionJob(application: EditingApplication, job: JobRecord, render = renderManagedMotion, signal?: AbortSignal): Promise<Record<string, unknown>> {
-  const diagnostics = new MotionDiagnostics({ jobId: job.id, version: job.payload.version, releaseId: readRuntimeConfig().runtime.releaseId }, state => application.recordJobCheckpoint(job.id, { motionProgress: state }));
+  const config = readRuntimeConfig();
+  const diagnostics = new MotionDiagnostics({ jobId: job.id, version: job.payload.version, releaseId: config.runtime.releaseId,
+    requestedConcurrency: config.motion.renderConcurrency, concurrencySource: config.motion.renderConcurrencySource }, state => application.recordJobCheckpoint(job.id, { motionProgress: state }));
   try { return await executeMotionJob(application, job, render, signal, diagnostics); }
   catch (error) {
     const current = application.trackJob(job.id);
@@ -82,7 +84,7 @@ async function executeMotionJob(application: EditingApplication, job: JobRecord,
       const bytes = Object.fromEntries(await Promise.all(boundImages.map(async image => {
         const path = await realpath(resolve(snapshot.project.rootPath, image.managedPath));
         const content = await readFile(path);
-        if (createHash("sha256").update(content).digest("hex") !== image.hash) throw new Error("MOTION_IMAGE_CHANGED");
+        if (createHash("sha256").update(content).digest("hex") !== image.hash) throw new Error(`MOTION_IMAGE_CHANGED: slot=${image.slot}；阶段=读取源文件`);
         return [image.slot, content];
       })));
       const { imageData } = await prepareMotionImages(bytes, join(temporary, "resources"), signal, diagnostics);
@@ -146,7 +148,7 @@ async function executeMotionJob(application: EditingApplication, job: JobRecord,
         const info = await stat(path);
         if (!info.isFile() || info.size > 8 * 1024 * 1024) throw new Error("MOTION_IMAGE_BUDGET");
         const bytes = await readFile(path);
-        if (createHash("sha256").update(bytes).digest("hex") !== image.hash) throw new Error("MOTION_IMAGE_CHANGED");
+        if (createHash("sha256").update(bytes).digest("hex") !== image.hash) throw new Error(`MOTION_IMAGE_CHANGED: slot=${image.slot}；阶段=读取源文件`);
         imageBytes[image.slot] = bytes;
         await writeFile(join(temporary, "resources", image.slot), bytes);
       }
@@ -208,7 +210,7 @@ async function executeMotionJob(application: EditingApplication, job: JobRecord,
   }
   for (const image of manifest.imageDecodes) {
     if (boundImages.find(source => source.slot === image.slot)?.hash !== image.sourceHash
-      || createHash("sha256").update(await readFile(join(directory, "resources", image.path))).digest("hex") !== image.decodedHash) throw new Error("MOTION_RESOURCE_CACHE_CORRUPT");
+      || (image.path && createHash("sha256").update(await readFile(join(directory, "resources", image.path))).digest("hex") !== image.decodedHash)) throw new Error("MOTION_RESOURCE_CACHE_CORRUPT");
   }
   // 完整作品缓存独立于可回收的解码缓存；重生成时才需要重新检查原片。
   if (JSON.stringify((manifest as any).boundVideos ?? []) !== JSON.stringify(boundVideos)) throw new Error("MOTION_RESOURCE_CACHE_CORRUPT");
@@ -230,7 +232,8 @@ async function executeMotionJob(application: EditingApplication, job: JobRecord,
   diagnostics.stage("completed");
   if (proof) return { kind: "motion_proof", version, frameRange, frameCount, sourceHash, previewHash: manifest.previewHash,
     sourcePath: relative(snapshot.project.rootPath, join(directory, "source.json")), previewPath: relative(snapshot.project.rootPath, previewPath),
-    fullWorkDurationInFrames: work.durationInFrames, scope: "局部同源校样；未登记完整作品素材", determinism: manifest.determinism };
+    revision: job.payload.requestedRevision, workId: job.payload.fixedWorkId, definitionHash: job.payload.fixedDefinitionHash,
+    fullWorkDurationInFrames: work.durationInFrames, metrics: manifest.metrics, scope: "局部同源校样；未登记完整作品素材", determinism: manifest.determinism };
   const asset = application.completeManagedMotion({ projectId: job.projectId, jobId: job.id, engineVersion: manifest.engineVersion, sourceHash, metadata: { ...metadata, hasAlpha: work.compositing !== "opaque" }, eventMap,
     output: { ...manifest.output, path: relative(snapshot.project.rootPath, outputPath).replaceAll("\\", "/") },
     ...(previewPath !== outputPath ? { preview: { path: relative(snapshot.project.rootPath, previewPath).replaceAll("\\", "/"), hash: manifest.previewHash } } : {}) });

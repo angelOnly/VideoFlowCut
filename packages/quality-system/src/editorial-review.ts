@@ -159,11 +159,16 @@ export function productionReconciliation(snapshot: ProjectSnapshot): NonNullable
     const cutaways = snapshot.cutaways.filter((entry) => entry.status === "ready" && treatments.some((treatment) => treatment.id === entry.visualTreatmentId) && active.videoItemIds.has(entry.timelineItemId));
     const programs = snapshot.explainerPrograms.filter((program) => active.explainerProgramIds.has(program.id) && snapshot.narrativeMap?.beats.some((entry) => entry.id === program.narrativeMapBeatId && entry.narrativeBeatId === beat.id));
     const scenes = snapshot.scenes.filter((scene) => beat.sceneIds.includes(scene.id));
+    const frameRanges = scenes.flatMap(scene => effectBeatRanges(snapshot, beat.id, scene.id).map(range => ({
+      sceneId: scene.id, startFrame: Math.max(scene.startFrame, range.startFrame), endFrame: Math.min(scene.endFrame, range.endFrame)
+    })).filter(range => range.startFrame < range.endFrame));
     const inScene = (range: { startFrame: number; endFrame: number }) => scenes.some((scene) => range.startFrame < scene.endFrame && range.endFrame > scene.startFrame);
     const audio = snapshot.audioCues.filter((cue) => cue.status === "ready" && active.audioItemIds.has(cue.timelineItemId) && snapshot.timeline.items.some((item) => item.id === cue.timelineItemId && inScene(item)));
     const structuralGaps: NonNullable<QualityReport["productionReconciliation"]>[number]["structuralGaps"] = [];
     const observationNeeds: string[] = [];
-    const gap = (code: typeof structuralGaps[number]["code"], objectIds: string[], message: string, assetIds: string[] = []) => structuralGaps.push({ code, objectIds, assetIds, message });
+    const gap = (code: typeof structuralGaps[number]["code"], objectIds: string[], message: string, assetIds: string[] = [], candidateEffectCueIds: string[] = []) => structuralGaps.push({
+      code, objectIds, assetIds, message, ...(candidateEffectCueIds.length ? { candidateEffectCueIds } : {})
+    });
     // Vlog 不被迫补解释计划；只核对该导演实际采用的处理。
     const expectsPlan = snapshot.project.profile === "presenter_motion" || snapshot.project.profile === "visual_explainer"
       || snapshot.project.profile === "hybrid" && scenes.some(scene => ["PresenterScene", "ExplainerScene"].includes(scene.type));
@@ -193,8 +198,11 @@ export function productionReconciliation(snapshot: ProjectSnapshot): NonNullable
     for (const treatment of treatments) {
       if (treatment.status === "stale") gap("stale_treatment", [treatment.id], `${treatment.id} 需要重新确认失效视觉计划。`);
       else {
-        const ranges = scenes.flatMap(scene => effectBeatRanges(snapshot, beat.id, scene.id));
-        if (!hasVisualTreatmentImplementation(treatment, { cues, cutaways, programs, videoItems, snapshot, ranges })) gap("missing_implementation", [treatment.id], `${treatment.id} 未发现明确关联的有效视觉实现。`);
+        if (!hasVisualTreatmentImplementation(treatment, { cues, cutaways, programs, videoItems, snapshot, ranges: frameRanges })) {
+          const candidates = snapshot.effectCues.filter(cue => (!treatment.sceneId || cue.sceneId === treatment.sceneId)
+            && frameRanges.some(range => range.sceneId === cue.sceneId && rangesOverlap(range, cue)));
+          gap("missing_implementation", [treatment.id], `${treatment.id} 未发现明确关联的有效视觉实现。`, [], candidates.map(cue => cue.id));
+        }
         if (["quiet", "keep_presenter"].includes(treatment.mode) && !treatment.quietReason) observationNeeds.push(`${treatment.id} 需要说明人物保持或留白如何服务观看。`);
       }
       const missing = (treatment.adoptedMaterialAssetIds ?? []).filter(id => !connected.has(id));
@@ -230,7 +238,7 @@ export function productionReconciliation(snapshot: ProjectSnapshot): NonNullable
     const hasTimedBeat = snapshot.speechSegments.some(segment => segment.semanticUnitIds.some(id => beat.semanticUnitIds.includes(id)) && snapshot.speechAsset?.timing.segments.some(timing => timing.speechSegmentId === segment.id));
     if (!hasTimedBeat && treatments.length) observationNeeds.push("当前仅能按 Scene 粗范围关联，不能证明资料在正确语句出现。");
     const needs = [...structuralGaps.map(entry => entry.message), ...observationNeeds];
-    return { beatId: beat.id, title: beat.title, treatmentIds: treatments.map((entry) => entry.id), staleTreatmentIds: treatments.filter((entry) => entry.status === "stale").map((entry) => entry.id), linkedEffectCueIds: cues.map((entry) => entry.id), linkedCutawayIds: cutaways.map((entry) => entry.id), linkedExplainerProgramIds: programs.map((entry) => entry.id), sceneAudioCueIds: audio.map((entry) => entry.id), sceneCaptionIds: snapshot.timeline.captions.filter(inScene).map((entry) => entry.id), sceneIds: beat.sceneIds, structuralGaps, connectedMaterialAssetIds: [...connected], observationNeeds, needs };
+    return { beatId: beat.id, title: beat.title, frameRanges, treatmentIds: treatments.map((entry) => entry.id), staleTreatmentIds: treatments.filter((entry) => entry.status === "stale").map((entry) => entry.id), linkedEffectCueIds: cues.map((entry) => entry.id), linkedCutawayIds: cutaways.map((entry) => entry.id), linkedExplainerProgramIds: programs.map((entry) => entry.id), sceneAudioCueIds: audio.map((entry) => entry.id), sceneCaptionIds: snapshot.timeline.captions.filter(inScene).map((entry) => entry.id), sceneIds: beat.sceneIds, structuralGaps, connectedMaterialAssetIds: [...connected], observationNeeds, needs };
   });
 }
 

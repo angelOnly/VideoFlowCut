@@ -100,8 +100,22 @@ const paint=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
  for(const [slot,url] of Object.entries(images))document.documentElement.style.setProperty('--vfc-image-'+slot,'url("'+url+'")');
  for(const [slot,font] of Object.entries(fonts))document.documentElement.style.setProperty('--vfc-font-'+slot,'"'+font.family+'"');
  const bindImages=()=>{for(const el of document.querySelectorAll('[${IMAGE_SLOT_ATTRIBUTE}]')){const url=images[el.getAttribute('${IMAGE_SLOT_ATTRIBUTE}')];if(!url)throw Error('MOTION_IMAGE_BINDING_MISMATCH');el.setAttribute(el.tagName.toLowerCase()==='image'?'href':'src',url);}};
+ // 资源地址可能包含整张图片，诊断只记录元素及绑定身份。
+ const decodeImage=async (image,phase,frame,slot,index)=>{
+  let timer;
+  try{
+   await Promise.race([image.decode(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new DOMException('图片解码超时','TimeoutError')),${Math.min(14_000, Math.max(1, readRuntimeConfig().motion.frameTimeoutMs - 100))});})]);
+  }catch(error){
+   const src=image.currentSrc||image.src;
+   const videoSlot=image.getAttribute('${VIDEO_SLOT_ATTRIBUTE}');
+   const imageSlot=slot||image.getAttribute('${IMAGE_SLOT_ATTRIBUTE}')||Object.keys(images).find(key=>images[key]===src);
+   const code=videoSlot?'MOTION_VIDEO_FRAME_DECODE_FAILED':error.name==='TimeoutError'?'MOTION_IMAGE_DECODE_TIMEOUT':imageSlot?'MOTION_IMAGE_DECODE_FAILED':'MOTION_IMAGE_SLOT_UNKNOWN';
+   throw Error(code+': '+JSON.stringify({phase,frame,img:image.id||('img['+index+']'),slot:videoSlot||imageSlot||null,status:'failed',resource:videoSlot?'video_frame':imageSlot?'bound_image':'document_image',complete:image.complete,naturalWidth:image.naturalWidth,naturalHeight:image.naturalHeight,exception:error.name}));
+  }finally{clearTimeout(timer);}
+ };
+ window.__motionDecodeImages=frame=>Promise.all(Array.from(document.images,(image,index)=>decodeImage(image,'capture',frame,undefined,index)));
  bindImages();
- await Promise.all(Object.values(images).map(src=>{const img=new Image();img.src=src;return img.decode()}));
+ await Promise.all(Object.entries(images).map(([slot,src],index)=>{const img=new Image();img.src=src;return decodeImage(img,'bound_image_initialization',null,slot,index)}));
  await Promise.all(Object.values(fonts).map(async font=>{try{const loaded=await document.fonts.load(font.style+' '+font.weight+' 16px "'+font.family+'"');if(!loaded.length||loaded.some(f=>f.status!=='loaded'))throw Error('字体未就绪');}catch(error){throw Error('MOTION_FONT_LOAD_FAILED: '+font.family+': '+String(error));}}));
  await document.fonts.ready;
  let videoElements=[];
@@ -111,7 +125,7 @@ const paint=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
  window.__timelines={};
  for(const code of ${json(scripts)})appendScript(code);
  bindImages();
- await Promise.all([...document.querySelectorAll('img[${IMAGE_SLOT_ATTRIBUTE}]')].map(el=>el.decode()));
+ await Promise.all([...document.querySelectorAll('img[${IMAGE_SLOT_ATTRIBUTE}]')].map((el,index)=>decodeImage(el,'element_initialization',null,undefined,index)));
  videoElements=[...document.querySelectorAll('[${VIDEO_SLOT_ATTRIBUTE}]')];
  const videoIds=new Set();
  for(const el of videoElements){const range=ranges[el.getAttribute('${VIDEO_SLOT_ATTRIBUTE}')];if(el.tagName!=='IMG'||!el.id||videoIds.has(el.id))throw Error('MOTION_RESOURCE_INVALID: 视频元素须为 img 并具有唯一稳定 ID');videoIds.add(el.id);if(!range)throw Error('MOTION_VIDEO_BINDING_MISMATCH');el.src=blank;el.setAttribute('data-start',String(range.startFrame/vfc.config.fps));el.setAttribute('data-duration',String((range.endFrame-range.startFrame)/vfc.config.fps));}
@@ -134,13 +148,13 @@ const paint=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
   if(!Number.isInteger(frame)||frame<0||frame>=vfc.config.durationInFrames)throw Error('MOTION_FRAME_RANGE');
   window.__player.renderSeek(frame/vfc.config.fps);await window.__hfWaitForSeekCompletion?.();
   await Promise.all(videoElements.map(async el=>{const slot=el.getAttribute('${VIDEO_SLOT_ATTRIBUTE}'),range=ranges[slot];const active=frame>=range.startFrame&&frame<range.endFrame;
-   el.toggleAttribute('data-vfc-out-of-range',!active);el.src=active?${json(environment?.videoBaseUrl ?? "https://motion.invalid/video/")}+slot+'/'+frame+'.png':blank;await el.decode();}));
+   el.toggleAttribute('data-vfc-out-of-range',!active);el.src=active?${json(environment?.videoBaseUrl ?? "https://motion.invalid/video/")}+slot+'/'+frame+'.png':blank;await decodeImage(el,'video_seek',frame,undefined,videoElements.indexOf(el));}));
   await document.fonts.ready;await paint();if(window.__motionError)throw Error(window.__motionError);
  };
  window.__motionReady=true;
  ${environment ? `const workId=${json(environment.workId)};let pending=Promise.resolve();window.addEventListener('message',event=>{
   const request=event.data;if(event.source!==parent||request?.type!=='vfc-motion-seek'||request.workId!==workId)return;
-  pending=pending.then(async()=>{try{await window.__motionSeek(request.frame);parent.postMessage({type:'vfc-motion-frame',workId,sequence:request.sequence,frame:request.frame},'*');}catch(error){parent.postMessage({type:'vfc-motion-error',workId,sequence:request.sequence,error:String(error)},'*');}});
+  pending=pending.then(async()=>{try{await window.__motionSeek(request.frame);parent.postMessage({type:'vfc-motion-frame',workId,sequence:request.sequence,frame:request.frame},'*');}catch(error){parent.postMessage({type:'vfc-motion-error',workId,sequence:request.sequence,frame:request.frame,error:String(error)},'*');}});
  });parent.postMessage({type:'vfc-motion-ready',workId},'*');` : ""}
 }catch(error){window.__motionError=String(error);${environment ? `parent.postMessage({type:'vfc-motion-error',workId:${json(environment.workId)},error:String(error)},'*');` : ""}}})();`;
   const script = doc.createElement("script");

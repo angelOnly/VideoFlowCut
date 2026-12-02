@@ -15,7 +15,7 @@ import { motionPixelKey } from "../packages/motion-work/src/compiler.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { createServer } from "../apps/server/src/app.js";
-import { RevisionRenderer } from "../apps/render-worker/src/exporter.js";
+import { RevisionRenderer, runPreviewJob } from "../apps/render-worker/src/exporter.js";
 import { motionMediaForCue } from "../packages/contracts/src/motion-work.js";
 import { buildRenderPlan } from "../packages/edit-domain/src/render-plan.js";
 
@@ -45,6 +45,12 @@ test("局部自动采用允许未绑定声音的窗口外事件变化", { timeou
     const cues = app.readProject(projectId).snapshot.effectCues;
     assert.deepEqual(cues.map(item => [item.startFrame, item.endFrame]), [[100, 106], [106, 112], [112, 124]]);
     assert.equal(cues[1].workId, result.workId);
+    assert.deepEqual(cues.map(item => [item.sourceStartFrame, item.sourceEndFrame]), [[0, 6], [6, 12], [12, 24]]);
+    const current = app.readProject(projectId);
+    const originalState = app.readProject(projectId, before);
+    assert.equal(current.snapshot.timeline.durationInFrames, originalState.snapshot.timeline.durationInFrames);
+    assert.equal(current.snapshot.timeline.fps, originalState.snapshot.timeline.fps);
+    assert.ok(current.revision.impact.dirtyRanges.some(range => range.startFrame === 106 && range.endFrame === 112));
   } finally {
     if (previousWorkspace === undefined) delete process.env.VIDEOCUT_WORKSPACE; else process.env.VIDEOCUT_WORKSPACE = previousWorkspace;
     app.close(); await rm(root, { recursive: true, force: true });
@@ -131,6 +137,16 @@ test("正式范围采用成功校样不重画，原子替换前中后并保持�
     assert.equal(rebound.status,"ready");assert.equal(rebound.eventFrame,109);assert.equal(rebound.effectEvent!.localFrame,3);assert.equal(rebound.effectEvent!.effectCueId,state.snapshot.effectCues[1].id);
     assert.throws(()=>app.replaceManagedMotionRange({projectId,baseRevision:before,cueId:cue.id,workId: nextAsset.motion!.workId!,startFrame:100,endFrame:103}),/Revision|版本/);
     assert.equal(rev(),state.revision.number);
+    const previewJob = app.submitPreview({ projectId, revision: state.revision.number, fromFrame: 105, toFrame: 113 });
+    const readback = await runPreviewJob(app, previewJob, renderer);
+    assert.equal(readback.revision, state.revision.number);
+    assert.deepEqual([readback.fromFrame, readback.toFrame, readback.frameCount], [105, 113, 8]);
+    assert.match(String(readback.sourceHash), /^[a-f0-9]{64}$/u);
+    assert.deepEqual(readback.motionCues, state.snapshot.effectCues.map(entry => ({
+      cueId: entry.id, workId: entry.workId, definitionHash: entry.workDefinitionHash,
+      startFrame: Math.max(105, entry.startFrame), endFrame: Math.min(113, entry.endFrame)
+    })));
+    assert.equal(rev(), state.revision.number);
     const target=join(root,"local.mp4");
     await compositeTimeline(state.snapshot,target,{caption:async()=>assert.fail("没有字幕"),browserRange:async()=>assert.fail("普通视频范围不使用浏览器")},100,124);
     const pixels=join(root,"pixels.rgb");await runProcess("ffmpeg",["-v","error","-i",target,"-vf","scale=1:1","-pix_fmt","rgb24","-f","rawvideo",pixels]);

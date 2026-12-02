@@ -1,4 +1,4 @@
-import { motionMediaForCue } from "@videocut/contracts";
+import { motionMediaForCue, motionWorkForCue } from "@videocut/contracts";
 import { createValidationContext, probeWithContext, type ValidationContext } from "./render-validation-context.js";
 import { captureRenderEnvironmentIdentity } from "../../../packages/media-intelligence/src/render-environment.js";
 import { compositeTimeline } from "./ffmpeg-compositor.js";
@@ -736,6 +736,7 @@ export async function runPreviewJob(
     ? { releaseId: environmentAfter.releaseId, audio: environmentAfter.audio,
         ...(environmentBefore.visual && environmentBefore.visual === environmentAfter.visual ? { visual: environmentAfter.visual } : {}) }
     : undefined;
+  const active = resolveCompositionReachability(revision.snapshot);
   return {
     revision: revisionNumber,
     renderEnvironmentIdentity,
@@ -744,6 +745,11 @@ export async function runPreviewJob(
     toFrame,
     path: targetPath,
     relativePath,
+    motionCues: revision.snapshot.effectCues.filter(cue => active.effectCueIds.has(cue.id) && cue.startFrame < toFrame && fromFrame < cue.endFrame).flatMap(cue => {
+      const work = motionWorkForCue(revision.snapshot, cue);
+      return work ? [{ cueId: cue.id, workId: work.id, definitionHash: work.definitionHash,
+        startFrame: Math.max(cue.startFrame, fromFrame), endFrame: Math.min(cue.endFrame, toFrame) }] : [];
+    }),
     durationMs: metadata.durationMs,
     ...(existsSync(`${targetPath}.render-plan.json`) ? { renderer: buildRenderPlan(revision.snapshot, fromFrame, toFrame).renderer } : {}),
     ...(existsSync(`${targetPath}.render-plan.json`) ? { renderReportPath: `${relativePath}.render-plan.json` } : {}),

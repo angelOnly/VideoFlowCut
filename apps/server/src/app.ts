@@ -1,3 +1,4 @@
+import { runProcess } from "@videocut/speech";
 import { motionJobReceipt } from "./command-receipt.js";
 import { productionCoordinationView, productionSkillsRoot } from "./production-briefs.js";
 import { registerMotionWorkbenchRoutes } from "./motion-workbench.js";
@@ -282,11 +283,39 @@ export async function createServer(options: ServerOptions = {}): Promise<{ app: 
     await app.register(staticPlugin, { root: aiBrakesTeachingRoot, prefix: "/teaching/ai-brakes/", decorateReply: false,
       allowedPath: path => publicTeachingFiles.has(path) });
   }
+  const sourceFrameRates = new Map<string, { stamp: string; clock: Promise<{ source_fps: number; source_frame_count: number } | undefined> }>();
   app.get("/api/library/reference-info", async request => {
     const query = z.object({ kind: z.enum(["creative", "motion"]), id: z.string().regex(/^\d{3}-[cm]\d{2}$/u) }).strict().parse(request.query);
     const options = { id: query.id, include_storyboard: false };
     const result = (query.kind === "creative" ? readCreativeCase(libraryRoot, options) : readLibraryMechanism(libraryRoot, options)).result;
-    return { id: query.id, kind: query.kind, source_sha256: result.source_sha256 };
+    const video = z.object({ video: z.object({ available: z.boolean(), absolute_path: z.string().optional() }) }).parse(result.resources).video;
+    const path = video.absolute_path;
+    let sourceClock;
+    if (video.available && path) {
+      const info = await stat(path).catch(() => undefined);
+      if (info) {
+        const stamp = `${info.size}:${info.mtimeMs}`;
+        let entry = sourceFrameRates.get(path);
+        if (entry?.stamp !== stamp) {
+          const clock = runProcess("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_packets", "-show_streams",
+            "-show_entries", "packet=pts:stream=avg_frame_rate,time_base,start_pts", "-of", "json", path], 15_000)
+            .then(raw => {
+              const { packets, streams: [stream] } = JSON.parse(raw);
+              const ratio = (value: string) => { const [a, b] = value.split("/").map(Number); return a! / b!; };
+              const rate = ratio(stream.avg_frame_rate), step = 1 / (ratio(stream.time_base) * rate);
+              const timestamps: number[] = packets.map((packet: { pts: number }) => Number(packet.pts)).sort((a: number, b: number) => a - b);
+              // VFR 或存在空洞时只开放时间定位。容许容器时基的一 tick 舍入。
+              if (Number.isFinite(rate) && step > 0 && Number.isFinite(step) && stream.start_pts === 0 && timestamps.length > 1
+                && timestamps.every((pts, index) => Math.abs(pts - index * step) < 1)) return { source_fps: rate, source_frame_count: timestamps.length };
+              return undefined;
+            }).catch(() => undefined);
+          entry = { stamp, clock };
+          sourceFrameRates.set(path, entry);
+        }
+        sourceClock = await entry.clock;
+      }
+    }
+    return { id: query.id, kind: query.kind, source_sha256: result.source_sha256, ...sourceClock };
   });
   registerMediaIntelligenceRoutes(app, application);
 
@@ -517,7 +546,7 @@ export async function createServer(options: ServerOptions = {}): Promise<{ app: 
     const url = new URL(webOrigin);
     url.searchParams.set("projectId", projectId);
     if (query.productionRunId) url.searchParams.set("productionRunId", query.productionRunId);
-    if (query.revision !== undefined) url.searchParams.set("revision", String(query.revision));
+    if (query.revision !== undefined || query.productionRunId || query.frame !== undefined || query.fromFrame !== undefined || query.sceneId || query.itemId || query.effectCueId) url.searchParams.set("revision", String(state.revision.number));
     if (query.fromFrame !== undefined) url.searchParams.set("fromFrame", String(query.fromFrame));
     if (query.toFrame !== undefined) url.searchParams.set("toFrame", String(query.toFrame));
     if (query.sceneId) url.searchParams.set("sceneId", query.sceneId);

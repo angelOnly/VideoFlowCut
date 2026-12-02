@@ -7,7 +7,7 @@ import { motionWorkForCue } from "@videocut/contracts";
 import { ProductionConnectionError } from "./production-source-mcp.js";
 import { deviationDecisionSchema, deviationRequestSchema } from "../packages/contracts/src/production-unit-handoff.js";
 import { freezeManuscript, manuscriptSchema } from "./production-manuscript.js";
-import type { ExportArtifact, JobRecord, ProductionResponsibility, ProjectSnapshot, SkillExecutionReport } from "@videocut/contracts";
+import type { ExportArtifact, JobRecord, RevisionRecord, ProductionResponsibility, ProjectSnapshot, SkillExecutionReport } from "@videocut/contracts";
 import { assignmentCoversScope, assignmentScopesOverlap } from "../packages/edit-application/src/production-coordination.js";
 import { missingReviewRanges } from "../packages/quality-system/src/editorial-review.js";
 import { unitDraftMatchesSnapshot } from "../packages/edit-application/src/production-unit-handoff.js";
@@ -364,11 +364,12 @@ async function recordReceipt(cmd: Extract<Command, { action: "unavailable" | "se
       }
     }
     item.sentTo = cmd.agentId;
+    item.sentAt ??= new Date().toISOString();
     item.agentId = cmd.agentId;
   }
   log.save(item);
   return { ticket: item.ticket, code: item.code, revision: item.revision, scope: item.scope, runId: item.runId, assignmentId: item.assignmentId, agentId: item.sentTo,
-    recorded: cmd.action, deliveries: deliveryStatus(item), remaining: item.remaining };
+    recorded: cmd.action, dispatchWaitMs: dispatchWaitMs(item), deliveries: deliveryStatus(item), remaining: item.remaining };
 }
 
 function deliveryStatus(item: HostTicket) {
@@ -470,6 +471,10 @@ async function submitPendingDeliveries(item: HostTicket, log: HostDispatchLog, p
   }
 }
 
+function dispatchWaitMs(item: HostTicket) {
+  return item.createdAt && item.sentAt ? Date.parse(item.sentAt) - Date.parse(item.createdAt) : undefined;
+}
+
 function envelope(item: HostTicket, projectId: string, productionRunId: string, task: Task) {
   const sourceTask = { workspace: task.workspace, runtimeOrigin: task.runtimeOrigin, projectId, runId: productionRunId };
   const agentId = item.sentTo ?? item.agentId ?? item.returnedBy;
@@ -479,6 +484,8 @@ function envelope(item: HostTicket, projectId: string, productionRunId: string, 
     : agentId ? "followup_task" as const : "spawn_agent" as const;
   return { ticket: item.ticket, projectId, productionRunId, runId: item.runId, assignmentId: item.assignmentId,
     responsibility: item.responsibility, taskName, agentId, hostAction, sent: !!item.sentTo, unavailableReason: item.unavailableReason,
+    scope: item.scope, inputRevision: item.revision,
+    dispatchWaitMs: dispatchWaitMs(item),
     message: `制作票 ${item.ticket}。你是发起制作聊天中的独立子代理。用仓库 scripts/production-host.mjs 导出的 withSourceMcp(task, async client => …) 连接本票源码 MCP。调用 coordinate_production，参数 ${JSON.stringify({task: sourceTask, command: {action:"read", ticket: item.ticket}})}。打开 .agents/skills 内票列技能及参考，按本票办理事项、授权范围、正式输入及票内说明执行。按 .agents/skills/production-coordinator/references/source-dispatch.md 办理阶段交件、同版回复或本票审片。原工作结束后用 post_production_author_return 交正式原件，agentId 取本票 sentTo 或宿主确认的实际子代理标识。父 Run 为 ${productionRunId}，交件 Run 为 ${item.runId}。` };
 }
 export type DispatchTicket = ReturnType<typeof envelope>;
@@ -567,7 +574,7 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
         .flatMap(item => (item.deliveries ?? []).flatMap((entry, index) => entry?.kind === "director_order"
           && !item.orderErrors?.[index] && !tickets.some(issued => issued.key === digest([item.ticket, index]))
           ? [{ sourceTicket: item.ticket, deliveryIndex: index }] : [])),
-      returns: tickets.filter(item => item.reply).map(item => ({ ticket: item.ticket, responsibility: item.responsibility,
+      returns: tickets.filter(item => item.reply).map(item => ({ ticket: item.ticket, responsibility: item.responsibility, inputRevision: item.revision, scope: item.scope, dispatchWaitMs: dispatchWaitMs(item),
         reply: item.reply, materialObservation: item.materialObservation, attachments: item.attachments, remaining: item.remaining, deliveries: deliveryStatus(item), targetResults: targetResults(item) })) };
   }
   async function currentTrialAction(item: HostTicket, order: DirectorOrder) {
@@ -710,8 +717,18 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
       ? await call<typeof latest>("read_project", { project_id: run.projectId, revision: data.inputRevision }) : latest;
     if (data.inputRevision !== revision.number) {
       const draftEvent = run.unitHandoffs?.find(event => event.action === "submit_draft" && event.draft.id === data.draftId);
-      if (!draftEvent || draftEvent.action !== "submit_draft" || !data.expectedHandoff || !unitDraftMatchesSnapshot(draftEvent.draft, snapshot))
-        throw new Error("输入版本已变化，请导演核对后重新签发");
+      if (!draftEvent || draftEvent.action !== "submit_draft" || !data.expectedHandoff || !unitDraftMatchesSnapshot(draftEvent.draft, snapshot)) {
+        const history = await call<Array<Pick<RevisionRecord, "number" | "impact">>>("list_revisions", { project_id: run.projectId });
+        const relevant = history.filter(entry => entry.number > data.inputRevision && entry.number <= revision.number)
+          .flatMap(entry => {
+            const objectIds = [...new Set([...entry.impact.changed, ...entry.impact.moved, ...entry.impact.stale])].filter(id =>
+              assignmentScopesOverlap(snapshot, data.scope, { kind: "objects", objectIds: [id] }));
+            const ranges = entry.impact.dirtyRanges.filter(range =>
+              assignmentScopesOverlap(snapshot, data.scope, { kind: "frames", ...range }));
+            return objectIds.length || ranges.length ? [{ revision: entry.number, objectIds, ranges }] : [];
+          });
+        throw new Error(`输入版本 R${data.inputRevision} 已变化为 R${revision.number}，请导演核对后重新签发。委托范围 ${JSON.stringify(data.scope)}；相交改动 ${JSON.stringify(relevant)}`);
+      }
       const old = (await call<{ snapshot: typeof snapshot }>("read_project", { project_id: run.projectId, revision: data.inputRevision })).snapshot;
       const sceneId = draftEvent.draft.sceneId;
       const scenes = (state: typeof snapshot) => {
@@ -721,7 +738,7 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
       };
       if (!isDeepStrictEqual(scenes(old), scenes(snapshot)) || !isDeepStrictEqual(old.speechAsset, snapshot.speechAsset)
         || old.timeline.fps !== snapshot.timeline.fps || old.timeline.width !== snapshot.timeline.width || old.timeline.height !== snapshot.timeline.height)
-        throw new Error("场面、相邻接点、声音或画布已有变化，请导演核对后重新签发");
+        throw new Error(`场面 ${sceneId}、相邻接点、声音或画布已有变化，R${data.inputRevision} → R${revision.number}。请导演核对后重新签发`);
     }
     if (!assignmentCoversScope(snapshot, run.completionScope, data.scope)) throw new Error("委托超出制作范围");
     let targetRun = run;
@@ -782,14 +799,22 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
         path: resolve(task.workspace, "projects", run.projectId, artifact.relativePath) } };
     } else if (data.expectedHandoff === "submit_draft") {
       const units = data.draftUnits!;
+      if (new Set(units.map(unit => unit.unitId)).size !== units.length) throw new Error("同一批次的照排单元 ID 不得重复");
       const sceneIds = [...new Set(units.map(unit => unit.sceneId))].sort();
       if (data.scope.kind !== "objects" || !isDeepStrictEqual([...data.scope.objectIds].sort(), sceneIds))
         throw new Error("正式照排票须列出目标场面");
       const view = await call<View>("read_production_status", { ...context, view: "coordination" });
       const scenes = view.sceneHandoffs.filter(scene => sceneIds.includes(scene.sceneId));
+      const previousBatch = (source.context as { targetResults?: ReturnType<typeof targetResults> } | undefined)?.targetResults;
       const assets = [];
       for (const unit of units) {
         const scene = scenes.find(scene => scene.sceneId === unit.sceneId);
+        const savedUnit = scene?.units.find(other => other.unitId === unit.unitId);
+        // 补交同一批次时保留已登记的单元，只有被单独退回的单元可以重交。
+        if (savedUnit?.draft && !["returned", "waiting_for_draft"].includes(savedUnit.status)
+          && previousBatch?.some(result => result.expected === "submit_draft" && result.status === "fulfilled"
+            && result.target.sceneId === unit.sceneId && result.target.unitId === unit.unitId))
+          throw new Error(`批次单元 ${unit.sceneId}/${unit.unitId} 已登记，续派仅列待补单元`);
         if (!scene || unit.startFrame < scene.startFrame || unit.endFrame > scene.endFrame || unit.endFrame <= unit.startFrame
           || units.some(other => other !== unit && other.sceneId === unit.sceneId && (other.unitId === unit.unitId
             || other.startFrame < unit.endFrame && unit.startFrame < other.endFrame))
@@ -797,7 +822,7 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
             other.draft.startFrame < unit.endFrame && unit.startFrame < other.draft.endFrame)) {
           throw new Error(`照排目标 ${unit.sceneId}/${unit.unitId} 的帧段无效或重叠`);
         }
-        const existing = scene.units.find(other => other.unitId === unit.unitId)?.draft;
+        const existing = savedUnit?.draft;
         if (existing && !data.inputRefs?.includes(existing.id)) throw new Error("重交正式稿须引用当前原稿编号");
         for (const id of unit.assetIds) {
           const asset = snapshot.assets.find(asset => asset.id === id && asset.status === "ready" && ["video", "image", "actor_video"].includes(asset.kind));

@@ -81,6 +81,8 @@ test("工作台固定版本、按范围循环时不创建预览文件或切换�
     await page.goto(`http://127.0.0.1:${port}/?projectId=${encodeURIComponent(projectId)}&productionRunId=${encodeURIComponent(run.id)}&revision=${timed.revision.number}&itemId=${encodeURIComponent(itemId)}&fromFrame=5&toFrame=12`, { waitUntil: "networkidle2" });
     await page.waitForSelector('[data-testid="workbench"]');
     assert.equal(await page.$eval('[data-testid="revision"]', el => el.textContent), `R${timed.revision.number}`);
+    assert.equal(await page.$eval(`[data-testid="timeline-item-${itemId}"]`, el => el.classList.contains("selected")), true);
+    await page.waitForFunction(() => document.querySelector(".preview-toolbar span:last-child")?.textContent?.endsWith("F5"));
     assert.equal(await page.$eval('[aria-label="审阅起帧"]', el => (el as HTMLInputElement).value), "5");
     assert.equal(await page.$eval('[aria-label="审阅结束帧"]', el => (el as HTMLInputElement).value), "12");
     await page.$$eval("button", buttons => buttons.find(button => button.textContent === "播放范围")!.click());
@@ -107,7 +109,7 @@ test("工作台固定版本、按范围循环时不创建预览文件或切换�
     await page.type('[aria-label="观察者"]', "审片者");
     await page.waitForFunction(() => document.body.textContent?.includes("已对照 fixture-reference"));
     await page.$$eval('[data-testid="workbench-review"] details summary', items => items.find(item => item.textContent?.includes("fixture-reference"))!.dispatchEvent(new MouseEvent("click", { bubbles: true })));
-    assert.equal(await page.$eval('a[href*="#t=0.1,0.9"]', link => link.textContent), "打开这段参考");
+    assert.equal(await page.$eval('a[href*="#t=0.1,0.9"]', link => link.textContent), "原片原速");
     await page.evaluate(() => {
       const label = [...document.querySelectorAll("label")].find(item => item.textContent?.includes("已对照 fixture-reference"));
       label?.querySelector("input")?.click();

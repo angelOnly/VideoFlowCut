@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import puppeteer from 'puppeteer-core';
+import { createServer } from '../apps/server/src/app.js';
+import { resolveRenderBrowser } from '../packages/remotion-runtime/src/browser.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
@@ -71,4 +76,76 @@ test('动画交接可经真实协议浏览、核读和恢复采用，语义入�
     assert.equal(missing.isError,true);
     assert.equal(JSON.parse((missing.content as Array<{text:string}>)[0].text).code,'MOTION_SEMANTIC_UNAVAILABLE');
   }finally{await client.close();await server.close();}
+});
+
+
+test('真实参考切片按原片毫秒、时间码和源帧定位，切换媒体保持绝对时间', { timeout: 35_000 }, async () => {
+  const root = await mkdtemp(join(tmpdir(), 'vfc-reference-player-'));
+  const { app, application } = await createServer({ workspaceRoot: root });
+  let browser: Awaited<ReturnType<typeof puppeteer.launch>> | undefined;
+  try {
+    const origin = await app.listen({ host: '127.0.0.1', port: 0 });
+    const result = await fetch(origin + '/api/library/reference-info?kind=motion&id=002-m17').then(response => response.json());
+    assert.equal(result.source_fps, 30);
+    assert.match(result.source_sha256, /^[a-f0-9]{64}$/u);
+    browser = await puppeteer.launch({ executablePath: await resolveRenderBrowser(), headless: true, pipe: true });
+    const page = await browser.newPage();
+    await page.goto(origin + '/library/detail.html?case=tomandrieu96707-875264&mechanism=002-m17&startMs=4700&endMs=9300');
+    const video = 'video[aria-label="002-m17 参考视频"]';
+    const player = 'section:has(' + video + ')';
+    const frameInput = player + ' input[aria-label="原片源帧号"]';
+    const timeInput = player + ' input[aria-label="毫秒或 时:分:秒"]';
+    const waitForPosition = (seconds: number, media: string) => page.waitForFunction((selector, time, suffix) => {
+      const element = document.querySelector<HTMLVideoElement>(selector);
+      return element && element.readyState >= 2 && !element.seeking && element.currentSrc.endsWith(suffix) && Math.abs(element.currentTime - time) < 0.022;
+    }, {}, video, seconds, media);
+    await page.waitForSelector(frameInput + ':enabled');
+    await page.type(timeInput, '0:05.000');
+    await page.$eval(timeInput, input => (input as HTMLInputElement).form!.requestSubmit());
+    await waitForPosition(0.3, 'm17.mp4');
+    const click = (label: string) => page.$$eval(player + ' button', (buttons, text) => (buttons.find(button => button.textContent === text) as HTMLButtonElement).click(), label);
+    await click('后一帧');
+    await waitForPosition(0.333, 'm17.mp4');
+    await click('查看完整原片');
+    await waitForPosition(5.033, 'video.mp4');
+    await page.type(frameInput, '165');
+    await page.$eval(frameInput, input => (input as HTMLInputElement).form!.requestSubmit());
+    await waitForPosition(5.5, 'video.mp4');
+    await click('切回切片');
+    await waitForPosition(0.8, 'm17.mp4');
+    await click('前一帧');
+    await waitForPosition(0.767, 'm17.mp4');
+    // 切换期间再次定位，新的目标应覆盖尚未生效的媒体加载位置。
+    await page.evaluate((selector, control) => {
+      const section = document.querySelector(selector)!;
+      [...section.querySelectorAll('button')].find(button => button.textContent === '查看完整原片')!.click();
+      const input = document.querySelector<HTMLInputElement>(control)!;
+      input.value = '6000';
+      input.form!.requestSubmit();
+    }, player, timeInput);
+    await waitForPosition(6, 'video.mp4');
+
+    await page.evaluateOnNewDocument(() => {
+      const original = window.fetch.bind(window);
+      window.fetch = async (...args) => {
+        const response = await original(...args);
+        if (String(args[0]).includes('/api/library/reference-info') && response.ok) {
+          const { source_sha256 } = await response.json();
+          return Response.json({ source_sha256 });
+        }
+        return response;
+      };
+    });
+    await page.reload();
+    await page.waitForSelector(frameInput + ':disabled');
+    await page.type(timeInput, '5150');
+    await page.$eval(timeInput, input => (input as HTMLInputElement).form!.requestSubmit());
+    await waitForPosition(0.45, 'm17.mp4');
+    assert.equal(await page.$eval(frameInput, input => (input as HTMLInputElement).disabled), true);
+  } finally {
+    await browser?.close();
+    await app.close();
+    application.close();
+    await rm(root, { recursive: true, force: true });
+  }
 });

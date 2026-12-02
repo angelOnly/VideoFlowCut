@@ -1,18 +1,19 @@
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { decodeRasterImages, rasterMime } from "../../../packages/media-intelligence/src/raster-decode.js";
+import { decodeRasterImages } from "../../../packages/media-intelligence/src/raster-decode.js";
 import { MotionDiagnostics } from "./motion-diagnostics.js";
 import { closeMotionBrowser } from "./motion-renderer.js";
 
 export interface MotionImageDecode {
   slot: string;
   sourceHash: string;
-  decodedHash: string;
-  path: string;
+  decodedHash?: string;
+  path?: string;
+  mime: string;
   width: number;
   height: number;
-  colorSpace: "srgb";
+  colorSpace?: "srgb";
   decoder: string;
 }
 
@@ -21,25 +22,19 @@ export async function prepareMotionImages(images: Record<string, Buffer>, resour
   signal?.throwIfAborted();
   const imageData: Record<string, string> = {};
   const imageDecodes: MotionImageDecode[] = [];
-  const jpegSlots: string[] = [];
-  for (const [slot, bytes] of Object.entries(images)) {
-    const mime = rasterMime(bytes);
-    if (!mime) throw new Error("MOTION_IMAGE_FORMAT: 支持已验证 PNG、JPEG、WebP 图片");
-    imageData[slot] = `data:${mime};base64,${bytes.toString("base64")}`;
-    if (mime === "image/jpeg") jpegSlots.push(slot);
-  }
-  if (!jpegSlots.length) return { imageData, imageDecodes };
-
-  const decoded = await decodeRasterImages(Object.fromEntries(jpegSlots.map(slot => [slot, images[slot]!])), signal, undefined, browser => closeMotionBrowser(browser, diagnostics));
-  await mkdir(join(resourcesDirectory, "decoded"), { recursive: true });
-  for (const slot of jpegSlots) {
-    const item = decoded[slot]!;
-    const path = `decoded/${slot}.png`;
-    await writeFile(join(resourcesDirectory, path), item.bytes);
-    imageData[slot] = `data:image/png;base64,${item.bytes.toString("base64")}`;
+  const decoded = await decodeRasterImages(images, signal, undefined, browser => closeMotionBrowser(browser, diagnostics), mime => mime === "image/jpeg");
+  for (const [slot, item] of Object.entries(decoded)) {
+    // PNG 和 WebP 保留源像素编码，只有 JPEG 沿用既有的无损规范化。
+    const normalized = item.mime === "image/jpeg";
+    const path = normalized ? `decoded/${slot}.png` : undefined;
+    if (path) {
+      await mkdir(join(resourcesDirectory, "decoded"), { recursive: true });
+      await writeFile(join(resourcesDirectory, path), item.bytes);
+    }
+    imageData[slot] = `data:${normalized ? "image/png" : item.mime};base64,${item.bytes.toString("base64")}`;
     imageDecodes.push({ slot, sourceHash: createHash("sha256").update(images[slot]!).digest("hex"),
-      decodedHash: createHash("sha256").update(item.bytes).digest("hex"), path,
-      width: item.width, height: item.height, colorSpace: "srgb", decoder: item.decoder });
+      ...(path ? { path, colorSpace: "srgb", decodedHash: createHash("sha256").update(item.bytes).digest("hex") } : {}),
+      mime: item.mime, width: item.width, height: item.height, decoder: item.decoder });
   }
   return { imageData, imageDecodes };
 }

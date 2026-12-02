@@ -1769,7 +1769,8 @@ export interface QualityReport {
   };
   /** 从当前对象推导的对账，不保存第二份时间线，也不对审美自动打分。 */
   productionReconciliation?: Array<{
-    structuralGaps: Array<{ code: "missing_treatment" | "stale_treatment" | "missing_implementation" | "material_not_connected"; objectIds: Id[]; assetIds: Id[]; message: string }>;
+    frameRanges: Array<{ sceneId: Id; startFrame: number; endFrame: number }>;
+    structuralGaps: Array<{ code: "missing_treatment" | "stale_treatment" | "missing_implementation" | "material_not_connected"; objectIds: Id[]; assetIds: Id[]; candidateEffectCueIds?: Id[]; message: string }>;
     connectedMaterialAssetIds: Id[];
     observationNeeds: string[];
     beatId: Id;

@@ -27,7 +27,7 @@ export type RuntimeEnvironment = Record<string, string | undefined>;
  */
 export interface RuntimeConfig {
   /** 动效缓存限额是同时驻留量，不是作品累计处理量。 */
-  motion: { frameCacheBytes: number; scratchBytes: number; diskReserveBytes: number; frameTimeoutMs: number; renderConcurrency: 1 | 2 | 4 };
+  motion: { frameCacheBytes: number; scratchBytes: number; diskReserveBytes: number; frameTimeoutMs: number; renderConcurrency: 1 | 2 | 4; renderConcurrencySource: "default" | "environment" };
   /** 项目文件、数据库、受管素材和导出产物的根目录。 */
   workspace: {
     /** 当前实际使用的工作区绝对路径。 */
@@ -132,7 +132,8 @@ export function readRuntimeConfig(options: ReadRuntimeConfigOptions = {}): Runti
       scratchBytes: motionLimit(environment.VIDEOFLOWCUT_MOTION_SCRATCH_MIB, "VIDEOFLOWCUT_MOTION_SCRATCH_MIB", 512, 1024 * 1024),
       diskReserveBytes: motionLimit(environment.VIDEOFLOWCUT_MOTION_DISK_RESERVE_MIB, "VIDEOFLOWCUT_MOTION_DISK_RESERVE_MIB", 1024, 1024 * 1024),
       frameTimeoutMs: motionLimit(environment.VIDEOFLOWCUT_MOTION_FRAME_TIMEOUT_MS, "VIDEOFLOWCUT_MOTION_FRAME_TIMEOUT_MS", 12000),
-      renderConcurrency
+      renderConcurrency,
+      renderConcurrencySource: environment.VIDEOFLOWCUT_MOTION_RENDER_CONCURRENCY === undefined ? "default" : "environment"
     },
     workspace: {
       root: environment.VIDEOCUT_WORKSPACE ?? join(cwd, RUNTIME_CONFIG_DEFAULTS.workspaceDirectoryName)

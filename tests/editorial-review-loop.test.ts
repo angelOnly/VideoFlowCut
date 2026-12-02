@@ -99,6 +99,11 @@ test("真实 MCP Schema 支持阶段审片并把结构化证据和对账返回�
     assert.equal(report.editorial.coverage.length, 5);
     assert.ok(Array.isArray(report.productionReconciliation));
     assert.equal(f.app.readProject(f.projectId).revision.number, f.base.revision);
+    const latest = f.app.updateStory({ projectId: f.projectId, baseRevision: f.base.revision, title: "用于验证历史读取的新版本" });
+    const historical = await client.callTool({ name: "read_quality_report", arguments: { project_id: f.projectId, revision: f.base.revision } });
+    assert.equal(historical.isError, undefined);
+    assert.equal(JSON.parse((historical.content as Array<{ text: string }>)[0]!.text).revision, f.base.revision);
+    assert.equal(f.app.readProject(f.projectId).revision.number, latest.revision.number);
   } finally { await transport.close(); await f.dispose(); }
 });
 

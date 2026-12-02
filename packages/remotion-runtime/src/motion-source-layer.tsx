@@ -40,12 +40,20 @@ export function MotionSourceLayer({ work, projectId, revision, mediaBaseUrl, fra
       const message = event.data;
       if (event.source !== iframe.current?.contentWindow || message?.workId !== work.id) return;
       if (message.type === "vfc-motion-ready") { ready.current = true; send.current(); }
-      if (message.type === "vfc-motion-error") { setFailure(String(message.error)); return; }
+      if (message.type === "vfc-motion-error") {
+        if (message.sequence !== undefined && message.sequence !== active.current) return;
+        clearTimeout(requestTimer.current);
+        active.current = undefined;
+        if (message.sequence !== undefined && message.frame !== desired.current) { send.current(); return; }
+        setFailure(String(message.error)); return;
+      }
       if (message.type !== "vfc-motion-frame" || message.sequence !== active.current) return;
       clearTimeout(requestTimer.current);
-      active.current = undefined; setDisplayed(message.frame);
+      active.current = undefined;
       // 迟到的实际画面可以解除寻帧超时；其他作品错误仍须保留。
       setFailure(current => current === seekTimeoutMessage ? undefined : current);
+      // 连续播放保留已绘制帧的进度，暂停拖动只确认最后一个目标。
+      if (message.frame === desired.current || playbackControl?.playing) setDisplayed(message.frame);
       if (message.frame !== desired.current) { send.current(); return; }
       handle.current?.unblock(); handle.current = undefined;
     };

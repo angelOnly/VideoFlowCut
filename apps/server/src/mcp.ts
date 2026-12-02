@@ -430,7 +430,7 @@ const production_get_editor_url = server.registerTool("get_editor_url", {
     const url = new URL(webOrigin);
     url.searchParams.set("projectId", projectId);
     if (input.production_run_id) url.searchParams.set("productionRunId", input.production_run_id);
-    if (input.revision !== undefined) url.searchParams.set("revision", String(state.revision.number));
+    if (input.revision !== undefined || input.production_run_id || input.frame !== undefined || input.from_frame !== undefined || input.scene_id || input.item_id || input.effect_cue_id) url.searchParams.set("revision", String(state.revision.number));
     if (input.from_frame !== undefined) url.searchParams.set("fromFrame", String(input.from_frame));
     if (input.to_frame !== undefined) url.searchParams.set("toFrame", String(input.to_frame));
     if (input.scene_id) url.searchParams.set("sceneId", input.scene_id);
@@ -2597,7 +2597,7 @@ registerSoundTools(server, application, projectIdFrom);
 
 server.registerTool("manage_effect_cues", {
   title: "管理视觉效果",
-  description: "创建、按 cue_id 就地更新或移除单个 EffectCue，均须当前 Revision。范围必须满足 Scene.startFrame ≤ start_frame < end_frame ≤ Scene.endFrame；covered_narrative_beat_ids 只声明内容覆盖，不允许跨 Scene 边界。adopt_work通过work_id、target及idempotency_key排队采用已有正式作品，不重新生成；返回motion_adoption短Job。action 默认 create；update 保留 Cue ID 和未指定字段，不能更换 Scene/类型/层级；remove 只移除该 Cue，不删除作品或回退整片。visual_composition 仅用于 fullscreen ManagedMotion 主画面，显式列出被接管人物 Item；省略保持、null 清除，保留唯一原声与源时钟。ManagedMotion 保持固定源码、Props和画幅；source_start_frame/source_end_frame 按项目fps明确选择媒体源范围，长度等于目标范围。replace_range 提供 cue_id、replacement_work_id 与目标 start_frame/end_frame，在一次Revision中保留旧前后段并同步事件引用。正式局部素材来自 submit_motion_work(output_intent=asset)。所属Scene须承载全部目标范围。范围拒绝若返回 validation/none/correct_input，按实际 Scene 范围交回原作者修订后纠正一次，不原样重放。",
+  description: "创建、按 cue_id 就地更新或移除单个 EffectCue，均须当前 Revision。范围必须满足 Scene.startFrame ≤ start_frame < end_frame ≤ Scene.endFrame；完整解说主要 Cue 由视觉作者通过 covered_narrative_beat_ids 声明实际覆盖的 Story Beat；ID 须存在并与 Cue 在所属 Scene 内相交。adopt_work通过work_id、target及idempotency_key排队采用已有正式作品，不重新生成；返回motion_adoption短Job。action 默认 create；update 保留 Cue ID 和未指定字段，不能更换 Scene/类型/层级；remove 只移除该 Cue，不删除作品或回退整片。visual_composition 仅用于 fullscreen ManagedMotion 主画面，显式列出被接管人物 Item；省略保持、null 清除，保留唯一原声与源时钟。ManagedMotion 保持固定源码、Props和画幅；source_start_frame/source_end_frame 按项目fps明确选择媒体源范围，长度等于目标范围。replace_range 提供 cue_id、replacement_work_id 与目标 start_frame/end_frame，在一次Revision中保留旧前后段并同步事件引用。正式局部素材来自 submit_motion_work(output_intent=asset)。所属Scene须承载全部目标范围。范围拒绝若返回 validation/none/correct_input，按实际 Scene 范围交回原作者修订后纠正一次，不原样重放。",
   inputSchema: {
     project_id: z.string().optional(),
     base_revision_id: z.number().int().positive(),
@@ -3073,13 +3073,13 @@ server.registerTool("validate_project_graph", {
 
 server.registerTool("read_quality_report", {
   title: "读取质量报告",
-  description: "执行技术检查、从当前Story/VisualTreatment/有效对象推导整片对账，并返回逐轮审阅缺口和跨Run未关闭问题。字幕使用与Renderer相同的已部署Chromium、字体、字号、字重和安全宽度批量实测；浏览器不可用会明确失败，不回退到字符宽度估算。不会把布局通过、对象存在、抽帧或局部审片伪装成整片通过；只读，不创建Job或视频Revision。",
-  inputSchema: { project_id: z.string().optional() },
+  description: "执行技术检查、从指定 Revision 的 Story/VisualTreatment/有效对象推导整片对账，并返回逐轮审阅缺口和跨Run未关闭问题。字幕使用与Renderer相同的已部署Chromium、字体、字号、字重和安全宽度批量实测；浏览器不可用会明确失败，不回退到字符宽度估算。不会把布局通过、对象存在、抽帧或局部审片伪装成整片通过；只读，不创建Job或视频Revision。",
+  inputSchema: { project_id: z.string().optional(), revision: z.number().int().positive().optional() },
   annotations: { readOnlyHint: true }
-}, async ({ project_id }) => {
+}, async ({ project_id, revision }) => {
   try {
     const projectId = projectIdFrom(project_id);
-    const state = application.readProject(projectId);
+    const state = application.readProject(projectId, revision);
     const editorialReview = await application.readEditorialQualityReview({ projectId, revision: state.revision.number });
     const quality = await evaluateQualityWithBrowser(state.snapshot, state.revision.number, editorialReview, state.reviews);
     return asText(await application.addDeliveryQualityIssues(projectId, state.revision.number, quality, editorialReview));
@@ -3088,7 +3088,7 @@ server.registerTool("read_quality_report", {
 
 server.registerTool("render_preview_range", {
   title: "生成预览文件",
-  description: "为文件交接、离线检查或渲染差异诊断生成指定版本的预览文件。日常观察使用工作台范围播放。范围按 Timeline 半开区间 [from_frame,to_frame) 计，省略时覆盖目标时间线；可覆盖全片，不适用 inspect_asset 的短范围限制。track_job 成功后的 result 包含 revision、fromFrame、toFrame、sourceHash；有音轨时 result.audio 包含实际输出完整解码的 integratedLufs、truePeakDbfs、loudnessRangeLu 和 method。测量只代表该输出的合成范围，局部值不能当全片值，也不是原 WAV 的独立测量或真实听审。",
+  description: "为文件交接、离线检查或渲染差异诊断生成指定版本的预览文件。整片使用普通 MP4 播放；问题定位后以固定 Revision 生成返修范围与前后接点。范围按 Timeline 半开区间 [from_frame,to_frame) 计，省略时覆盖目标时间线；可覆盖全片，不适用 inspect_asset 的短范围限制。track_job 成功后的 result 包含 revision、fromFrame、toFrame、path、sourceHash 和范围内的 motionCues（Cue、Work、定义哈希及相交帧段）；有音轨时 result.audio 包含实际输出完整解码的 integratedLufs、truePeakDbfs、loudnessRangeLu 和 method。测量只代表该输出的合成范围，局部值不能当全片值，也不是原 WAV 的独立测量或真实听审。",
   inputSchema: {
     project_id: z.string().optional(),
     revision: z.number().int().positive().optional(),

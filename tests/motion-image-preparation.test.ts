@@ -39,7 +39,9 @@ test("JPEG固定解码保留EXIF方向与ICC颜色；PNG和WebP保留原字节�
     color.forEach((value, i) => assert.ok(Math.abs(value - [188, 137, 99][i]!) <= 4, `ICC通道${i}实际为${value}`));
     assert.equal(result.imageData.transparent, `data:image/png;base64,${originalPng.toString("base64")}`);
     assert.equal(result.imageData.webp, `data:image/webp;base64,${originalWebp.toString("base64")}`);
-    assert.deepEqual(result.imageDecodes.map(item => item.slot).sort(), ["linear", "orientation"]);
+    assert.deepEqual(result.imageDecodes.map(item => item.slot).sort(), ["linear", "orientation", "transparent", "webp"]);
+    assert.deepEqual(result.imageDecodes.filter(item => !item.path).map(({ mime, width, height }) => [mime, width > 0, height > 0]),
+      [["image/png", true, true], ["image/webp", true, true]]);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
@@ -114,11 +116,34 @@ test("JPEG固定解码的新引擎缓存不复用第13代引擎身份", () => {
   assert.notEqual(motionHash(motionFixture), motionHash(motionFixture, [], "managed-motion-13"));
 });
 
-test("损坏JPEG和已取消准备明确失败，不将原JPEG作为回退输出", { timeout: 60_000 }, async () => {
+test("损坏 PNG、JPEG、WebP 全部在预检报告槽位，取消立即失败", { timeout: 60_000 }, async () => {
   const root = await mkdtemp(join(tmpdir(), "vfc-image-failure-"));
   try {
-    await assert.rejects(prepareMotionImages({ broken: Buffer.from([255, 216, 255, 0]) }, root));
+    for (const [slot, bytes] of Object.entries({ jpeg: Buffer.from([255, 216, 255, 0]),
+      png: Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), webp: Buffer.from("RIFF\x04\x00\x00\x00WEBP") })) {
+      await assert.rejects(prepareMotionImages({ [slot]: bytes }, root), new RegExp(`MOTION_IMAGE_DECODE_FAILED: slot=${slot}`));
+    }
     const controller = new AbortController(); controller.abort();
     await assert.rejects(prepareMotionImages({ image: await fixture("orientation-6.jpg") }, root, controller.signal));
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test("运行时动态图片解码失败保留元素、槽位和作品根帧，不泄露资源内容", { timeout: 30_000 }, async () => {
+  const root = await mkdtemp(join(tmpdir(), "vfc-image-frame-failure-"));
+  try {
+    const png = PNG.sync.write(new PNG({ width: 1, height: 1 }));
+    const prepared = await prepareMotionImages({ photo: png }, root);
+    const source = frameHtml('<img id="photo" data-vfc-image-slot="photo">', `
+      if (f >= 1) document.querySelector('#photo').src = 'data:image/png;base64,bm90LWFuLWltYWdl';
+    `);
+    const work = sizeMotionFixture({ ...motionFixture, source, imageBindings: { photo: "fixture" }, width: 64, height: 64, durationInFrames: 3 });
+    await assert.rejects(renderManagedMotion(work, root, prepared.imageData, undefined, undefined, [], undefined, undefined, undefined, { concurrency: 1 }),
+      (error: Error) => {
+        assert.equal(Reflect.get(error, "code"), "MOTION_IMAGE_DECODE_FAILED");
+        assert.match(error.message, /"frame":1,"img":"photo","slot":"photo"/u);
+        assert.match(error.message, /"exception":"EncodingError"/u);
+        assert.doesNotMatch(error.message, /base64|bm90LWFuLWltYWdl/u);
+        return true;
+      });
   } finally { await rm(root, { recursive: true, force: true }); }
 });

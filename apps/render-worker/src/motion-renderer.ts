@@ -23,7 +23,36 @@ import { HYPERFRAMES_DEPENDENCIES } from "../../../packages/motion-work/src/hype
 import type { PreparedMotionFont } from "../../../packages/motion-work/src/fonts.js";
 import { checkMotionRangeCompatibility, type MotionRangeCandidate, type MotionRangeExpectation } from "../../../packages/edit-application/src/motion-range-replacement.js";
 
-export interface MotionRenderResult { metrics?: { captureMs: number; seekMs: number; screenshotMs: number; pixelDecodeMs: number; pipeWriteMs: number; encoderFinishMs: number; previewEncodeMs: number; peakWorkerRssBytes: number; outputBytes: number; capturedFrames: number; wallMs?: number; concurrency?: number; lanes?: { startFrame: number; endFrame: number; startedAt: string; finishedAt: string; wallMs: number }[] }; frameHashes: string[]; runtimeDependencies?: typeof HYPERFRAMES_DEPENDENCIES; output: NonNullable<NonNullable<Asset["motion"]>["output"]>; previewPath: string; engineVersion: string; sandbox: string; events?: MotionEvent[]; determinism?: MotionDeterminismReport; }
+type MotionConcurrencySource = "default" | "environment" | "job_override";
+
+export interface MotionRenderResult {
+  metrics?: {
+    captureMs: number;
+    seekMs: number;
+    screenshotMs: number;
+    pixelDecodeMs: number;
+    pipeWriteMs: number;
+    encoderFinishMs: number;
+    previewEncodeMs: number;
+    peakWorkerRssBytes: number;
+    outputBytes: number;
+    capturedFrames: number;
+    wallMs?: number;
+    concurrency?: number;
+    requestedConcurrency?: number;
+    concurrencySource?: MotionConcurrencySource;
+    workerCpuMicros?: number;
+    lanes?: { startFrame: number; endFrame: number; startedAt: string; finishedAt: string; wallMs: number }[];
+  };
+  frameHashes: string[];
+  runtimeDependencies?: typeof HYPERFRAMES_DEPENDENCIES;
+  output: NonNullable<NonNullable<Asset["motion"]>["output"]>;
+  previewPath: string;
+  engineVersion: string;
+  sandbox: string;
+  events?: MotionEvent[];
+  determinism?: MotionDeterminismReport;
+}
 
 export interface MotionExecutionOptions { concurrency?: 1 | 2 | 4; rangeExpectation?: MotionRangeExpectation; }
 type MotionLaneResult = Pick<MotionRenderResult, "frameHashes" | "events" | "determinism"> & {
@@ -88,7 +117,10 @@ export async function renderManagedMotion(input: MotionSubmission, directory: st
   const startedAt = Date.now();
   const startFrame = frameRange?.startFrame ?? 0, endFrame = frameRange?.endFrame ?? input.durationInFrames;
   if (!Number.isInteger(startFrame) || !Number.isInteger(endFrame) || startFrame < 0 || endFrame <= startFrame || endFrame > input.durationInFrames) throw new Error("MOTION_PROOF_RANGE_INVALID");
-  const requested = options.concurrency ?? readRuntimeConfig().motion.renderConcurrency;
+  const config = readRuntimeConfig().motion;
+  const requested = options.concurrency ?? config.renderConcurrency;
+  const concurrencySource: MotionConcurrencySource = options.concurrency === undefined ? config.renderConcurrencySource : "job_override";
+  const startedCpu = process.cpuUsage();
   if (![1, 2, 4].includes(requested)) throw new Error("MOTION_CONCURRENCY_INVALID");
   const frameCount = endFrame - startFrame, concurrency = Math.min(requested, frameCount);
   const ranges = Array.from({ length: concurrency }, (_, index) => ({
@@ -119,7 +151,7 @@ export async function renderManagedMotion(input: MotionSubmission, directory: st
   const samples = new Set([startFrame, startFrame + Math.floor(frameCount / 2), endFrame - 1]);
   let firstFailure: unknown, failed = false, complete = false;
   await mkdir(join(directory, "diagnostics"), { recursive: true });
-  diagnostics.stage("parallel_frame_rendering", { concurrency, startFrame, endFrame });
+  diagnostics.stage("parallel_frame_rendering", { concurrency, requestedConcurrency: requested, concurrencySource, startFrame, endFrame });
   try {
     const jobs = ranges.map(async (range, lane) => {
       const laneDirectory = join(laneRoot, `lane-${lane}`), laneStartedAt = Date.now();
@@ -216,7 +248,8 @@ export async function renderManagedMotion(input: MotionSubmission, directory: st
       previewEncodeMs: Date.now() - previewAt,
       peakWorkerRssBytes: Math.max(...lanes.map(lane => lane.metrics.peakWorkerRssBytes)),
       outputBytes: (await stat(outputPath)).size, capturedFrames: frameCount,
-      wallMs: Date.now() - startedAt, concurrency, lanes: laneMetrics
+      wallMs: Date.now() - startedAt, concurrency, requestedConcurrency: requested, concurrencySource,
+      workerCpuMicros: Object.values(process.cpuUsage(startedCpu)).reduce((sum, time) => sum + time, 0), lanes: laneMetrics
     };
     checkMotionOutputBudget(metrics.outputBytes + (previewPath === outputPath ? 0 : (await stat(previewPath)).size), outputBudget);
     diagnostics.stage("output_validation");
@@ -372,7 +405,7 @@ async function renderMotionRange(input: MotionSubmission, directory: string, ima
     if (prepareOnly) {
       // 登记只初始化并核对真实事件，不截图、不创建编码器或媒体产物。
       allowedFrame = 0;
-      await page.evaluate(async () => { await (window as unknown as { __motionSeek(frame: number): Promise<void> }).__motionSeek(0); });
+      await page.evaluate(async () => { const runtime = window as unknown as { __motionSeek(frame: number): Promise<void>; __motionDecodeImages(frame: number): Promise<void> }; await runtime.__motionSeek(0); await runtime.__motionDecodeImages(0); });
       if (JSON.stringify(await readEvents()) !== JSON.stringify(rawEvents)) throw new Error("MOTION_EVENT_NONDETERMINISTIC: 初始化定位改变了作品事件");
       if (sourceDisplay) checkMotionDisplayTexts(await page.evaluate(() => document.body.innerText.split("\n")), input.props, sourceDisplay);
       if (errors.length) throw new Error(errors.slice(0, 3).join("; "));
@@ -397,7 +430,7 @@ async function renderMotionRange(input: MotionSubmission, directory: string, ima
               void document.body.offsetHeight;
               document.body.style.removeProperty("display");
               void document.body.offsetHeight;
-              await Promise.all(Array.from(document.images).map((image) => image.decode()));
+              await (window as unknown as { __motionDecodeImages: (frame: number) => Promise<void> }).__motionDecodeImages(value);
             }, frame);
             if (sourceDisplay) {
               const texts = await page.evaluate(() => [...document.body.querySelectorAll("*")]
@@ -479,7 +512,10 @@ async function renderMotionRange(input: MotionSubmission, directory: string, ima
     // 清理和页面附加错误不能抹掉第一条异常与原始堆栈。
     diagnostics.additional(error, "render_first_failure");
     for (const message of errors.slice(0, 3)) diagnostics.additional(message, "page_evidence");
-    if (errors.length) throw new Error([...errors.slice(0, 3), error instanceof Error ? error.message : String(error)].join("; "), { cause: error });
+    const message = error instanceof Error ? error.message : String(error);
+    const code = /^MOTION_(?:IMAGE_(?:DECODE_(?:FAILED|TIMEOUT)|SLOT_UNKNOWN)|VIDEO_FRAME_DECODE_FAILED):/u.exec(message)?.[0].slice(0, -1);
+    if (code) throw Object.assign(new Error(message, { cause: error }), { code });
+    if (errors.length) throw new Error([...errors.slice(0, 3), message].join("; "), { cause: error });
     throw error;
   } finally {
     if (encoder && !complete) await encoder.cancel();

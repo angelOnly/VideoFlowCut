@@ -165,7 +165,7 @@ export function TimelineEditor(props: Props) {
         if (event.key === "Escape" && drag.current) { event.preventDefault(); stopScrubbing(); }
         if (event.target !== event.currentTarget) return;
         const frame = event.key === "ArrowLeft" ? playhead - 1 : event.key === "ArrowRight" ? playhead + 1 : event.key === "Home" ? 0 : event.key === "End" ? duration - 1 : undefined;
-        if (frame !== undefined) { event.preventDefault(); onSeek(clampFrame(frame, duration)); }
+        if (frame !== undefined) { event.preventDefault(); onScrubStart(); onSeek(clampFrame(frame, duration)); }
       }}>
       <div className="timeline-content" style={{ width: canvasWidth + TRACK_LABEL_WIDTH, "--timeline-label-width": `${TRACK_LABEL_WIDTH}px`, "--timeline-grid-step": `${step / duration * canvasWidth}px` } as CSSProperties}>
         <div className="timeline-heading">

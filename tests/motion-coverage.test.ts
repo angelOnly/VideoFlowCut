@@ -74,7 +74,7 @@ test("一个 Cue 显式覆盖多个 Beat，旧数据仍仅按单锚点，不自�
     const old = f.app.createEffectCue({ ...f.placement, baseRevision: f.revision() });
     const cueId = old.snapshot.effectCues.at(-1)!.id;
     assert.deepEqual(productionReconciliation(old.snapshot).map(b => b.linkedEffectCueIds.length), [1, 0]);
-    assert.throws(() => f.app.updateEffectCue({ projectId: f.projectId, baseRevision: f.revision(), cueId, coveredNarrativeBeatIds: ["a", "foreign"] }), /覆盖/u);
+    assert.throws(() => f.app.updateEffectCue({ projectId: f.projectId, baseRevision: f.revision(), cueId, coveredNarrativeBeatIds: ["a", "foreign"] }), /覆盖.*foreign/u);
     const state = f.app.updateEffectCue({ projectId: f.projectId, baseRevision: f.revision(), cueId, coveredNarrativeBeatIds: ["a", "b", "b"] });
     assert.deepEqual(state.snapshot.effectCues.at(-1)!.coveredNarrativeBeatIds, ["a", "b"]);
     assert.deepEqual(productionReconciliation(f.app.readProject(f.projectId).snapshot).map(b => b.linkedEffectCueIds), [[cueId], [cueId]]);

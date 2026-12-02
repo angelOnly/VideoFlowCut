@@ -72,16 +72,21 @@ export async function driveProduction(call: Call, task: Record<string, unknown>,
     }
     if (queue.pendingOrders.length || queue.pendingNotifications.length) continue;
     // 同一作者一次只领一张票。不同作者的可投递委托在同一批返回给原制作聊天。
-    const busy = new Set(queue.outstanding.map(t => t.agentId));
+    const busy = new Map(queue.outstanding.map(t => [t.agentId, t.ticket]));
+    const deferredDispatches: Array<Pick<DispatchTicket, "ticket" | "responsibility" | "scope" | "inputRevision"> & { blockingTicket: string }> = [];
     const dispatches = queue.dispatches.filter(t => {
       if (t.hostAction === "confirm_delivery" || !t.agentId) return true;
-      if (busy.has(t.agentId)) return false;
-      busy.add(t.agentId);
+      const blockingTicket = busy.get(t.agentId);
+      if (blockingTicket) {
+        deferredDispatches.push({ ticket: t.ticket, responsibility: t.responsibility, scope: t.scope, inputRevision: t.inputRevision, blockingTicket });
+        return false;
+      }
+      busy.set(t.agentId, t.ticket);
       return true;
     });
     const progressDispatches = queue.progressDispatches ?? [];
     // 共享原件不占业务委托席位。待决事项才在导演空闲时续接一张决策票。
-    const hostWork = { ...targetRun, dispatches, progressDispatches, outstanding: queue.outstanding, waiting: [...jobs.values()] };
+    const hostWork = { ...targetRun, dispatches, progressDispatches, outstanding: queue.outstanding, dispatchDiagnostics: { deferredCount: deferredDispatches.length, deferredDispatches }, waiting: [...jobs.values()] };
     const directorFailure = queue.unavailable.find(t => t.responsibility === "director"
       && (!queue.director || t.assignmentId === queue.director.assignmentId));
     if (directorFailure) {

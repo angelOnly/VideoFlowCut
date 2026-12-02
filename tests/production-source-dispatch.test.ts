@@ -13,7 +13,10 @@ import { runProcess } from "@videocut/speech";
 import { createScene } from "@videocut/domain";
 import { createServer as createVideoServer } from "../apps/server/src/app.js";
 import { coordinateProduction, postProductionAuthorReturn, runProduction, withProductionMcp } from "../scripts/run-explainer-production.js";
-import { HostDispatchLog } from "../scripts/production-host-dispatch.js";
+import { HostDispatchLog, type HostTicket } from "../scripts/production-host-dispatch.js";
+import { submitAuthorDelivery } from "../scripts/production-author-deliveries.js";
+import { driveProduction } from "../scripts/production-driver.js";
+import type { Call } from "../scripts/production-coordination.js";
 import { startProduction, withSourceMcp } from "../scripts/production-host.mjs";
 
 test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办理", async () => {
@@ -549,4 +552,53 @@ test("默认制作入口给原生子代理出票，中断后补登真实收件�
     await new Promise<void>(done => runtime.close(() => done()));
     await rm(workspace, { recursive: true, force: true });
   }
+});
+
+test("正式预检先按票面版本读结构对账，缺项可定位且不产生渲染任务", async () => {
+  const ticket: HostTicket = {
+    runId: "run", key: "director", code: "DIRECTOR_RESUME", ticket: "review", revision: 8,
+    scope: { kind: "project" }, responsibility: "director", skills: [], needsAssignment: false,
+    prompt: "正式预检", assignmentId: "assignment", sentTo: "/root/director",
+    deliveries: [{ kind: "project_action", data: { action: "run_render_preflight" } }]
+  };
+  const calls: Array<{ tool: string; args: Record<string, unknown> }> = [];
+  let hasGap = true;
+  const call: Call = async <T>(tool: string, args = {}) => {
+    calls.push({ tool, args });
+    if (tool === "read_skill_execution_report") return {
+      status: "running", assignments: [{ assignmentId: ticket.assignmentId, agentId: ticket.sentTo }]
+    } as T;
+    if (tool === "read_quality_report") return {
+      productionReconciliation: [{ beatId: "beat", sceneIds: ["scene"], frameRanges: [{ sceneId: "scene", startFrame: 4, endFrame: 17 }],
+        structuralGaps: hasGap ? [{ code: "missing_implementation", candidateEffectCueIds: ["cue"], assetIds: ["image"] }] : [] }]
+    } as T;
+    if (tool === "run_render_preflight") return { id: "preflight" } as T;
+    assert.fail(`未预期的工具 ${tool}`);
+  };
+  await assert.rejects(submitAuthorDelivery(call, "project", ticket, 0), /R8.*beat.*scene.*cue.*image/u);
+  assert.deepEqual(calls.slice(1), [{ tool: "read_quality_report", args: { project_id: "project", revision: 8 } }]);
+  hasGap = false;
+  assert.equal((await submitAuthorDelivery(call, "project", ticket, 0)).jobId, "preflight");
+  assert.equal(calls.at(-1)?.args.revision, 8);
+});
+
+test("一张多场票被原作者未交回的票暂缓，其他作者照常领取", async () => {
+  const scope = { kind: "objects", objectIds: ["scene-a", "scene-b"] };
+  const author = "/root/creative";
+  const batch = { ticket: "batch", agentId: author, responsibility: "creative_research", scope, inputRevision: 9, hostAction: "followup_task" };
+  const next = { ...batch, ticket: "another-author", agentId: "/root/visual" };
+  const running = { ...batch, ticket: "previous", inputRevision: 8 };
+  const call: Call = async <T>(name: string) => {
+    assert.equal(name, "coordinate_production");
+    return { projectId: "project", runId: "run", runStatus: "running",
+      dispatches: [batch, next], outstanding: [running], unavailable: [], jobReceipts: [], waiting: [],
+      pendingReconciliations: [], pendingNotifications: [], pendingOrders: [] } as T;
+  };
+  const result = await driveProduction(call, {});
+  assert.equal(result.status, "awaiting_host");
+  assert.ok("dispatchDiagnostics" in result);
+  assert.deepEqual(result.dispatches, [next]);
+  assert.deepEqual(result.dispatchDiagnostics, { deferredCount: 1, deferredDispatches: [
+    { ticket: batch.ticket, responsibility: batch.responsibility, scope, inputRevision: 9, blockingTicket: running.ticket }
+  ] });
 });

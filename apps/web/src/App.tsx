@@ -295,17 +295,15 @@ export function App() {
     initialFocusApplied.current = true;
     if (targetFrame === undefined) return;
     const safeFrame = Math.max(0, Math.min(targetFrame, Math.max(0, snapshot.timeline.durationInFrames - 1)));
-    const timer = window.setTimeout(() => {
-      playerRef.current?.seekTo(safeFrame);
-      setPlayhead(safeFrame);
-    }, 0);
-    return () => window.clearTimeout(timer);
+    if (activeProject.current === snapshot.project.id) seekTo(safeFrame);
   }, [state?.revision.id]);
 
   useEffect(() => {
     const player = playerRef.current;
     if (!player) return;
-    const onFrame = (event: { detail: { frame: number } }) => setPlayhead(event.detail.frame);
+    const onFrame = (event: { detail: { frame: number } }) => {
+      if (pendingSeek.current === undefined && player.getCurrentFrame() === event.detail.frame) setPlayhead(event.detail.frame);
+    };
     const onPlay = () => { previewPlaybackControl.current.playing = true; };
     const onPause = () => { previewPlaybackControl.current.playing = false; };
     player.addEventListener("frameupdate", onFrame);
@@ -343,7 +341,7 @@ export function App() {
 
   const seekTo = (frame: number) => {
     const safeFrame = Math.max(0, Math.min(frame, Math.max(0, (state?.snapshot.timeline.durationInFrames ?? 1) - 1)));
-    if (activeRange && (safeFrame < activeRange.from || safeFrame >= activeRange.to)) {
+    if (pendingSeek.current !== undefined || (activeRange && (safeFrame < activeRange.from || safeFrame >= activeRange.to))) {
       playerRef.current?.pause();
       pendingSeek.current = safeFrame;
       setActiveRange(undefined);
@@ -399,6 +397,8 @@ export function App() {
 
   const switchProject = (id: string) => {
     playerRef.current?.pause();
+    pendingSeek.current = undefined;
+    playRangeRequested.current = false;
     reviewRevisionRef.current = undefined;
     setReviewRevision(undefined);
     setAvailableRevision(undefined);
@@ -410,6 +410,8 @@ export function App() {
   const showLatest = () => {
     if (!projectId) return;
     playerRef.current?.pause();
+    pendingSeek.current = undefined;
+    playRangeRequested.current = false;
     reviewRevisionRef.current = undefined;
     setReviewRevision(undefined);
     setAvailableRevision(undefined);
@@ -497,9 +499,9 @@ export function App() {
         <button onClick={() => playerRef.current?.toggle()} disabled={!snapshot.timeline.durationInFrames}>播放</button>
         <button onClick={() => void act("提交局部预览", () => api.preview(snapshot.project.id, {
           revision: currentRevision,
-          fromFrame: Math.max(0, playhead - snapshot.timeline.fps * 2),
-          toFrame: Math.min(snapshot.timeline.durationInFrames, Math.max(playhead + snapshot.timeline.fps * 3, snapshot.timeline.fps))
-        }), { allowHistorical: true })} disabled={busy || !snapshot.timeline.durationInFrames}>生成预览文件</button>
+          fromFrame: rangeStart,
+          toFrame: rangeEnd
+        }), { allowHistorical: true })} disabled={busy || !Number.isInteger(rangeStart) || !Number.isInteger(rangeEnd) || rangeStart < 0 || rangeEnd <= rangeStart || rangeEnd > snapshot.timeline.durationInFrames}>生成范围预览</button>
         <button onClick={() => void act("执行渲染前检查", () => api.renderPreflight(snapshot.project.id, currentRevision), { allowHistorical: true })} disabled={busy || !snapshot.timeline.durationInFrames}>渲染预检</button>
         <button onClick={() => void act("提交草稿导出", () => api.export(snapshot.project.id, currentRevision, "draft"), { allowHistorical: true })} disabled={busy || draftBlockingIssues.length > 0} title={draftBlockingIssues.map(issue => issue.message).join("；")}>草稿导出</button>
         <button className="primary" data-testid="export-button" onClick={() => void act("提交交付导出", () => api.export(snapshot.project.id, currentRevision, "delivery"), { allowHistorical: true })} disabled={busy || blockingIssues.length > 0} title={blockingIssues.map(issue => issue.message).join("；")}>交付导出</button>
@@ -633,6 +635,7 @@ export function App() {
                 setMessage("审阅范围必须是时间线内的非空区间。");
                 return;
               }
+              pendingSeek.current = undefined;
               playRangeRequested.current = true;
               setActiveRange({ from: rangeStart, to: rangeEnd });
             }}>播放范围</button>
@@ -648,6 +651,7 @@ export function App() {
           }} revision={currentRevision} startFrame={rangeStart} endFrame={rangeEnd} objectId={selection?.id}
             onPlayRange={({ startFrame, endFrame }) => {
               setRangeStart(startFrame); setRangeEnd(endFrame);
+              pendingSeek.current = undefined;
               playRangeRequested.current = true;
               setActiveRange({ from: startFrame, to: endFrame });
             }}

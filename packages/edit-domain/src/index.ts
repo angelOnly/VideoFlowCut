@@ -1334,9 +1334,13 @@ export function effectBeatRanges(snapshot: ProjectSnapshot, beatId: Id, sceneId:
 export function assertEffectCoverage(snapshot: ProjectSnapshot, cue: EffectCue): void {
   const ids = cue.coveredNarrativeBeatIds;
   if (ids === undefined) return;
-  if (!Array.isArray(ids) || ids.length > 64 || new Set(ids).size !== ids.length
-    || ids.some(id => typeof id !== "string" || !effectBeatRanges(snapshot, id, cue.sceneId).some(range => range.startFrame < cue.endFrame && range.endFrame > cue.startFrame))) {
-    throw new DomainError("作品覆盖的 Beat 必须属于当前项目、关联宿主 Scene 且具有相交的有效内容范围", "MOTION_BEAT_COVERAGE_INVALID");
+  if (!Array.isArray(ids) || ids.length > 64 || new Set(ids).size !== ids.length) {
+    throw new DomainError("作品覆盖声明需要至多 64 个不同的 Beat 编号", "MOTION_BEAT_COVERAGE_INVALID");
+  }
+  const invalid = ids.filter(id => typeof id !== "string" || !effectBeatRanges(snapshot, id, cue.sceneId)
+    .some(range => range.startFrame < cue.endFrame && range.endFrame > cue.startFrame));
+  if (invalid.length) {
+    throw new DomainError(`作品覆盖的 Beat 必须属于当前项目、关联宿主 Scene 且具有相交的有效内容范围。请核对 ${invalid.join("、")} 与场景 ${cue.sceneId}。`, "MOTION_BEAT_COVERAGE_INVALID");
   }
 }
 
