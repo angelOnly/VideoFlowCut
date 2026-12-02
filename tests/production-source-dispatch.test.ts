@@ -8,7 +8,7 @@ import test from "node:test";
 import { createApplication } from "@videocut/application";
 import { loadCreativeIndex } from "../references/motion-cases/skillry/tools/creative-library.mjs";
 import type { ProductionUnitDraft } from "@videocut/contracts";
-import { fullReferenceDraftSections } from "../packages/contracts/src/production-unit-handoff.js";
+import { fullReferenceDraftSections, isReferenceTemplateV2 } from "../packages/contracts/src/production-unit-handoff.js";
 import { runProcess } from "@videocut/speech";
 import { createScene } from "@videocut/domain";
 import { createServer as createVideoServer } from "../apps/server/src/app.js";
@@ -271,14 +271,18 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
         reply: "核对原片及实料后批准局部暗色面", decidedProgressIds: [progressId],
         deviationDecisions: [{ progressId, outcome: "approved", reason: "资料可读区需要保留" }] });
       const bodyPath = join(workspace, "原稿.md"), trialPath = join(workspace, "试用.mp4");
-      await writeFile(bodyPath, fullReferenceDraftSections.map(section => `## ${section}\n同版素材观察与表现。`).join("\n\n"));
+      const originalObservation = "### A2. 原片独立对象清单\n\nbackground：全幅暗色面。\n\n### A3. 原片逐拍状态时间轴\n\n0–480 ms：暗色面持续保持。";
+      const body = fullReferenceDraftSections.map(section => section === "A. 原片研究记录"
+        ? `## ${section}\n\n以下记录采用区间内的原片所见。\n\n${originalObservation}`
+        : `## ${section}\n同版素材观察与表现。`).join("\n\n") + "\n";
+      await writeFile(bodyPath, body);
       await runProcess("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=s=64x64:r=25:d=1", "-c:v", "libx264", trialPath]);
       const trialSha = createHash("sha256").update(await readFile(trialPath)).digest("hex");
       const sourceRange = { startMs: 0, endMs: 480 };
       const template = { schemaVersion: 2 as const, relations: [],
         research: { referenceId: reference.id, sourceSha256: reference.sourceSha256, sourceRange,
           watchEvidence: { mode: "original_speed" as const, watchedRanges: [sourceRange],
-            observations: [{ sourceMs: 120, observation: "全幅暗色面" }], evidenceRefs: ["原片"] }, researchConclusion: "保留暗色面" },
+            observations: [{ sourceMs: 120, observation: "全幅暗色面" }], evidenceRefs: ["原片 120 ms", "原片 0–480 ms"] }, researchConclusion: "暗色面全程保持" },
         migrationReview: { authorConclusion: "ready" as const, conclusion: "批准后试用通过", preservedElementIds: [request.elementId],
           unresolvedElements: [], trialEvidence: { path: trialPath, sha256: trialSha, coveredRange: targetRange } },
         templateElements: [{ elementId: request.elementId, kind: "background",
@@ -306,6 +310,10 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       const approvalReport = await app.readSkillExecutionReport({ projectId, runId });
       const frozen = approvalReport.unitHandoffs?.find(event => event.action === "submit_draft" && event.draft.unitId === unit.unitId);
       assert.ok(frozen?.action === "submit_draft");
+      assert.notEqual(frozen.draft.path, bodyPath);
+      const frozenBody = await readFile(frozen.draft.path);
+      assert.deepEqual(frozenBody, Buffer.from(body));
+      assert.equal(createHash("sha256").update(frozenBody).digest("hex"), frozen.draft.sha256);
       assert.deepEqual(frozen.draft.template, { ...template, migrationReview: { ...template.migrationReview,
         trialEvidence: { ...template.migrationReview.trialEvidence, path: frozen.draft.materialTrial!.path } } });
       assert.equal(frozen.draft.deviationApprovals?.[0]?.decisionTicket, approvalDirector.ticket);
@@ -335,22 +343,58 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       await coordinate({ action: "sent", ticket: trial.ticket, agentId: visual.agentId });
       const view = await coordinate<{ context: { inputs: { draft: ProductionUnitDraft } } }>({ action: "read", ticket: trial.ticket });
       assert.equal(view.context.inputs.draft.id, frozen.draft.id);
+      assert.equal(view.context.inputs.draft.path, frozen.draft.path);
+      assert.equal(view.context.inputs.draft.sha256, frozen.draft.sha256);
+      assert.deepEqual(view.context.inputs.draft.reference, frozen.draft.reference);
       assert.deepEqual(view.context.inputs.draft.template, frozen.draft.template);
       assert.deepEqual(view.context.inputs.draft.deviationApprovals, frozen.draft.deviationApprovals);
+      await post({ ticket: trial.ticket, agentId: visual.agentId, reply: "独立核验发现原稿没有明确暗色面的持续范围",
+        deliveries: [{ kind: "handoff", data: { action: "return_draft", draftId: frozen.draft.id, assignmentId: visual.assignmentId,
+          inputRevision: draftRevision, sourceMs: 120, projectFrame: targetRange.startFrame,
+          gap: "A3 未注明从入口保持到出口", impact: "无法核对背景持续范围" } }] });
+      const returned = await coordinate<{ targetResults: Array<{ status: string }> }>({ action: "reconcile", ticket: trial.ticket });
+      assert.equal(returned.targetResults[0]?.status, "returned", JSON.stringify(returned));
+      const returnedEvent = (await app.readSkillExecutionReport({ projectId, runId })).unitHandoffs?.at(-1);
+      assert.ok(returnedEvent?.action === "return_draft");
+      assert.equal(returnedEvent.draftId, frozen.draft.id);
+      assert.equal(returnedEvent.assignmentId, visual.assignmentId);
+      const amendedBody = body.replace(originalObservation, originalObservation.replace("暗色面持续保持", "暗色面从入口到出口保持全幅"));
+      const amendedResearch = { ...template.research, watchEvidence: { ...template.research.watchEvidence,
+        observations: [{ sourceMs: 120, observation: "暗色面持续覆盖整个画幅" }] } };
       const replacement = await app.updateProductionRun({ projectId, runId, expectedAuditVersion: (await app.readSkillExecutionReport({ projectId, runId })).auditVersion,
         operationId: "replace-approved-draft", action: "record_unit_handoff", handoff: { action: "submit_draft", mode: "full_reference",
           sceneId, unitId: unit.unitId, ...targetRange, inputRevision: draftRevision, assignmentId: frozen.draft.assignmentId,
-          creativeDecisionId: frozen.draft.creativeDecisionId, reference: frozen.draft.reference, body: await readFile(bodyPath, "utf8"),
+          creativeDecisionId: frozen.draft.creativeDecisionId, reference: frozen.draft.reference, body: amendedBody,
           materialTrial: frozen.draft.materialTrial, expectedBaseDraftId: frozen.draft.id,
-          assets: [{ assetId: asset.id, role: "主体", mediaUse: "still" }], template: { ...template, deviations: undefined,
+          assets: [{ assetId: asset.id, role: "主体", mediaUse: "still" }], template: { ...template, research: amendedResearch, deviations: undefined,
             migrationReview: { ...template.migrationReview, trialEvidence: { ...template.migrationReview.trialEvidence, path: frozen.draft.materialTrial!.path } },
             templateElements: [{ ...template.templateElements[0]!, kind: "background" }],
             substitutions: [{ elementId: request.elementId, targetType: "retain", adaptation: "按原片全幅保留", preservedRole: "背景", targetRange }] } } });
       const next = replacement.unitHandoffs?.at(-1);
       assert.ok(next?.action === "submit_draft");
-      assert.equal(next.draft.sha256, frozen.draft.sha256);
+      assert.notEqual(next.draft.sha256, frozen.draft.sha256);
+      assert.equal(await readFile(next.draft.path, "utf8"), amendedBody);
+      assert.ok(next.draft.template && isReferenceTemplateV2(next.draft.template));
+      assert.deepEqual(next.draft.template.research, amendedResearch);
+      assert.equal(await readFile(frozen.draft.path, "utf8"), body);
       assert.notEqual(next.draft.id, frozen.draft.id);
-      await assert.rejects(coordinate({ action: "read", ticket: trial.ticket }), /试剪原稿.*已变化/u);
+      const resumedDirector = await coordinate({ action: "resume_director", operationId: "amended-trial" });
+      await coordinate({ action: "sent", ticket: resumedDirector.ticket, agentId: directorAgent });
+      const visualOrder = { responsibility: "visual_design", inputRevision: draftRevision,
+        scope: { kind: "frames", ...targetRange }, assignmentId: visual.assignmentId,
+        body: "独立核对修订稿后试剪", expected: "同版动态对照", expectedHandoff: "submit_comparison" };
+      await post({ ticket: resumedDirector.ticket, agentId: directorAgent, reply: "把修订稿续派给原视觉作者",
+        deliveries: [frozen.draft.id, next.draft.id].map(draftId => ({ kind: "director_order", data: { ...visualOrder, draftId } })) });
+      await assert.rejects(coordinate({ action: "issue", sourceTicket: resumedDirector.ticket, deliveryIndex: 0 }), /尚未就绪/u);
+      const amendedTrial = await coordinate({ action: "issue", sourceTicket: resumedDirector.ticket, deliveryIndex: 1 });
+      await coordinate({ action: "sent", ticket: amendedTrial.ticket, agentId: visual.agentId });
+      const amendedView = await coordinate<typeof view>({ action: "read", ticket: amendedTrial.ticket });
+      assert.equal(amendedView.context.inputs.draft.id, next.draft.id);
+      assert.equal(amendedView.context.inputs.draft.path, next.draft.path);
+      assert.equal(amendedView.context.inputs.draft.sha256, next.draft.sha256);
+      const amendedTemplate = amendedView.context.inputs.draft.template;
+      assert.ok(amendedTemplate && isReferenceTemplateV2(amendedTemplate));
+      assert.deepEqual(amendedTemplate.research, amendedResearch);
     });
 
     const http = await createVideoServer({ workspaceRoot: workspace });

@@ -11,7 +11,7 @@ import { readFrozenAuthorRequest, templateReplicationIssues } from "../packages/
 test("创意原文及试用交一次，制作请求读同一份冻结原文", async () => {
   const root = await mkdtemp(join(tmpdir(), "vfc-manuscript-"));
   try {
-    const body = "先看活动窗。\n\n### 场面 这是创意作者原文\n\n旧层保持，同时看右窗接手。\n";
+    const body = "## A. 原片研究记录\n\n以下为原片采用区间的连续观察。\n\n### A2. 原片独立对象清单\n\nwindow：右侧活动窗。\n\n### A3. 原片逐拍状态时间轴\n\n400 ms：右侧活动窗持续播放。\n";
     const bodyPath = join(root, "unit.md");
     const trialPath = join(root, "trial.mp4");
     await writeFile(bodyPath, body);
@@ -24,7 +24,7 @@ test("创意原文及试用交一次，制作请求读同一份冻结原文", as
       template: { schemaVersion: 2,
         research: { referenceId: "ref", sourceSha256: fingerprint, sourceRange,
           watchEvidence: { mode: "original_speed", watchedRanges: [sourceRange], observations: [{ sourceMs: 400, observation: "活动窗" }], evidenceRefs: ["原片"] },
-          researchConclusion: "采用右侧活动窗" },
+          researchConclusion: "右侧活动窗持续播放" },
         relations: [], migrationReview: { authorConclusion: "ready", conclusion: "连续观看通过",
           preservedElementIds: ["window"], unresolvedElements: [], trialEvidence: { path: trialPath, sha256: fingerprint,
             coveredRange: { startFrame: 0, endFrame: 25 } } },
@@ -41,6 +41,7 @@ test("创意原文及试用交一次，制作请求读同一份冻结原文", as
     if (delivery?.kind !== "handoff" || !delivery.data.materialTrial) throw new Error("缺少正式稿");
     assert.equal(delivery.data.body, body);
     assert.equal(delivery.data.template.schemaVersion, 2);
+    assert.deepEqual(delivery.data.template.research, form.units[0]!.template.research);
     assert.notEqual(delivery.data.materialTrial.path, trialPath);
     assert.deepEqual(delivery.data.template.migrationReview.trialEvidence, {
       ...form.units[0]!.template.migrationReview.trialEvidence, path: delivery.data.materialTrial.path

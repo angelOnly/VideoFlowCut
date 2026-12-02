@@ -200,7 +200,9 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
         "## 必须保留的视觉特征\n实拍连续留在中心。",
         "## 替换与补偿\n使用本片读数局部承接。",
         "## 场间接续\n结果停留后交给后场。",
-        ...fullReferenceDraftSections.slice(7).map(section => `## ${section}\n同版观察与试用。`)
+        ...fullReferenceDraftSections.slice(7).map(section => section === "A. 原片研究记录"
+          ? `## ${section}\n\n采用区间以原速观看。\n\n### A3. 原片逐拍状态时间轴\n\n200 ms：graphic 主体建立。`
+          : `## ${section}\n同版观察与试用。`)
       ].join("\n\n") + "\n",
       assets: [{ assetId: asset.id, role: "主体", mediaUse: "still" }],
       template: { schemaVersion: 2,
@@ -381,9 +383,19 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       const comparison = trialComparison ?? await handoff(comparisonInput(draft));
       assert.equal(comparison.action, "submit_comparison");
       if (assertRouting) {
-        const progress = (await app.readProductionStatus(projectId, { runId: run.id })).progress;
-        assert.ok(progress?.actionable.some(action => action.code === "UNIT_WAITING_FOR_CREATIVE_REVIEW"
-          && action.comparisonId === comparison.id && action.assignmentId === "creative" && action.responsibility === "creative_research"));
+        const status = await app.readProductionStatus(projectId, { runId: run.id });
+        const view = await productionCoordinationView(status, await app.readSkillExecutionReport({ projectId, runId: run.id }),
+          productionSkillsRoot(), app);
+        const dispatch = view.actions.find(action => action.code === "UNIT_WAITING_FOR_CREATIVE_REVIEW"
+          && action.comparisonId === comparison.id && action.assignmentId === "creative" && action.responsibility === "creative_research");
+        assert.ok(dispatch);
+        assert.equal(dispatch.inputs.draft?.id, draft.id);
+        assert.equal(dispatch.inputs.draft?.path, draft.path);
+        assert.equal(dispatch.inputs.draft?.sha256, draft.sha256);
+        assert.deepEqual(dispatch.inputs.draft?.template, draft.template);
+        assert.deepEqual(dispatch.inputs.draft?.reference, draft.reference);
+        assert.equal(dispatch.inputs.comparison?.draftId, draft.id);
+        assert.match(await readFile(dispatch.inputs.draft!.path, "utf8"), /### A3\. 原片逐拍状态时间轴/u);
       }
       const template = draft.template;
       const v2 = template && isReferenceTemplateV2(template) ? template : undefined;

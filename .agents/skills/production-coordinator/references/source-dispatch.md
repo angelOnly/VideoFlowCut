@@ -21,7 +21,119 @@
 
 主导演在自己的票用 `post_production_author_return` 提交 `deliveries`。专业委托使用 `{kind:"director_order",data:{responsibility,inputRevision,scope,body,expected}}`。续派填原 `assignmentId`。指定现任作者兼任相容岗位填 `recipientAgentId`。接替填 `replacementReason`。`inputRefs` 填可打开的真实对象、文件或回执。创意和整片视觉由不同作者承担。首轮视觉票只填写 `visualTask:{kind:"inspect_material",assetIds,checks}`。检查项为取景（`framing`）、可辨性（`readability`）、源内动作（`source_action`）及相邻实料（`adjacent_material`）。首批素材未到可填空素材列表，收到共享进展后再核看。最终回件用 `materialObservation:{items,needs}`，观察写素材编号、可用源段、观察正文和可选取景文件。迟加入的创意作者以新票的 `inputRefs` 领取现有素材编号或进展编号。
 
-创意正式照排票填写 `responsibility:"creative_research"`、`expectedHandoff:"submit_draft"`、`draftUnits`。逐单元填 `sceneId、unitId、startFrame、endFrame、assetIds`。`scope` 取 `objects`，用 `objectIds` 列出对应场的真实 ID。纯解说新制由创意作者在原票用 post_production_author_return 交 manuscript。每个单元提交正文路径、结构化模板、实料试用、素材角色和研究引用。试用与稿件按票冻结，已登记的研究只填决定编号。人物混合新制沿各自交件合同。视觉试剪票填 `expectedHandoff:"submit_comparison"` 和 `draftId`。视觉作者使用 `coordinate_production(read)` 领取同一 `context.inputs.draft` 中的稿号、正文路径与哈希、结构化模板、参考、素材、试用和已核验批准，同时打开随票的参考及素材原件。旧稿票报告变化后，由主导演按新稿续派原视觉作者。在办时用 `coordinate_production` 的 `prepare_unit_trial` 提交 `ticket、agentId、operationId、rootStartFrame、work`。原 Job 成功后用 `coordinate_production(action: "render_unit_proof")` 传原准备任务出范围校样。校样成功后，用 `render_reference_comparison` 传该票、本人、操作号、校样 Job 和对照锚点。正式 `handoff.submit_comparison` 交 `draftId、comparisonReceiptId`，由项目工程读回同版对照和源。原创意复看票填 `expectedHandoff:"review_comparison"`、`draftId`、`comparisonId`。原视觉接件票填 `expectedHandoff:"accept_draft"`、`draftId`、`comparisonId`、`reviewId`。这三种票的 `scope` 都取该稿精确的 `frames`。视觉发现原稿自身无法成立，可在该稿的视觉票交 `return_draft` 并写明原片时刻、本片帧位、缺口和影响。
+### 创意正式照排票
+
+创意正式照排票填写：
+
+- `responsibility:"creative_research"`
+- `expectedHandoff:"submit_draft"`
+- `draftUnits`
+
+逐单元填写：
+
+- `sceneId`
+- `unitId`
+- `startFrame`
+- `endFrame`
+- `assetIds`
+
+`scope` 取 `objects`，使用真实 `objectIds`。
+
+纯解说新制由创意作者在原票使用 `post_production_author_return` 提交 `manuscript`。人物混合新制沿各自交件合同。
+
+每个单元提交：
+
+- `units[].bodyPath` 指向包含完整 A 的正式 Markdown 正文。
+- 完整 ABCDE 模板。
+- A 原片逐拍观察记录。
+- 实料动态试用。
+- 本片素材角色和源范围。
+- 正式研究引用。
+
+A 写在正式正文中，`template.research` 保存结构化观察索引。
+
+同一原片观察记录随正文和模板冻结。
+
+已登记研究只引用当前研究决定编号，不重复创建研究记录。
+
+### 视觉作者正式试剪票
+
+视觉试剪票填写：
+
+- `expectedHandoff:"submit_comparison"`
+- 当前 `draftId`
+- 当前视觉作者分派和帧范围。
+
+正式试剪票通过 `draftId` 带出下列原件，`inputRefs` 可附补充依据：
+
+- `draft.path` 指向的当前冻结稿正文及 `draft.sha256`。
+- 原片观察记录 A。
+- 原片文件和采用范围。
+- 结构化 B、C、D、E。
+- 本片真实素材和绑定。
+- 创意作者实际试用。
+
+视觉作者先使用 `coordinate_production(read)` 读取当前同一份 `context.inputs.draft`。
+
+**视觉作者必须先完成独立制作前检查，不能直接开始 `prepare_unit_trial`。**
+
+按[视觉作者的制作前独立核验](../../visual-treatment-planning/SKILL.md)记录检查结果。
+
+检查通过后，用当前视觉票的 `coordinate_production(progress)` 记录通过结论，再开始：
+
+1. `prepare_unit_trial`
+2. `render_unit_proof`
+3. `render_reference_comparison`
+4. `submit_comparison`
+
+准备试剪时提交 `ticket、agentId、operationId、rootStartFrame、work`。准备 Job 成功后用其 Job 输出范围校样。校样成功后，渲染对照时提交原票、作者、操作号、校样 Job 和对照锚点。正式回件的 `handoff.submit_comparison` 交 `draftId、comparisonReceiptId`。
+
+发现创意原稿存在原片理解、对象遗漏或关系简化问题，在当前视觉票用 `post_production_author_return` 提交 `handoff.return_draft`，给出当前 `draftId`、原片时间、本片帧位和影响。回件附原片实际对象、当前稿对应位置和具体差异。
+
+主导演根据退稿内容续派原创意作者修订，创意重交票在 `inputRefs` 引用当前被退回的稿号。
+
+视觉作者不得自行补写或批准创意改编。
+
+### 原创意作者复核票
+
+原创意复核票填写：
+
+- `expectedHandoff:"review_comparison"`
+- 当前 `draftId`
+- 当前 `comparisonId`
+
+通过 `coordinate_production(read)` 领取当前 `draftId`、`draft.path`、`draft.sha256` 和同版对照，打开同一冻结稿的 A 原片观察记录。
+
+复核优先使用 A，不重新完整研究原片。
+
+按原片时间轴核对本片原速连续过程，使用现有 `elementReviews`、`relationReviews` 提交结论。
+
+发现创意迁移缺口时，明确定位原片时间和本片帧段。
+
+### 视觉作者正式接件票
+
+原视觉作者接件票填写：
+
+- `expectedHandoff:"accept_draft"`
+- 当前 `draftId`
+- 当前 `comparisonId`
+- 当前 `reviewId`
+
+确认创意复核和实际视觉对照属于同一冻结稿、同一版本。
+
+原稿缺口继续退回原创意作者；实际实现偏差由原视觉作者修复。
+
+### 票据与版本要求
+
+视觉试剪、创意复核和正式接件票的 `scope` 均取该稿精确的 `frames`。
+
+以上流程沿用当前 Job、Run、Revision、Frozen Version 和 `inputRevision` 机制。
+
+旧稿变化后，由主导演按新稿续派原视觉作者。
+
+所有观察记录和对照必须关联当前冻结稿，不能将旧版观察、旧稿和新版对照混用。
+
+不新增第二套派工系统。
 
 正式编排使用 `visualTask.kind="arrange"`，`step` 从 `save_plan`、`prepare_handoff`、`visual_design` 中选一项，按选中场面签票，程序提供各单元同版原件。导演在本人票决定采用。首次整片开工使用 `visualTask.kind="produce"`，填 `manifestSha256` 并在 `method` 选 `direct` 或 `opendesign`，领取已采用的整片清单。已交回作品的观察或返修填 `visualTask.kind="follow_work"`，`step` 选 `inspect` 或 `revise`。返修填 `sourceJobId`，处理具体问题再填 `findingId`，引用本轮待办及其实际作品。用任务字段表示本次办理权限，正式交接票与 `visualTask` 择一填写。最终独立审片沿用 `responsibility:"review"`、选定的 `artifactId` 和整片范围。
 
@@ -63,7 +175,7 @@ E 为 `blocked` 或 `adaptation_pending` 时，用原票 `progress` 提交阶段
 - 换料试用。
 - 已批准的差异。
 
-视觉作者按 B+C+D 制作，E 用于核对已完成的迁移、实料试用及处理依据。
+视觉作者独立核验原片及 A、B、C、D 并在原票登记通过后，按 B+C+D 制作。E 用于核对已完成的迁移、实料试用及处理依据。
 
 原创意作者复核票必须引用同一份冻结稿和同一版动态对照。
 
@@ -71,7 +183,7 @@ E 为 `blocked` 或 `adaptation_pending` 时，用原票 `progress` 提交阶段
 
 #### 视觉试剪派工正文
 
-> 本票对应冻结稿 `{draftId}`，制作范围为 `{startFrame}` 至 `{endFrame}`。领取本票后调用 `coordinate_production(read)`，核对冻结稿 ID、参考身份、帧段和素材绑定。打开同版 Markdown 正文、ABCDE 结构化模板、原片和本片真实素材，并读取可用的试用、校样及审批记录。按 B+C+D 逐元素替换并组织连续演出，保留已迁移的视觉关系。完成同状态视觉对照和连续过程动态对照，用 `submit_comparison` 提交并交回原创意作者复核。原片理解和创意迁移缺项退回原创意作者，视觉实现偏差由视觉作者修复，主要视觉改编由主导演审批。
+> 本票对应冻结稿 `{draftId}`，制作范围为 `{startFrame}` 至 `{endFrame}`。用 `coordinate_production(read)` 领取当前稿，从 `draft.path` 打开正文 A，核对 `draft.sha256`、参考身份、帧段、模板、素材及审批。独立原速观看完整采用区间，对照 A、B、C、D。通过时在原视觉票登记检查记录，再开始 `prepare_unit_trial`；发现原片理解或创意迁移缺项，附原片时间、稿件位置和差异，用 `return_draft` 退回当前稿。试剪按 B+C+D 完成，用 `submit_comparison` 交同版动态对照。视觉实现偏差由原视觉作者修复，主要视觉改编由主导演审批。
 
 主导演按冻结原稿签发试剪票，保留独立元素的身份、范围和关系。原稿缺项时先由原创意作者修订，正式制作采用修订后冻结的当前稿。新稿生效后以新票、当前素材绑定及对应复核结果为准。
 

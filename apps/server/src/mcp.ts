@@ -2766,7 +2766,7 @@ const production_start_production_run = server.registerTool("start_production_ru
 const hostAssignmentReceipt = Symbol("hostAssignmentReceipt");
 const production_update_production_run = server.registerTool("update_production_run", {
   title: "更新制作职责与范围",
-  description: "登记分派、接替、任务目标和逐单元交接。watch_job 将原 Job、实际范围、是否必需和回件后的动作关联到当前 Run；完成接回后用 unwatch_job 解除等待。record_unit_handoff 的 submit_draft 原样冻结作者提交的本片正文与素材绑定，完整解说主单元使用 full_reference，提交 V2 ABCDE template 和固定的实料试用并绑定实际原片观察；改编引用同项导演批准，独立局部机制使用 local_mechanism。视觉作者用 submit_comparison 冻结完整动态对照，原创意作者用 review_comparison 复核当前版本，V2 提交 elementReviews 与 relationReviews，视觉作者用 accept_draft 引用当前对照及确认接件。原稿缺口用 return_draft 退回。使用当前审计版本和稳定操作编号，回读 unitHandoffs。",
+  description: "登记分派、接替、任务目标和逐单元交接。watch_job 将原 Job、实际范围、是否必需和回件后的动作关联到当前 Run；完成接回后用 unwatch_job 解除等待。record_unit_handoff 的 submit_draft 将 body 原样保存为受管 Markdown，登记 draft.path 和 draft.sha256，并冻结模板、参考、素材绑定与实料试用。完整解说主单元使用 full_reference，在 body 的 A 节保存完整原片逐拍观察，V2 template.research 保存观察索引。改编引用同项导演批准，独立局部机制使用 local_mechanism。视觉作者发现原稿缺口时用当前视觉票的 return_draft 退回当前 draftId，附原片时间和差异。通过制作前核验后，视觉作者用 submit_comparison 冻结完整动态对照，原创意作者用 review_comparison 复用同稿 A，V2 提交 elementReviews 与 relationReviews，视觉作者用 accept_draft 引用当前对照及确认接件。使用当前审计版本和稳定操作编号，回读 unitHandoffs。",
   inputSchema: {
     project_id: z.string().optional(), run_id: z.string().min(1), expected_audit_version: z.number().int().positive(), operation_id: productionOperationIdSchema,
     action: z.enum(["update_scope", "add_assignment", "replace_assignment", "select_delivery_artifact", "record_unit_handoff", "watch_job", "unwatch_job"]), completion_scope: productionCompletionScopeSchema.optional(), reason: z.string().optional(), artifact_id: z.string().min(1).optional(),
@@ -3302,7 +3302,7 @@ const productionTools = {
 let productionQueue: Promise<unknown> = Promise.resolve();
 server.registerTool("coordinate_production", {
   title: "推进整片解说制作",
-  description: "open 建立或恢复制作，next 查询派工及阶段消息待办，issue 按主导演原件出票，read 领取原票和共享进展。progress 在原票记录在办原件与回复，progress_sent 登记阶段送达。sent 登记正式委托实际收件人，unavailable 记录无法接续的原因。prepare_unit_trial 固定当前稿的试剪源码，render_unit_proof 输出指定范围校样。reconcile 办理正式交件，notify 生成交回主导演的通知票。",
+  description: "open 建立或恢复制作，next 查询派工及阶段消息待办，issue 按主导演原件出票，read 领取原票和共享进展。视觉和创意复核票从 context.inputs.draft 读取当前稿号、path、sha256、template 和 reference，由 path 打开同份正文及 A 节。progress 在原票记录在办原件与回复；视觉作者独立观看原片并核对 A、B、C、D 后，用原视觉票记录通过结论，再用 prepare_unit_trial 固定当前稿的试剪源码。发现原稿缺口时在当前视觉票提交 return_draft。progress_sent 登记阶段送达，sent 登记实际收件人，unavailable 记录无法接续的原因。render_unit_proof 输出指定范围校样。reconcile 办理正式回件登记，包括将 manuscript 交 submit_draft 冻结，notify 生成交回主导演的通知票。",
   inputSchema: { task: taskSchema, command: commandSchema.default({ action: "next" }) }
 }, async ({ task, command }, extra) => {
   const work = productionQueue.then(async () => {
@@ -3347,7 +3347,7 @@ server.registerTool("coordinate_production", {
 
 server.registerTool("post_production_author_return", {
   title: "保存本票作者回件",
-  description: "将作者原话、原件与实际缺口持久保存到原委托。完整纯解说的正式创意票使用 manuscript 提交原稿、V2 ABCDE、实料试用和实际研究；未就绪用原票 progress。主导演通过 deviationDecisions 登记同一制作任务的改编决定。制作宿主办理登记并将回件送达导演。",
+  description: "将作者原话、原件与实际缺口持久保存到原委托。完整纯解说的正式创意票使用 manuscript 交稿。units[].bodyPath 指向完整 ABCDE Markdown，其中 A 节记录原片逐拍观察；units[].template.research 保存结构化观察及证据索引，units[].research 关联研究决定。实料试用随同一单元交付；未就绪用原票 progress。主导演通过 deviationDecisions 登记同一制作任务的改编决定。制作宿主办理登记并将回件送达导演。",
   inputSchema: authorReturnSchema.omit({ action: true })
 }, async input => {
   const work = productionQueue.then(() => postAuthorReturn(workspaceRoot, { ...input, action: "returned" },
