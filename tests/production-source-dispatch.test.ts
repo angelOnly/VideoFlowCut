@@ -58,7 +58,8 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
         { kind: "director_order", data: { ...order, body: orderBody, expected: "整片" } }] });
     const afterReturn = await state();
     assert.ok("pendingOrders" in afterReturn);
-    assert.equal(afterReturn.pendingOrders.length, 4);
+    assert.deepEqual(afterReturn.pendingOrders.map(item => item.deliveryIndex), [0, 1, 2]);
+    assert.equal(afterReturn.directorResults.filter(item => item.result.index === 3).length, 1);
     await assert.rejects(invoke({ action: "issue", sourceTicket: director.ticket, deliveryIndex: 3 }), /看料票/);
     await assert.rejects(invoke({ action: "issue", sourceTicket: director.ticket, deliveryIndex: 2 }), /办理事项/);
     assert.deepEqual(afterReturn.dispatches, []);
@@ -267,6 +268,8 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       const { progressId } = await coordinate<{ progressId: string }>({ action: "progress", ticket: approvalDraft.ticket, agentId: creative,
         operationId: "background", revision: draftRevision, body: "已尝试取景，暗色面遮挡本片真实资料", needsDecision: true, deviationRequest: request });
       assert.ok(progressId);
+      const beforeDraft = await coordinate<{ targetResults: Array<{ status: string }> }>({ action: "read", ticket: approvalDraft.ticket });
+      assert.deepEqual(beforeDraft.targetResults.map(row => row.status), ["in_progress", "in_progress"]);
       const approvalDirector = await coordinate({ action: "resume_director", operationId: "decide-background" });
       assert.ok("ticket" in approvalDirector);
       await coordinate({ action: "sent", ticket: approvalDirector.ticket, agentId: directorAgent });
@@ -285,7 +288,9 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       const template = { schemaVersion: 2 as const, relations: [],
         research: { referenceId: reference.id, sourceSha256: reference.sourceSha256, sourceRange,
           watchEvidence: { mode: "original_speed" as const, watchedRanges: [sourceRange],
-            observations: [{ sourceMs: 120, observation: "全幅暗色面" }], evidenceRefs: ["原片 120 ms", "原片 0–480 ms"] }, researchConclusion: "暗色面全程保持" },
+            observations: [{ sourceMs: 120, observation: "全幅暗色面" }], evidenceRefs: ["原片 120 ms", "原片 0–480 ms"],
+            reverseAudit: { watchedRanges: [sourceRange], evidenceRefs: ["原片 0–480 ms"], reconciled: true,
+              observations: [{ sourceMs: 320, observation: "测试作者复看暗色面的持续范围", finding: "no_change" as const }] } }, researchConclusion: "暗色面全程保持" },
         migrationReview: { authorConclusion: "ready" as const, conclusion: "批准后试用通过", preservedElementIds: [request.elementId],
           unresolvedElements: [], trialEvidence: { path: trialPath, sha256: trialSha, coveredRange: targetRange } },
         templateElements: [{ elementId: request.elementId, kind: "background",
@@ -398,6 +403,22 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       const amendedTemplate = amendedView.context.inputs.draft.template;
       assert.ok(amendedTemplate && isReferenceTemplateV2(amendedTemplate));
       assert.deepEqual(amendedTemplate.research, amendedResearch);
+
+      const conflicts = await coordinate({ action: "resume_director", operationId: "changed-trial-inputs" });
+      await coordinate({ action: "sent", ticket: conflicts.ticket, agentId: directorAgent });
+      const trialOrder = { kind: "director_order", data: { ...visualOrder, draftId: next.draft.id } };
+      await post({ ticket: conflicts.ticket, agentId: directorAgent, reply: "核对试剪依赖", deliveries: [trialOrder, trialOrder] });
+      const before = app.readProject(projectId);
+      const changedVoice = app.repository.commit(projectId, before.revision.number, "隔离替换旁白", snapshot => {
+        snapshot.speechAsset = { id: "changed-voice", assetId: "test-voice", scriptRevision: draftRevision, segmentAssetIds: [],
+          status: "ready", timing: { precision: "segment_exact", source: "隔离试剪合同", segments: [] } };
+      });
+      await assert.rejects(coordinate({ action: "issue", sourceTicket: conflicts.ticket, deliveryIndex: 0 }), /旁白声音已变化/u);
+      app.repository.commit(projectId, changedVoice.revision.number, "隔离移动场界", snapshot => {
+        snapshot.speechAsset = before.snapshot.speechAsset;
+        snapshot.scenes.find(scene => scene.id === sceneId)!.endFrame += 1;
+      });
+      await assert.rejects(coordinate({ action: "issue", sourceTicket: conflicts.ticket, deliveryIndex: 1 }), /场面 .*相邻接点已变化/u);
     });
 
     const http = await createVideoServer({ workspaceRoot: workspace });

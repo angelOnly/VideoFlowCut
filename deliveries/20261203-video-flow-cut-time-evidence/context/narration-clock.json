@@ -1,0 +1,65 @@
+{
+  "scriptRevision": 2,
+  "timing": {
+    "precision": "segment_exact",
+    "source": "OmniVoice 输出真实时长 + 明确段间停顿",
+    "segments": [
+      {
+        "speechSegmentId": "speech_segment_2ec7031b-4dc0-4be1-8fd8-4adb887934d8",
+        "startMs": 0,
+        "endMs": 6230,
+        "startFrame": 0,
+        "endFrame": 150
+      },
+      {
+        "speechSegmentId": "speech_segment_0e620261-bc37-4646-abe3-33e55b990278",
+        "startMs": 6450,
+        "endMs": 15040,
+        "startFrame": 155,
+        "endFrame": 361
+      },
+      {
+        "speechSegmentId": "speech_segment_970e1ac6-e7ad-4c9c-bc66-6b5ee9562aea",
+        "startMs": 15320,
+        "endMs": 23120,
+        "startFrame": 368,
+        "endFrame": 555
+      },
+      {
+        "speechSegmentId": "speech_segment_2d0b2bae-c91e-418d-9249-a37fd6e70fe9",
+        "startMs": 23300,
+        "endMs": 30760,
+        "startFrame": 559,
+        "endFrame": 738
+      },
+      {
+        "speechSegmentId": "speech_segment_0f8a7439-8dd9-4d31-b6a6-8b1691f0dd46",
+        "startMs": 31120,
+        "endMs": 40670,
+        "startFrame": 747,
+        "endFrame": 976
+      },
+      {
+        "speechSegmentId": "speech_segment_44b24edb-de1f-4227-81e4-e2881c0bb375",
+        "startMs": 40990,
+        "endMs": 47420,
+        "startFrame": 984,
+        "endFrame": 1138
+      },
+      {
+        "speechSegmentId": "speech_segment_ed8d8782-9ca9-4ba9-90fb-961b10f5b52c",
+        "startMs": 47720,
+        "endMs": 58810,
+        "startFrame": 1145,
+        "endFrame": 1411
+      },
+      {
+        "speechSegmentId": "speech_segment_2bc05679-a243-4b30-9999-09b465cd22c2",
+        "startMs": 59210,
+        "endMs": 69000,
+        "startFrame": 1421,
+        "endFrame": 1656
+      }
+    ]
+  }
+}

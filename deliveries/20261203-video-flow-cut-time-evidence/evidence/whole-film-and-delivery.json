@@ -1,0 +1,929 @@
+{
+  "cueSnapshots": [
+    {
+      "revision": 99,
+      "mixGainDb": 7,
+      "timeline": {
+        "fps": 24,
+        "durationInFrames": 1656
+      },
+      "cues": []
+    },
+    {
+      "revision": 100,
+      "mixGainDb": 7,
+      "timeline": {
+        "fps": 24,
+        "durationInFrames": 1656
+      },
+      "cues": [
+        {
+          "id": "cue_8c0d14f3-8ced-4b21-ba15-0b9dd6e1c7c6",
+          "sceneId": "scene_skill",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 0,
+          "endFrame": 368,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_skill",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": null,
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_04f8d308-b475-40c2-af32-a41bead99a45",
+              "sceneId": "scene_skill",
+              "narrativeBeatId": "story_beat_efcfefd6-efb9-4664-818c-dcb9b7b9469c",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "04a4b3d17fbbaf0762299539a0fb78c0ff713ff1b74f3038cf000a7f122c95bc"
+            }
+          ]
+        },
+        {
+          "id": "cue_ea8ad196-d734-449b-81e0-1f906347cb95",
+          "sceneId": "scene_compute",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 368,
+          "endFrame": 747,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_compute",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": null,
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_f50b8ca7-7562-4f41-a142-abca4afcfb52",
+              "sceneId": "scene_compute",
+              "narrativeBeatId": "story_beat_e4ac8723-df2d-4aeb-a5df-2c2b1f428188",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "9d18313a6b53dae9f5c3fa3ec44089ce307ccad8266c6733c3e7c414635a3eed"
+            }
+          ]
+        },
+        {
+          "id": "cue_e0243a94-bc4c-4979-82ee-f2406f75b78d",
+          "sceneId": "scene_boundary",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 747,
+          "endFrame": 1145,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_boundary",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": null,
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_a8a39189-a2da-44cc-a81a-62bdb2521ec5",
+              "sceneId": "scene_boundary",
+              "narrativeBeatId": "story_beat_ed793f69-66b8-465b-93fe-bd358ac3b5ab",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "a55316ba61f2435db020fa287a703171bc4586d7a37e3083c4a0520d4ac5920d"
+            }
+          ]
+        },
+        {
+          "id": "cue_0cec0053-97f8-49c3-a59d-2dd5896f896b",
+          "sceneId": "scene_control",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 1145,
+          "endFrame": 1656,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_control",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": null,
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_e563cb7f-0526-4efb-af75-fbcac799529b",
+              "sceneId": "scene_control",
+              "narrativeBeatId": "story_beat_606b860c-d123-4633-a464-572c6c408303",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "d3f9be2112bf6d1e5e4c4417f49e2f17b07226e5a18573c10cb538dcc4523513"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "revision": 101,
+      "mixGainDb": 7,
+      "timeline": {
+        "fps": 24,
+        "durationInFrames": 1656
+      },
+      "cues": [
+        {
+          "id": "cue_8c0d14f3-8ced-4b21-ba15-0b9dd6e1c7c6",
+          "sceneId": "scene_skill",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 0,
+          "endFrame": 368,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_skill",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": null,
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_04f8d308-b475-40c2-af32-a41bead99a45",
+              "sceneId": "scene_skill",
+              "narrativeBeatId": "story_beat_efcfefd6-efb9-4664-818c-dcb9b7b9469c",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "04a4b3d17fbbaf0762299539a0fb78c0ff713ff1b74f3038cf000a7f122c95bc"
+            }
+          ]
+        },
+        {
+          "id": "cue_ea8ad196-d734-449b-81e0-1f906347cb95",
+          "sceneId": "scene_compute",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 368,
+          "endFrame": 747,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_compute",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": null,
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_f50b8ca7-7562-4f41-a142-abca4afcfb52",
+              "sceneId": "scene_compute",
+              "narrativeBeatId": "story_beat_e4ac8723-df2d-4aeb-a5df-2c2b1f428188",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "9d18313a6b53dae9f5c3fa3ec44089ce307ccad8266c6733c3e7c414635a3eed"
+            }
+          ]
+        },
+        {
+          "id": "cue_e0243a94-bc4c-4979-82ee-f2406f75b78d",
+          "sceneId": "scene_boundary",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 747,
+          "endFrame": 1145,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_boundary",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": null,
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_a8a39189-a2da-44cc-a81a-62bdb2521ec5",
+              "sceneId": "scene_boundary",
+              "narrativeBeatId": "story_beat_ed793f69-66b8-465b-93fe-bd358ac3b5ab",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "a55316ba61f2435db020fa287a703171bc4586d7a37e3083c4a0520d4ac5920d"
+            }
+          ]
+        },
+        {
+          "id": "cue_0cec0053-97f8-49c3-a59d-2dd5896f896b",
+          "sceneId": "scene_control",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 1145,
+          "endFrame": 1656,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_control",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": null,
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_e563cb7f-0526-4efb-af75-fbcac799529b",
+              "sceneId": "scene_control",
+              "narrativeBeatId": "story_beat_606b860c-d123-4633-a464-572c6c408303",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "d3f9be2112bf6d1e5e4c4417f49e2f17b07226e5a18573c10cb538dcc4523513"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "revision": 102,
+      "mixGainDb": 7,
+      "timeline": {
+        "fps": 24,
+        "durationInFrames": 1656
+      },
+      "cues": [
+        {
+          "id": "cue_8c0d14f3-8ced-4b21-ba15-0b9dd6e1c7c6",
+          "sceneId": "scene_skill",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 0,
+          "endFrame": 368,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_skill",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": null,
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_04f8d308-b475-40c2-af32-a41bead99a45",
+              "sceneId": "scene_skill",
+              "narrativeBeatId": "story_beat_efcfefd6-efb9-4664-818c-dcb9b7b9469c",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "04a4b3d17fbbaf0762299539a0fb78c0ff713ff1b74f3038cf000a7f122c95bc"
+            }
+          ]
+        },
+        {
+          "id": "cue_ea8ad196-d734-449b-81e0-1f906347cb95",
+          "sceneId": "scene_compute",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 368,
+          "endFrame": 747,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_compute",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": null,
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_f50b8ca7-7562-4f41-a142-abca4afcfb52",
+              "sceneId": "scene_compute",
+              "narrativeBeatId": "story_beat_e4ac8723-df2d-4aeb-a5df-2c2b1f428188",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "9d18313a6b53dae9f5c3fa3ec44089ce307ccad8266c6733c3e7c414635a3eed"
+            }
+          ]
+        },
+        {
+          "id": "cue_e0243a94-bc4c-4979-82ee-f2406f75b78d",
+          "sceneId": "scene_boundary",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 747,
+          "endFrame": 1145,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_boundary",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": null,
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_a8a39189-a2da-44cc-a81a-62bdb2521ec5",
+              "sceneId": "scene_boundary",
+              "narrativeBeatId": "story_beat_ed793f69-66b8-465b-93fe-bd358ac3b5ab",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "a55316ba61f2435db020fa287a703171bc4586d7a37e3083c4a0520d4ac5920d"
+            }
+          ]
+        },
+        {
+          "id": "cue_0cec0053-97f8-49c3-a59d-2dd5896f896b",
+          "sceneId": "scene_control",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 1145,
+          "endFrame": 1656,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_control",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": null,
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_e563cb7f-0526-4efb-af75-fbcac799529b",
+              "sceneId": "scene_control",
+              "narrativeBeatId": "story_beat_606b860c-d123-4633-a464-572c6c408303",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "d3f9be2112bf6d1e5e4c4417f49e2f17b07226e5a18573c10cb538dcc4523513"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "revision": 103,
+      "mixGainDb": 7,
+      "timeline": {
+        "fps": 24,
+        "durationInFrames": 1656
+      },
+      "cues": [
+        {
+          "id": "cue_8c0d14f3-8ced-4b21-ba15-0b9dd6e1c7c6",
+          "sceneId": "scene_skill",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 0,
+          "endFrame": 368,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_skill",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": [
+            "story_beat_efcfefd6-efb9-4664-818c-dcb9b7b9469c"
+          ],
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_04f8d308-b475-40c2-af32-a41bead99a45",
+              "sceneId": "scene_skill",
+              "narrativeBeatId": "story_beat_efcfefd6-efb9-4664-818c-dcb9b7b9469c",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "04a4b3d17fbbaf0762299539a0fb78c0ff713ff1b74f3038cf000a7f122c95bc"
+            }
+          ]
+        },
+        {
+          "id": "cue_ea8ad196-d734-449b-81e0-1f906347cb95",
+          "sceneId": "scene_compute",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 368,
+          "endFrame": 747,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_compute",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": null,
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_f50b8ca7-7562-4f41-a142-abca4afcfb52",
+              "sceneId": "scene_compute",
+              "narrativeBeatId": "story_beat_e4ac8723-df2d-4aeb-a5df-2c2b1f428188",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "9d18313a6b53dae9f5c3fa3ec44089ce307ccad8266c6733c3e7c414635a3eed"
+            }
+          ]
+        },
+        {
+          "id": "cue_e0243a94-bc4c-4979-82ee-f2406f75b78d",
+          "sceneId": "scene_boundary",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 747,
+          "endFrame": 1145,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_boundary",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": null,
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_a8a39189-a2da-44cc-a81a-62bdb2521ec5",
+              "sceneId": "scene_boundary",
+              "narrativeBeatId": "story_beat_ed793f69-66b8-465b-93fe-bd358ac3b5ab",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "a55316ba61f2435db020fa287a703171bc4586d7a37e3083c4a0520d4ac5920d"
+            }
+          ]
+        },
+        {
+          "id": "cue_0cec0053-97f8-49c3-a59d-2dd5896f896b",
+          "sceneId": "scene_control",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 1145,
+          "endFrame": 1656,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_control",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": null,
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_e563cb7f-0526-4efb-af75-fbcac799529b",
+              "sceneId": "scene_control",
+              "narrativeBeatId": "story_beat_606b860c-d123-4633-a464-572c6c408303",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "d3f9be2112bf6d1e5e4c4417f49e2f17b07226e5a18573c10cb538dcc4523513"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "revision": 104,
+      "mixGainDb": 7,
+      "timeline": {
+        "fps": 24,
+        "durationInFrames": 1656
+      },
+      "cues": [
+        {
+          "id": "cue_8c0d14f3-8ced-4b21-ba15-0b9dd6e1c7c6",
+          "sceneId": "scene_skill",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 0,
+          "endFrame": 368,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_skill",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": [
+            "story_beat_efcfefd6-efb9-4664-818c-dcb9b7b9469c"
+          ],
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_04f8d308-b475-40c2-af32-a41bead99a45",
+              "sceneId": "scene_skill",
+              "narrativeBeatId": "story_beat_efcfefd6-efb9-4664-818c-dcb9b7b9469c",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "04a4b3d17fbbaf0762299539a0fb78c0ff713ff1b74f3038cf000a7f122c95bc"
+            }
+          ]
+        },
+        {
+          "id": "cue_ea8ad196-d734-449b-81e0-1f906347cb95",
+          "sceneId": "scene_compute",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 368,
+          "endFrame": 747,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_compute",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": [
+            "story_beat_e4ac8723-df2d-4aeb-a5df-2c2b1f428188"
+          ],
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_f50b8ca7-7562-4f41-a142-abca4afcfb52",
+              "sceneId": "scene_compute",
+              "narrativeBeatId": "story_beat_e4ac8723-df2d-4aeb-a5df-2c2b1f428188",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "9d18313a6b53dae9f5c3fa3ec44089ce307ccad8266c6733c3e7c414635a3eed"
+            }
+          ]
+        },
+        {
+          "id": "cue_e0243a94-bc4c-4979-82ee-f2406f75b78d",
+          "sceneId": "scene_boundary",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 747,
+          "endFrame": 1145,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_boundary",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": null,
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_a8a39189-a2da-44cc-a81a-62bdb2521ec5",
+              "sceneId": "scene_boundary",
+              "narrativeBeatId": "story_beat_ed793f69-66b8-465b-93fe-bd358ac3b5ab",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "a55316ba61f2435db020fa287a703171bc4586d7a37e3083c4a0520d4ac5920d"
+            }
+          ]
+        },
+        {
+          "id": "cue_0cec0053-97f8-49c3-a59d-2dd5896f896b",
+          "sceneId": "scene_control",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 1145,
+          "endFrame": 1656,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_control",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": null,
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_e563cb7f-0526-4efb-af75-fbcac799529b",
+              "sceneId": "scene_control",
+              "narrativeBeatId": "story_beat_606b860c-d123-4633-a464-572c6c408303",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "d3f9be2112bf6d1e5e4c4417f49e2f17b07226e5a18573c10cb538dcc4523513"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "revision": 105,
+      "mixGainDb": 7,
+      "timeline": {
+        "fps": 24,
+        "durationInFrames": 1656
+      },
+      "cues": [
+        {
+          "id": "cue_8c0d14f3-8ced-4b21-ba15-0b9dd6e1c7c6",
+          "sceneId": "scene_skill",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 0,
+          "endFrame": 368,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_skill",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": [
+            "story_beat_efcfefd6-efb9-4664-818c-dcb9b7b9469c"
+          ],
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_04f8d308-b475-40c2-af32-a41bead99a45",
+              "sceneId": "scene_skill",
+              "narrativeBeatId": "story_beat_efcfefd6-efb9-4664-818c-dcb9b7b9469c",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "04a4b3d17fbbaf0762299539a0fb78c0ff713ff1b74f3038cf000a7f122c95bc"
+            }
+          ]
+        },
+        {
+          "id": "cue_ea8ad196-d734-449b-81e0-1f906347cb95",
+          "sceneId": "scene_compute",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 368,
+          "endFrame": 747,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_compute",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": [
+            "story_beat_e4ac8723-df2d-4aeb-a5df-2c2b1f428188"
+          ],
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_f50b8ca7-7562-4f41-a142-abca4afcfb52",
+              "sceneId": "scene_compute",
+              "narrativeBeatId": "story_beat_e4ac8723-df2d-4aeb-a5df-2c2b1f428188",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "9d18313a6b53dae9f5c3fa3ec44089ce307ccad8266c6733c3e7c414635a3eed"
+            }
+          ]
+        },
+        {
+          "id": "cue_e0243a94-bc4c-4979-82ee-f2406f75b78d",
+          "sceneId": "scene_boundary",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 747,
+          "endFrame": 1145,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_boundary",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": [
+            "story_beat_ed793f69-66b8-465b-93fe-bd358ac3b5ab"
+          ],
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_a8a39189-a2da-44cc-a81a-62bdb2521ec5",
+              "sceneId": "scene_boundary",
+              "narrativeBeatId": "story_beat_ed793f69-66b8-465b-93fe-bd358ac3b5ab",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "a55316ba61f2435db020fa287a703171bc4586d7a37e3083c4a0520d4ac5920d"
+            }
+          ]
+        },
+        {
+          "id": "cue_0cec0053-97f8-49c3-a59d-2dd5896f896b",
+          "sceneId": "scene_control",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 1145,
+          "endFrame": 1656,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_control",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": null,
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_e563cb7f-0526-4efb-af75-fbcac799529b",
+              "sceneId": "scene_control",
+              "narrativeBeatId": "story_beat_606b860c-d123-4633-a464-572c6c408303",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "d3f9be2112bf6d1e5e4c4417f49e2f17b07226e5a18573c10cb538dcc4523513"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "revision": 106,
+      "mixGainDb": 7,
+      "timeline": {
+        "fps": 24,
+        "durationInFrames": 1656
+      },
+      "cues": [
+        {
+          "id": "cue_8c0d14f3-8ced-4b21-ba15-0b9dd6e1c7c6",
+          "sceneId": "scene_skill",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 0,
+          "endFrame": 368,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_skill",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": [
+            "story_beat_efcfefd6-efb9-4664-818c-dcb9b7b9469c"
+          ],
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_04f8d308-b475-40c2-af32-a41bead99a45",
+              "sceneId": "scene_skill",
+              "narrativeBeatId": "story_beat_efcfefd6-efb9-4664-818c-dcb9b7b9469c",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "04a4b3d17fbbaf0762299539a0fb78c0ff713ff1b74f3038cf000a7f122c95bc"
+            }
+          ]
+        },
+        {
+          "id": "cue_ea8ad196-d734-449b-81e0-1f906347cb95",
+          "sceneId": "scene_compute",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 368,
+          "endFrame": 747,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_compute",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": [
+            "story_beat_e4ac8723-df2d-4aeb-a5df-2c2b1f428188"
+          ],
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_f50b8ca7-7562-4f41-a142-abca4afcfb52",
+              "sceneId": "scene_compute",
+              "narrativeBeatId": "story_beat_e4ac8723-df2d-4aeb-a5df-2c2b1f428188",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "9d18313a6b53dae9f5c3fa3ec44089ce307ccad8266c6733c3e7c414635a3eed"
+            }
+          ]
+        },
+        {
+          "id": "cue_e0243a94-bc4c-4979-82ee-f2406f75b78d",
+          "sceneId": "scene_boundary",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 747,
+          "endFrame": 1145,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_boundary",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": [
+            "story_beat_ed793f69-66b8-465b-93fe-bd358ac3b5ab"
+          ],
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_a8a39189-a2da-44cc-a81a-62bdb2521ec5",
+              "sceneId": "scene_boundary",
+              "narrativeBeatId": "story_beat_ed793f69-66b8-465b-93fe-bd358ac3b5ab",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "a55316ba61f2435db020fa287a703171bc4586d7a37e3083c4a0520d4ac5920d"
+            }
+          ]
+        },
+        {
+          "id": "cue_0cec0053-97f8-49c3-a59d-2dd5896f896b",
+          "sceneId": "scene_control",
+          "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+          "startFrame": 1145,
+          "endFrame": 1656,
+          "semanticAnchor": {
+            "type": "scene",
+            "targetId": "scene_control",
+            "relation": "land_on"
+          },
+          "status": "ready",
+          "coveredNarrativeBeatIds": [
+            "story_beat_606b860c-d123-4633-a464-572c6c408303"
+          ],
+          "adoptedVisualTreatments": [
+            {
+              "id": "visual_treatment_e563cb7f-0526-4efb-af75-fbcac799529b",
+              "sceneId": "scene_control",
+              "narrativeBeatId": "story_beat_606b860c-d123-4633-a464-572c6c408303",
+              "adoptedDecisionRef": {
+                "productionRunId": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+                "decisionId": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d"
+              },
+              "treatmentSignature": "d3f9be2112bf6d1e5e4c4417f49e2f17b07226e5a18573c10cb538dcc4523513"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "creative_decision_1ed76817-eb78-4a0b-8ee3-f7db082e414d",
+      "phase": "visual_design",
+      "createdAt": "2026-12-02T18:37:05.946Z"
+    },
+    {
+      "id": "creative_decision_93a2b34c-d033-4d11-95da-be1e4781151d",
+      "phase": "adoption",
+      "createdAt": "2026-12-02T18:39:19.345Z"
+    }
+  ],
+  "stageReviews": [
+    {
+      "revision": 101,
+      "reviewedAt": "2026-12-02T19:16:17.661Z",
+      "findings": [
+        {
+          "id": "editorial_finding_f7ec60f6-d1f2-4d76-bb8a-8810deb07d68",
+          "revision": 101,
+          "severity": "major",
+          "category": "typography",
+          "summary": "普通字幕与三个场面的画内字层间距过窄，出现笔画相贴",
+          "frameRange": {
+            "startFrame": 193,
+            "endFrame": 1404
+          }
+        }
+      ],
+      "resolutions": []
+    },
+    {
+      "revision": 106,
+      "reviewedAt": "2026-12-02T19:45:40.591Z",
+      "findings": [],
+      "resolutions": [
+        {
+          "findingId": "editorial_finding_f7ec60f6-d1f2-4d76-bb8a-8810deb07d68",
+          "evidenceIds": [
+            "editorial_evidence_f19c2ef9-172b-451b-9ecf-83e65fc82244"
+          ],
+          "resolvedAt": "2026-12-02T19:26:37.048Z",
+          "revision": 106
+        }
+      ]
+    }
+  ],
+  "artifact": {
+    "id": "export_artifact_87002430-fecc-477c-a3ac-fa4f0ec44ae0",
+    "revision": 106,
+    "jobId": "job_0fd50f99-a664-47c7-b66e-c299efe89001",
+    "purpose": "delivery",
+    "fileHash": "914f715f98e59f8d2e890e6ebd745482afea4a8f38e51bd08d8ef63ced27e1e2",
+    "fileSizeBytes": 58145759,
+    "createdAt": "2026-12-02T19:28:43.717Z",
+    "renderer": "ffmpeg",
+    "packagedPath": "../media/final-r106.mp4",
+    "independentReview": {
+      "passes": [
+        "audiovisual",
+        "audio_only",
+        "mode_specific"
+      ],
+      "reviewedAt": "2026-12-02T19:34:49.480Z",
+      "observations": [
+        {
+          "id": "editorial_evidence_b1a95d1d-16ea-4eca-97e0-3522366a5853",
+          "method": "audiovisual",
+          "pass": "audiovisual",
+          "startFrame": 0,
+          "endFrame": 1656,
+          "outcome": "confirmed",
+          "note": "选定的真实正式MP4原速从0.00秒连续播放器核看到69.00秒。嵌窗交棒、报告逐层定位与23%限定、仪表示意与监测叠层、三窗再由实拍全幅接管均保留，尾幅工作位上的雾和折线收尾。31卡统一底距，原字幕冲突解除；三接点与两处暗闪检视通过。逐字节确认正式输出与独立复看的R106预览一致。正式MP4音轨已完整解码，-21.2 LUFS、-4.8 dBTP、4.0 LU；前次对同一字节的音频和已FunASR核对的源旁白逐段作零偏移同步比对，八段相关0.999993–0.999996。这里未直接耳听，专名发音和主观听感仍待核。",
+          "recordedAt": "2026-12-02T19:34:49.480Z"
+        },
+        {
+          "id": "editorial_evidence_b1d0e1cc-5d4f-42f5-a405-4b58132d28d6",
+          "method": "audio",
+          "pass": "audio_only",
+          "startFrame": 0,
+          "endFrame": 1656,
+          "outcome": "confirmed",
+          "note": "逐字节确认正式输出与独立复看的R106预览一致。正式MP4音轨已完整解码，-21.2 LUFS、-4.8 dBTP、4.0 LU；前次对同一字节的音频和已FunASR核对的源旁白逐段作零偏移同步比对，八段相关0.999993–0.999996。这里未直接耳听，专名发音和主观听感仍待核。",
+          "recordedAt": "2026-12-02T19:34:49.480Z"
+        },
+        {
+          "id": "editorial_evidence_f413cd53-716b-4ccc-b32e-84edb801148b",
+          "method": "frames",
+          "pass": "mode_specific",
+          "startFrame": 0,
+          "endFrame": 1656,
+          "outcome": "confirmed",
+          "note": "以与正式导出字节一致的固定预览31卡抽帧和同接点定位互证。F367/368、F746/747、F1144/1145动作交接正常；F1473/1474及F1576/1577无暗闪，字幕完整不压花字。",
+          "recordedAt": "2026-12-02T19:34:49.480Z"
+        }
+      ]
+    }
+  }
+}

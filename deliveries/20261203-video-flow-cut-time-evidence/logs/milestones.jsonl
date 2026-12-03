@@ -1,0 +1,46 @@
+{"utc":"2026-12-02T14:36:06.257Z","china":"2026-12-02T22:36:06.257+08:00","event":"父制作建立","evidence":"run-summary.json"}
+{"utc":"2026-12-02T14:37:55.297Z","china":"2026-12-02T22:37:55.297+08:00","event":"三条动效查询同秒提交","evidence":"search-job-receipts.jsonl"}
+{"utc":"2026-12-02T14:38:26.868Z","china":"2026-12-02T22:38:26.868+08:00","event":"第一版旁白进入队列","evidence":"jobs.jsonl · job_aaa4c24e"}
+{"utc":"2026-12-02T14:40:22.180Z","china":"2026-12-02T22:40:22.180+08:00","event":"第一版旁白由单次消费者领取","evidence":"jobs.jsonl · job_aaa4c24e"}
+{"utc":"2026-12-02T14:44:27.225Z","china":"2026-12-02T22:44:27.225+08:00","event":"首批素材的独立获取消费者开始领取","evidence":"jobs.jsonl · job_68c9e8f2"}
+{"utc":"2026-12-02T14:47:00.904Z","china":"2026-12-02T22:47:00.904+08:00","event":"首版旁白 R16 写入","evidence":"revisions.jsonl · R16"}
+{"utc":"2026-12-02T14:53:21.138Z","china":"2026-12-02T22:53:21.138+08:00","event":"首条动效冷检索完成","evidence":"jobs.jsonl · job_0c25b60a"}
+{"utc":"2026-12-02T14:53:52Z","china":"2026-12-02T22:53:52.000+08:00","event":"首场创意研究票送达（秒级）","evidence":"dispatches.jsonl · 664207ac"}
+{"utc":"2026-12-02T14:57:46.791Z","china":"2026-12-02T22:57:46.791+08:00","event":"最终段级旁白和字幕 R51","evidence":"revisions.jsonl · R51"}
+{"utc":"2026-12-02T14:59:03.427Z","china":"2026-12-02T22:59:03.427+08:00","event":"首条创意语义检索领取","evidence":"jobs.jsonl · job_2da6584b"}
+{"utc":"2026-12-02T15:04:17.824Z","china":"2026-12-02T23:04:17.824+08:00","event":"首条创意语义检索完成","evidence":"jobs.jsonl · job_2da6584b"}
+{"utc":"2026-12-02T15:09:41Z","china":"2026-12-02T23:09:41.000+08:00","event":"首场正式稿原话校验拒收通知（秒级）","evidence":"dispatches.jsonl · 0680e5db"}
+{"utc":"2026-12-02T15:11:50Z","china":"2026-12-02T23:11:50.000+08:00","event":"首场正式稿小节校验拒收通知（秒级）","evidence":"dispatches.jsonl · 491a68e0"}
+{"utc":"2026-12-02T15:17:20Z","china":"2026-12-02T23:17:20.000+08:00","event":"首场冻结稿成功通知（秒级）","evidence":"dispatches.jsonl · 02b4cf11"}
+{"utc":"2026-12-02T15:19:05Z","china":"2026-12-02T23:19:05.000+08:00","event":"后三场创意预检票送达（秒级）","evidence":"dispatches.jsonl · 0c4e2c0a"}
+{"utc":"2026-12-02T15:21:54Z","china":"2026-12-02T23:21:54.000+08:00","event":"首场正式视觉试剪票送达（秒级）","evidence":"dispatches.jsonl · 8eec6e17"}
+{"utc":"2026-12-02T15:51:22.581Z","china":"2026-12-02T23:51:22.581+08:00","event":"首个正式场面校样 Job 启动","evidence":"jobs.jsonl · job_1f5bb0d4"}
+{"utc":"2026-12-02T17:59:37.399Z","china":"2026-12-03T01:59:37.399+08:00","event":"首批正式场面编排出票","evidence":"dispatches.jsonl · 406749c8"}
+{"utc":"2026-12-02T18:08:52.745Z","china":"2026-12-03T02:08:52.745+08:00","event":"首场计划成功写入 R94","evidence":"revisions.jsonl · R94"}
+{"utc":"2026-12-02T18:12:49.003Z","china":"2026-12-03T02:12:49.003+08:00","event":"后两场计划按次序开始写入 R95","evidence":"revisions.jsonl · R95"}
+{"utc":"2026-12-02T18:12:50.514Z","china":"2026-12-03T02:12:50.514+08:00","event":"后两场计划按次序写完 R96","evidence":"revisions.jsonl · R96"}
+{"utc":"2026-12-02T18:15:34.390Z","china":"2026-12-03T02:15:34.390+08:00","event":"计算场计划补齐 R97","evidence":"revisions.jsonl · R97"}
+{"utc":"2026-12-02T18:16:10.636Z","china":"2026-12-03T02:16:10.636+08:00","event":"整体增益写入 R98","evidence":"revisions.jsonl · R98"}
+{"utc":"2026-12-02T18:25:22.986Z","china":"2026-12-03T02:25:22.986+08:00","event":"整片组包第一次交回后的失败通知","evidence":"dispatches.jsonl · 80abd04f 前一组包回执"}
+{"utc":"2026-12-02T18:29:42.580Z","china":"2026-12-03T02:29:42.580+08:00","event":"组包补齐后的成功通知","evidence":"dispatches.jsonl · 80abd04f"}
+{"utc":"2026-12-02T18:37:05.946Z","china":"2026-12-03T02:37:05.946+08:00","event":"正式视觉设计决定登记","evidence":"父制作 creativeDecisions · visual_design"}
+{"utc":"2026-12-02T18:39:19.345Z","china":"2026-12-03T02:39:19.345+08:00","event":"导演采用决定登记","evidence":"父制作 creativeDecisions · adoption"}
+{"utc":"2026-12-02T18:40:13.770Z","china":"2026-12-03T02:40:13.770+08:00","event":"整片正式采用写入 R99","evidence":"revisions.jsonl · R99"}
+{"utc":"2026-12-02T18:43:58.154Z","china":"2026-12-03T02:43:58.154+08:00","event":"整片直制作品登记 R100","evidence":"revisions.jsonl · R100"}
+{"utc":"2026-12-02T18:44:49.516Z","china":"2026-12-03T02:44:49.516+08:00","event":"R100 预览因无派生媒体失败","evidence":"jobs.jsonl · job_0222e2dd"}
+{"utc":"2026-12-02T18:45:55.689Z","china":"2026-12-03T02:45:55.689+08:00","event":"整片派生画面 Job 开始","evidence":"jobs.jsonl · job_c2cc3d5b"}
+{"utc":"2026-12-02T18:57:40.089Z","china":"2026-12-03T02:57:40.089+08:00","event":"整片派生画面写入 R101","evidence":"revisions.jsonl · R101"}
+{"utc":"2026-12-02T19:00:16.646Z","china":"2026-12-03T03:00:16.646+08:00","event":"R101 首次完整声画可审","evidence":"jobs.jsonl · job_55159c45"}
+{"utc":"2026-12-02T19:09:56.026Z","china":"2026-12-03T03:09:56.026+08:00","event":"全局字幕位置调整为 R102","evidence":"revisions.jsonl · R102"}
+{"utc":"2026-12-02T19:11:58.828Z","china":"2026-12-03T03:11:58.828+08:00","event":"R102 声画预览完成","evidence":"jobs.jsonl · job_3139f107"}
+{"utc":"2026-12-02T19:16:17.661Z","china":"2026-12-03T03:16:17.661+08:00","event":"原字幕问题正式登记","evidence":"父制作 editorialReview · editorial_finding_f7ec60f6"}
+{"utc":"2026-12-02T19:18:00.368Z","china":"2026-12-03T03:18:00.368+08:00","event":"四处 Cue 叙事覆盖修正完成 R106","evidence":"revisions.jsonl · R106"}
+{"utc":"2026-12-02T19:18:43.279Z","china":"2026-12-03T03:18:43.279+08:00","event":"R106 同版预览完成","evidence":"jobs.jsonl · job_9b39ae88"}
+{"utc":"2026-12-02T19:23:51.124Z","china":"2026-12-03T03:23:51.124+08:00","event":"独立审片 R106 全长观察登记","evidence":"editorial-observation-timestamps.jsonl · 原审片作者"}
+{"utc":"2026-12-02T19:26:37.048Z","china":"2026-12-03T03:26:37.048+08:00","event":"原字幕问题按全长范围关闭","evidence":"父制作 editorialReview · editorial_finding_f7ec60f6"}
+{"utc":"2026-12-02T19:28:01.139Z","china":"2026-12-03T03:28:01.139+08:00","event":"正式预检开始","evidence":"jobs.jsonl · job_7a0f37cb"}
+{"utc":"2026-12-02T19:28:43.725Z","china":"2026-12-03T03:28:43.725+08:00","event":"正式 MP4 导出 Job 完成","evidence":"jobs.jsonl · job_0fd50f99"}
+{"utc":"2026-12-02T19:34:49.480Z","china":"2026-12-03T03:34:49.480+08:00","event":"独立成片审片实际登记","evidence":"父制作交付 Artifact 关联审片"}
+{"utc":"2026-12-02T19:42:34.975Z","china":"2026-12-03T03:42:34.975+08:00","event":"原动效作者全长观察登记","evidence":"editorial-observation-timestamps.jsonl · da85b564"}
+{"utc":"2026-12-02T19:44:46.419Z","china":"2026-12-03T03:44:46.419+08:00","event":"原视觉作者全长观察登记","evidence":"editorial-observation-timestamps.jsonl · c0c5fcf3"}
+{"utc":"2026-12-02T19:49:45.125Z","china":"2026-12-03T03:49:45.125+08:00","event":"父制作正式结项","evidence":"run-summary.json"}

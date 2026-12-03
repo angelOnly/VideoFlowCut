@@ -23,7 +23,9 @@ test("创意原文及试用交一次，制作请求读同一份冻结原文", as
       sceneId: "A", unitId: "u", research: { decisionId: "decision" }, primary: { referenceIndex: 0, startMs: 0, endMs: 1000 },
       template: { schemaVersion: 2,
         research: { referenceId: "ref", sourceSha256: fingerprint, sourceRange,
-          watchEvidence: { mode: "original_speed", watchedRanges: [sourceRange], observations: [{ sourceMs: 400, observation: "活动窗" }], evidenceRefs: ["原片"] },
+          watchEvidence: { mode: "original_speed", watchedRanges: [sourceRange], observations: [{ sourceMs: 400, observation: "活动窗" }], evidenceRefs: ["原片"],
+            reverseAudit: { watchedRanges: [sourceRange], evidenceRefs: ["原片"], reconciled: true, observations: [
+              { sourceMs: 600, observation: "测试输入，窗口仍在播放", relatedElementIds: ["window"], finding: "no_change" }] } },
           researchConclusion: "右侧活动窗持续播放" },
         relations: [], migrationReview: { authorConclusion: "ready", conclusion: "连续观看通过",
           preservedElementIds: ["window"], unresolvedElements: [], trialEvidence: { path: trialPath, sha256: fingerprint,
@@ -55,6 +57,35 @@ test("创意原文及试用交一次，制作请求读同一份冻结原文", as
     const [tooShort] = await refreeze(form, 24);
     assert.ok(tooShort?.kind === "handoff" && "manuscriptError" in tooShort.data);
     assert.match(tooShort.data.manuscriptError ?? "", /时长不足/u);
+    // 夹具的观察和 E 都是显式作者输入；拒收或冻结时均不应代填质量判断。
+    const unitTemplate = form.units[0]!.template;
+    for (const field of ["authorConclusion", "conclusion", "preservedElementIds", "unresolvedElements"]) {
+      const incomplete = structuredClone(form);
+      Reflect.deleteProperty(incomplete.units[0]!.template.migrationReview, field);
+      assert.equal(manuscriptSchema.safeParse(incomplete).success, false, field);
+    }
+    for (const state of ["blocked", "adaptation_pending"] as const) {
+      const incomplete = structuredClone(form);
+      incomplete.units[0]!.template.migrationReview.authorConclusion = state;
+      const [result] = await refreeze(incomplete, 25);
+      assert.ok(result?.kind === "handoff" && result.data.manuscriptError?.includes("阶段进展"));
+    }
+    const incomplete = structuredClone(form);
+    const review = incomplete.units[0]!.template.migrationReview;
+    review.unresolvedElements.push({ elementId: "window", reason: "缺尾段", impact: "看不清出口", nextAction: "request_assets" });
+    const [unresolved] = await refreeze(incomplete, 25);
+    assert.ok(unresolved?.kind === "handoff" && unresolved.data.manuscriptError?.includes("阶段进展"));
+    assert.equal(review.unresolvedElements.length, 1);
+    const noAudit = structuredClone(form);
+    delete noAudit.units[0]!.template.research.watchEvidence.reverseAudit;
+    const [legacy] = await refreeze(noAudit, 25);
+    assert.ok(legacy?.kind === "handoff" && legacy.data.manuscriptError?.includes("反向查漏"));
+    const noSelection = structuredClone(form);
+    noSelection.units[0]!.template.migrationReview.preservedElementIds = [];
+    const [emptySelection] = await refreeze(noSelection, 25);
+    assert.ok(emptySelection?.kind === "handoff" && emptySelection.data.manuscriptError?.includes("阶段进展"));
+    assert.deepEqual(noSelection.units[0]!.template.migrationReview.preservedElementIds, []);
+    assert.equal(delivery.data.template.migrationReview.conclusion, unitTemplate.migrationReview.conclusion);
     const wrongHash = structuredClone(form);
     wrongHash.units[0]!.template.migrationReview.trialEvidence!.sha256 = "f".repeat(64);
     const [wrongEvidence] = await refreeze(wrongHash, 25);
@@ -109,7 +140,8 @@ test("134-c02 原件回归保留三张独立照片，缺图时不能冻结或丢
       endFrame: Math.round((end - 18600) / 40) });
     // 窗口帧段用于程序回归，原片实际演出和可替换性仍由作者观看判断。
     const elements = [
-      ["paper", "background", 18600, 28000, "米色背景"], ["document", "graphic", 18600, 22600, "左侧文档"],
+      ["paper", "background", 18600, 28000, "纸页底层"], ["document", "graphic", 18600, 22600, "左侧文档"],
+      ["red-card", "graphic", 18850, 22600, "纸页前的红牌"], ["building", "graphic", 19250, 22600, "右侧建筑窄条"],
       ["stat", "typography", 18600, 22600, "右侧数字卡"], ["underline", "graphic", 19100, 22600, "红线逐行推进"],
       ["count", "typography", 22600, 28000, "数值从零变化"], ["photo-1", "image_slot", 22900, 28000, "左窗"],
       ["photo-2", "image_slot", 23600, 28000, "中窗"], ["photo-3", "image_slot", 24300, 28000, "右窗"],
@@ -131,7 +163,13 @@ test("134-c02 原件回归保留三张独立照片，缺图时不能冻结或丢
       template: { schemaVersion: 2,
         research: { referenceId: reference.k.id, sourceSha256: reference.k.source_sha256, sourceRange,
           watchEvidence: { mode: "original_speed", watchedRanges: [sourceRange],
-            observations: [{ sourceMs: 18600, observation: reference.d.obs }], evidenceRefs: [bodyPath] },
+            observations: [{ sourceMs: 18600, observation: reference.d.obs }], evidenceRefs: [bodyPath],
+            reverseAudit: { watchedRanges: [sourceRange], evidenceRefs: [bodyPath], reconciled: true,
+              observations: [
+                { sourceMs: 18610, observation: "纸页和出处条先在", relatedElementIds: ["paper"], finding: "no_change" },
+                { sourceMs: 18850, observation: "红牌和牌下黑字已出现，右侧仍空", relatedElementIds: ["red-card"], finding: "timing_correction" },
+                { sourceMs: 19250, observation: "右侧建筑窄条已出现", relatedElementIds: ["building"], finding: "new_element" }
+              ] } },
           researchConclusion: "保留档案原文、数字与三窗逐步共存" },
         templateElements: elements.map(([elementId, kind, startMs, endMs, role]) => ({ elementId, kind,
           sourceRange: { startMs, endMs }, visualRole: role, visualDescription: role, layout: role, required: true })),
@@ -180,6 +218,7 @@ test("134-c02 原件回归保留三张独立照片，缺图时不能冻结或丢
       draftUnits: [{ sceneId: "scene-134", unitId: "134-c02", ...targetRange, assetIds: photos }] }, root, "creative", 25);
     assert.ok(frozen?.kind === "handoff" && frozen.data.materialTrial);
     assert.equal(frozen.data.template.schemaVersion, 2);
+    assert.deepEqual(frozen.data.template.research.watchEvidence.reverseAudit?.observations.map(point => point.sourceMs), [18610, 18850, 19250]);
     assert.equal(frozen.data.template.migrationReview.trialEvidence?.sha256, proofHash);
     assert.notEqual(frozen.data.materialTrial.path, proofPath);
   } finally {

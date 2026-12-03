@@ -56,6 +56,29 @@
 
 不能将多个独立对象合并成一个概念角色，也不能将同一对象的连续运动错误拆成多个对象。
 
+### 独立反向查漏
+
+同一创意作者写完首遍 A 后，收起 A 的对象表、B/C/D 和替换稿，再打开原片，按原速从采用区间入口连续看到出口。先按播放顺序记下独立窗口、文字、控件、鼠标反馈、短时层及其进入、保持和退出。变化密集处用毫秒定位和相邻帧确认次序，回弹、遮挡、多窗共存和接管要回放连续短段。
+
+再打开首遍 A 对照。新增或拆分的对象写回 A2，稳定跨拍 ID；更正的时序、中途和关系写回 A3/A4。A5 记可回看的证据，A6 留下未能判断的范围和影响。即使没有改动，也记录一个实际复看的时刻与所见。用修正后的 A 编制 B、C、D 并开始实料试演。
+
+在 `research.watchEvidence` 的共同 `evidenceRefs` 索引中列出两遍用到的原件、时码或正文定位。`reverseAudit` 只记第二遍覆盖、差异及引用。下例展示某次错时修正的记录形状，时刻、ID、发现与回写状态均取本单元的实际观察。
+
+```json
+{
+  "watchedRanges": [{"startMs": 18600, "endMs": 28400}],
+  "observations": [{
+    "sourceMs": 18850, "finding": "timing_correction",
+    "observation": "纸页已入场，此时红牌刚进入，建筑窄条尚未出现。",
+    "relatedElementIds": ["paper", "red-card"]
+  }],
+  "evidenceRefs": ["134-c02 原片 18.610–19.250 秒"],
+  "reconciled": true
+}
+```
+
+`finding` 可填 `new_element、split_element、timing_correction、identity_correction、relation_correction、no_change`。涉及具体关系可填 `relatedRelationIds`。第二遍覆盖整个采用区间，引用能在 A 的证据索引中找到。完成回写后由作者填写 `reconciled`；还有影响主要演出的待核范围时，沿原票上报。
+
 ### 四、A 原片研究记录的填写格式
 
 创意作者在正式创意稿的 `A. 原片研究记录` 中，按照以下结构填写。

@@ -1,6 +1,6 @@
 # VideoFlowCut 看料派工与版本冲突开发方案
 
-2026-12-02 · 待开发 · 适用于仓库源码 MCP 驱动的完整纯解说制作
+2026-12-02 · 原始问题分析及设计留档。实施与验收见[统一开发方案](./VideoFlowCut_看料派工与创意首稿_统一开发方案.md)。
 
 ## 1. 要解决的实际问题
 
@@ -33,7 +33,7 @@
 | 输入或范围 | 版本处理 |
 | --- | --- |
 | `scope.kind:"project"` 的看料票 | 本项目是作者的工作范围。实际要核的对象仅取 `visualTask.assetIds`。其中 `[]` 是合法的待料委托 |
-| `scope.kind:"objects"`，每个范围对象都是本票点名的素材 ID | 按同一算法核对全部点名素材，再走既有范围和负责人检查 |
+| `scope.kind:"objects"`，范围中的对象在签发快照均为素材 | 检查每个点名 ID 都在授权对象之内，再只核对点名素材。授权 A、B 而本次只看 A 时，B 不参与内容比对。只授权 A 却点名 B 时，报范围错误 |
 | 范围引用了场面、叙事节拍或成片帧段 | 保留现有版本检查。这类票还指定了叙事或时间线位置，仅凭源文件相同无法确认位置有效。对源片内动作的观察使用源毫秒 |
 | 创意研究、正式照排、视觉试剪、编排、工程写入、阶段与最终审片 | 分别走现有合同。阶段审片可看指定旧版；正式交接已有冻结稿、相邻场面、声音、画布等核对；工程写入继续使用现有 `baseRevision` |
 
@@ -44,26 +44,49 @@
 ### 4.1 先修真正冲突的回执
 
 1. 在 [apps/server/src/mcp.ts](../apps/server/src/mcp.ts) 的 `server.registerTool("list_revisions", …)` 处保存返回的工具句柄 `production_list_revisions`，在同文件 `productionTools` 增加 `list_revisions: production_list_revisions`。沿用同一输入 Schema、只读标记及 handler。调用参数为 `{project_id}`，返回数组的每项已有 `id、number、summary、createdAt、impact`。[SQLite 的 listRevisions](../packages/edit-application/src/persistence/sqlite-project-repository.ts) 已经只选历史摘要和影响字段。
-2. 在 [scripts/production-coordination.ts](../scripts/production-coordination.ts) 的 `step → issue → data.inputRevision !== revision.number` 分支，先确定退单主因，包括来源票及交件序号、签发版、核对版和委托范围。再补充 `(签发版, 核对版]` 内登记的相交改动。沿用 `impact.changed/moved/stale`、`dirtyRanges` 和 [assignmentScopesOverlap](../packages/edit-application/src/production-coordination.ts)，列出具体对象或半开帧段。空结果写“版本记录中未找到与该范围相交的改动”，不据此放行。
+2. 在 [scripts/production-coordination.ts](../scripts/production-coordination.ts) 的 `step → issue` 中先按 §3 确定票依赖哪些输入，再判断版本。普通委托走现有过期分支，先确定来源票、交件序号、签发版、核对版及范围，再从 `(签发版, 核对版]` 的 `impact.changed/moved/stale` 和 `dirtyRanges` 中找相交对象或半开帧段。沿用 [assignmentScopesOverlap](../packages/edit-application/src/production-coordination.ts)。任一侧为 `project` 时该函数直接返回 `true`，这符合整项目授权的含义。空结果只说明版本记录中未找到相交改动。
 3. 单独捕获**补充历史查询**的失败，保留主因并附“改动明细暂不可用”和该查询的错误。快照读取、实际出票和宿主连接错误沿用各自处理路径。示例回执为“导演票 T 的第 2 项签于 R8，出票时为 R12。委托范围是场面 S。R10 记录到相交帧段 [80,104)。请导演核对这一段，再决定是否续派。”文案由票的结构字段和已登记的改动生成。查询失败也应看得见 T、版本、范围和下一步。
 
 删除“补充查询一旦抛错，整条退单原因被覆盖”的行为。直接复用已有工具注册表和 `orderErrors[deliveryIndex]` 字符串回执；不新增 MCP 工具或错误队列。[源码 MCP 进程适配器](../scripts/production-source-mcp.ts) 已能透传工具和回执，此处无需改动。
 
+**纯源素材看料票的诊断直接用 `visualTask.assetIds`。** `scope` 继续用于制作范围、作者权限、续派覆盖及待确认票的查重。具名票逐个核对 ID 在两个快照中的记录及当前实际文件，报出有问题的 ID 和具体事实。若补充历史对象明细，只取变更 ID 与点名 ID 的交集。只有帧段、没有对应素材 ID 的记录，不能推定源文件已变化。空单核实签发版本存在后跳过素材比对和素材历史查询。例如导演在项目范围内点名 A，期间增添 B、C，即使三者都在作者权限内，B、C 也不会被列成 A 的退单原因。
+
 ### 4.2 调整看料出票
 
-开发入口均在 [scripts/production-coordination.ts](../scripts/production-coordination.ts)。用“导演原件校验 → 判断本票的版本依赖 → 准备输入 → 沿原流程出票”替换普通过期分支对所有看料票的一律退回。用一个局部函数收拢现有 `inspect_material` 分支组装素材的代码，删除后面重复的筛选和通用“包含不可读素材”报错。实施顺序如下。
+派工主入口是 [scripts/production-coordination.ts](../scripts/production-coordination.ts) 的 `advanceProduction` 和 `step(issue)`。用“导演原件校验 → 判断本票的版本依赖 → 准备输入 → 沿原流程出票”替换普通过期分支对所有看料票的一律退回。用一个局部函数收拢现有 `inspect_material` 分支组装素材的代码，删除后面重复的筛选和通用“包含不可读素材”报错。字段约束和文件核验分别落在下列现有模块。
 
-1. **先认原票。** 保留 `step(issue)` 对现任导演原件、`source.ticket + deliveryIndex` 派工键及已出票复用的检查。格式仍逐项在 `issue` 报错。一张格式错误的票不应导致同一批合法的文案、素材票一起丢失。在 [scripts/production-author-deliveries.ts](../scripts/production-author-deliveries.ts) 的 `directorOrderSchema` 为 `inspect_material.assetIds/checks` 加字段说明，写明“显式数组，可空待料”和“至少选一项，由视觉作者实际观察”。在 `step(issue)` 的看料合同检查处按实际违规字段提示。例如第一张 R1 票应得到“看料票请删除 body、expected；已填的 assetIds 和 checks 可保留”。缺检查项时单独提示可选项。
+1. **先认原票并逐项校验。** 保留 `step(issue)` 对现任导演原件、`source.ticket + deliveryIndex` 派工键及已出票复用的检查。在 [scripts/production-author-deliveries.ts](../scripts/production-author-deliveries.ts) 中复用 `directorOrderSchema` 的素材 ID 类型与检查项枚举，定义单张看料票的严格字段约束。`assetIds` 必须显式传数组，可以为 `[]`。`checks` 必须传数组且至少一项。`body`、`expected` 必须省略。在办理每个下标时用这一份规则做 `safeParse`，按字段路径报错，保留原业务层的票型互斥、权限和实际输入校验。第一张 R1 票应提示“请删除 body、expected，保留已填的 assetIds 和 checks”。
+
+   [客户端](../scripts/run-explainer-production.ts)和[源码 MCP](../apps/server/src/mcp.ts) 都会先用 `authorReturnSchema` 校验整个 `deliveries` 数组。传输层保留当前可接收“缺字段或混填”的形状，在 `directorOrderSchema` 用 `.describe()` 交代上述条件。仅在单票规则上设必填和 `.min(1)`。在 `freezeAuthorReturn` 现有按下标接件循环中校验看料项，保留原件及原下标，错误写入已有 `orderErrors[index]`。让 `deliveryStatus` 在首回执和重放回执上都呈现该项的 `needs_attention` 和字段原因。`next.pendingOrders` 已跳过有错误的下标，`next.directorResults` 对同一项只转告导演一次。`issue` 对已登记错误直接回传，处理旧票时也执行同一份单票校验。上述漏填或混填只影响这一张票。若整个请求连传输格式都不满足（如检查项传了非枚举值），沿用 MCP 的整批入参错误，导演可在尚未登记原件的票上修正后重交。
 2. **固定本次读取的版本。** 用现有 `read_project({project_id})` 取得最新快照，记其版本为 `checkedRevision`。同版复用这一份快照。跨版时拒绝超前版号，使用 `read_project({project_id,revision:inputRevision})` 读同项目签发快照。历史版本不存在要明确报错，空单也要通过版本存在性校验。后续比较引用这两份确定的快照。
 3. **空单直接准备空输入。** 合法的 `assetIds:[]` 生成 `assets:[]`，照常登记派工。即便新版已新增素材，也不把它们塞进单子。同批需要向视觉共享时，在**素材作者的票**填 `shareWithOrderIndexes` 指向视觉票的下标；已有视觉分派则用 `shareWithAssignmentIds`。已在办的票通过 `progress → progressDispatches → progress_sent` 收到具体原件后再看片。
-4. **具名素材逐一比对。** 在签发快照和核对快照按相同 `assetId` 查找。跨版时两侧均须为 `ready`、同一种可看类型（`image/video/actor_video`），且两侧非空的 `Asset.sourceHash` 一致。用核对快照的 `project.rootPath + managedPath` 打开受管普通文件，交付当前实际路径及对应元数据。旧版没有该 ID、新版已移除、指纹不同、不是可看类型、尚未就绪及打不开文件，要分别点明是哪份素材。即使另一份 ID 的内容相同，也由导演决定是否替换。名称、标签、路径或其他素材的变化本身不构成内容冲突。
-5. **核对内容身份的成本有明确上限范围。** 跨版具名票只对点名且去重后的文件用现有的[流式 sha256File](../apps/server/src/media-hash.ts) 核对实际字节，防止受管路径被换成别的内容。每个路径每次首次出票最多读一遍，整张票按导演列出的顺序交付。所有文件通过后才成票，其中一份失败就返回涉及的 ID，不自行删掉失败项。缺少历史 `sourceHash` 时无法证明原件相同，告诉导演查当前原件后按现版签发；当前文件的哈希无法补作历史证据。同版仍按现行看料合同检查类型、就绪和可读性，可接收没有历史指纹的素材。复用[正式交接已有的身份比较方式](../packages/edit-application/src/production-unit-handoff.ts)，不把其冻结稿、帧位、参考审批规则搬入看料。
-6. **写派工前短事务确认。** `HostDispatchLog` 写模式在构造时就执行 `BEGIN IMMEDIATE`。在 `advanceProduction` 的 `issue` 入口先用现有只读日志按来源票和序号定位导演原件及已出票记录。只为首次跨版具名票在写锁外准备实际核过的 `assetId/kind/sourceHash/path`，作为调用内参数交给 `step`。写事务内按原流程认导演、按原派工键查重并核对当前分派。若另一宿主已经出票，返回同一票。比较准备结果与最新快照时，只改了其他对象即可成票；目标被替换或消失就报具体冲突。如果原件仅挪了路径，或准备后票从同版变成了跨版，先退出事务，在锁外按新事实补核一次。仍持续变化就返回素材 ID 和两个版号让导演复核。把最终实际核过的快照版号作为 `checkedRevision`。业务签发只有原来的 `log.issue` 一个写入点。空单、同版票、等待作者、状态轮询及重复领票均无整文件哈希开销。
+4. **具名素材按受管媒体字节确认身份。** 在签发快照和核对快照中找同一 `assetId`，要求两侧均为 `ready` 并且是同一种可看类型（`image/video/actor_video`）。[Asset 合同](../packages/contracts/src/index.ts) 用 `sourceHash` 表示受管媒体字节。对截取后入库的片段，核的是实际保存的片段文件；对生成视频，核的是登记的输出文件。本地导入和下载登记已有实际字节哈希可复用。[导入入口](../apps/server/src/mcp.ts) · [素材获取](../apps/job-worker/src/index.ts)
+
+   跨版须同时满足三项：两个版本记录的 `sourceHash` 都是完整的 64 位十六进制 SHA-256（验证后统一大小写），两者相等，当前受管文件的实际字节摘要也相等。只取快照中登记在该素材上的媒体摘要。参考卡摘要、作品定义摘要及从当前路径补算的历史值都不能提供签发时的媒体身份。缺失、占位字符串（如测试里的 `image-hash`）或来源明确属于另一种对象时，回报“素材 A 在 R8 缺少可核实的媒体字节指纹，请按现版确认”。同版沿用就绪、类型和可读性检查，旧素材无需为同版看料补哈希。
+5. **在项目内打开同一份文件并流式核验。** 两类具名票都复用 [managedSourcePath 与 hashMediaFile](../packages/edit-application/src/media-intelligence.ts) 所在模块。先用 `managedSourcePath(project.rootPath, asset.managedPath)` 解析实际路径。该函数以项目根和目标的 `realpath` 做目录边界检查，绝对路径、含父目录的路径和 Windows 目录联接均须最终落在同一受管项目内。目标必须是可打开的普通文件。根外、缺失、权限错误、非普通文件分别返回相关素材 ID 及原因。[readObjectResourceSource](../packages/edit-application/src/object-resources.ts) 可供对照，其图片格式、大小和整文件读入规则仅用于静态图片。
+
+   跨版对点名且去重的文件计算 SHA-256。给已有 `hashMediaFile(path)` 增加已打开的 `FileHandle` 输入，共用原流式摘要循环，保留现有路径调用。看料侧只读打开受管文件，在读取首个字节前复核真实路径仍在根内，并核对路径的 `stat` 与句柄的 `stat` 指向同一普通文件。沿同一句柄流式读取，读取前后用 `handle.stat({bigint:true})` 对比设备、文件编号、大小和修改/状态变更时间，结束时再核对真实路径与该句柄的文件身份。句柄由打开方在 `finally` 关闭。把实际路径、文件身份、登记摘要和实测摘要随本次预检传入短事务。文件在读取中被改写、删除或同名替换时，丢弃本次结果。每轮预检每个真实文件最多完整读取一次。所有点名素材通过才按导演列出的顺序交付，某份失败就点名退回。
+6. **按只读预检、短事务出票、宿主投递三个阶段执行。** 改动 `advanceProduction` 的 `issue` 入口。目前它先构造可写的 [HostDispatchLog](../scripts/production-host-dispatch.ts)，构造函数立即执行 `BEGIN IMMEDIATE`，随后才运行 `step`。把哈希放在此时的 `step` 内，整个读文件过程都会占用派工写锁。按下表调整入口的执行顺序。
+
+   | 阶段 | 实施位置与可验证的行为 |
+   | --- | --- |
+   | 只读预检 | 用只读日志定位本 Run、已送达的导演原件、`deliveryIndex` 和幂等键。读取所需记录后关闭只读连接。已出票走原票。读取签发与当前项目快照，首次跨版具名票在派工事务外完成第 4、5 点。只在本次调用内保存核验结果 |
+   | 短事务出票 | 预检完成才构造可写日志。在**同一个** `BEGIN IMMEDIATE` 事务内重认现任导演、来源原件及范围，按 `digest([source.ticket,deliveryIndex])` 再查一次。另一宿主已出票就返回同一票。否则，紧邻写入重新读项目当前快照，逐一核对目标 ID、类型、就绪状态与登记摘要，并用实际路径及轻量文件状态核对预检读过的文件。只变了其他对象可沿用预检，记录本次复核的版号。确认后只走一次 `log.issue` 并提交。锁内不重读大文件 |
+   | 实际投递 | 提交后沿 `driveProduction` 返回原生 `spawn_agent/followup_task` 待办。宿主实际投递成功后登记 `sent`。中断后按相同派工键恢复原票 |
+
+   如果短事务发现预检依据被改动，先释放事务，丢弃失效结果，在锁外最多重新预检一次。原 ID 已移除、类型变化或登记指纹已不同，可以直接据新事实退单。身份仍相符但文件移了路径，要在新路径核验字节；持续变动则点名素材并带两个版号交导演。派工日志事务只锁 `host-dispatch.sqlite`。项目 Revision 存在独立的 `app.sqlite`，文件也可独立变化。`checkedRevision` 锚定最后实际复核的快照和当时的文件身份，出票后的变动属于之后的事实。
 7. **保留两种版本的含义。** `hostOrder.revision`、`envelope.inputRevision` 和 `confirmed_host_assignment.assignment.input_revision` 仍取导演原签的 `data.inputRevision`。在既有 `hostOrder.context.inputs` 增加 `checkedRevision`，具名项带已有 `id/path/metadata` 及可取得的 `sourceHash`。原票 `read` 已专门返回 `revision` 和 `inputs`；导演可从 `notify.context.sourceTicket` 读回这两个版号。历史票据按已有字段如实展示。无需改 SQLite 表、改旧票、生成项目 Revision 或重建作者分派。
 
-例如，`read` 返回 `revision: 8`、`inputs.checkedRevision: 12`、`inputs.assets: [A]`，含义是“导演在 R8 点名 A，出票时按 R12 的原件核过”。作者后来收到 R15 的素材 B，要按 B 的共享进展版本回复。R12 只证明当时核过的输入，无法代表作者看过作品。
-
 ### 4.3 从送达到回件的调用链
+
+| 字段或记录 | 由谁产生 | 能证明什么 |
+| --- | --- | --- |
+| `inputRevision`（原票 `read.revision`） | 导演签发 | 导演依据哪一版下达这张委托 |
+| `inputs.checkedRevision` | 程序在出票前复核 | 按哪一版核过本票原件，或确认当时签的是空单 |
+| 共享进展 `revision` | 提交进展的作者填写，程序查该版素材 | 这条进展引用的原件版本。宿主登记 `progress_sent` 才能证明已经送达对应收件人 |
+| `materialObservation.items/needs` | 视觉作者实际看片、取景或发现缺口后提交 | 作者对所列素材、源段的实际所见和补材需求。空 `items` 只支持回报具体缺口 |
+
+例如导演 R8 点名 A，程序按 R12 核过 A，素材作者又在 R15 共享 B。视觉作者回复 B 时引用那条进展和 R15。只有视觉作者实际交回对 A 或 B 的观察，导演才有相应看片结论。
 
 | 环节 | 复用的入口 | 本次处理及边界 |
 | --- | --- | --- |
@@ -93,7 +116,7 @@
 >
 > 首轮视觉看料用 `visualTask.kind:"inspect_material"`。显式填写 `assetIds`，从 `framing`（取景）、`readability`（可辨性）、`source_action`（源内动作）、`adjacent_material`（相邻实料）中选至少一项。省略 `body、expected、expectedHandoff`。首批素材未到可以填 `assetIds:[]`。同批签发时，素材作者票的 `shareWithOrderIndexes` 填视觉委托在同一 `deliveries` 数组中的下标，从 0 起。已有分派用 `shareWithAssignmentIds`。宿主实际把进展送给视觉作者后登记 `progressSent`。
 >
-> 视觉作者用 `coordinate_production(read)` 领取本票。票上 `revision` 是导演签发版，`inputs.checkedRevision` 是程序核对这批素材时的版本。初始清单为空时，按原票读取实际送达的共享进展；要回复同一原件，引用其 `progressId` 并用该进展的 `revision`。正式回件交 `materialObservation:{items,needs}`。每条观察写实际看的素材 ID、所见，视频可附源毫秒区间，取景小样可附 `viewPath`。只取得具体缺口时可交空 `items` 和具体 `needs`。试剪、编排和工程写入另签对应票。
+> 视觉作者用 `coordinate_production(read)` 领取本票。票上 `revision` 是导演签发版，`inputs.checkedRevision` 记录程序核对这批素材时的项目版本。初始清单为空时，按原票读取实际送达的共享进展。回复同一原件时引用其 `progressId` 和该进展自带的 `revision`。实际看片后，用 `materialObservation:{items,needs}` 交回本人判断。每条观察写实际看的素材 ID、所见，视频可附源毫秒区间，取景小样可附 `viewPath`。只取得具体缺口时可交空 `items` 和具体 `needs`。试剪、编排和工程写入另签对应票。
 
 以下两例均是可放入 `deliveries` 的**单个元素**。版号、素材 ID 和同批下标取本次真实值。
 
@@ -139,12 +162,20 @@
 
 | 验收场景 | 必须能读回的结果 |
 | --- | --- |
-| 复现 R1 空单。导演一批签文案、素材和视觉；出票前写入文案并登记 A | 无 `body/expected` 的空单实际送达，`read.revision` 是 R1，`inputs.checkedRevision` 是出票核对版，初始素材为空。素材作者共享 A 后，宿主登记实际送达，视觉可按该条进展的版本回 A；未在原票或已送达进展出现的素材被拒。重复 `issue`、宿主恢复仍是同一票 |
-| 点名 A 后只加 B 或改旁白 | 正常交付 A，不混入 B。同一 ID、内容相同但受管路径更新时交新路径。下一轮重读原票仍见首次核对版 |
-| 点名 A 后替换、移除、未就绪、缺旧指纹、文件消失或实际字节被换 | 用表驱动覆盖失败原因。返回 A、签发版、核对版及可执行的下一步；无半张成功票。等待文件读取期间，另一连接仍可登记已送达的其他作者。空单用不存在或超前版本也应失败 |
-| 格式与权限边界 | 空单若多填 `body/expected` 仍得到字段级提示。同批合法的票继续投递。看料回件混入工程动作仍被拒。指定了成片帧段的旧版票仍走原校验 |
+| 复现 R1 空单 | 同批签文案、素材和视觉，先送达前两张。文案入库、登记 A 推进版本后，才对原批次的空视觉票调用 `issue`。该票实际送达，`read.revision` 是 R1，`inputs.checkedRevision` 是出票核对版，初始素材为空。之后共享 A 并实际送达，视觉可按进展版回 A。未获指派或共享的素材不能报观察。空单引用不存在或超前的签发版仍报错 |
+| 在 `project` 范围内只看 A，期间只加 B 或改旁白 | 票中只有 A，冲突明细不出现 B 或无关帧段。在纯素材对象范围内，另验“授权 A、B 只看 A”可通过、“只授权 A 却点名 B”返回范围错误。A 同 ID、同字节但受管路径更新时交新路径。重读原票仍见首次核对版 |
+| 素材身份或文件有问题 | 表驱动覆盖 A 被替换、删除、未就绪，签发版指纹缺失、写成 fixture 字符串、登记 SHA-256 与实测不符，以及文件消失或打不开。加入根外绝对路径、父目录越界和指向根外的目录联接样本，均在读取根外内容前退回。点名 A 和 B 的票有一项失败时不出票。每种错误均返回对应 ID、签发版、核对版和下一步 |
+| 格式与权限边界 | 在同一版提交混合批次。看料票缺 `assetIds`、缺少/留空 `checks` 或混填 `body/expected` 时，首回执和重放回执都标出下标和字段，同批合法项可出票。另测非法字段类型或枚举被 MCP 整批拒绝，原回件未登记，纠正后可提交。看料回件混入写入动作仍被拒。成片帧段票继续走原校验 |
 | 正式试剪的依赖确实变了 | 用现有冻结稿和试剪票夹具替换已绑定的旁白 `speechAsset` 或移动本场边界。分别命中既有的声音或场面检查，原票不得因新增看料规则而通过。保留已有的同版单元交接和固定版本审片回归 |
 | 诊断主链和次要故障 | 用普通过期委托及相交对象或帧段，经真实 `coordinate_production(issue)` 触发历史工具。导演的续办结果含旧版、新版和实际改动，未登记工具错误消失。另用现有可注入的 `Call` 仅令历史查询失败，主因、范围和两个版号仍在 |
+
+**并发验收用同一临时工作区的独立连接。** 源码 MCP 同进程的 `productionQueue` 会串行办理请求。用两个独立的 `withProductionMcp` 会话启动不同 stdio 进程，共用该临时工作区。需控制哈希时刻的用例可让第一端直接运行真实 `advanceProduction` 和 `HostDispatchLog`，用测试内的读取函数包住真实文件哈希，以“已到达／可继续”两个信号控制时序。第二端走独立 MCP 或独立项目库连接。超时只用于终止卡住的用例，通过条件取实际提交和读回结果。
+
+| 交错顺序 | 验收断言 |
+| --- | --- |
+| 第一端开始流式核验 A，在读完前暂停。第二端在素材作者原票提交带 B 的 `progress` | 在放行 A 之前，第二端已返回 `progressId`，另一只读连接能查到 B 的进展。随后放行 A，原票正常出票。只成功查询一次 `next` 不足以证明派工库可写 |
+| 第一端完成 A 的实际哈希、尚未取得派工写锁时暂停。第二端通过应用层在独立 `app.sqlite` 连接提交同一 ID 的替换或移除，然后放行第一端 | 第一端读到新提交，旧预检不能生成票；确认原件已变时回报 A 及两个版号，查日志无该键的新票。另用同版号、同路径的文件替换验证文件身份复核，用同字节迁到项目内新路径验证在锁外补核后只交新路径 |
+| 两个宿主同时对同一导演原件及同一 `deliveryIndex` 执行 `coordinate_production(issue)` | 两端都取得同一 `ticket`，独立读取日志，在该 Run 和派工键下恰有一条记录。模拟宿主断线后再次领取仍返回这张票，只有实际 `sent` 后才出现送达登记 |
 
 开发验收命令（在仓库根目录执行）：
 
@@ -155,4 +186,4 @@ npm run plugin:sync-skills
 node --import tsx --test tests/director-material-skills.test.ts tests/skills-v5-integration.test.ts
 ```
 
-交付时保存隔离测试中一张空单、一张成功跨版具名单和一张真实退单的读回结果。成本集中在跨版时的一次历史快照读取，以及具名素材首次派单的流式文件读取；按点名文件的字节数计，空单不读媒体。正式制作项目、既有派票与作者会话无需迁移。本方案交付物是开发设计，以上程序行为和命令结果在实施时验收。
+交付时保存隔离测试中一张空单、一张成功跨版具名单、一张真实退单的读回结果，以及三项并发测试的断言结果。正常跨版具名出票的主要成本是读取历史快照及点名文件的字节。只有预检依据在出票前被改动才额外补核一次。空单不读媒体。本方案交付物是开发设计，以上程序行为和命令结果在实施时验收。

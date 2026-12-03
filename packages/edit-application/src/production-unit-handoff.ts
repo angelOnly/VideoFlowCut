@@ -371,6 +371,8 @@ export async function buildUnitHandoffEvent(report: SkillExecutionReport, inputS
       const parsed = referenceTemplateSchema.safeParse(input.template);
       if (!parsed.success || !materialTrial) invalid("完整参考单元必须提交 V2 模板与固定实料试用");
       template = parsed.data;
+      if (report.intent === "full_creation" && current.project.profile === "visual_explainer" && !template.research.watchEvidence.reverseAudit)
+        invalid("新完整参考稿须提交创意作者的独立反向查漏记录");
       const coverage = template.migrationReview.trialEvidence?.coveredRange;
       if (!coverage || materialTrial.durationMs + 1 < (coverage.endFrame - coverage.startFrame) * 1000 / inputSnapshot.timeline.fps)
         invalid("实料试用时长不足以覆盖 E 的帧段");

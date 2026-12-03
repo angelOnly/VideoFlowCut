@@ -23,6 +23,18 @@ export const legacyReferenceTemplateSchema = z.object({
 }).strict();
 const sha256 = z.string().regex(/^[a-f0-9]{64}$/u);
 
+const reverseAuditSchema = z.object({
+  watchedRanges: z.array(rangeMs).min(1),
+  observations: z.array(z.object({
+    sourceMs, observation: identifier,
+    relatedElementIds: z.array(identifier).optional(),
+    relatedRelationIds: z.array(identifier).optional(),
+    finding: z.enum(["new_element", "split_element", "timing_correction", "identity_correction", "relation_correction", "no_change"])
+  }).strict()).min(1),
+  evidenceRefs: z.array(identifier).min(1),
+  reconciled: z.boolean()
+}).strict();
+
 const referenceResearchSchema = z.object({
   referenceId: identifier,
   sourceSha256: sha256,
@@ -35,6 +47,8 @@ const referenceResearchSchema = z.object({
       observation: identifier
     }).strict()).min(1),
     evidenceRefs: z.array(identifier).min(1),
+    // 历史冻结稿可按原样读回；新完整参考稿在正式提交时检查第二遍记录。
+    reverseAudit: reverseAuditSchema.optional(),
     limitations: z.array(identifier).optional()
   }).strict(),
   researchConclusion: identifier

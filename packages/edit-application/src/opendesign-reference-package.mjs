@@ -140,6 +140,37 @@ function v2AssetIssues(element, replacement, assets) {
   return errors;
 }
 
+function coversSource(ranges, source) {
+  let covered = source.startMs;
+  for (const range of [...ranges].sort((a, b) => a.startMs - b.startMs)) {
+    if (range.startMs <= covered && range.endMs > covered) covered = range.endMs;
+  }
+  return covered >= source.endMs;
+}
+
+/** 两遍共用 A 的证据索引。只核对作者报告的范围、对象和回写声明。 */
+export function reverseAuditIssues(template, source) {
+  const evidence = template.research?.watchEvidence;
+  const audit = evidence?.reverseAudit;
+  if (audit?.reconciled !== true) return ['A 缺少创意作者已回写的独立反向查漏记录'];
+  const errors = [];
+  if (!Array.isArray(audit.watchedRanges) || !audit.watchedRanges.length
+    || audit.watchedRanges.some(range => !contains(source, range, sourceKeys))
+    || !coversSource(audit.watchedRanges, source)) errors.push('A 反向查漏的观看范围须覆盖完整采用区间');
+  if (!Array.isArray(audit.evidenceRefs) || !audit.evidenceRefs.length
+    || audit.evidenceRefs.some(ref => !evidence.evidenceRefs?.includes(ref))) errors.push('A 反向查漏引用了证据索引中没有的原件');
+  const elements = new Set(template.templateElements.map(element => element.elementId));
+  const relations = new Set(template.relations.map(relation => relation.relationId));
+  if (!Array.isArray(audit.observations) || !audit.observations.length) errors.push('A 反向查漏缺少观察点');
+  else for (const point of audit.observations) {
+    if (!Number.isFinite(point.sourceMs) || point.sourceMs < source.startMs || point.sourceMs >= source.endMs)
+      errors.push(`反向查漏观察时刻 ${point.sourceMs} 超出原片采用区间`);
+    for (const id of point.relatedElementIds ?? []) if (!elements.has(id)) errors.push(`反向查漏引用未知元素 ${id}`);
+    for (const id of point.relatedRelationIds ?? []) if (!relations.has(id)) errors.push(`反向查漏引用未知关系 ${id}`);
+  }
+  return errors;
+}
+
 function v2StructureIssues(mapping, elements, substitutions, deviations) {
   const errors = [];
   const { research, relations, migrationReview } = mapping;
@@ -150,16 +181,13 @@ function v2StructureIssues(mapping, elements, substitutions, deviations) {
   }
   const byId = new Map(elements.map(element => [element.elementId, element]));
   const source = { startMs: mapping.startMs, endMs: mapping.endMs };
-  const watched = [...research.watchEvidence.watchedRanges].sort((a, b) => a.startMs - b.startMs);
-  let covered = source.startMs;
-  for (const range of watched) {
-    if (range.startMs <= covered && range.endMs > covered) covered = range.endMs;
-  }
+  const watched = research.watchEvidence.watchedRanges;
   if (research.sourceRange.startMs !== source.startMs || research.sourceRange.endMs !== source.endMs
-    || covered < source.endMs || watched.some(range => range.startMs >= range.endMs)
+    || !coversSource(watched, source) || watched.some(range => range.startMs >= range.endMs)
     || research.watchEvidence.observations.some(point => point.sourceMs < source.startMs || point.sourceMs >= source.endMs)) {
     errors.push('A 的采用范围、原速观看覆盖或观察点不符');
   }
+  if (research.watchEvidence.reverseAudit !== undefined) errors.push(...reverseAuditIssues(mapping, source));
   for (const element of elements) {
     const events = element.motionEvents ?? [];
     if (new Set(events.map(event => event.eventId)).size !== events.length

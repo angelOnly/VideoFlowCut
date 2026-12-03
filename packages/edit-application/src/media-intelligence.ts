@@ -1,7 +1,7 @@
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { createHash } from "node:crypto";
 import { createReadStream, existsSync } from "node:fs";
-import { realpath, stat } from "node:fs/promises";
+import { realpath, stat, type FileHandle } from "node:fs/promises";
 import { assetById, createId, DomainError, now } from "@videocut/domain";
 import { readRuntimeConfig } from "@videocut/project-overview";
 import { probeMedia } from "@videocut/speech";
@@ -10,15 +10,18 @@ import type { MediaFact, MediaObservation, MediaSearchQuery, MediaSource, Source
 import { analysisInputSchema, ANALYSIS_VERSION, cosine, digest, EMBEDDING_VERSION, factSchema, matchObservation, regionSchema, searchQuerySchema, timeRangeSchema, uncoveredRanges, type AnalysisInput } from "../../media-intelligence/src/index.js";
 import type { EditingApplication } from "./index.js";
 
-export async function hashMediaFile(path: string): Promise<string> {
+export async function hashMediaFile(source: string | FileHandle): Promise<string> {
   const hash = createHash("sha256");
-  for await (const chunk of createReadStream(path)) hash.update(chunk);
+  // 传入句柄时从头读同一个已打开的文件，由调用方在身份复核后关闭。
+  const stream = typeof source === "string" ? createReadStream(source)
+    : createReadStream("", { fd: source.fd, autoClose: false, start: 0 });
+  for await (const chunk of stream) hash.update(chunk);
   return hash.digest("hex");
 }
 export async function managedSourcePath(root: string, path: string): Promise<string> {
   const base = await realpath(root), source = await realpath(isAbsolute(path) ? path : join(root, path));
   const local = relative(base, source);
-  if (local.startsWith("..") || isAbsolute(local)) throw new DomainError("素材必须位于受管项目目录", "MEDIA_SOURCE_OUTSIDE_PROJECT");
+  if (local === ".." || local.startsWith(".." + sep) || isAbsolute(local)) throw new DomainError("素材必须位于受管项目目录", "MEDIA_SOURCE_OUTSIDE_PROJECT");
   return source;
 }
 

@@ -1,0 +1,118 @@
+{
+  "id": "production_run_642d4f8a95a0c846b97d56ed015c6e20",
+  "status": "completed",
+  "createdAt": "2026-12-02T14:36:06.257Z",
+  "completedAt": "2026-12-02T19:49:45.125Z",
+  "finalRevision": 106,
+  "deliveryArtifactId": "export_artifact_87002430-fecc-477c-a3ac-fa4f0ec44ae0",
+  "elapsedMs": 18818868,
+  "startChina": "2026-12-02T22:36:06.257+08:00",
+  "endChina": "2026-12-03T03:49:45.125+08:00",
+  "jobs": 68,
+  "attemptsWithBounds": 68,
+  "jobRunUnionMs": 6379742,
+  "jobRunSumMs": 14962398,
+  "jobsByKind": {
+    "asset_acquisition": {
+      "jobs": 9,
+      "sumRunMs": 9580637,
+      "unionRunMs": 3408397,
+      "maxQueueMs": 691607
+    },
+    "creative_library_search": {
+      "jobs": 1,
+      "sumRunMs": 314397,
+      "unionRunMs": 314397,
+      "maxQueueMs": 276216
+    },
+    "export": {
+      "jobs": 1,
+      "sumRunMs": 9169,
+      "unionRunMs": 9169,
+      "maxQueueMs": 222
+    },
+    "media_analysis": {
+      "jobs": 14,
+      "sumRunMs": 10213,
+      "unionRunMs": 9522,
+      "maxQueueMs": 392888
+    },
+    "motion_generation": {
+      "jobs": 24,
+      "sumRunMs": 2332268,
+      "unionRunMs": 2332268,
+      "maxQueueMs": 33746
+    },
+    "motion_inspection": {
+      "jobs": 1,
+      "sumRunMs": 27362,
+      "unionRunMs": 27362,
+      "maxQueueMs": 47
+    },
+    "motion_library_search": {
+      "jobs": 4,
+      "sumRunMs": 1874853,
+      "unionRunMs": 943423,
+      "maxQueueMs": 925923
+    },
+    "preview": {
+      "jobs": 4,
+      "sumRunMs": 207999,
+      "unionRunMs": 207999,
+      "maxQueueMs": 283
+    },
+    "render_preflight": {
+      "jobs": 1,
+      "sumRunMs": 2194,
+      "unionRunMs": 2194,
+      "maxQueueMs": 41
+    },
+    "source_caption_alignment": {
+      "jobs": 2,
+      "sumRunMs": 82750,
+      "unionRunMs": 82750,
+      "maxQueueMs": 1153
+    },
+    "source_material_acquisition": {
+      "jobs": 4,
+      "sumRunMs": 37187,
+      "unionRunMs": 33948,
+      "maxQueueMs": 30629
+    },
+    "voice_synthesis": {
+      "jobs": 3,
+      "sumRunMs": 483369,
+      "unionRunMs": 483369,
+      "maxQueueMs": 115312
+    }
+  },
+  "dispatches": 159,
+  "sent": 158,
+  "ticketCodes": {
+    "DIRECTOR_START": 1,
+    "DIRECTOR_ORDER": 65,
+    "AUTHOR_RETURN": 65,
+    "DIRECTOR_RESUME": 28
+  },
+  "ticketsByRole": {
+    "director": 94,
+    "narration": 1,
+    "visual_design": 33,
+    "asset_sourcing": 3,
+    "creative_research": 21,
+    "motion_research": 3,
+    "review": 4
+  },
+  "dispatchErrorKinds": {
+    "deliveryErrors": 16,
+    "orderErrors": 8
+  },
+  "unitHandoffCounts": {
+    "submit_draft": 9,
+    "return_draft": 5,
+    "submit_comparison": 7,
+    "review_comparison": 7,
+    "accept_draft": 4
+  },
+  "scopeNote": "Job 区间仅覆盖 SQLite 中实际记录的执行尝试。票据时间是创建和送达，不能据此还原作者活跃时间或认定间隔为等待。"
+}

@@ -184,6 +184,11 @@ export function assignmentCoversObjects(snapshot: ProjectSnapshot, scope: Produc
   });
 }
 
+/** 看料的授权范围按签发时的对象类型判定，点名文件另行核验。 */
+export function isSourceMaterialScope(snapshot: ProjectSnapshot, scope: ProductionCompletionScope): boolean {
+  return scope.kind === "project" || scope.kind === "objects" && scope.objectIds.every(id => snapshot.assets.some(asset => asset.id === id));
+}
+
 export function assignmentCoversScope(snapshot: ProjectSnapshot, parent: ProductionCompletionScope, child: ProductionCompletionScope): boolean {
   if (parent.kind === "project") return true;
   if (child.kind === "project") return false;

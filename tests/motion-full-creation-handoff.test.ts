@@ -208,7 +208,9 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       template: { schemaVersion: 2,
         research: { referenceId: "002-c01", sourceSha256: fingerprint, sourceRange,
           watchEvidence: { mode: "original_speed", watchedRanges: [sourceRange],
-            observations: [{ sourceMs: 200, observation: "主体建立" }], evidenceRefs: ["原片"] }, researchConclusion: "保持主体与层级" },
+            observations: [{ sourceMs: 200, observation: "主体建立" }], evidenceRefs: ["原片"],
+            reverseAudit: { watchedRanges: [sourceRange], evidenceRefs: ["原片"], reconciled: true,
+              observations: [{ sourceMs: 500, observation: "测试作者报告主体持续", finding: "no_change" }] } }, researchConclusion: "保持主体与层级" },
         relations: [], migrationReview: { authorConclusion: "ready", conclusion: "试用确认",
           preservedElementIds: ["graphic"], unresolvedElements: [], trialEvidence: {
             path: restagePath, sha256: trialSha, coveredRange: { startFrame: item.startFrame, endFrame: item.endFrame } } },

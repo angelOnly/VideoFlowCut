@@ -72,3 +72,8 @@ deliveries/机器人进厂_0.1.145_编排源码与素材_R187/** -text
 deliveries/机器人进厂_0.1.145_编排源码与素材_R187/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
 deliveries/机器人进厂_0.1.145_编排源码与素材_R187/**/*.wav filter=lfs diff=lfs merge=lfs -text
 deliveries/机器人进厂_0.1.145_编排源码与素材_R187/**/*.otf filter=lfs diff=lfs merge=lfs -text
+
+# 2026-12-03 耗时证据包保留媒体原始字节。
+deliveries/20261203-video-flow-cut-time-evidence/** -text
+deliveries/20261203-video-flow-cut-time-evidence/media/*.mp4 filter=lfs diff=lfs merge=lfs -text
+deliveries/20261203-video-flow-cut-time-evidence.zip filter=lfs diff=lfs merge=lfs -text

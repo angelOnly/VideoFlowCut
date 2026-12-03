@@ -496,7 +496,7 @@ server.registerTool("read_impact_report", {
   } catch (error) { return asError(error); }
 });
 
-server.registerTool("list_revisions", {
+const production_list_revisions = server.registerTool("list_revisions", {
   title: "列出 Revision",
   description: "读取不可变 Revision 历史，不会改变当前项目。",
   inputSchema: { project_id: z.string().optional() },
@@ -2847,13 +2847,14 @@ const production_update_production_run = server.registerTool("update_production_
     const report = await application.readSkillExecutionReport({ projectId: base.projectId, runId: base.runId });
     const origin = report.deliveryProductionRunId
       ? await application.readSkillExecutionReport({ projectId: base.projectId, runId: report.deliveryProductionRunId }) : report;
+    const receipt = Reflect.get(extra, hostAssignmentReceipt);
     if (origin.intent === "full_creation" && origin.completionScope.kind === "project"
       && application.readProject(origin.projectId).snapshot.project.profile === "visual_explainer"
-      && !Reflect.get(extra, hostAssignmentReceipt)) {
+      && !receipt) {
       throw new DomainError("整片解说的作者分派须由宿主送达回执登记", "PRODUCTION_HOST_RECEIPT_REQUIRED");
     }
     const assignment = input.assignment;
-    return asText(await application.updateProductionRun({ ...base, action: input.action, assignment: { assignmentId: assignment.assignment_id,
+    return asText(await application.updateProductionRun({ ...base, action: input.action, ...(receipt === "inspect_material" && { materialInspection: true }), assignment: { assignmentId: assignment.assignment_id,
       agentId: assignment.agent_id, responsibilities: assignment.responsibilities, skillIds: assignment.skill_ids,
       scope: applicationCompletionScope(assignment.scope), inputRevision: assignment.input_revision, supersedesAssignmentId: assignment.supersedes_assignment_id } }));
   } catch (error) { return asError(error); }
@@ -3271,6 +3272,7 @@ server.registerTool("read_production_delivery", {
 
 const productionTools = {
   ...productionMotionTools,
+  list_revisions: production_list_revisions,
   get_editor_url: production_get_editor_url,
   record_editorial_quality_review: production_record_editorial_quality_review,
   inspect_asset: production_inspect_asset,
@@ -3308,7 +3310,7 @@ server.registerTool("coordinate_production", {
   const work = productionQueue.then(async () => {
     if (resolve(task.workspace) !== resolve(workspaceRoot)) throw new Error("任务工作区与当前 MCP 不一致");
     await requireAlignedRuntimeRelease();
-    return advanceProduction({ ...task, workspace: workspaceRoot, runtimeOrigin: process.env.VIDEOFLOWCUT_RUNTIME_ORIGIN ?? task.runtimeOrigin, skillsRoot }, command, async <T>(name: string, args = {}) => {
+    return advanceProduction({ ...task, workspace: workspaceRoot, runtimeOrigin: process.env.VIDEOFLOWCUT_RUNTIME_ORIGIN ?? task.runtimeOrigin, skillsRoot }, command, async <T>(name: string, args = {}, receiptKind?: "inspect_material") => {
       if (name === "register_trial_motion_work") {
         const input = args as { project_id: string; revision: number; key: string; work: Parameters<typeof application.registerMotionWork>[0]["work"] };
         return application.registerMotionWork({ projectId: input.project_id, baseRevision: input.revision,
@@ -3331,7 +3333,7 @@ server.registerTool("coordinate_production", {
       const tool = confirmed ? production_update_production_run : name === "track_job" ? production_track_job : productionTools[name as keyof typeof productionTools];
       if (!tool || typeof tool.handler !== "function" || !tool.inputSchema) throw new Error(`未登记协调操作 ${name}`);
       const input = await (tool.inputSchema as z.ZodType).parseAsync(args);
-      const result = await (tool.handler as import("@modelcontextprotocol/sdk/server/mcp.js").ToolCallback<z.ZodRawShape>)(input, confirmed ? Object.assign({}, extra, { [hostAssignmentReceipt]: true }) : extra);
+      const result = await (tool.handler as import("@modelcontextprotocol/sdk/server/mcp.js").ToolCallback<z.ZodRawShape>)(input, confirmed ? Object.assign({}, extra, { [hostAssignmentReceipt]: receiptKind ?? true }) : extra);
       const item = result.content.find(entry => entry.type === "text");
       if (result.isError || !item) {
         let code: string | undefined;
@@ -3347,7 +3349,7 @@ server.registerTool("coordinate_production", {
 
 server.registerTool("post_production_author_return", {
   title: "保存本票作者回件",
-  description: "将作者原话、原件与实际缺口持久保存到原委托。完整纯解说的正式创意票使用 manuscript 交稿。units[].bodyPath 指向完整 ABCDE Markdown，其中 A 节记录原片逐拍观察；units[].template.research 保存结构化观察及证据索引，units[].research 关联研究决定。实料试用随同一单元交付；未就绪用原票 progress。主导演通过 deviationDecisions 登记同一制作任务的改编决定。制作宿主办理登记并将回件送达导演。",
+  description: "将作者原话、原件与实际缺口保存到原委托。导演的看料项显式给 assetIds 和非空 checks，省略 body、expected 及正式交接字段。完整纯解说创意票用 manuscript 交稿。units[].bodyPath 指向含 A 原片逐拍观察的 ABCDE 正文，units[].template.research.watchEvidence.reverseAudit 记录创意作者独立复看并回写 A 的证据，units[].research 关联研究决定。作者连续观看实料试演后逐单元填写 E。未就绪用原票 progress。导演通过 deviationDecisions 登记改编决定。宿主办理登记并将回件送达导演。",
   inputSchema: authorReturnSchema.omit({ action: true })
 }, async input => {
   const work = productionQueue.then(() => postAuthorReturn(workspaceRoot, { ...input, action: "returned" },

@@ -2,7 +2,7 @@ import { readProductionStatus, type ProductionStatusContext } from "./production
 import { referenceComparisonsForRevision } from "./reference-comparison.js";
 import { readCreativeCase } from "../../../references/motion-cases/skillry/tools/creative-library.mjs";
 import { readLibraryMechanism } from "../../../references/motion-cases/skillry/tools/library-store.mjs";
-import { assignmentCoversObjects, assignmentCoversScope, assignmentScopesOverlap, evaluateProductionCoordination, productionMotionIssues, isCaptionTextOnlyChange, normalizeProductionScope, referenceResearchIssues, referenceResearchOwnerAccepted, researchComplete, missingResearchLayers, requiresFullVisualCoordination, requiresWholeFilmReferenceAdoption, responsibilityAssignmentRanges, responsibilityDecisionRanges, visualReferenceUnitCoverage, wholeFilmProductionScenes, wholeFilmVisualReviewIssue } from "./production-coordination.js";
+import { assignmentCoversObjects, assignmentCoversScope, assignmentScopesOverlap, evaluateProductionCoordination, productionMotionIssues, isCaptionTextOnlyChange, isSourceMaterialScope, normalizeProductionScope, referenceResearchIssues, referenceResearchOwnerAccepted, researchComplete, missingResearchLayers, requiresFullVisualCoordination, requiresWholeFilmReferenceAdoption, responsibilityAssignmentRanges, responsibilityDecisionRanges, visualReferenceUnitCoverage, wholeFilmProductionScenes, wholeFilmVisualReviewIssue } from "./production-coordination.js";
 import { responsibilityReviewFindings, validateResponsibilityReviews } from "./responsibility-review.js";
 import { MotionAuthoringCoordinationError, ProductionReferenceResearchError } from "./motion-coordination-error.js";
 import { assertVisualDesign, probe, readFrozenAuthorRequest, scopeReferenceManifest } from "./opendesign-reference-package.mjs";
@@ -2517,7 +2517,7 @@ export class EditingApplication {
     | { action: "select_delivery_artifact"; artifactId: Id }
     | { action: "watch_job"; jobId: Id; scope: ProductionCompletionScope; required: boolean; nextAction: string; assignmentId?: Id }
     | { action: "unwatch_job"; jobId: Id }
-    | { action: "add_assignment" | "replace_assignment"; assignment: Omit<ProductionAssignment, "operationId"> }
+    | { action: "add_assignment" | "replace_assignment"; assignment: Omit<ProductionAssignment, "operationId">; materialInspection?: boolean }
     | { action: "record_unit_handoff"; handoff: ProductionUnitHandoffInput; deviationApprovals?: readonly DeviationApproval[] })): Promise<SkillExecutionReport> {
     return this.withProductionAuditLock(input.projectId, async () => {
       const report = await this.readSkillExecutionReport({ projectId: input.projectId, runId: input.runId });
@@ -2575,9 +2575,11 @@ export class EditingApplication {
           || report.assignments.some(entry => entry.assignmentId === assignment.assignmentId)) {
           throw new DomainError("分派身份、职责或技能无效", "PRODUCTION_ASSIGNMENT_INVALID");
         }
-        if (assignment.inputRevision !== null) this.repository.getRevision(input.projectId, assignment.inputRevision);
+        const signed = assignment.inputRevision === null ? undefined : this.repository.getRevision(input.projectId, assignment.inputRevision).snapshot;
         const snapshot = this.readProject(input.projectId).snapshot;
-        this.assertProductionScope(snapshot, assignment.scope);
+        // 看料签发时已确定授权对象。送达前移除未点名素材，不影响这张原票的收件登记。
+        const scopeSnapshot = input.materialInspection && signed && isSourceMaterialScope(signed, assignment.scope) ? signed : snapshot;
+        this.assertProductionScope(scopeSnapshot, assignment.scope);
         const replaced = assignment.supersedesAssignmentId;
         if (input.action === "replace_assignment") {
           const prior = report.assignments.find(entry => entry.assignmentId === replaced);

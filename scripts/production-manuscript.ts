@@ -3,7 +3,7 @@ import { link, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises
 import { extname, isAbsolute, join } from "node:path";
 import { z } from "zod";
 import { referenceTemplateSchema } from "../packages/contracts/src/production-unit-handoff.js";
-import { probe } from "../packages/edit-application/src/opendesign-reference-package.mjs";
+import { probe, reverseAuditIssues } from "../packages/edit-application/src/opendesign-reference-package.mjs";
 import type { DirectorOrder } from "./production-author-deliveries.js";
 
 const text = z.string().trim().min(1);
@@ -71,9 +71,11 @@ export async function freezeManuscript(manuscript: z.infer<typeof manuscriptSche
       if (!target || researchIndex === -1 || !isAbsolute(unit.bodyPath) || !isAbsolute(unit.trialPath)) {
         throw new Error(`原稿 ${unit.sceneId}/${unit.unitId} 需要当前票的目标、研究及原件绝对路径`);
       }
-      const { authorConclusion, unresolvedElements, trialEvidence } = unit.template.migrationReview;
-      if (authorConclusion !== "ready" || unresolvedElements.length || !trialEvidence)
+      const { authorConclusion, preservedElementIds, unresolvedElements, trialEvidence } = unit.template.migrationReview;
+      if (authorConclusion !== "ready" || unresolvedElements.length || !preservedElementIds.length || !trialEvidence)
         throw new Error("E 尚未就绪，请在原票提交阶段进展");
+      const auditIssues = reverseAuditIssues(unit.template, unit.primary);
+      if (auditIssues.length) throw new Error(auditIssues.join("。"));
       if (unit.assets.some(asset => !target.assetIds.includes(asset.assetId))) throw new Error("原稿引用了本票未授权的素材");
       const { startFrame, endFrame } = trialEvidence.coveredRange;
       if (startFrame < target.startFrame || endFrame > target.endFrame || endFrame <= startFrame)
@@ -118,7 +120,7 @@ export async function freezeManuscript(manuscript: z.infer<typeof manuscriptSche
       }
     } catch (error) {
       return { kind: "handoff" as const, data: { action: "submit_draft", sceneId: unit.sceneId, unitId: unit.unitId,
-        manuscriptError: `原稿 ${unit.sceneId}/${unit.unitId} 的文件无法冻结：${error instanceof Error ? error.message : String(error)}` } };
+        manuscriptError: `原稿 ${unit.sceneId}/${unit.unitId} 无法冻结：${error instanceof Error ? error.message : String(error)}` } };
     }
   }));
   return [...research, ...units];

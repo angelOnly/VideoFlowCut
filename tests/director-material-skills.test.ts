@@ -114,8 +114,8 @@ test("完整原段的证据、实料试摆和出首版分别由原作者承接",
   const production = read(".agents/skills/opendesign-video-production/SKILL.md");
   const versions = read(".agents/skills/_shared/PROJECT_REVISION_AND_HANDOFF.md");
   assert.match(creative, /full-reference-transfer\.md[\s\S]*创意原稿交付/u);
-  assert.match(transfer, /原速看完采用段[\s\S]*干净原帧[\s\S]*按本片动作和旁白[\s\S]*同状态与连续过程双重对照/u);
-  assert.match(visual, /首轮看实料[\s\S]*从入口剪到出口[\s\S]*按原速观看并保留前后场接点/u);
+  assert.match(transfer, /原速连续观看完整采用区间[\s\S]*独立反向查漏[\s\S]*干净原帧[\s\S]*按本片动作和旁白[\s\S]*同状态与连续过程双重对照/u);
+  assert.match(visual, /首轮看实料[\s\S]*本片素材放进完整采用段[\s\S]*按原速观看并保留前后场接点/u);
   assert.match(production, /OD 是第一版可播放画面的制作作者/u);
   assert.match(versions, /第一次登记时记录真实 Work、Run、冻结版和根时钟/u);
 });

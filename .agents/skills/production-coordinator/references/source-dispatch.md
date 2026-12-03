@@ -19,7 +19,21 @@
 
 子代理从本票 `message` 取得 `task` 与 `ticket`。在 Node REPL 中从同一模块导入 `withSourceMcp`，用 `withSourceMcp(task, async client => { ... })` 访问本票的源码 MCP。可以用 `client.listTools()` 查实际 Schema，用 `client.callTool({name, arguments})` 取得完整工具回执和图片。用 `coordinate_production({task,command:{action:"read",ticket}})` 领原文、版本和输入，打开仓库 `.agents/skills/` 中票列技能和参考。交件身份取票上宿主确认的 `sentTo`；首读时该字段尚为空，可在交件前重读原票。
 
-主导演在自己的票用 `post_production_author_return` 提交 `deliveries`。专业委托使用 `{kind:"director_order",data:{responsibility,inputRevision,scope,body,expected}}`。续派填原 `assignmentId`。指定现任作者兼任相容岗位填 `recipientAgentId`。接替填 `replacementReason`。`inputRefs` 填可打开的真实对象、文件或回执。创意和整片视觉由不同作者承担。首轮视觉票只填写 `visualTask:{kind:"inspect_material",assetIds,checks}`。检查项为取景（`framing`）、可辨性（`readability`）、源内动作（`source_action`）及相邻实料（`adjacent_material`）。首批素材未到可填空素材列表，收到共享进展后再核看。最终回件用 `materialObservation:{items,needs}`，观察写素材编号、可用源段、观察正文和可选取景文件。迟加入的创意作者以新票的 `inputRefs` 领取现有素材编号或进展编号。
+主导演在自己的票用 `post_production_author_return` 提交 `deliveries`。专业委托共用 `kind:"director_order"` 及 `data` 中的 `responsibility、inputRevision、scope`。普通委托另填 `body、expected`。续派填原 `assignmentId`，指定相容岗位作者填 `recipientAgentId`，接替填 `replacementReason`。`inputRefs` 给可打开的原件或回执。创意和整片视觉由不同作者承担。迟加入的创意作者用新票的 `inputRefs` 领取已有素材或进展。
+
+### 视觉看料票
+
+每项单独放入 `deliveries`。看料票省略 `body、expected、expectedHandoff` 等正式交接字段。显式填 `assetIds`，检查项至少选一项，可选取景 `framing`、可辨性 `readability`、源内动作 `source_action`、相邻实料 `adjacent_material`。待料和点名各一例，签票时换成本项目的版本和 ID。
+
+```json
+{"kind":"director_order","data":{"responsibility":"visual_design","inputRevision":1,"scope":{"kind":"project"},"visualTask":{"kind":"inspect_material","assetIds":[],"checks":["framing","source_action"]}}}
+```
+
+```json
+{"kind":"director_order","data":{"responsibility":"visual_design","inputRevision":8,"scope":{"kind":"project"},"visualTask":{"kind":"inspect_material","assetIds":["asset_A"],"checks":["source_action"]}}}
+```
+
+同批共享时，在素材作者票的 `shareWithOrderIndexes` 填视觉委托的下标（从 0 起）；已有视觉分派可填 `shareWithAssignmentIds`。宿主实际投递进展后登记 `progress_sent`。视觉票 `read.revision` 为签发版，`inputs.checkedRevision` 为原件核对版。视觉作者沿原票读取已送达的共享原件，回复时用 `replyToProgressId` 和该进展的 `revision`。实际看片后用 `materialObservation:{items,needs}` 交素材编号、所见、可选源毫秒区间和取景小样。只有具体缺口时可交空 `items` 和补材需要。
 
 ### 创意正式照排票
 
@@ -131,7 +145,7 @@ A 写在正式正文中，`template.research` 保存结构化观察索引。
 
 旧稿变化后，由主导演按新稿续派原视觉作者。
 
-所有观察记录和对照必须关联当前冻结稿，不能将旧版观察、旧稿和新版对照混用。
+源素材观察关联点名原件或已送达的共享进展。正式试剪、创意复核和视觉接件关联当前冻结稿、稿内范围及同版动态对照。修稿后按新稿号续派原作者。
 
 不新增第二套派工系统。
 
@@ -164,7 +178,7 @@ A 写在正式正文中，`template.research` 保存结构化观察索引。
 - D：连续演出关系。
 - E：迁移试用与作者结论。
 
-E 为 `blocked` 或 `adaptation_pending` 时，用原票 `progress` 提交阶段原件及下一步。只有 `ready` 稿使用 Manuscript 正式回件和 `submit_draft`。主导演确认正式原稿、参考、素材、试用及批准均与当前票对应，再交视觉作者。
+创意作者在正式稿的 `template.research.watchEvidence.reverseAudit` 填第二遍原片观察及回写记录，字段与样例见[反向查漏](../../creative-reference-to-sequence/references/full-reference-transfer.md#独立反向查漏)。E 取创意作者逐单元连续观看实料试演后的原话，交稿脚本只传递已填写的值。E 为 `blocked` 或 `adaptation_pending` 时，用原票 `progress` 提交阶段原件及下一步。只有 `ready` 稿使用 Manuscript 正式回件和 `submit_draft`。主导演确认正式原稿、参考、素材、试用及批准均与当前票对应，再交视觉作者。
 
 视觉作者的制作票必须能够取得：
 

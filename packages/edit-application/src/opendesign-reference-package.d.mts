@@ -72,6 +72,8 @@ export function verifyReferenceDelivery(manifest: ReferenceManifest, listing: { 
   revision: number, odProjectId: string, currentProject?: unknown): Promise<{ manifest: ReferenceManifest; prompt?: string }>;
 
 export function probe(path: string): Promise<{ localDecode?: string; durationMs?: number; fps?: number }>;
+export function reverseAuditIssues(template: import("../../contracts/src/production-unit-handoff.js").ReferenceTemplateV2,
+  source: { startMs: number; endMs: number }): string[];
 export function templateReplicationIssues(mapping: Partial<import("../../contracts/src/production-unit-handoff.js").StoredReferenceTemplate> & {
   startMs?: number; endMs?: number; targetRange?: { startFrame: number; endFrame: number };
 }, assets: Array<{ assetId: string; kind?: string; mediaUse?: "still" | "video_slot"; sourceRanges: Array<{ startMs: number; endMs: number }> }>): string[];

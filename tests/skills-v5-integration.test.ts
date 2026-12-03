@@ -154,6 +154,9 @@ const ignoredToolLikeTokens = new Set([
   "record_unit_handoff",
   "submit_draft",
   "submit_comparison",
+  // 分别是 coordinate_production 的命令和参考模板中的关系类型。
+  "render_unit_proof",
+  "move_together",
   // 这两个名称是作者回件中 project_action 的 action 值，对应正式业务工具。
   "acquire_asset",
   "start_visual_authoring",
@@ -422,8 +425,8 @@ test("宿主满额恢复有现有负责人接替路径，不依赖虚构名额�
   assert.match(routing, /list_agents[\s\S]*上限是否包含主任务/u, "分派前须使用实际宿主范围核对名额");
   assert.match(routing, /completed[^\n]*不证明[^\n]*释放/u, "完成一轮不能冒充关闭线程");
   assert.match(routing, /interrupt_agent[^\n]*不[用把][^\n]*名额/u, "中断不能当作释放名额");
-  assert.match(routing, /原负责人仍在列表且空闲[\s\S]*followup_task/u);
-  assert.match(routing, /名额已满[\s\S]*现有、职责合适[\s\S]*只等待这一项依赖/u, "满额须复用现有负责人或等相关工作，不能再创建");
+  assert.match(routing, /原负责人空闲时用 `followup_task`/u);
+  assert.match(routing, /名额已满[\s\S]*主导演决定是否接替[\s\S]*续接其他已经空闲且合适的作者[\s\S]*等待中的范围保持待补/u, "满额时按导演决定续接合适作者，仅待补范围等待");
   assert.match(routing, /列表未满仍被拒绝[\s\S]*调用前后列表[\s\S]*原始错误/u, "不能把宿主异常误判为正常满额");
   assert.match(handoff, /task-routing\.md#负责人接替与结果接收/u);
   assert.ok((await reachableMarkdown(handoffPath)).has(routingPath));

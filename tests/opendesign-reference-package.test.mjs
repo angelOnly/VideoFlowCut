@@ -386,6 +386,21 @@ test('V2 按同一素材 ID 分别核验多个源段和静帧', () => {
   const bindings = [video('a', 1000, 4000), video('a', 5000, 7000), video('b', 2000, 4000),
     {assetId: 'photo', kind: 'image', mediaUse: 'still', sourceRanges: []}];
   assert.deepEqual(templateReplicationIssues(mapping, bindings), []);
+  // 上行是历史稿读回。新稿携带的第二遍记录可与首遍不同，程序仅检查覆盖与引用。
+  const point = {sourceMs: 140, observation: '测试作者报告拆分', finding: 'split_element', relatedElementIds: ['montage']};
+  const audit = {watchedRanges: [sourceRange], observations: [point], evidenceRefs: ['观察原件'], reconciled: true};
+  const checkAudit = update => templateReplicationIssues({...mapping, research: {...mapping.research,
+    watchEvidence: {...mapping.research.watchEvidence, evidenceRefs: ['观察原件'], reverseAudit: {...audit, ...update}}}}, bindings);
+  assert.deepEqual(checkAudit({}), []);
+  for (const [update, reason] of [
+    [{reconciled: false}, /回写/u],
+    [{watchedRanges: [{startMs: 0, endMs: 400}, {startMs: 401, endMs: 1000}]}, /覆盖/u],
+    [{watchedRanges: [{startMs: 0, endMs: 1001}]}, /覆盖/u],
+    [{evidenceRefs: []}, /证据索引/u], [{evidenceRefs: ['未列原件']}, /证据索引/u],
+    [{observations: [{...point, sourceMs: 1000}]}, /时刻/u],
+    [{observations: [{...point, relatedElementIds: ['lost']}]}, /未知元素 lost/u],
+    [{observations: [{...point, relatedRelationIds: ['late']}]}, /未知关系 late/u]
+  ]) assert.match(checkAudit(update).join('。'), reason);
   assert.match(templateReplicationIssues(mapping, bindings.filter(item => item.assetId !== 'b'))[0], /素材 b/u);
   const gapped = [...bindings.filter(item => item.assetId !== 'b'), video('b', 2000, 2999), video('b', 3000, 4000)];
   assert.match(templateReplicationIssues(mapping, gapped)[0], /素材 b/u);

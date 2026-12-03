@@ -12,6 +12,11 @@ import type { HostTicket } from "./production-host-dispatch.js";
 import { ProductionConnectionError } from "./production-source-mcp.js";
 
 const text = z.string().trim().min(1);
+const inspectionAssets = z.array(text);
+const inspectionChecks = z.array(z.enum(["framing", "readability", "source_action", "adjacent_material"]));
+const inspectionTask = z.object({
+  kind: z.literal("inspect_material"), assetIds: inspectionAssets.optional(), checks: inspectionChecks.optional()
+}).strict().describe("看料须显式给 assetIds（可为空）和至少一项 checks。省略普通正文、正式交接和审片字段。");
 const payload = z.record(z.unknown());
 const actionRoles = {
   asset_request: "asset_sourcing", acquire_asset: "asset_sourcing",
@@ -51,8 +56,7 @@ export const directorOrderSchema = z.object({
       endFrame: z.number().int().positive(), assetIds: z.array(text).min(1)
     }).strict()).min(1).optional(),
     visualTask: z.discriminatedUnion("kind", [
-      z.object({ kind: z.literal("inspect_material"), assetIds: z.array(text).optional(),
-        checks: z.array(z.enum(["framing", "readability", "source_action", "adjacent_material"])).optional() }).strict(),
+      inspectionTask,
       z.object({ kind: z.literal("arrange"), step: z.enum(["save_plan", "prepare_handoff", "visual_design"]) }).strict(),
       z.object({ kind: z.literal("produce"), method: z.enum(["direct", "opendesign"]), manifestSha256: z.string().regex(/^[a-f0-9]{64}$/u) }).strict(),
       z.object({ kind: z.literal("follow_work"), step: z.enum(["inspect", "revise"]), sourceJobId: text.optional(), findingId: text.optional() }).strict()
@@ -65,6 +69,29 @@ export const directorOrderSchema = z.object({
       .or(z.object({ previewJobId: text, findingIds: z.array(text).optional() }).strict()).optional()
   }).strict()
 }).strict();
+
+// 传输层接住同批原件，办理层只退回格式有误的那一项。
+const inspectionOrderSchema = directorOrderSchema.shape.data.pick({
+  assignmentId: true, recipientAgentId: true, replacementReason: true, inputRevision: true, scope: true,
+  skillIds: true, inputRefs: true, shareWithAssignmentIds: true, shareWithOrderIndexes: true
+}).extend({
+  responsibility: z.literal("visual_design"),
+  visualTask: inspectionTask.extend({ assetIds: inspectionAssets, checks: inspectionChecks.min(1) })
+}).strict();
+export type MaterialOrder = z.infer<typeof inspectionOrderSchema>;
+
+export function materialOrder(data: DirectorOrder): MaterialOrder | undefined {
+  if (data.visualTask?.kind !== "inspect_material") return;
+  const parsed = inspectionOrderSchema.safeParse(data);
+  if (parsed.success) return parsed.data;
+  const fields = parsed.error.issues.map(issue => {
+    if (issue.code === "unrecognized_keys") return `请删除 ${issue.keys.join("、")}`;
+    if (issue.path.at(-1) === "assetIds") return "请显式填写 visualTask.assetIds，待料可填 []";
+    if (issue.path.at(-1) === "checks") return "请在 visualTask.checks 填至少一项检查";
+    return `请核对 ${issue.path.join(".")}（看料职责为 visual_design）`;
+  });
+  throw new Error(`看料票格式有误。${fields.join("。")}`);
+}
 
 export const deliverySchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("story"), data: z.object({

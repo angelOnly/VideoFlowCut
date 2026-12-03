@@ -1,0 +1,203 @@
+{
+  "jobId": "job_c2cc3d5b-666f-4639-b7e0-da81e35f21e3",
+  "kind": "motion_generation",
+  "status": "succeeded",
+  "createdAt": "2026-12-02T18:45:55.189Z",
+  "updatedAt": "2026-12-02T18:57:40.094Z",
+  "startedAt": "2026-12-02T18:45:55.689Z",
+  "finishedAt": "2026-12-02T18:57:40.094Z",
+  "createdChina": "2026-12-03T02:45:55.189+08:00",
+  "queueMs": 500,
+  "runMs": 704405,
+  "attempts": [
+    {
+      "attempt": 1,
+      "startedAt": "2026-12-02T18:45:55.689Z",
+      "finishedAt": "2026-12-02T18:57:40.094Z",
+      "outcome": "succeeded"
+    }
+  ],
+  "input": {
+    "outputIntent": "asset"
+  },
+  "output": {
+    "version": "ec2c67fe65eb562a5b5b8a54de469fa3ca5ef8a0cb2ba1368500c6f23873ac9a",
+    "workId": "motion_work_30c3f175d92e87562b5049622d1788491ee66ae3d31b3dad141436efda9a902d",
+    "assetId": "asset_57ab4ca8-63f2-4243-9ce7-3c60351f77ae",
+    "fullWorkDurationInFrames": 1656
+  },
+  "motionProgress": {
+    "stage": "completed",
+    "requestedConcurrency": 2,
+    "concurrencySource": "default",
+    "concurrency": 2,
+    "startFrame": 0,
+    "endFrame": 1656,
+    "currentFrame": null,
+    "lastCompletedFrame": null,
+    "totalFrames": 1656,
+    "completedFrames": 1656,
+    "stageStartedAt": "2026-12-02T18:57:39.963Z",
+    "lastProgressAt": "2026-12-02T18:57:26.350Z",
+    "stages": [
+      {
+        "stage": "font_preparation",
+        "startedAt": "2026-12-02T18:45:55.696Z",
+        "finishedAt": "2026-12-02T18:45:55.802Z"
+      },
+      {
+        "stage": "image_preparation",
+        "startedAt": "2026-12-02T18:45:55.802Z",
+        "finishedAt": "2026-12-02T18:45:56.485Z"
+      },
+      {
+        "stage": "video_preparation",
+        "startedAt": "2026-12-02T18:45:56.485Z",
+        "finishedAt": "2026-12-02T18:45:56.910Z"
+      },
+      {
+        "stage": "parallel_frame_rendering",
+        "startedAt": "2026-12-02T18:45:56.910Z",
+        "finishedAt": "2026-12-02T18:57:26.357Z"
+      },
+      {
+        "stage": "range_assembly",
+        "startedAt": "2026-12-02T18:57:26.357Z",
+        "finishedAt": "2026-12-02T18:57:26.435Z"
+      },
+      {
+        "stage": "output_validation",
+        "startedAt": "2026-12-02T18:57:26.435Z",
+        "finishedAt": "2026-12-02T18:57:31.052Z"
+      },
+      {
+        "stage": "output_validation",
+        "startedAt": "2026-12-02T18:57:31.052Z",
+        "finishedAt": "2026-12-02T18:57:39.963Z"
+      },
+      {
+        "stage": "completed",
+        "startedAt": "2026-12-02T18:57:39.963Z"
+      }
+    ],
+    "lanes": [
+      {
+        "lane": 0,
+        "startFrame": 0,
+        "endFrame": 828,
+        "stage": "determinism_verification",
+        "currentFrame": 827,
+        "lastCompletedFrame": 827,
+        "stageStartedAt": "2026-12-02T18:55:05.083Z",
+        "lastProgressAt": "2026-12-02T18:55:03.323Z",
+        "stages": [
+          {
+            "stage": "source_compilation",
+            "startedAt": "2026-12-02T18:45:56.914Z",
+            "finishedAt": "2026-12-02T18:45:56.955Z"
+          },
+          {
+            "stage": "browser_startup",
+            "startedAt": "2026-12-02T18:45:56.955Z",
+            "finishedAt": "2026-12-02T18:45:57.370Z"
+          },
+          {
+            "stage": "page_navigation",
+            "startedAt": "2026-12-02T18:45:57.370Z",
+            "finishedAt": "2026-12-02T18:45:57.678Z"
+          },
+          {
+            "stage": "animation_initialization",
+            "startedAt": "2026-12-02T18:45:57.678Z",
+            "finishedAt": "2026-12-02T18:45:57.934Z"
+          },
+          {
+            "stage": "frame_rendering",
+            "startedAt": "2026-12-02T18:45:57.934Z",
+            "finishedAt": "2026-12-02T18:55:05.083Z"
+          },
+          {
+            "stage": "determinism_verification",
+            "startedAt": "2026-12-02T18:55:05.083Z"
+          }
+        ],
+        "browserVersion": "HeadlessChrome/149.0.7790.0"
+      },
+      {
+        "lane": 1,
+        "startFrame": 828,
+        "endFrame": 1656,
+        "stage": "determinism_verification",
+        "currentFrame": 1655,
+        "lastCompletedFrame": 1655,
+        "stageStartedAt": "2026-12-02T18:57:22.620Z",
+        "lastProgressAt": "2026-12-02T18:57:22.302Z",
+        "stages": [
+          {
+            "stage": "source_compilation",
+            "startedAt": "2026-12-02T18:45:56.956Z",
+            "finishedAt": "2026-12-02T18:45:56.996Z"
+          },
+          {
+            "stage": "browser_startup",
+            "startedAt": "2026-12-02T18:45:56.996Z",
+            "finishedAt": "2026-12-02T18:45:57.368Z"
+          },
+          {
+            "stage": "page_navigation",
+            "startedAt": "2026-12-02T18:45:57.368Z",
+            "finishedAt": "2026-12-02T18:45:57.698Z"
+          },
+          {
+            "stage": "animation_initialization",
+            "startedAt": "2026-12-02T18:45:57.698Z",
+            "finishedAt": "2026-12-02T18:45:58.052Z"
+          },
+          {
+            "stage": "frame_rendering",
+            "startedAt": "2026-12-02T18:45:58.052Z",
+            "finishedAt": "2026-12-02T18:57:22.620Z"
+          },
+          {
+            "stage": "determinism_verification",
+            "startedAt": "2026-12-02T18:57:22.620Z"
+          }
+        ],
+        "browserVersion": "HeadlessChrome/149.0.7790.0"
+      }
+    ]
+  },
+  "metrics": {
+    "captureMs": 1055741,
+    "seekMs": 329319,
+    "screenshotMs": 648454,
+    "pixelDecodeMs": 77928,
+    "pipeWriteMs": 4583,
+    "encoderFinishMs": 595,
+    "previewEncodeMs": 0,
+    "peakWorkerRssBytes": 13041639424,
+    "outputBytes": 27686621,
+    "capturedFrames": 1656,
+    "wallMs": 694050,
+    "concurrency": 2,
+    "requestedConcurrency": 2,
+    "concurrencySource": "default",
+    "workerCpuMicros": 410391000,
+    "lanes": [
+      {
+        "startFrame": 0,
+        "endFrame": 828,
+        "startedAt": "2026-12-02T18:45:56.913Z",
+        "finishedAt": "2026-12-02T18:55:08.460Z",
+        "wallMs": 551547
+      },
+      {
+        "startFrame": 828,
+        "endFrame": 1656,
+        "startedAt": "2026-12-02T18:45:56.913Z",
+        "finishedAt": "2026-12-02T18:57:26.350Z",
+        "wallMs": 689437
+      }
+    ]
+  }
+}
