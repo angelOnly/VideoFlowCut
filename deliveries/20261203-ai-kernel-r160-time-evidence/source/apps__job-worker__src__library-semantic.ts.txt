@@ -1,0 +1,83 @@
+
+--- apps/job-worker/src/library-semantic.ts L18–L102 ---
+18: };
+19: 
+20: /** 两个库共用编码、缓存、完整扫描与检查点，只由适配器决定文本和结果合同。 */
+21: export async function runLibrarySemanticSearch(app:EditingApplication,job:JobRecord,bridge:ComfyUIBridgeClient,adapter:Adapter):Promise<Record<string,unknown>> {
+22:   const started=Date.now(),config=semanticConfig(job),store=app.intelligence.store;
+23:   if(bridge.apiBaseUrl!==config.apiBaseUrl)bridge=new ComfyUIBridgeClient(config.apiBaseUrl);
+24:   const schema=await bridge.getWorkflow(config.embeddingWorkflowId);
+25:   // v2 的字段编号由工作流生成；按名称确认能力，实际提交使用返回的编号。
+26:   if(!schema.fields.some(field=>field.label==="instruction"))throw new DomainError("向量工作流未提供任务指令字段","MOTION_INSTRUCTION_UNSUPPORTED");
+27:   const version={...config,schema:schema.schemaVersion};
+28:   let encoded=0,cacheHits=0;
+29:   const documents=adapter.documents.map(entry=>{
+30:     const key=adapter.cacheKey(entry.identity,version,"document"),vector=store.libraryCache<number[]>(key);
+31:     if(vector)cacheHits++;
+32:     return {...entry,key,vector};
+33:   });
+34:   const buildKey = digest([adapter.namespace, adapter.source, version, adapter.instruction,
+35:     adapter.instructionVersion, documents.map(entry => entry.key).sort()]);
+36:   const owner = randomUUID();
+37:   const leaseMs = 60_000;
+38:   const waitStarted = Date.now();
+39:   let indexWaitMs = 0;
+40:   const active = () => ["queued", "running"].includes(app.trackJob(job.id).status);
+41:   while (documents.some(entry => !entry.vector)) {
+42:     if (!active())
+43:       throw new DomainError("索引查询已停止", "LIBRARY_JOB_INACTIVE");
+44:     if (!store.claimLibraryIndexBuild(buildKey, owner, Date.now(), leaseMs)) {
+45:       await delay(750);
+46:       continue;
+47:     }
+48:     indexWaitMs = Date.now() - waitStarted;
+49:     // 领取后重新读取缓存，接续前任已保存的批次；等待者不提交文档编码。
+50:     const renew = () => store.renewLibraryIndexBuild(buildKey, owner, Date.now(), leaseMs);
+51:     let leaseLost = false;
+52:     const heartbeat = setInterval(() => {
+53:       try { leaseLost ||= !renew(); }
+54:       catch { leaseLost = true; }
+55:     }, leaseMs / 3);
+56:     try {
+57:       for (const entry of documents) {
+58:         if (!entry.vector && (entry.vector = store.libraryCache<number[]>(entry.key))) cacheHits++;
+59:       }
+60:       const missing = documents.filter(entry => !entry.vector);
+61:       for (let i = 0; i < missing.length; i += 8) {
+62:         const assertLease = () => {
+63:           if (leaseLost || !renew() || !active())
+64:             throw new DomainError("索引构建已失去租约或作业已停止", "LIBRARY_INDEX_LEASE_LOST");
+65:         };
+66:         assertLease();
+67:         const batch = missing.slice(i, i + 8);
+68:         const vectors = await embedBatch(app, job, bridge, batch.map(entry => entry.text), "document",
+69:           `${adapter.namespace}-doc:${digest(batch.map(entry => entry.key))}`, adapter.instruction);
+70:         assertLease();
+71:         batch.forEach((entry, j) => {
+72:           entry.vector = vectors[j];
+73:           store.saveLibraryCache(entry.key, entry.vector);
+74:         });
+75:         encoded += batch.length;
+76:         app.recordJobCheckpoint(job.id, { [`${adapter.namespace}Index`]: {
+77:           completed: cacheHits + encoded, total: documents.length, source_sha256: adapter.source
+78:         } });
+79:       }
+80:     } finally {
+81:       clearInterval(heartbeat);
+82:       store.releaseLibraryIndexBuild(buildKey, owner);
+83:     }
+84:   }
+85:   const pools:Record<string,Candidate[]>={};
+86:   for(const query of adapter.queries){
+87:     if (!active()) throw new DomainError("索引查询已停止", "LIBRARY_JOB_INACTIVE");
+88:     const key=adapter.cacheKey(query.trim().normalize("NFC"),version,"query");
+89:     let vector=store.libraryCache<number[]>(key);
+90:     if(vector)cacheHits++;
+91:     else{[vector]=await embedBatch(app,job,bridge,[query],"query",key,adapter.instruction);store.saveLibraryCache(key,vector);encoded++;}
+92:     const scores=new Map<string,number>();
+93:     for(const entry of documents)scores.set(entry.id,Math.max(scores.get(entry.id)??-1,cosine(vector,entry.vector!)));
+94:     pools[query]=[...scores].map(([id,score])=>({id,score})).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+95:   }
+96:   adapter.assertCurrent();
+97:   return {...adapter.project(pools),diagnostics:{mode:adapter.namespace==="motion"?"hybrid":"semantic",semantic_used:true,model:config.embeddingRevision,workflow:config.embeddingWorkflowId,schema:schema.schemaVersion,instruction_version:adapter.instructionVersion,source_sha256:adapter.source,document_chunks:documents.length,cache_hits:cacheHits,encoded_texts:encoded,worker_queue_ms:job.attempt === 1 && job.status === "running" ? Date.parse(job.updatedAt) - Date.parse(job.createdAt) : undefined,index_wait_ms:indexWaitMs,elapsed_ms:Date.now()-started}};
+98: }

@@ -1,0 +1,520 @@
+[
+  {
+    "path": "media/comparison/registered-01.mp4",
+    "size": 2133712,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "555"
+      }
+    ],
+    "format": {
+      "duration": "23.125000"
+    }
+  },
+  {
+    "path": "media/comparison/registered-02.mp4",
+    "size": 1282184,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "442"
+      }
+    ],
+    "format": {
+      "duration": "18.416667"
+    }
+  },
+  {
+    "path": "media/comparison/registered-03.mp4",
+    "size": 910704,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "393"
+      }
+    ],
+    "format": {
+      "duration": "16.375000"
+    }
+  },
+  {
+    "path": "media/comparison/registered-04.mp4",
+    "size": 683630,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "517"
+      }
+    ],
+    "format": {
+      "duration": "21.541667"
+    }
+  },
+  {
+    "path": "media/comparison/registered-05.mp4",
+    "size": 2130810,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "555"
+      }
+    ],
+    "format": {
+      "duration": "23.125000"
+    }
+  },
+  {
+    "path": "media/comparison/registered-06.mp4",
+    "size": 905046,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "393"
+      }
+    ],
+    "format": {
+      "duration": "16.375000"
+    }
+  },
+  {
+    "path": "media/comparison/unregistered-352505566d33.mp4",
+    "size": 1328187,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "440"
+      }
+    ],
+    "format": {
+      "duration": "18.333333"
+    }
+  },
+  {
+    "path": "media/comparison/unregistered-5b3ceff9eb89.mp4",
+    "size": 740590,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "517"
+      }
+    ],
+    "format": {
+      "duration": "21.541667"
+    }
+  },
+  {
+    "path": "media/comparison/unregistered-5e508545b74f.mp4",
+    "size": 1296547,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "440"
+      }
+    ],
+    "format": {
+      "duration": "18.333333"
+    }
+  },
+  {
+    "path": "media/comparison/unregistered-8834a66fd225.mp4",
+    "size": 2069891,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "555"
+      }
+    ],
+    "format": {
+      "duration": "23.125000"
+    }
+  },
+  {
+    "path": "media/final-r160.mp4",
+    "size": 29170572,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "1715"
+      },
+      {
+        "index": 1,
+        "codec_type": "audio",
+        "avg_frame_rate": "0/0",
+        "nb_frames": "3351"
+      }
+    ],
+    "format": {
+      "duration": "71.458333"
+    }
+  },
+  {
+    "path": "media/preview-r158.mp4",
+    "size": 29154805,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "1715"
+      },
+      {
+        "index": 1,
+        "codec_type": "audio",
+        "avg_frame_rate": "0/0",
+        "nb_frames": "3351"
+      }
+    ],
+    "format": {
+      "duration": "71.458333"
+    }
+  },
+  {
+    "path": "media/preview-r160.mp4",
+    "size": 29170572,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "1715"
+      },
+      {
+        "index": 1,
+        "codec_type": "audio",
+        "avg_frame_rate": "0/0",
+        "nb_frames": "3351"
+      }
+    ],
+    "format": {
+      "duration": "71.458333"
+    }
+  },
+  {
+    "path": "media/reference/002-c04-and-002-m20.mp4",
+    "size": 2751321,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "30/1",
+        "nb_frames": "1548"
+      },
+      {
+        "index": 1,
+        "codec_type": "audio",
+        "avg_frame_rate": "0/0",
+        "nb_frames": "2421"
+      }
+    ],
+    "format": {
+      "duration": "51.626000"
+    }
+  },
+  {
+    "path": "media/reference/020-c03.mp4",
+    "size": 2966048,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "60/1",
+        "nb_frames": "1804"
+      },
+      {
+        "index": 1,
+        "codec_type": "audio",
+        "avg_frame_rate": "0/0",
+        "nb_frames": "1412"
+      }
+    ],
+    "format": {
+      "duration": "30.101000"
+    }
+  },
+  {
+    "path": "media/reference/021-c02.mp4",
+    "size": 2472657,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "30/1",
+        "nb_frames": "901"
+      },
+      {
+        "index": 1,
+        "codec_type": "audio",
+        "avg_frame_rate": "0/0",
+        "nb_frames": "1410"
+      }
+    ],
+    "format": {
+      "duration": "30.058000"
+    }
+  },
+  {
+    "path": "media/reference/126-c01.mp4",
+    "size": 24138150,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "30/1",
+        "nb_frames": "1140"
+      },
+      {
+        "index": 1,
+        "codec_type": "audio",
+        "avg_frame_rate": "0/0",
+        "nb_frames": "1637"
+      }
+    ],
+    "format": {
+      "duration": "38.000000"
+    }
+  },
+  {
+    "path": "media/trial/all-scenes-trial.mp4",
+    "size": 2634023,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "1715"
+      }
+    ],
+    "format": {
+      "duration": "71.458008"
+    }
+  },
+  {
+    "path": "media/trial/S01-trial-full-opening.mp4",
+    "size": 489090,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "345"
+      }
+    ],
+    "format": {
+      "duration": "14.375000"
+    }
+  },
+  {
+    "path": "media/trial/S01-trial-revision.mp4",
+    "size": 488172,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "345"
+      }
+    ],
+    "format": {
+      "duration": "14.375000"
+    }
+  },
+  {
+    "path": "media/trial/S01-trial-time-aligned.mp4",
+    "size": 484180,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "345"
+      }
+    ],
+    "format": {
+      "duration": "14.375000"
+    }
+  },
+  {
+    "path": "media/trial/S01-trial.mp4",
+    "size": 481593,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "345"
+      }
+    ],
+    "format": {
+      "duration": "14.375000"
+    }
+  },
+  {
+    "path": "media/trial/S02-trial-revision.mp4",
+    "size": 1197699,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "394"
+      }
+    ],
+    "format": {
+      "duration": "16.416667"
+    }
+  },
+  {
+    "path": "media/trial/S02-trial.mp4",
+    "size": 931845,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "394"
+      }
+    ],
+    "format": {
+      "duration": "16.416667"
+    }
+  },
+  {
+    "path": "media/trial/S03-trial-time-aligned.mp4",
+    "size": 142793,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "469"
+      }
+    ],
+    "format": {
+      "duration": "19.541667"
+    }
+  },
+  {
+    "path": "media/trial/S03-trial.mp4",
+    "size": 136207,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "469"
+      }
+    ],
+    "format": {
+      "duration": "19.541667"
+    }
+  },
+  {
+    "path": "media/trial/S04-trial-terminal-emblem.mp4",
+    "size": 1106466,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "507"
+      }
+    ],
+    "format": {
+      "duration": "21.125000"
+    }
+  },
+  {
+    "path": "media/trial/S04-trial.mp4",
+    "size": 1086492,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_type": "video",
+        "avg_frame_rate": "24/1",
+        "nb_frames": "507"
+      }
+    ],
+    "format": {
+      "duration": "21.125000"
+    }
+  }
+]

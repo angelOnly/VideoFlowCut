@@ -1,0 +1,22 @@
+{
+  "projectId": "project_3e61b86487e71cdaf4660cf40254be78",
+  "runId": "production_run_30dd998f69c2a8c6d11617062818af50",
+  "createdAt": "2026-12-03T05:06:07.583Z",
+  "completedAt": "2026-12-03T10:33:53.644Z",
+  "wallSeconds": 19666.061,
+  "jobs": 80,
+  "unionOfJobRowWindowsSeconds": 2635.251,
+  "ticketCounts": {
+    "DIRECTOR_START": 1,
+    "DIRECTOR_ORDER": 60,
+    "AUTHOR_RETURN": 60,
+    "DIRECTOR_RESUME": 16
+  },
+  "handoffCounts": {
+    "submit_draft": 10,
+    "return_draft": 5,
+    "submit_comparison": 6,
+    "review_comparison": 6,
+    "accept_draft": 4
+  }
+}

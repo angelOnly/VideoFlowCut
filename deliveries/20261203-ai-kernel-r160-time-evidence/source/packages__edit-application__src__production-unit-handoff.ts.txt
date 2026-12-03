@@ -1,0 +1,132 @@
+
+--- packages/edit-application/src/production-unit-handoff.ts L306–L390 ---
+306:   if (input.action === "submit_draft") {
+307:     if (!unitModeAllowed(report, current, input.mode)) invalid("完整解说新片的主要单元须使用完整参考迁移，局部机制单元用于独立局部任务");
+308:     const materialTrial = input.materialTrial;
+309:     if (materialTrial) {
+310:       const previous = readUnitHandoff(report, current, scene, input.unitId).draft;
+311:       if (input.mode !== "full_reference" || input.expectedBaseDraftId !== (previous?.id ?? null)) invalid("原稿路径或前稿版本不符，请重新派工");
+312:       const file = resolve(materialTrial.path);
+313:       const scope = createHash("sha256").update(JSON.stringify([input.assignmentId, input.sceneId, input.unitId])).digest("hex");
+314:       if (file !== join(directory, "material-trials", scope, materialTrial.sha256 + extname(file))
+315:         || await hashFile(file).catch(() => "") !== materialTrial.sha256) invalid("换料试用缺少同一制作任务的固定文件");
+316:       const media = await probe(file).catch(() => null);
+317:       if (media?.localDecode !== "verified" || media.durationMs !== materialTrial.durationMs) invalid("换料试用不可读取或时长已变化");
+318:     }
+319:     const creative = report.creativeDecisions.find(item => item.id === input.creativeDecisionId && item.phase === "creative_research");
+320:     const keepsDesign = input.mode === "local_mechanism" && creative?.researchOutcome === "not_applicable"
+321:       && creative.evidence.some(entry => entry.trim());
+322:     if (!creative || creative.assignmentId !== assignment.assignmentId || creative.researchOutcome !== "researched" && !keepsDesign
+323:       || !visualScopeSceneIds(current, creative.objectIds).includes(scene.id)) {
+324:       invalid("本片创意原稿缺少本单元原作者的研究记录");
+325:     }
+326:     if (!input.body.trim()) invalid("请提交原创意作者实际写出的本片正文");
+327:     if (input.adoptedRelation && !input.body.includes(input.adoptedRelation)) invalid("本片采用要求须引用冻结原稿原话");
+328:     if (input.mode === "full_reference") {
+329:       const missing = missingMarkdownSections(input.body, fullReferenceDraftSections);
+330:       if (missing.length) invalid(`完整参考原稿缺少 Markdown 小节或正文：${missing.join("、")}`);
+331:     }
+332:     const source = input.reference;
+333:     if (source.endMs <= source.startMs || input.mode === "local_mechanism" && source.kind !== "motion"
+334:       || source.kind === "creative" && source.researchDecisionId !== creative.id) invalid("采用模式、研究决定与原片区间不符");
+335:     const gap = observedReferenceGap(report, current, scene, input, source, true);
+336:     if (gap) invalid(gap);
+337:     if (input.mode === "full_reference" && !input.assets.length) invalid("完整迁移须绑定本单元使用的真实素材");
+338: 
+339:     const assets: ProductionUnitDraft["assets"] = [];
+340:     const verifiedAssets = new Set<string>();
+341:     const videoDurations = new Map<string, number>();
+342:     for (const { assetId, sourceRange, role, mediaUse } of input.assets) {
+343:       const asset = inputSnapshot.assets.find(item => item.id === assetId);
+344:       const live = current.assets.find(item => item.id === assetId);
+345:       if (!asset || !live || live.status !== "ready" || asset.status !== "ready" || !asset.sourceHash || live.sourceHash !== asset.sourceHash
+346:         || !["image", "video", "actor_video"].includes(asset.kind)
+347:         || !(await stat(resolve(current.project.rootPath, live.managedPath)).catch(() => undefined))?.isFile()) {
+348:         invalid(`素材 ${assetId} 未取得或已变化`);
+349:       }
+350:       let durationMs = live.metadata?.durationMs ?? asset.metadata?.durationMs;
+351:       if (input.mode === "full_reference" && asset.kind !== "image" && durationMs === undefined) {
+352:         durationMs = videoDurations.get(assetId) ?? (await probe(resolve(current.project.rootPath, live.managedPath)).catch(() => undefined))?.durationMs;
+353:         if (durationMs === undefined) invalid(`素材 ${assetId} 缺少可核验的视频时长`);
+354:         videoDurations.set(assetId, durationMs);
+355:       }
+356:       if (asset.kind !== "image" && (!sourceRange || sourceRange.endMs <= sourceRange.startMs
+357:         || durationMs !== undefined && sourceRange.endMs > durationMs)
+358:         || asset.kind === "image" && sourceRange) invalid(`素材 ${assetId} 源段不成立`);
+359:       if (materialTrial && (!role || !mediaUse || (mediaUse === "still") !== (asset.kind === "image")))
+360:         invalid(`素材 ${assetId} 的画面角色或媒体用途不符`);
+361:       if (input.mode === "full_reference" && !verifiedAssets.has(assetId)) {
+362:         if (await hashFile(resolve(current.project.rootPath, live.managedPath)).catch(() => "") !== asset.sourceHash)
+363:           invalid(`素材 ${assetId} 的实际文件指纹与登记不符`);
+364:         verifiedAssets.add(assetId);
+365:       }
+366:       assets.push({ assetId, sourceRange, role, mediaUse, sourceHash: asset.sourceHash });
+367:     }
+368:     const deviationApprovals: DeviationApproval[] = [];
+369:     let template: ReferenceTemplateV2 | undefined;
+370:     if (input.mode === "full_reference") {
+371:       const parsed = referenceTemplateSchema.safeParse(input.template);
+372:       if (!parsed.success || !materialTrial) invalid("完整参考单元必须提交 V2 模板与固定实料试用");
+373:       template = parsed.data;
+374:       if (report.intent === "full_creation" && current.project.profile === "visual_explainer" && !template.research.watchEvidence.reverseAudit)
+375:         invalid("新完整参考稿须提交创意作者的独立反向查漏记录");
+376:       const coverage = template.migrationReview.trialEvidence?.coveredRange;
+377:       if (!coverage || materialTrial.durationMs + 1 < (coverage.endFrame - coverage.startFrame) * 1000 / inputSnapshot.timeline.fps)
+378:         invalid("实料试用时长不足以覆盖 E 的帧段");
+379:       for (const deviation of template.deviations ?? []) {
+380:         const approval = approvals.find(receipt => deviationMatches(report, input, deviation, receipt));
+381:         if (!approval) invalid(`模板元素 ${deviation.elementId} 缺少与表现及范围一致的导演批准`);
+382:         deviationApprovals.push(approval);
+383:       }
+384:       const issues = draftTemplateIssues(template, { ...input, assets }, current);
+385:       if (issues.length) invalid(issues.join("；"));
+386:     }
+387:     // 研究记录保存原片证据，固定稿原样保存作者在本片作出的演出决定。
+388:     if (input.mode === "local_mechanism" && input.template) invalid("局部机制不提交完整参考模板");
+389:     const body = input.body;
+390:     const id = `unit_draft_${randomUUID()}`;
+
+--- packages/edit-application/src/production-unit-handoff.ts L410–L452 ---
+410: 
+411:   if (input.action === "submit_comparison") {
+412:     if (submitted.mode !== "full_reference" || !videoComparison.test(extname(input.comparisonPath))) invalid("完整参考须提供视频对照");
+413:     const { stillRange, timeMapping } = input;
+414:     const first = timeMapping[0]!;
+415:     const last = timeMapping.at(-1)!;
+416:     const msPerFrame = 1000 / current.timeline.fps;
+417:     // 文件时钟按本片帧率连续播放，原片变速由逐段锚点明确申报。
+418:     if (stillRange.endMs <= stillRange.startMs || stillRange.endMs > first.fileMs
+419:       || first.sourceMs !== source.startMs || last.sourceMs !== source.endMs
+420:       || first.projectFrame !== submitted.startFrame || last.projectFrame !== submitted.endFrame
+421:       || timeMapping.slice(1).some((point, index) => {
+422:         const previous = timeMapping[index]!;
+423:         return point.fileMs <= previous.fileMs || point.sourceMs <= previous.sourceMs || point.projectFrame <= previous.projectFrame
+424:           || Math.abs(point.fileMs - first.fileMs - (point.projectFrame - first.projectFrame) * msPerFrame) > 1;
+425:       })) invalid("连续对照的时间映射须按本片帧率覆盖两侧完整采用范围");
+426:     const frameAt = (sourceMs: number) => {
+427:       const index = timeMapping.findIndex(point => point.sourceMs >= sourceMs);
+428:       const right = timeMapping[index]!;
+429:       const left = timeMapping[Math.max(0, index - 1)]!;
+430:       if (left === right) return right.projectFrame;
+431:       return left.projectFrame + (right.projectFrame - left.projectFrame)
+432:         * (sourceMs - left.sourceMs) / (right.sourceMs - left.sourceMs);
+433:     };
+434:     for (const element of submitted.template?.templateElements ?? []) {
+435:       const replacement = submitted.template?.substitutions.find(item => item.elementId === element.elementId);
+436:       if (replacement && !submitted.template?.deviations?.some(item => item.elementId === element.elementId && item.confirmed)
+437:         && (Math.abs(frameAt(element.sourceRange.startMs) - replacement.targetRange.startFrame) >= 1
+438:           || Math.abs(frameAt(element.sourceRange.endMs) - replacement.targetRange.endFrame) >= 1)) {
+439:         invalid(`模板元素 ${element.elementId} 的替换帧段与连续对照时间映射不一致`);
+440:       }
+441:     }
+442:     const id = `unit_comparison_${randomUUID()}`;
+443:     const comparisonPath = join(directory, id + extname(input.comparisonPath));
+444:     await mkdir(directory, { recursive: true });
+445:     await copyFile(resolve(input.comparisonPath), comparisonPath).catch(() => invalid("无法冻结对照视频"));
+446:     try {
+447:       const media = await probe(comparisonPath).catch(() => invalid("对照视频无法完整解码"));
+448:       if (media.durationMs === undefined || last.fileMs > media.durationMs + 1) invalid("连续对照区间超出视频时长");
+449:       return { ...input, id, comparisonPath, comparisonSha256: await hashFile(comparisonPath) };
+450:     } catch (error) {
+451:       await unlink(comparisonPath).catch(() => undefined);
+452:       throw error;

@@ -1,0 +1,102 @@
+{
+  "comparisonPath": "media/comparison/unregistered-352505566d33.mp4",
+  "stillRange": {
+    "startMs": 0,
+    "endMs": 2000
+  },
+  "timeMapping": [
+    {
+      "sourceMs": 12000,
+      "projectFrame": 345,
+      "fileMs": 2000
+    },
+    {
+      "sourceMs": 12161,
+      "projectFrame": 346,
+      "fileMs": 2041.6666666666667
+    },
+    {
+      "sourceMs": 12940,
+      "projectFrame": 399,
+      "fileMs": 4250
+    },
+    {
+      "sourceMs": 14170,
+      "projectFrame": 520,
+      "fileMs": 9291.666666666668
+    },
+    {
+      "sourceMs": 14221,
+      "projectFrame": 521,
+      "fileMs": 9333.333333333332
+    },
+    {
+      "sourceMs": 14300,
+      "projectFrame": 533,
+      "fileMs": 9833.333333333332
+    },
+    {
+      "sourceMs": 14550,
+      "projectFrame": 566,
+      "fileMs": 11208.333333333334
+    },
+    {
+      "sourceMs": 14590,
+      "projectFrame": 577,
+      "fileMs": 11666.666666666666
+    },
+    {
+      "sourceMs": 15900,
+      "projectFrame": 590,
+      "fileMs": 12208.333333333334
+    },
+    {
+      "sourceMs": 16221,
+      "projectFrame": 591,
+      "fileMs": 12250
+    },
+    {
+      "sourceMs": 16240,
+      "projectFrame": 621,
+      "fileMs": 13500
+    },
+    {
+      "sourceMs": 17920,
+      "projectFrame": 731,
+      "fileMs": 18083.333333333332
+    },
+    {
+      "sourceMs": 17930,
+      "projectFrame": 738,
+      "fileMs": 18375
+    },
+    {
+      "sourceMs": 18100,
+      "projectFrame": 739,
+      "fileMs": 18416.666666666668
+    }
+  ],
+  "comparisonReceiptId": "352505566d33248a488d4cfebcbcaf86787bfdcc4a70082f21de8fff5449e3e2",
+  "inputHash": "4ba50200eaab2f591212e78f8717fa13fd0b0de77457392171a996af830df8c2",
+  "ticket": "0bfc9355-f1e6-4da4-8840-4e3d98d2d55c",
+  "proofJobId": "job_3686629d-e191-461f-9136-2884117e9d56",
+  "draftId": "unit_draft_d87f6e64-ef39-4dea-b7f0-884ce674ad7d",
+  "fileHash": "afcd8f10b090bcd1d36245b0447a14b958d61480a8754be4e156982b7c0e70d8",
+  "trialSource": {
+    "comparisonReceiptId": "352505566d33248a488d4cfebcbcaf86787bfdcc4a70082f21de8fff5449e3e2",
+    "ticket": "0bfc9355-f1e6-4da4-8840-4e3d98d2d55c",
+    "workId": "motion_work_c01100525d3195a9b8a59dc435be1bca161de83a94c1e480850ab5840677f7fe",
+    "definitionHash": "c01100525d3195a9b8a59dc435be1bca161de83a94c1e480850ab5840677f7fe",
+    "proofJobId": "job_3686629d-e191-461f-9136-2884117e9d56",
+    "previewHash": "2c7bb5784e90226ba58a0892be170f35f23778e62925247c098963600907dc6c",
+    "projectRange": {
+      "kind": "frames",
+      "startFrame": 345,
+      "endFrame": 739
+    },
+    "rootRange": {
+      "startFrame": 0,
+      "endFrame": 394
+    }
+  }
+}

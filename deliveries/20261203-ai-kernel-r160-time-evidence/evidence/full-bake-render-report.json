@@ -1,0 +1,13 @@
+{
+  "status": "exact",
+  "maxAllowedChannelDelta": 2,
+  "sampledFrames": [
+    0,
+    428,
+    856,
+    857,
+    1286,
+    1714
+  ],
+  "differences": []
+}

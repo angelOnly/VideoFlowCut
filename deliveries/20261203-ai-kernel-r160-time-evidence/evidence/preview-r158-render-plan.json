@@ -1,0 +1,1031 @@
+{
+  "plan": {
+    "startFrame": 0,
+    "endFrame": 1715,
+    "spans": [
+      {
+        "startFrame": 0,
+        "endFrame": 5,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 0,
+            "sourceStart": 0,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "fa26c9e336d385e32bbb0bc7d95faf8d19e63e9a0c75aedc17759333b2fa88cd"
+      },
+      {
+        "startFrame": 5,
+        "endFrame": 96,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 0,
+            "sourceStart": 0,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_1a7284c7-1702-4265-bd78-2a6538df667b"
+        ],
+        "reasons": [],
+        "cacheKey": "1c5879e72b0edfaa655de96094f33f673caa606a74b6d1f85dfabebaf835aaa4"
+      },
+      {
+        "startFrame": 96,
+        "endFrame": 142,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 0,
+            "sourceStart": 0,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_7053b0ef-3207-48cf-b156-6e30ba799732"
+        ],
+        "reasons": [],
+        "cacheKey": "d533a52b1671fb202bbcd20d231a741b496fde9b9497197d5190ec31feafe792"
+      },
+      {
+        "startFrame": 142,
+        "endFrame": 149,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 0,
+            "sourceStart": 0,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "90885a2b07fc020a862447082f5bc2ba511b88a32ef21502e9d3ed8aba607bc6"
+      },
+      {
+        "startFrame": 149,
+        "endFrame": 192,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 0,
+            "sourceStart": 0,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_9155bb6e-7a0d-4dac-a646-97b794552ae3"
+        ],
+        "reasons": [],
+        "cacheKey": "cee47c6f773e26617a287f93a0f88c50c33ba5957aef4c88a1ac07507d0da113"
+      },
+      {
+        "startFrame": 192,
+        "endFrame": 253,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 0,
+            "sourceStart": 0,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_8d377fc2-ff30-484d-97bf-a3e1047104d1"
+        ],
+        "reasons": [],
+        "cacheKey": "cf43dddb662eae4aad61b46491d7582baf485f709dcffa0fdbedcae54ecf211b"
+      },
+      {
+        "startFrame": 253,
+        "endFrame": 258,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 0,
+            "sourceStart": 0,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "39dbdb66007554dd73ac8304e94ec7422606d08e691dc9aee5acbcb2952f8e78"
+      },
+      {
+        "startFrame": 258,
+        "endFrame": 312,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 0,
+            "sourceStart": 0,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_f8eecb21-3b42-4d9d-898a-91c297b03895"
+        ],
+        "reasons": [],
+        "cacheKey": "f507dc1ef98272b52cc6a74e13a1ae736c48dcf95cfd7906d008610118e98d15"
+      },
+      {
+        "startFrame": 312,
+        "endFrame": 343,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 0,
+            "sourceStart": 0,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_4d942f99-73ca-497d-a66b-2579452ec717"
+        ],
+        "reasons": [],
+        "cacheKey": "241dd59e456b46cf3c3e850a7abcc81df3832d5d2c0c3930ff12444b2a7374ae"
+      },
+      {
+        "startFrame": 343,
+        "endFrame": 345,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 0,
+            "sourceStart": 0,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "728486e09170db255ddd32e929b35b841f806676767fae44b83fcccaf686f0fb"
+      },
+      {
+        "startFrame": 345,
+        "endFrame": 349,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 345,
+            "sourceStart": 345,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "b0cabb2c629c27a6caadf8b1ec4f7e549e532c712168e052bd1bf36c3e4b5f15"
+      },
+      {
+        "startFrame": 349,
+        "endFrame": 369,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 345,
+            "sourceStart": 345,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_cbed6f02-5884-410a-8c11-d657699c1941"
+        ],
+        "reasons": [],
+        "cacheKey": "739e97e93963e0bf7561ceb414c3c791dea212e70b6c3a7b2a47178aad910335"
+      },
+      {
+        "startFrame": 369,
+        "endFrame": 370,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 345,
+            "sourceStart": 345,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "f4c71a3c67b7cc2f8fe12b6173f6369271e4ac973ebc2880d20b1f8528f4fe7e"
+      },
+      {
+        "startFrame": 370,
+        "endFrame": 415,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 345,
+            "sourceStart": 345,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_2a4d60f8-d840-461c-a827-eea8d2dd5b68"
+        ],
+        "reasons": [],
+        "cacheKey": "ab3659a881d597a1cdc674133597b2d6093ca3642c93752eb0fc137338b0b709"
+      },
+      {
+        "startFrame": 415,
+        "endFrame": 418,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 345,
+            "sourceStart": 345,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "986ea29e233afaf316cdae4c40444466148b2b2bc57d652c802c78a80e1d41f4"
+      },
+      {
+        "startFrame": 418,
+        "endFrame": 455,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 345,
+            "sourceStart": 345,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_0aab66df-26a8-4357-b5a3-c5997bc9586f"
+        ],
+        "reasons": [],
+        "cacheKey": "6ee19dd5026a6ae95e68862723d725ad2eda8e818e00529ea5d28fd067152676"
+      },
+      {
+        "startFrame": 455,
+        "endFrame": 459,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 345,
+            "sourceStart": 345,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "d8fa18042618361ccea95a3259e4df7a3e9501f03b90d15300e3988217acb0b4"
+      },
+      {
+        "startFrame": 459,
+        "endFrame": 496,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 345,
+            "sourceStart": 345,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_6a1e5e88-6845-4173-8947-a5b41895afff"
+        ],
+        "reasons": [],
+        "cacheKey": "4b9f372d3af9a9eba2e041809a7bf320f2b80327152f1bb1d44462d7bf668d48"
+      },
+      {
+        "startFrame": 496,
+        "endFrame": 501,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 345,
+            "sourceStart": 345,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "d2b89e4373c4e5f85fa43bb19ba96cd350c6e75eaa9f096aa17ab1c2d0e72e55"
+      },
+      {
+        "startFrame": 501,
+        "endFrame": 569,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 345,
+            "sourceStart": 345,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_01d79c87-cd05-4f83-92af-1546a305365a"
+        ],
+        "reasons": [],
+        "cacheKey": "5b44822d25488d4848c595854888aa7be258fe5b2531ba775afc57ccd8b4d148"
+      },
+      {
+        "startFrame": 569,
+        "endFrame": 572,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 345,
+            "sourceStart": 345,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "711b470426eab83aea19046ee494100b0593490bc6dfdea8f51310b4cb309afb"
+      },
+      {
+        "startFrame": 572,
+        "endFrame": 618,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 345,
+            "sourceStart": 345,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_aeb51fcc-f950-49c5-b29f-76b058407f95"
+        ],
+        "reasons": [],
+        "cacheKey": "ef3931ebe0ad2534209938af16746a0921cc42088a658abb3e468ff962fc4a5a"
+      },
+      {
+        "startFrame": 618,
+        "endFrame": 620,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 345,
+            "sourceStart": 345,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "0d6ccafb14dfc19214dc946e17830b2aaef51859a111d5db09f913fde819cbc6"
+      },
+      {
+        "startFrame": 620,
+        "endFrame": 662,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 345,
+            "sourceStart": 345,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_dd8f78eb-69a0-4560-83a9-673695ce0110"
+        ],
+        "reasons": [],
+        "cacheKey": "44695dcf16bc4781014b07ef7e48b96773f96bd82d908098c571a9d4fd9d1245"
+      },
+      {
+        "startFrame": 662,
+        "endFrame": 664,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 345,
+            "sourceStart": 345,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "b9d612c91ddb4253178308e7e65858c6dee4e1b5345a360a6987f3974d9da440"
+      },
+      {
+        "startFrame": 664,
+        "endFrame": 730,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 345,
+            "sourceStart": 345,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_08b4b65c-6964-431c-b981-ddb2654da683"
+        ],
+        "reasons": [],
+        "cacheKey": "c909417ed266cbabe6702158c9dd56cfc224a98787c20ab88c90eee096b14ac8"
+      },
+      {
+        "startFrame": 730,
+        "endFrame": 739,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 345,
+            "sourceStart": 345,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "ea7324c7c0d4ba819540ce81c1e73840f099ea1ddd3827aee70ab9de8a1e0368"
+      },
+      {
+        "startFrame": 739,
+        "endFrame": 741,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 739,
+            "sourceStart": 739,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "43ac51831eba570400db5594fca40693fd7f2097b4fa1eed10e759374b65720e"
+      },
+      {
+        "startFrame": 741,
+        "endFrame": 785,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 739,
+            "sourceStart": 739,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_52244662-a762-4f52-832f-e8fb6d5607e6"
+        ],
+        "reasons": [],
+        "cacheKey": "e9ba42279fdd54ddaf0b1f0b7b4eb5270600318c32bdef7544d9286f363031ce"
+      },
+      {
+        "startFrame": 785,
+        "endFrame": 813,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 739,
+            "sourceStart": 739,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_5bc090b9-ffb9-4bfe-a43a-fdb4f03608f1"
+        ],
+        "reasons": [],
+        "cacheKey": "484ad567a0112583e9673a759b2996ba5b1ed4f9d5ca01c98ad3a0bfd1c26fda"
+      },
+      {
+        "startFrame": 813,
+        "endFrame": 817,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 739,
+            "sourceStart": 739,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "bff630c605f891d56357199ec93ce3bba486b2e75b2986cdd71bb7aac09a8d39"
+      },
+      {
+        "startFrame": 817,
+        "endFrame": 907,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 739,
+            "sourceStart": 739,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_d5d3fe1a-d014-41ec-ab08-e320a9df028f"
+        ],
+        "reasons": [],
+        "cacheKey": "5a3122ee5036b1e7ab599649daa9536265f1c9eefe9e8df4fa996f39e4f87928"
+      },
+      {
+        "startFrame": 907,
+        "endFrame": 954,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 739,
+            "sourceStart": 739,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_8392f3fa-780d-4886-abc1-6a80985a2658"
+        ],
+        "reasons": [],
+        "cacheKey": "df9a2cffb333ec65a14c625d20fe0af25e5259bcf8584aa86818374a516bb3d0"
+      },
+      {
+        "startFrame": 954,
+        "endFrame": 1019,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 739,
+            "sourceStart": 739,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_af74f304-28c8-45e8-93b5-cee5afac689c"
+        ],
+        "reasons": [],
+        "cacheKey": "18186e7743bfee6b6bb08dbbcfa922ad7a486f07aa7c95e9c668aa10efdc1418"
+      },
+      {
+        "startFrame": 1019,
+        "endFrame": 1026,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 739,
+            "sourceStart": 739,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "32a9a30fd724fa0b5816a868fa7bfe4b325391137094c2ad9dbf7246222e637a"
+      },
+      {
+        "startFrame": 1026,
+        "endFrame": 1078,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 739,
+            "sourceStart": 739,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_5b533b47-4e6f-45a4-90b8-ae18d3e0faf4"
+        ],
+        "reasons": [],
+        "cacheKey": "785cb23d83fe5bdd757e785b6587b74ed3b4120a653d743e556915736d7b70d5"
+      },
+      {
+        "startFrame": 1078,
+        "endFrame": 1083,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 739,
+            "sourceStart": 739,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "31948b872528c22f94333a6dd8570a0e0a7183346dc2dc1e4daffb7604a55281"
+      },
+      {
+        "startFrame": 1083,
+        "endFrame": 1124,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 739,
+            "sourceStart": 739,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_c0e875db-0af4-4006-9ab0-ee71f4610f9b"
+        ],
+        "reasons": [],
+        "cacheKey": "1a3bd1709d747fdccbe53e3deb7137d2456cffa4ecb491b090c1b97a3fdd6bc9"
+      },
+      {
+        "startFrame": 1124,
+        "endFrame": 1129,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 739,
+            "sourceStart": 739,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "6d38f1ba446a37ec5779354d3bbbec1c412a168765bf454657de8071c46adac0"
+      },
+      {
+        "startFrame": 1129,
+        "endFrame": 1200,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 739,
+            "sourceStart": 739,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_d0629f80-803d-4743-8175-215ffb0d7bc8"
+        ],
+        "reasons": [],
+        "cacheKey": "a7875e3ed7d25e6cd5006ee2d359cc9d188907192bd8eca64351fcc2930542c7"
+      },
+      {
+        "startFrame": 1200,
+        "endFrame": 1208,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 739,
+            "sourceStart": 739,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "2bef456e5c91d6ad1e21c44d18dc56eecea124f0fb92d30cf598d0a79497e61b"
+      },
+      {
+        "startFrame": 1208,
+        "endFrame": 1211,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 1208,
+            "sourceStart": 1208,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "198ef766670248033899b5856ceadad01ea366492a33bdad39aabd97635c3876"
+      },
+      {
+        "startFrame": 1211,
+        "endFrame": 1252,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 1208,
+            "sourceStart": 1208,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_b328a200-7d10-45f8-82f9-679da5a966e0"
+        ],
+        "reasons": [],
+        "cacheKey": "47a7fd8b325f70bd38097e324c11a03b08ad71e15d765c8a46c094f22e0ccbf4"
+      },
+      {
+        "startFrame": 1252,
+        "endFrame": 1256,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 1208,
+            "sourceStart": 1208,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "23ee3c95ef2ed3e92066b81e714effdcb95e1f4dc3061acd62958945c7868d5e"
+      },
+      {
+        "startFrame": 1256,
+        "endFrame": 1336,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 1208,
+            "sourceStart": 1208,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_6a7b9056-ceb6-496e-8764-c4b7221f009b"
+        ],
+        "reasons": [],
+        "cacheKey": "6d1f216e1fb4bb8952ad3bbd87496d03b1f65c9f0c79021a046e29639e882693"
+      },
+      {
+        "startFrame": 1336,
+        "endFrame": 1340,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 1208,
+            "sourceStart": 1208,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "9d8900a916b149a2bee9c1dee9a86ff2407e96f5592e6ed1aded691844fd6576"
+      },
+      {
+        "startFrame": 1340,
+        "endFrame": 1405,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 1208,
+            "sourceStart": 1208,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_e424b4f4-2b25-40c8-9e80-b39a7ebc967e"
+        ],
+        "reasons": [],
+        "cacheKey": "7a9e9f6f9ac135ac04eab44e0156ace91a260462735155e885794a78aff110de"
+      },
+      {
+        "startFrame": 1405,
+        "endFrame": 1449,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 1208,
+            "sourceStart": 1208,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_b5a29c84-7570-4eae-af0c-d447f8125e40"
+        ],
+        "reasons": [],
+        "cacheKey": "c42b1930086117c7f324991ced794042c93d31cbe0f3ca304a08f724c95320ab"
+      },
+      {
+        "startFrame": 1449,
+        "endFrame": 1452,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 1208,
+            "sourceStart": 1208,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "5dbcc98e64488e42461ff8d42ac9626d11bc89c26129cf78c87faa9d5b23cb7a"
+      },
+      {
+        "startFrame": 1452,
+        "endFrame": 1518,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 1208,
+            "sourceStart": 1208,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_2b2bd53a-fff0-4f78-822f-c36900651219"
+        ],
+        "reasons": [],
+        "cacheKey": "1eafb54156c4528f3bf45404995eec170341f0ea9ff1029a438330cc86118150"
+      },
+      {
+        "startFrame": 1518,
+        "endFrame": 1531,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 1208,
+            "sourceStart": 1208,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "cabcd5144ef420b4cb13966e53df87ef978921061eec3130a779928006814a02"
+      },
+      {
+        "startFrame": 1531,
+        "endFrame": 1567,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 1208,
+            "sourceStart": 1208,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_e8d73431-561b-477d-87ff-f13457c2e64c"
+        ],
+        "reasons": [],
+        "cacheKey": "d30175be3cfd1c75272e0a2939e935d1f1111cea818b2034cf0ed008127f39cc"
+      },
+      {
+        "startFrame": 1567,
+        "endFrame": 1572,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 1208,
+            "sourceStart": 1208,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "e7941446ba4ae449e19d7fc0adb78c5fb63dbe6dbec1e797ab3cf1ffdfe98db3"
+      },
+      {
+        "startFrame": 1572,
+        "endFrame": 1611,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 1208,
+            "sourceStart": 1208,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_37e15d53-55f0-4135-bca6-d1182cd30bc8"
+        ],
+        "reasons": [],
+        "cacheKey": "ff87d222ca81d1edeb0a60b933f456ae3acf8e7a6758f8359380e27b52e88608"
+      },
+      {
+        "startFrame": 1611,
+        "endFrame": 1613,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 1208,
+            "sourceStart": 1208,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "6afcd8587d714612babd437888122f3baf07f7408f5d91ba396d526292090cf0"
+      },
+      {
+        "startFrame": 1613,
+        "endFrame": 1653,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 1208,
+            "sourceStart": 1208,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_3ba3a39a-8a7f-4a7d-9191-f3fea85a787b"
+        ],
+        "reasons": [],
+        "cacheKey": "445690c9764052e402ba3ac6614006d78487bec2363cbbb5ce2e3def22af6597"
+      },
+      {
+        "startFrame": 1653,
+        "endFrame": 1655,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 1208,
+            "sourceStart": 1208,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "89bd043aaed9ecc2604512659dd2390fd2bf0af8f8cbb11a7ce4af2a2fd34a28"
+      },
+      {
+        "startFrame": 1655,
+        "endFrame": 1712,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 1208,
+            "sourceStart": 1208,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [
+          "caption_488ab392-4bea-4eff-92e9-13ff304c655b"
+        ],
+        "reasons": [],
+        "cacheKey": "2ce4fb2d81215cdfd147df901d995d892257df227e7d90b00ccb33bda75e2824"
+      },
+      {
+        "startFrame": 1712,
+        "endFrame": 1715,
+        "kind": "media",
+        "layers": [
+          {
+            "assetId": "asset_afaa4ad0-3b77-41fa-8173-eb525227b35c",
+            "origin": 1208,
+            "sourceStart": 1208,
+            "fit": "contain"
+          }
+        ],
+        "captionIds": [],
+        "reasons": [],
+        "cacheKey": "569be6e55be16df7c77129f12e56727185009e311f365189dcc4b97b47aa08a0"
+      }
+    ],
+    "renderer": "ffmpeg"
+  },
+  "visualKey": "707375d376dbe4878e0d4a27b7d2ba31c70e9e42f02ad1d4bfb086babeba06d0",
+  "audioKey": "cf77931e5abbb2f37ea30674e983e6283b1bdc759f13d9312c9f8e8e856a17f6",
+  "resultKey": "70b2e19f649cabf69ca5463ccfa89fb149a031519ca9edb54bb40ae0b93a57bc",
+  "reuse": "complete",
+  "encoder": "h264_nvenc",
+  "timings": [
+    {
+      "kind": "result",
+      "hit": true,
+      "reason": "hit"
+    }
+  ],
+  "peakWorkerRssBytes": 380198912,
+  "peakWorkingDirectoryBytes": 0,
+  "measurementScope": "Worker RSS 与阶段结束时临时目录占用；不含浏览器或 FFmpeg 子进程 RSS",
+  "elapsedMs": 92
+}

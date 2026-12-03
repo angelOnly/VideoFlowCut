@@ -1,0 +1,117 @@
+{
+  "comparisonPath": "media/comparison/registered-04.mp4",
+  "stillRange": {
+    "startMs": 0,
+    "endMs": 2000
+  },
+  "timeMapping": [
+    {
+      "sourceMs": 12000,
+      "projectFrame": 739,
+      "fileMs": 2000
+    },
+    {
+      "sourceMs": 12042,
+      "projectFrame": 743,
+      "fileMs": 2166.6666666666665
+    },
+    {
+      "sourceMs": 12125,
+      "projectFrame": 746,
+      "fileMs": 2291.6666666666665
+    },
+    {
+      "sourceMs": 12210,
+      "projectFrame": 751,
+      "fileMs": 2500
+    },
+    {
+      "sourceMs": 12230,
+      "projectFrame": 754,
+      "fileMs": 2625
+    },
+    {
+      "sourceMs": 12580,
+      "projectFrame": 829,
+      "fileMs": 5750
+    },
+    {
+      "sourceMs": 13100,
+      "projectFrame": 907,
+      "fileMs": 9000
+    },
+    {
+      "sourceMs": 13533,
+      "projectFrame": 952,
+      "fileMs": 10875
+    },
+    {
+      "sourceMs": 13780,
+      "projectFrame": 959,
+      "fileMs": 11166.666666666666
+    },
+    {
+      "sourceMs": 14010,
+      "projectFrame": 978,
+      "fileMs": 11958.333333333334
+    },
+    {
+      "sourceMs": 14100,
+      "projectFrame": 988,
+      "fileMs": 12375
+    },
+    {
+      "sourceMs": 14500,
+      "projectFrame": 1023,
+      "fileMs": 13833.333333333334
+    },
+    {
+      "sourceMs": 14542,
+      "projectFrame": 1027,
+      "fileMs": 14000
+    },
+    {
+      "sourceMs": 14916,
+      "projectFrame": 1046,
+      "fileMs": 14791.666666666666
+    },
+    {
+      "sourceMs": 15350,
+      "projectFrame": 1066,
+      "fileMs": 15625
+    },
+    {
+      "sourceMs": 15700,
+      "projectFrame": 1197,
+      "fileMs": 21083.333333333332
+    },
+    {
+      "sourceMs": 16000,
+      "projectFrame": 1208,
+      "fileMs": 21541.666666666668
+    }
+  ],
+  "comparisonReceiptId": "dd0630c3f461a577eed9b2cb56a3864c16bb5f67ffb54e6006924eb4af244733",
+  "inputHash": "89bf7bf2572190f78ff4e250148c20561cc698b2b137eca8a5041fcabf819a7e",
+  "ticket": "6381ced7-7f24-46cb-82c4-b3395602a40b",
+  "proofJobId": "job_458d6e08-1a3e-4018-ba51-d61dc68b5eaa",
+  "draftId": "unit_draft_ed25365b-556f-4c75-96ca-f82d0368c33b",
+  "fileHash": "7afa335a550e6ef309f14c5444bf27be288ba68e0e7ae78325a788b74e296a7f",
+  "trialSource": {
+    "comparisonReceiptId": "dd0630c3f461a577eed9b2cb56a3864c16bb5f67ffb54e6006924eb4af244733",
+    "ticket": "6381ced7-7f24-46cb-82c4-b3395602a40b",
+    "workId": "motion_work_39daf9a7f64c6f9dd5caa8d38f1c75f221e117361b82bb4389ddab56750a35db",
+    "definitionHash": "39daf9a7f64c6f9dd5caa8d38f1c75f221e117361b82bb4389ddab56750a35db",
+    "proofJobId": "job_458d6e08-1a3e-4018-ba51-d61dc68b5eaa",
+    "previewHash": "2cc1250c228c94ea21f9b9f09ffeb67c55384cef37d91b818bbb4bd0e52c5ff6",
+    "projectRange": {
+      "kind": "frames",
+      "startFrame": 739,
+      "endFrame": 1208
+    },
+    "rootRange": {
+      "startFrame": 0,
+      "endFrame": 469
+    }
+  }
+}

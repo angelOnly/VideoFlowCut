@@ -1,0 +1,82 @@
+{
+  "comparisonPath": "media/comparison/unregistered-5b3ceff9eb89.mp4",
+  "stillRange": {
+    "startMs": 0,
+    "endMs": 2000
+  },
+  "timeMapping": [
+    {
+      "sourceMs": 12000,
+      "projectFrame": 739,
+      "fileMs": 2000
+    },
+    {
+      "sourceMs": 12230,
+      "projectFrame": 752,
+      "fileMs": 2541.6666666666665
+    },
+    {
+      "sourceMs": 12580,
+      "projectFrame": 829,
+      "fileMs": 5750
+    },
+    {
+      "sourceMs": 13100,
+      "projectFrame": 907,
+      "fileMs": 9000
+    },
+    {
+      "sourceMs": 13610,
+      "projectFrame": 952,
+      "fileMs": 10875
+    },
+    {
+      "sourceMs": 14100,
+      "projectFrame": 988,
+      "fileMs": 12375
+    },
+    {
+      "sourceMs": 14620,
+      "projectFrame": 1027,
+      "fileMs": 14000
+    },
+    {
+      "sourceMs": 14730,
+      "projectFrame": 1046,
+      "fileMs": 14791.666666666666
+    },
+    {
+      "sourceMs": 15700,
+      "projectFrame": 1197,
+      "fileMs": 21083.333333333332
+    },
+    {
+      "sourceMs": 16000,
+      "projectFrame": 1208,
+      "fileMs": 21541.666666666668
+    }
+  ],
+  "comparisonReceiptId": "5b3ceff9eb89e397681b710af37a23831e0ff382678862f8bb66bddacb562e34",
+  "inputHash": "9deb41169ff9f685752f4e4563dbb88c89b0b53570cf6c83dbd9c3412bfdc9a7",
+  "ticket": "ff327ced-394c-4393-b5db-7446407cbc8e",
+  "proofJobId": "job_7ee2d338-b5ce-4ab0-b1e9-d5304b24fc9c",
+  "draftId": "unit_draft_85cb382b-4ea2-4dd0-96f2-16591064dd98",
+  "fileHash": "f2a9ce93dda8e5e3f9f9692449f179057e966ac6331aad8d577e4485147ec811",
+  "trialSource": {
+    "comparisonReceiptId": "5b3ceff9eb89e397681b710af37a23831e0ff382678862f8bb66bddacb562e34",
+    "ticket": "ff327ced-394c-4393-b5db-7446407cbc8e",
+    "workId": "motion_work_8d0ee9fcd819f21d6e5f0db1c22c3296a7a4b1cde59adfeedd25c812e85ba6b6",
+    "definitionHash": "8d0ee9fcd819f21d6e5f0db1c22c3296a7a4b1cde59adfeedd25c812e85ba6b6",
+    "proofJobId": "job_7ee2d338-b5ce-4ab0-b1e9-d5304b24fc9c",
+    "previewHash": "d56fd7c1a44e7bda9cec6aa6fe4d4b198202345882e6e9b008def763018b03f0",
+    "projectRange": {
+      "kind": "frames",
+      "startFrame": 739,
+      "endFrame": 1208
+    },
+    "rootRange": {
+      "startFrame": 0,
+      "endFrame": 469
+    }
+  }
+}

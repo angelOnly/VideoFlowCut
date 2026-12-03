@@ -1,0 +1,143 @@
+
+--- scripts/production-coordination.ts L180–L217 ---
+180:   item.materialObservation = cmd.materialObservation;
+181:   item.handling = cmd.handling;
+182:   item.deliveryInputs ??= cmd.deliveries;
+183:   item.remaining ??= cmd.remaining;
+184:   item.decidedProgressIds ??= cmd.decidedProgressIds;
+185:   item.deviationDecisions ??= cmd.deviationDecisions;
+186:   log.save(item);
+187:   return { ticket: item.ticket, runId: item.runId, recorded: "returned" as const };
+188: }
+189: 
+190: async function preflightDelivery(item: HostTicket, index: number, projectId?: string, validate?: Call["validateInput"], projectRoot?: string) {
+191:   const entry = item.deliveries![index]!;
+192:   if (entry.kind === "handoff") await preflightUnitDelivery(item, entry, index, projectRoot);
+193:   if (entry.kind === "project_action" && projectId && validate
+194:     && !["record_editorial_quality_review", "deliver"].includes(entry.data.action)) {
+195:     const { tool, args } = projectActionInput(entry, projectId, item, index);
+196:     await validate(tool, args);
+197:     if (entry.data.action === "prepare_handoff") {
+198:       const paths = [entry.data.params?.brief_path, entry.data.params?.timing_plan_path];
+199:       const failures = await Promise.allSettled(paths.map(async path => {
+200:         const file = await open(String(path), "r");
+201:         try {
+202:           if (!(await file.stat()).isFile()) throw new Error("交付输入须为文件");
+203:         } finally { await file.close(); }
+204:       }));
+205:       const messages = failures.flatMap((result, fileIndex) => result.status === "rejected" ? [`${paths[fileIndex]}：${String(result.reason)}`] : []);
+206:       if (messages.length) throw new Error(messages.join("\n"));
+207:     }
+208:   }
+209: }
+210: 
+211: async function readAuthorDelivery(input: NonNullable<HostTicket["deliveryInputs"]>[number]) {
+212:   if (!("path" in input)) return input;
+213:   if (!isAbsolute(input.path)) throw new Error("作者原件需要绝对路径");
+214:   return deliverySchema.parse({ kind: input.kind, data: JSON.parse(await readFile(input.path, "utf8")),
+215:     ...(input.researchIndex === undefined ? {} : { researchIndex: input.researchIndex }),
+216:     ...(input.phase === undefined ? {} : { phase: input.phase }) });
+217: }
+
+--- scripts/production-coordination.ts L1020–L1051 ---
+1020:       const view = await call<View>("read_production_status", { ...context, view: "coordination" });
+1021:       const visual = data.visualTask;
+1022:       if (visual.kind === "arrange") {
+1023:         if (data.scope.kind !== "objects") throw new Error("正式编排须指定场面");
+1024:         const ids = data.scope.objectIds;
+1025:         const scenes = view.sceneHandoffs.filter(scene => ids.includes(scene.sceneId));
+1026:         if (scenes.length !== ids.length || scenes.some(scene => scene.acceptanceOverlaps || scene.missingAcceptanceRanges.length || scene.units.some(unit =>
+1027:           unit.status !== "accepted" || unit.assignmentId !== data.assignmentId))) throw new Error("正式编排须先完成选中场的全部接件");
+1028:         const acceptedUnits = scenes.flatMap(scene => scene.units);
+1029:         inputs = { acceptedUnits, trials: acceptedUnits.flatMap(unit => {
+1030:           const source = unit.comparison?.trialSource;
+1031:           return source ? [{ ...source, definitionPath: sourceDefinitionPath(source.workId, source.definitionHash) }] : [];
+1032:         }) };
+1033:       } else if (visual.kind === "produce") {
+1034:         const action = view.actions.find(action => action.code === "COLLECT_WHOLE_FILM_WORK" && action.assignmentId === data.assignmentId);
+1035:         if (data.scope.kind !== "project" || !action?.inputs.delivery || action.inputs.delivery.manifestSha256 !== visual.manifestSha256)
+1036:           throw new Error("正式制作须领取当前已采用的整片清单");
+1037:         inputs = action.inputs;
+1038:       } else {
+1039:         const source = visual.sourceJobId ? await call<JobRecord>("track_job", { job_id: visual.sourceJobId }) : undefined;
+1040:         const origin = source?.payload.productionOrigin as { runId?: string } | undefined;
+1041:         const commission = source?.payload.input as { productionRunId?: string } | undefined;
+1042:         const sourceRange = source?.payload.targetRange as { startFrame: number; endFrame: number } | undefined;
+1043:         const authoring = source?.result?.authoring as { receipts?: Array<{ workId: string; definitionHash: string }> } | undefined;
+1044:         const sourceCues = snapshot.effectCues.filter(cue => {
+1045:           const work = motionWorkForCue(snapshot, cue);
+1046:           return !!work && (work.jobId === source?.id || authoring?.receipts?.some(receipt =>
+1047:             receipt.workId === work.id && receipt.definitionHash === work.definitionHash));
+1048:         });
+1049:         const takeover = source?.kind === "motion_authoring" && ["failed", "unknown", "cancelled"].includes(source.status);
+1050:         const covered = data.scope.kind === "frames" && (sourceCues.some(cue =>
+1051:           assignmentCoversScope(snapshot, { kind: "frames", startFrame: cue.startFrame, endFrame: cue.endFrame }, data.scope))
+
+--- scripts/production-coordination.ts L1100–L1166 ---
+1100:       : log.issue(runKey, hostOrder, data.replacementReason ? recipient?.assignmentId : undefined);
+1101:     return send(item);
+1102:   }
+1103:   const item = lookup(cmd.ticket);
+1104:   if (item.replacedByReviewTicketId) {
+1105:     if (cmd.action === "returned") return freezeAuthorReturn(cmd, item, log);
+1106:     throw new Error("这张审片票已由新版接替");
+1107:   }
+1108:   if (cmd.action === "prepare_unit_trial" || cmd.action === "render_unit_proof") {
+1109:     const order = item.context as DirectorOrder | undefined;
+1110:     const scope = item.scope;
+1111:     if (item.sentTo !== cmd.agentId || item.reply || item.unavailableReason || scope.kind !== "frames"
+1112:       || order?.expectedHandoff !== "submit_comparison"
+1113:       || !active.some(owner => owner.assignmentId === item.assignmentId && owner.agentId === cmd.agentId))
+1114:       throw new Error("范围校样须由在办试剪票的原视觉作者提交");
+1115:     const { view } = await currentTrialAction(item, order);
+1116:     const { startFrame, endFrame } = cmd.proofRange ?? scope;
+1117:     if (startFrame < scope.startFrame || endFrame > scope.endFrame || startFrame >= endFrame)
+1118:       throw new Error("校样帧段须为原票范围内的有效半开区间");
+1119:     const key = digest([item.ticket, cmd.action, cmd.operationId]);
+1120:     if (cmd.action === "prepare_unit_trial") {
+1121:       const { timeline } = (await project()).snapshot;
+1122:       if (cmd.work.width !== timeline.width || cmd.work.height !== timeline.height || cmd.work.fps !== timeline.fps
+1123:         || typeof cmd.work.durationInFrames !== "number" || cmd.work.durationInFrames < cmd.rootStartFrame + endFrame - startFrame)
+1124:         throw new Error("试剪源码画幅、帧率或根范围与项目不符");
+1125:       const job = await call<{ id: string }>("register_trial_motion_work", {
+1126:         ...context, revision: view.revision, key, work: cmd.work
+1127:       });
+1128:       const preparation = { rootStartFrame: cmd.rootStartFrame, startFrame, endFrame };
+1129:       if (item.trialPreparations?.[job.id] && !isDeepStrictEqual(item.trialPreparations[job.id], preparation))
+1130:         throw new Error("试剪操作号已用于不同根帧");
+1131:       (item.trialPreparations ??= {})[job.id] = preparation;
+1132:       log.save(item);
+1133:       return { prepareJobId: job.id };
+1134:     }
+1135:     const preparation = item.trialPreparations?.[cmd.prepareJobId];
+1136:     if (!preparation) throw new Error("固定源码须来自本票");
+1137:     const original = await call<JobRecord>("track_job", { job_id: cmd.prepareJobId });
+1138:     if (original.status !== "succeeded" || original.result?.kind !== "motion_work")
+1139:       throw new Error("固定源码尚未就绪，先读取原任务");
+1140:     const range = cmd.proofRange ?? preparation;
+1141:     if (range.startFrame < preparation.startFrame || range.endFrame > preparation.endFrame)
+1142:       throw new Error("校样帧段超出固定源码准备范围");
+1143:     const job = await call<{ id: string }>("render_trial_motion_proof", {
+1144:       ...context, revision: view.revision, key, workId: original.result.workId, definitionHash: original.result.definitionHash,
+1145:       frameRange: {
+1146:         startFrame: preparation.rootStartFrame + range.startFrame - preparation.startFrame,
+1147:         endFrame: preparation.rootStartFrame + range.endFrame - preparation.startFrame
+1148:       }
+1149:     });
+1150:     (item.trialProofs ??= {})[job.id] = original.id;
+1151:     log.save(item);
+1152:     return { proofJobId: job.id };
+1153:   }
+1154:   if (cmd.action === "progress") {
+1155:     const { action, ticket, agentId, ...input } = cmd;
+1156:     const { operationId } = input;
+1157:     const id = digest([ticket, operationId]);
+1158:     if (item.sentTo !== agentId || item.unavailableReason) throw new Error("阶段进展须由原票实际收件人交回");
+1159:     const existing = item.progress?.find(progress => progress.id === id);
+1160:     let acquisitionJobId = existing?.acquisitionJobId;
+1161:     if (existing) {
+1162:       const { sentTo, acquisitionJobId: savedJob, ...record } = existing;
+1163:       if (!isDeepStrictEqual(record, { ...input, id })) throw new Error("同一阶段编号已有不同原件");
+1164:     } else {
+1165:       if (item.reply || !managed.includes(item)) throw new Error("阶段进展需要正在办理的原票");
+1166:       const owners = item.runId === run.id ? active : currentAssignments(await call<SkillExecutionReport>("read_skill_execution_report", {

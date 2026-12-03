@@ -1,0 +1,79 @@
+
+--- scripts/production-author-deliveries.ts L153–L202 ---
+153:     "comparisons", id, "receipt.json"), "utf8"));
+154:   if (receipt.ticket !== item.ticket || receipt.draftId !== draftId || !item.trialProofs?.[receipt.proofJobId])
+155:     throw new Error("对照回执须来自本票的同稿范围校样");
+156:   const { comparisonPath, stillRange, timeMapping, trialSource } = receipt;
+157:   return { action: "submit_comparison", draftId, comparisonPath, stillRange, timeMapping, trialSource };
+158: }
+159: 
+160: export async function preflightUnitDelivery(item: HostTicket, entry: Extract<AuthorDelivery, { kind: "handoff" }>, index: number, projectRoot?: string) {
+161:   const { data, researchIndex } = entry;
+162:   if (typeof data.manuscriptError === "string") throw new Error(data.manuscriptError);
+163:   if (researchIndex !== undefined && (researchIndex >= index || item.deliveryInputs?.[researchIndex]?.kind !== "research"
+164:     || data.action !== "submit_draft")) throw new Error("原稿须引用本回件中位于此前的研究决定");
+165:   const author = { assignmentId: item.assignmentId, inputRevision: item.revision };
+166:   if (data.action === "submit_comparison") {
+167:     comparisonReceiptIdSchema.parse(data.comparisonReceiptId);
+168:     if (projectRoot) {
+169:       const comparison = await comparisonDelivery(item, data.draftId, data.comparisonReceiptId, projectRoot);
+170:       productionUnitHandoffSchema.parse({ ...comparison, ...author });
+171:     }
+172:     return;
+173:   }
+174:   if (data.action === "submit_draft") {
+175:     const order = item.context as DirectorOrder | undefined;
+176:     if (!order?.draftUnits?.some(unit => unit.sceneId === data.sceneId && unit.unitId === data.unitId
+177:       && unit.startFrame === data.startFrame && unit.endFrame === data.endFrame && unit.startFrame < unit.endFrame))
+178:       throw new Error("正式原稿的场面、单元或帧段与导演票不符");
+179:     if (data.mode === "full_reference" && typeof data.body === "string") {
+180:       const missing = missingMarkdownSections(data.body, fullReferenceDraftSections);
+181:       if (missing.length) throw new Error(`完整参考原稿缺少 Markdown 小节或正文：${missing.join("、")}`);
+182:     }
+183:     // 正式登记时从研究回执补齐原片身份和指纹。
+184:     if (data.manuscriptPrimary) {
+185:       manuscriptPrimarySchema.parse(data.manuscriptPrimary);
+186:       return;
+187:     }
+188:     if (researchIndex !== undefined) return;
+189:   }
+190:   const parsed = productionUnitHandoffSchema.parse({ ...data, ...author });
+191:   if (parsed.action === "accept_draft" && parsed.comparisonId && parsed.reviewId) {
+192:     const missing = missingMarkdownSections(parsed.observation, legacyFullReferenceObservationSections);
+193:     if (missing.length) throw new Error(`完整参考接件缺少 Markdown 小节或观察：${missing.join("、")}`);
+194:   }
+195: }
+196: 
+197: export function projectActionInput(entry: Extract<AuthorDelivery, { kind: "project_action" }>, projectId: string,
+198:   item: HostTicket, index: number, effectiveRevision = item.revision) {
+199:   const { action, params = {}, revision = effectiveRevision } = entry.data;
+200:   const operationId = `delivery-${item.ticket}-${index}`;
+201:   const tool = toolByAction[action as keyof typeof toolByAction] ?? action;
+202:   return { tool, args: {
+
+--- scripts/production-author-deliveries.ts L357–L381 ---
+357:       const { startFrame, endFrame } = item.scope;
+358:       const inScope = (start: number, end: number) => start >= startFrame && end <= endFrame && end > start;
+359:       const observations = z.array(z.object({ start_frame: z.number(), end_frame: z.number() }).passthrough()).parse(params.observations ?? []);
+360:       const findings = z.array(z.object({ frame_range: z.object({ start_frame: z.number(), end_frame: z.number() }) }).passthrough()).parse(params.findings ?? []);
+361:       const resolutions = z.array(z.object({ finding_id: text, evidence_ids: z.array(text).min(1) }).passthrough()).parse(params.resolutions ?? []);
+362:       const evidence = report.editorialReview?.evidenceRecords ?? [];
+363:       if ((!observations.length && (!resolutions.length || findings.length)) || resolutions.some(resolution =>
+364:         resolution.evidence_ids.some(id => !evidence.some(record => record.id === id && record.revision === revision
+365:           && record.observer === item.sentTo && inScope(record.startFrame, record.endFrame)))))
+366:         throw new Error("阶段审片需要本票作者的实际观察，复查须引用新版证据");
+367:       if (![...observations, ...findings.map(finding => finding.frame_range)].every(range => inScope(range.start_frame, range.end_frame))
+368:         || resolutions.some(resolution => !stage.findingIds?.includes(resolution.finding_id))) throw new Error("观察、问题或复查超出本票授权");
+369:       const readback = await call<{ reviewReceipt: { evidenceIds: string[]; findingIds: string[] } }>(action, {
+370:         ...params, ...context, operation_id: operationId, revision, findings, resolutions,
+371:         observations: observations.map(observation => ({ ...observation, observer: item.sentTo,
+372:           source: "previewJobId" in stage ? "preview" : "workbench",
+373:           preview_job_id: "previewJobId" in stage ? stage.previewJobId : undefined }))
+374:       });
+375:       const receipt = { ...readback.reviewReceipt, resolvedFindingIds: resolutions.map(resolution => resolution.finding_id) };
+376:       return { revision, objectIds: [...receipt.evidenceIds, ...receipt.findingIds, ...receipt.resolvedFindingIds], readback: receipt };
+377:     }
+378:     if (action === "deliver" || action === "select_artifact") {
+379:       if (!artifactId) throw new Error("请指定实际 Artifact");
+380:       const artifact = await call<ExportArtifact>("read_export_artifact", { ...target, artifact_id: artifactId });
+381:       if (artifact.revision !== revision || artifact.purpose !== "delivery") throw new Error("Artifact 版本或用途与交付委托不符");

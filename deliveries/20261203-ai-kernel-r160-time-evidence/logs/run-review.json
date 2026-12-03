@@ -1,0 +1,68 @@
+{
+  "id": "production_run_000cdd0ef970515ea01592bcee6962bd",
+  "projectId": "project_3e61b86487e71cdaf4660cf40254be78",
+  "status": "active",
+  "baseRevision": 160,
+  "intent": "review_only",
+  "completionScope": {
+    "kind": "project"
+  },
+  "deliveryReviewRequired": true,
+  "deliveryProductionRunId": "production_run_30dd998f69c2a8c6d11617062818af50",
+  "deliveryArtifactId": "export_artifact_11e981f0-458f-4b2c-b831-166b5d9caa69",
+  "deliveryArtifactHistory": [
+    "export_artifact_11e981f0-458f-4b2c-b831-166b5d9caa69"
+  ],
+  "assignments": [
+    {
+      "assignmentId": "author-d018abb09628f711cc167cfb1c55cbb0",
+      "agentId": "/root/review_stage_full",
+      "responsibilities": [
+        "review"
+      ],
+      "skillIds": [
+        "quality-verification"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 160,
+      "operationId": "author-d018abb09628f711cc167cfb1c55cbb0"
+    }
+  ],
+  "auditVersion": 2,
+  "operations": [
+    {
+      "id": "review-d1e1c49e0ea1ad1225bf88ac27b015b8",
+      "hash": "200815e0dbe2f740a38d358c2f47d4669a50583bb8b8d5429e920813505ef2ad"
+    },
+    {
+      "id": "author-d018abb09628f711cc167cfb1c55cbb0",
+      "hash": "99db4a7524a5f9f0bdb08b0e9ef8386482c7517694f216d1e8e48181308cf323"
+    }
+  ],
+  "loadedSkills": [
+    "quality-verification"
+  ],
+  "loadedReferences": [],
+  "creativeDecisions": [],
+  "quietRanges": [],
+  "effectDecisions": [],
+  "rejectedAlternatives": [],
+  "mcpCommands": [
+    {
+      "name": "start_production_run",
+      "revision": 160,
+      "createdAt": "2026-12-03T10:23:23.806Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-12-03T10:25:16.651Z"
+    }
+  ],
+  "previewEvidence": [],
+  "composedFrameEvidence": [],
+  "qualityReview": [],
+  "completionBlockers": [],
+  "createdAt": "2026-12-03T10:23:23.806Z"
+}

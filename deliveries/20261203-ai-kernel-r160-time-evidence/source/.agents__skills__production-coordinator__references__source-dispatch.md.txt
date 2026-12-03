@@ -1,0 +1,77 @@
+
+--- .agents/skills/production-coordinator/references/source-dispatch.md L73–L147 ---
+73: ### 视觉作者正式试剪票
+74: 
+75: 视觉试剪票填写：
+76: 
+77: - `expectedHandoff:"submit_comparison"`
+78: - 当前 `draftId`
+79: - 当前视觉作者分派和帧范围。
+80: 
+81: 正式试剪票通过 `draftId` 带出下列原件，`inputRefs` 可附补充依据：
+82: 
+83: - `draft.path` 指向的当前冻结稿正文及 `draft.sha256`。
+84: - 原片观察记录 A。
+85: - 原片文件和采用范围。
+86: - 结构化 B、C、D、E。
+87: - 本片真实素材和绑定。
+88: - 创意作者实际试用。
+89: 
+90: 视觉作者先使用 `coordinate_production(read)` 读取当前同一份 `context.inputs.draft`。
+91: 
+92: **视觉作者必须先完成独立制作前检查，不能直接开始 `prepare_unit_trial`。**
+93: 
+94: 按[视觉作者的制作前独立核验](../../visual-treatment-planning/SKILL.md)记录检查结果。
+95: 
+96: 检查通过后，用当前视觉票的 `coordinate_production(progress)` 记录通过结论，再开始：
+97: 
+98: 1. `prepare_unit_trial`
+99: 2. `render_unit_proof`
+100: 3. `render_reference_comparison`
+101: 4. `submit_comparison`
+102: 
+103: 准备试剪时提交 `ticket、agentId、operationId、rootStartFrame、work`。准备 Job 成功后用其 Job 输出范围校样。校样成功后，渲染对照时提交原票、作者、操作号、校样 Job 和对照锚点。正式回件的 `handoff.submit_comparison` 交 `draftId、comparisonReceiptId`。
+104: 
+105: 发现创意原稿存在原片理解、对象遗漏或关系简化问题，在当前视觉票用 `post_production_author_return` 提交 `handoff.return_draft`，给出当前 `draftId`、原片时间、本片帧位和影响。回件附原片实际对象、当前稿对应位置和具体差异。
+106: 
+107: 主导演根据退稿内容续派原创意作者修订，创意重交票在 `inputRefs` 引用当前被退回的稿号。
+108: 
+109: 视觉作者不得自行补写或批准创意改编。
+110: 
+111: ### 原创意作者复核票
+112: 
+113: 原创意复核票填写：
+114: 
+115: - `expectedHandoff:"review_comparison"`
+116: - 当前 `draftId`
+117: - 当前 `comparisonId`
+118: 
+119: 通过 `coordinate_production(read)` 领取当前 `draftId`、`draft.path`、`draft.sha256` 和同版对照，打开同一冻结稿的 A 原片观察记录。
+120: 
+121: 复核优先使用 A，不重新完整研究原片。
+122: 
+123: 按原片时间轴核对本片原速连续过程，使用现有 `elementReviews`、`relationReviews` 提交结论。
+124: 
+125: 发现创意迁移缺口时，明确定位原片时间和本片帧段。
+126: 
+127: ### 视觉作者正式接件票
+128: 
+129: 原视觉作者接件票填写：
+130: 
+131: - `expectedHandoff:"accept_draft"`
+132: - 当前 `draftId`
+133: - 当前 `comparisonId`
+134: - 当前 `reviewId`
+135: 
+136: 确认创意复核和实际视觉对照属于同一冻结稿、同一版本。
+137: 
+138: 原稿缺口继续退回原创意作者；实际实现偏差由原视觉作者修复。
+139: 
+140: ### 票据与版本要求
+141: 
+142: 视觉试剪、创意复核和正式接件票的 `scope` 均取该稿精确的 `frames`。
+143: 
+144: 以上流程沿用当前 Job、Run、Revision、Frozen Version 和 `inputRevision` 机制。
+145: 
+146: 旧稿变化后，由主导演按新稿续派原视觉作者。
+147: 

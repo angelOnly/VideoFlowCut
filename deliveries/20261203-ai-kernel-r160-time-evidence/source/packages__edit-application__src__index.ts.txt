@@ -1,0 +1,168 @@
+
+--- packages/edit-application/src/index.ts L525–L552 ---
+525:   if (issues.length) throw new ProductionReferenceResearchError(issues);
+526: }
+527: 
+528: /** 采用清单表达必需素材，交付可同时包含其他场面和辅助资料。 */
+529: function assertVisualMaterialDelivery(snapshot: ProjectSnapshot, treatment: VisualTreatment, manifest: ReferenceManifest, checkCurrentAssets: boolean): void {
+530:   const sceneIds = visualScopeSceneIds(snapshot, [treatment.id]);
+531:   const scenes = sceneIds.map(id => manifest.scenes?.find(scene => scene.sceneId === id && scene.status === "ready"));
+532:   if (!sceneIds.length || scenes.some(scene => !scene || !manifest.selectedSceneIds?.includes(scene.sceneId))) {
+533:     throw new DomainError(`视觉计划 ${treatment.id} 的交付缺少对应的就绪场面`, "VISUAL_TREATMENT_ADOPTION_INVALID");
+534:   }
+535:   try { scopeReferenceManifest(manifest, sceneIds); }
+536:   catch (error) {
+537:     throw new DomainError(`视觉计划 ${treatment.id} 的场面交付无效：${error instanceof Error ? error.message : String(error)}`, "VISUAL_TREATMENT_ADOPTION_INVALID");
+538:   }
+539:   const sources = scenes.flatMap(scene => scene?.visualRoles?.flatMap(role => role.assets ?? []) ?? []);
+540:   for (const id of treatment.adoptedMaterialAssetIds ?? []) {
+541:     const asset = snapshot.assets.find(item => item.id === id);
+542:     const delivered = sources.some(source => source.assetId === id && source.sourceHash && source.deliveredPath
+543:       && (!checkCurrentAssets || asset?.status === "ready" && asset.sourceHash === source.sourceHash)
+544:       && manifest.files?.some(file => file.deliveredPath === source.deliveredPath && file.localReadable
+545:         && file.requiredForRun !== false && file.sha256 === source.sourceHash && file.sourceSha256 === source.sourceHash
+546:         && file.uses?.some(use => use.kind === "source" && use.id === id)));
+547:     if (!delivered) {
+548:       throw new DomainError(`视觉计划 ${treatment.id} 已采用素材 ${id} 未在对应场面中完成交付`, "VISUAL_TREATMENT_MATERIAL_INCOMPLETE");
+549:     }
+550:   }
+551: }
+552: 
+
+--- packages/edit-application/src/index.ts L3530–L3586 ---
+3530:   }
+3531: 
+3532:   async registerWholeFilmVisualAuthorMotionWork(input: { projectId: Id; baseRevision: number; idempotencyKey: string;
+3533:     work: MotionSubmission; productionOrigin: NonNullable<MotionWork["productionOrigin"]>; manifestSha256: string }) {
+3534:     const existing = this.repository.listJobs(input.projectId).find(job => job.idempotencyKey === `motion:${input.idempotencyKey}`);
+3535:     if (existing) {
+3536:       if (existing.payload.requestedRevision !== input.baseRevision || JSON.stringify(existing.payload.productionOrigin) !== JSON.stringify(input.productionOrigin)
+3537:         || existing.payload.directManifestSha256 !== input.manifestSha256
+3538:         || motionHash(motionSubmissionSchema.parse(existing.payload.work)) !== motionHash(motionSubmissionSchema.parse(input.work))) {
+3539:         throw new DomainError("幂等键已用于不同整片制作输入", "MOTION_IDEMPOTENCY_CONFLICT");
+3540:       }
+3541:       return existing;
+3542:     }
+3543:     const preparation = await this.readDirectWholeFilmPreparation(input.projectId, input.productionOrigin.runId);
+3544:     if (preparation.revision !== input.baseRevision) throw new RevisionConflictError(input.baseRevision, preparation.revision);
+3545:     if (!preparation.ready) throw new MotionAuthoringCoordinationError(preparation.issues);
+3546:     if (preparation.delivery?.manifestSha256 !== input.manifestSha256) throw new DomainError("当前采用的整片清单已变化", "MOTION_AUTHORING_DELIVERY_INVALID");
+3547:     const state = this.readProject(input.projectId, input.baseRevision);
+3548:     const report = await this.readSkillExecutionReport({ projectId: input.projectId, runId: input.productionOrigin.runId });
+3549:     const assignment = report.assignments.find(item => item.assignmentId === input.productionOrigin.assignmentId);
+3550:     const scenes = wholeFilmProductionScenes(state.snapshot);
+3551:     if (!assignment || report.status === "completed" || report.status === "abandoned"
+3552:       || scenes.some(scene => missingReviewRanges(responsibilityAssignmentRanges(state.snapshot, report, assignment, "visual_design"), scene.startFrame, scene.endFrame).length)) {
+3553:       throw new DomainError("整片范围须属于当前视觉作者分派", "PRODUCTION_ASSIGNMENT_INVALID");
+3554:     }
+3555:     if (input.work.width !== state.snapshot.timeline.width || input.work.height !== state.snapshot.timeline.height
+3556:       || input.work.fps !== state.snapshot.timeline.fps || input.work.durationInFrames !== Math.max(scenes.at(-1)!.endFrame, state.snapshot.timeline.durationInFrames)) {
+3557:       throw new DomainError("整片源码画幅、帧率与时长须与项目一致", "MOTION_AUTHORING_WHOLE_FILM_INVALID");
+3558:     }
+3559:     const manifests = new Map<string, ReferenceManifest>();
+3560:     const continuations: FrozenMotionContinuation[] = [];
+3561:     for (const target of wholeFilmSceneTargets(scenes, 0)) {
+3562:       const scene = scenes.find(item => item.id === target.sceneId)!;
+3563:       const ids = state.snapshot.visualTreatments.filter(treatment => {
+3564:         const ref = treatment.adoptedDecisionRef;
+3565:         const decision = ref?.productionRunId === report.id ? report.creativeDecisions.find(item => item.id === ref.decisionId && item.phase === "adoption") : undefined;
+3566:         return treatment.status === "ready" && decision?.deliveryRef?.manifestSha256 === input.manifestSha256
+3567:           && (treatment.sceneId === scene.id || !treatment.sceneId && treatment.narrativeBeatId && scene.narrativeBeatIds.includes(treatment.narrativeBeatId));
+3568:       }).map(treatment => treatment.id);
+3569:       if (!ids.length) throw new MotionAuthoringCoordinationError([{ code: "ADOPTION_PENDING", scope: { kind: "objects", objectIds: [scene.id] },
+3570:         relatedDecisionIds: [], relatedObjectIds: [scene.id], state: "missing", message: `场面 ${scene.title} 尚未采用画面方案`, nextAction: "续接主导演确认该场" }]);
+3571:       projectExplicitCueBeats(state.snapshot, target, ids);
+3572:       validateMotionContinuation(state.snapshot, target);
+3573:       const authoringInputs = await this.resolveMotionAuthoringInputs({ projectId: input.projectId, productionRunId: report.id, visualTreatmentIds: ids, target }, state, manifests);
+3574:       this.assertMotionAuthoringInputsCurrent(state.snapshot, scene.id, authoringInputs, true, target);
+3575:       continuations.push({ request: target, authoringInputs, targetDependencyHash: motionTargetDependencyHash(state.snapshot, target, ids) });
+3576:     }
+3577:     const manifest = manifests.get(input.manifestSha256);
+3578:     if (!manifest || manifests.size !== 1) throw new DomainError("整片采用清单不一致", "MOTION_AUTHORING_DELIVERY_INVALID");
+3579:     const decisions = new Map(report.creativeDecisions.map(decision => [decision.id, decision]));
+3580:     const designs = new Map(continuations.map(entry => [(entry.request as Extract<MotionOnSuccess, { action: "create_cue" }>).sceneId,
+3581:       (entry.authoringInputs ?? []).flatMap(authoring => (decisions.get(authoring.adoptedDecisionRef.decisionId)?.inputDecisionIds ?? [])
+3582:         .flatMap(id => { const design = decisions.get(id); return design?.phase === "visual_design" && sameVisualDelivery(design.deliveryRef, authoring.deliveryRef) ? [design] : []; }))]));
+3583:     assertReferenceResearch(report, state.snapshot, manifest, [], scenes.map(scene => scene.id), undefined, undefined, designs);
+3584:     return this.submitManagedMotion({ ...input, outputIntent: "prepare", wholeFilmContinuations: continuations, directManifestSha256: input.manifestSha256 });
+3585:   }
+3586: 
+
+--- packages/edit-application/src/index.ts L4102–L4132 ---
+4102:     if (current.revision.number !== input.baseRevision) throw new DomainError("项目 Revision 已变化，请重新读取", "REVISION_CONFLICT");
+4103:     if (input.logicalWorkId) {
+4104:       const previous = motionWorkVersion(current.snapshot.motionWorks, input.logicalWorkId);
+4105:       if (!previous && !(input.inputBundle && outputIntent === "prepare")) {
+4106:         throw new DomainError("连续作品尚未登记", "MOTION_WORK_NOT_FOUND");
+4107:       }
+4108:       if (previous && (previous.width !== work.width || previous.height !== work.height || previous.fps !== work.fps || previous.frameCount !== work.durationInFrames)) {
+4109:         throw new DomainError("连续作品必须保持已登记作品的画幅、帧率和完整时长", "MOTION_WORK_STRUCTURE_CHANGED");
+4110:       }
+4111:     }
+4112:     let continuation: FrozenMotionContinuation | undefined;
+4113:     if (onSuccess) {
+4114:       validateMotionContinuation(current.snapshot, onSuccess);
+4115:       const targetCue = onSuccess.action === "create_cue" ? undefined : current.snapshot.effectCues.find(cue => cue.id === onSuccess.cueId);
+4116:       if (targetCue?.authoringInputs?.length) this.assertMotionAuthoringInputsCurrent(current.snapshot, targetCue.sceneId, targetCue.authoringInputs);
+4117:       if (onSuccess.action === "replace_range") {
+4118:         if (!frameRange && outputIntent !== "prepare") throw new DomainError("局部媒体自动采用需要明确作品根范围", "MOTION_RANGE_INVALID");
+4119:         const rootRange = frameRange ?? { startFrame: 0, endFrame: work.durationInFrames };
+4120:         const expected = motionRangeExpectation(current.snapshot, { cueId: onSuccess.cueId, ...onSuccess.targetRange });
+4121:         checkMotionRangeCompatibility(expected, { width: work.width, height: work.height, fps: work.fps,
+4122:           frameCount: rootRange.endFrame - rootRange.startFrame, rootRange: { ...rootRange, fullDurationInFrames: work.durationInFrames } });
+4123:       }
+4124:       continuation = { request: onSuccess, targetDependencyHash: motionTargetDependencyHash(current.snapshot, onSuccess, input.authoringInputs?.map(item => item.visualTreatmentId)),
+4125:         ...(input.authoringInputs ? { authoringInputs: input.authoringInputs } : {}) };
+4126:     }
+4127:     if (work.previousAssetId && !current.snapshot.assets.some((asset) => asset.id === work.previousAssetId && asset.motion)) throw new DomainError("上一版本不是当前项目的受管作品", "MOTION_PREVIOUS_VERSION_MISSING");
+4128:     const fixedWork = input.fixedWorkId ? motionWorkVersion(current.snapshot.motionWorks, input.fixedWorkId, input.fixedDefinitionHash) : undefined;
+4129:     if (input.fixedWorkId && !fixedWork) throw new DomainError("未找到固定源码作品", "MOTION_WORK_NOT_FOUND");
+4130:     // 烘焙解释的是已采用版本，不能随当前简报重新冻结来源策略而变成另一件作品。
+4131:     const sourceWork = fixedWork ?? (input.logicalWorkId ? motionWorkVersion(current.snapshot.motionWorks, input.logicalWorkId) : undefined);
+4132:     const sourceDisplay: FrozenSourceDisplay = sourceWork ? readMotionDefinition(current.snapshot.project.rootPath, sourceWork).sourceDisplay!
+
+--- packages/edit-application/src/index.ts L4250–L4266 ---
+4250:     readMotionDefinition(current.snapshot.project.rootPath, work);
+4251:     validateMotionContinuation(current.snapshot, request);
+4252:     if (!motionAuthoringInputsCurrent(current.snapshot, input.authoringInputs)) throw new DomainError("当前采用稿已变化，请重新确认制作输入", "MOTION_AUTHORING_ADOPTION_CHANGED");
+4253:     const existingCue = request.action === "create_cue" ? undefined : current.snapshot.effectCues.find(cue => cue.id === request.cueId);
+4254:     const targetSceneId = request.action === "create_cue" ? request.sceneId : existingCue?.sceneId;
+4255:     const inputs = input.authoringInputs?.length ? input.authoringInputs : existingCue?.authoringInputs;
+4256:     if (inputs?.length) this.assertMotionAuthoringInputsCurrent(current.snapshot, targetSceneId ?? "", inputs);
+4257:     const job = this.repository.createJob({ projectId: input.projectId, kind: "motion_adoption",
+4258:       payload: { workId: work.id, definitionHash: work.definitionHash, requestedRevision: input.baseRevision,
+4259:         continuation: { request, targetDependencyHash: motionTargetDependencyHash(current.snapshot, request, input.authoringInputs?.map(entry => entry.visualTreatmentId)),
+4260:           ...(input.authoringInputs?.length ? { authoringInputs: structuredClone(input.authoringInputs) } : {}) } },
+4261:       idempotencyKey: "motion-adoption:" + input.idempotencyKey });
+4262:     this.publish({ projectId: input.projectId, revision: current.revision.number, type: "job" });
+4263:     return job;
+4264:   }
+4265: 
+4266:   private applyWholeFilmMotionAdoption(snapshot: ProjectSnapshot, impact: ImpactReport, workId: Id,
+
+--- packages/edit-application/src/index.ts L10758–L10782 ---
+10758:     if (!reports.some(report => report.completionScope.kind === "project" && requiresVisualReferenceUnits(report, snapshot))) return quality;
+10759:     const actualReview = review ?? await this.readEditorialQualityReview({ projectId, revision });
+10760:     const comparisons = await referenceComparisonsForRevision(this, snapshot, { startFrame: 0, endFrame: snapshot.timeline.durationInFrames }, "workbench");
+10761:     const targets = comparisons.filter(item => item.use === "primary");
+10762:     const mainScenes = wholeFilmProductionScenes(snapshot);
+10763:     const referenceGaps = mainScenes.flatMap(scene => missingReviewRanges(targets.filter(item => item.identity.sceneId === scene.id)
+10764:       .map(item => item.targetRange), scene.startFrame, scene.endFrame)
+10765:       .map(gap => `「${scene.title}」${gap.startFrame}–${gap.endFrame} 帧缺少正式采用的主要参考映射。`));
+10766:     for (const item of visualReferenceReviewCoverage(targets, actualReview, revision)) for (const gap of item.missingRanges) {
+10767:       referenceGaps.push(`参考 ${item.identity.referenceId} 的 ${gap.startFrame}–${gap.endFrame} 帧缺少同版连续对照。`);
+10768:     }
+10769:     const duration = snapshot.timeline.durationInFrames;
+10770:     const wholeFilmObserved = duration > 0 && (actualReview?.evidenceRecords ?? []).some(entry => entry.revision === revision
+10771:       && entry.method === "audiovisual" && entry.startFrame === 0 && entry.endFrame === duration
+10772:       && (!actualReview?.applicableEvidence || !missingReviewRanges(actualReview.applicableEvidence.filter(part =>
+10773:         part.evidenceId === entry.id && part.targetRevision === revision), 0, duration).length));
+10774:     const deliveryQualityIssues = exportDeliveryBlockingIssues(quality, { referenceGaps, wholeFilmObserved });
+10775:     const blockers = exportBlockingIssues({ ...quality, deliveryQualityIssues }, "delivery");
+10776:     const previousIds = new Set((quality.deliveryQualityIssues ?? []).map(issue => issue.id));
+10777:     return { ...quality, deliveryQualityIssues, exportReadiness: { ...quality.exportReadiness,
+10778:       delivery: { allowed: blockers.length === 0, blockers } }, requiredFixes: blockers,
+10779:       issues: [...quality.issues.filter(issue => !previousIds.has(issue.id)), ...deliveryQualityIssues] };
+10780:   }
+10781: 
+10782:   async assertDeliveryQuality(projectId: Id, revision?: number): Promise<void> {

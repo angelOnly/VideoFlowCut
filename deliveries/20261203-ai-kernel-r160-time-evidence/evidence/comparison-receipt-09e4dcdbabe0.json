@@ -1,0 +1,122 @@
+{
+  "comparisonPath": "media/comparison/registered-03.mp4",
+  "stillRange": {
+    "startMs": 0,
+    "endMs": 2000
+  },
+  "timeMapping": [
+    {
+      "sourceMs": 20100,
+      "projectFrame": 0,
+      "fileMs": 2000
+    },
+    {
+      "sourceMs": 20267,
+      "projectFrame": 4,
+      "fileMs": 2166.6666666666665
+    },
+    {
+      "sourceMs": 20350,
+      "projectFrame": 6,
+      "fileMs": 2250
+    },
+    {
+      "sourceMs": 20433,
+      "projectFrame": 13,
+      "fileMs": 2541.6666666666665
+    },
+    {
+      "sourceMs": 20500,
+      "projectFrame": 17,
+      "fileMs": 2708.3333333333335
+    },
+    {
+      "sourceMs": 20560,
+      "projectFrame": 46,
+      "fileMs": 3916.666666666667
+    },
+    {
+      "sourceMs": 20800,
+      "projectFrame": 52,
+      "fileMs": 4166.666666666666
+    },
+    {
+      "sourceMs": 20960,
+      "projectFrame": 82,
+      "fileMs": 5416.666666666666
+    },
+    {
+      "sourceMs": 21200,
+      "projectFrame": 110,
+      "fileMs": 6583.333333333333
+    },
+    {
+      "sourceMs": 22560,
+      "projectFrame": 148,
+      "fileMs": 8166.666666666667
+    },
+    {
+      "sourceMs": 23100,
+      "projectFrame": 233,
+      "fileMs": 11708.333333333334
+    },
+    {
+      "sourceMs": 23167,
+      "projectFrame": 239,
+      "fileMs": 11958.333333333334
+    },
+    {
+      "sourceMs": 23233,
+      "projectFrame": 244,
+      "fileMs": 12166.666666666666
+    },
+    {
+      "sourceMs": 23567,
+      "projectFrame": 250,
+      "fileMs": 12416.666666666666
+    },
+    {
+      "sourceMs": 23950,
+      "projectFrame": 254,
+      "fileMs": 12583.333333333334
+    },
+    {
+      "sourceMs": 24100,
+      "projectFrame": 264,
+      "fileMs": 13000
+    },
+    {
+      "sourceMs": 27200,
+      "projectFrame": 338,
+      "fileMs": 16083.333333333334
+    },
+    {
+      "sourceMs": 27300,
+      "projectFrame": 345,
+      "fileMs": 16375
+    }
+  ],
+  "comparisonReceiptId": "09e4dcdbabe0a6e9639ffdd05e1de6df2f50052758d6ae741d95abaaa761fc61",
+  "inputHash": "764a3b810978d46f242eb56fd7473992777066a2dedac11c5c56124a0a35305c",
+  "ticket": "2337d562-66c0-4823-a5a5-f67bbba6c921",
+  "proofJobId": "job_04e2034d-8f88-4b8e-8f5e-1b1c0b1aae3d",
+  "draftId": "unit_draft_3f21c07e-c24a-40b3-bc3b-45dbd936d324",
+  "fileHash": "dd0749140c70395f2be58b9c7f7626fa7fb359347cf3a4ee58a072d3db6c5a16",
+  "trialSource": {
+    "comparisonReceiptId": "09e4dcdbabe0a6e9639ffdd05e1de6df2f50052758d6ae741d95abaaa761fc61",
+    "ticket": "2337d562-66c0-4823-a5a5-f67bbba6c921",
+    "workId": "motion_work_73b52bd70fcefa4159303a319f0d67d287e5ba069dbb3b2d741b3089153a464b",
+    "definitionHash": "73b52bd70fcefa4159303a319f0d67d287e5ba069dbb3b2d741b3089153a464b",
+    "proofJobId": "job_04e2034d-8f88-4b8e-8f5e-1b1c0b1aae3d",
+    "previewHash": "b5c9d58c19a7f85cd78c88991337072d241528cf185f78a37e5120621add9c3c",
+    "projectRange": {
+      "kind": "frames",
+      "startFrame": 0,
+      "endFrame": 345
+    },
+    "rootRange": {
+      "startFrame": 0,
+      "endFrame": 345
+    }
+  }
+}

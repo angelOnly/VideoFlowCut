@@ -1,0 +1,97 @@
+{
+  "comparisonPath": "media/comparison/registered-05.mp4",
+  "stillRange": {
+    "startMs": 0,
+    "endMs": 2000
+  },
+  "timeMapping": [
+    {
+      "sourceMs": 19200,
+      "projectFrame": 1208,
+      "fileMs": 2000
+    },
+    {
+      "sourceMs": 19420,
+      "projectFrame": 1223,
+      "fileMs": 2625
+    },
+    {
+      "sourceMs": 19500,
+      "projectFrame": 1301,
+      "fileMs": 5875
+    },
+    {
+      "sourceMs": 19520,
+      "projectFrame": 1303,
+      "fileMs": 5958.333333333334
+    },
+    {
+      "sourceMs": 20040,
+      "projectFrame": 1410,
+      "fileMs": 10416.666666666666
+    },
+    {
+      "sourceMs": 20830,
+      "projectFrame": 1532,
+      "fileMs": 15500
+    },
+    {
+      "sourceMs": 21075,
+      "projectFrame": 1583,
+      "fileMs": 17625
+    },
+    {
+      "sourceMs": 21300,
+      "projectFrame": 1589,
+      "fileMs": 17875
+    },
+    {
+      "sourceMs": 21540,
+      "projectFrame": 1631,
+      "fileMs": 19625
+    },
+    {
+      "sourceMs": 21813,
+      "projectFrame": 1676,
+      "fileMs": 21500
+    },
+    {
+      "sourceMs": 22350,
+      "projectFrame": 1705,
+      "fileMs": 22708.333333333332
+    },
+    {
+      "sourceMs": 22405,
+      "projectFrame": 1707,
+      "fileMs": 22791.666666666668
+    },
+    {
+      "sourceMs": 22500,
+      "projectFrame": 1715,
+      "fileMs": 23125
+    }
+  ],
+  "comparisonReceiptId": "07055293457cb8209044b29a8b2b0295e724e2ccc7677077f539e56818e218ef",
+  "inputHash": "8c3aead5956d2f94b68889ff4dd8b620823901eaec41d3267f43ca7476b84fcd",
+  "ticket": "1886fe45-4916-494a-9849-b526080ce319",
+  "proofJobId": "job_4463694b-8a72-4b7c-a0d6-2a55931be2a6",
+  "draftId": "unit_draft_a43a21d5-7b63-4566-82f4-1e85ef9081d2",
+  "fileHash": "72b69af7a7699962d16ba104c4629e598d476881108af5d265268c201f3e509c",
+  "trialSource": {
+    "comparisonReceiptId": "07055293457cb8209044b29a8b2b0295e724e2ccc7677077f539e56818e218ef",
+    "ticket": "1886fe45-4916-494a-9849-b526080ce319",
+    "workId": "motion_work_31833c93db5b6b8ed5cefaa5460007ddeff8cd5d4ae950cd2041a92d45cf1949",
+    "definitionHash": "31833c93db5b6b8ed5cefaa5460007ddeff8cd5d4ae950cd2041a92d45cf1949",
+    "proofJobId": "job_4463694b-8a72-4b7c-a0d6-2a55931be2a6",
+    "previewHash": "bef2c8fe845f048b1475d5d64f56d7c0f0c2911b8cc39bcbcf6a0007a41ed659",
+    "projectRange": {
+      "kind": "frames",
+      "startFrame": 1208,
+      "endFrame": 1715
+    },
+    "rootRange": {
+      "startFrame": 0,
+      "endFrame": 507
+    }
+  }
+}

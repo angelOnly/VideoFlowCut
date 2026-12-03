@@ -1,0 +1,56 @@
+
+--- apps/render-worker/src/motion-renderer.ts L140–L158 ---
+140:   checkMotionDiskSpace(disk.bavail * disk.bsize, outputBudget + temporaryBudget, provider?.workingSetBytes ?? 0);
+141:   const laneRoot = await mkdtemp(join(directory, ".motion-lanes-"));
+142:   const controller = new AbortController();
+143:   const abort = () => controller.abort(signal?.reason);
+144:   signal?.addEventListener("abort", abort, { once: true });
+145:   if (signal?.aborted) abort();
+146:   const outputPath = join(directory, input.compositing === "opaque" ? "output.mp4" : "output.mkv");
+147:   const previewPath = input.compositing === "opaque" ? outputPath : join(directory, "preview.mp4");
+148:   const counts = ranges.map(() => 0);
+149:   const laneStates: Record<string, unknown>[] = ranges.map((range, lane) => ({ lane, ...range }));
+150:   const laneMetrics: NonNullable<NonNullable<MotionRenderResult["metrics"]>["lanes"]> = [];
+151:   const samples = new Set([startFrame, startFrame + Math.floor(frameCount / 2), endFrame - 1]);
+152:   let firstFailure: unknown, failed = false, complete = false;
+153:   await mkdir(join(directory, "diagnostics"), { recursive: true });
+154:   diagnostics.stage("parallel_frame_rendering", { concurrency, requestedConcurrency: requested, concurrencySource, startFrame, endFrame });
+155:   try {
+156:     const jobs = ranges.map(async (range, lane) => {
+157:       const laneDirectory = join(laneRoot, `lane-${lane}`), laneStartedAt = Date.now();
+158:       const laneDiagnostics = new MotionDiagnostics({ lane, ...range }, state => {
+
+--- apps/render-worker/src/motion-renderer.ts L373–L405 ---
+373: 
+374:     await page.setRequestInterception(true);
+375:     let served = false;
+376:     page.on("request", (request) => {
+377:       if (!served && request.isNavigationRequest() && request.frame() === page.mainFrame() && request.url() === "http[本机路径已省略]") {
+378:         served = true;
+379:         void request.respond({ status: 200, headers: { "content-security-policy": csp, "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }, body: html }).catch(requestError);
+380:       } else if (request.resourceType() === "font" && /^http[本机路径已省略]|ttf)$/u.test(request.url())) {
+381:         // 字体按已验证hash单独响应，避免HTML再经CDP base64编码超过100MiB管道上限。
+382:         const font = resolveMotionFontRequest(request.url(), fonts);
+383:         if (!font) { errors.push("MOTION_FONT_BINDING_MISMATCH"); void request.abort().catch(requestError); return; }
+384:         void request.respond({ status: 200, contentType: `font/${font.format}`, headers: { "access-control-allow-origin": "*", "cache-control": "no-store" }, body: Buffer.from(font.dataUrl.split(",")[1], "base64") }).catch(requestError);
+385:       } else if (request.resourceType() === "image" && provider && /^http[本机路径已省略]$/u.test(request.url())) {
+386:         // 只提供当前渲染帧的已绑定槽位；源码看不到原片路径或任意媒体请求能力。
+387:         const match = /\/video\/([^/]+)\/(\d+)\.png$/u.exec(request.url())!;
+388:         const frame = Number(match[2]);
+389:         if (frame !== allowedFrame || !Object.hasOwn(provider.videos, match[1])) { errors.push("MOTION_VIDEO_RANGE"); void request.abort().catch(requestError); return; }
+390:         void provider.getFrame(match[1], frame).then(body => request.respond({ status: 200, contentType: "image/png", headers: { "access-control-allow-origin": "*", "cache-control": "no-store" }, body })).catch(error => { requestError(error); void request.abort().catch(requestError); });
+391:       } else if (request.url().startsWith("data:") && ["image", "font", "media"].includes(request.resourceType())) void request.continue().catch(requestError);
+392:       else { errors.push(`MOTION_NETWORK_BLOCKED: ${request.resourceType()}`); void request.abort("blockedbyclient").catch(requestError); }
+393:     });
+394:     page.on("pageerror", (error) => { diagnostics.additional(error, "page_error"); errors.push(String(error)); });
+395:     page.on("console", (message) => { if (message.type() === "error") diagnostics.event("console_error", { message: message.text().slice(0, 2000) }); if (message.text().startsWith("MOTION_CSP_VIOLATION:")) errors.push(message.text()); });
+396:     page.on("popup", (popup) => { errors.push("MOTION_POPUP_BLOCKED"); void popup?.close().catch(requestError); });
+397:     diagnostics.stage("page_navigation", { documentBytes: Buffer.byteLength(html) });
+398:     await page.goto("http[本机路径已省略]", { waitUntil: "load", timeout: 15_000 });
+399:     diagnostics.stage("animation_initialization");
+400:     await waitMotionStartup(page, fonts.length > 0);
+401:     const readEvents = () => page.evaluate(() => (window as unknown as { __readMotionEvents: () => unknown }).__readMotionEvents());
+402:     const rawEvents = await readEvents();
+403:     const events = rawEvents === null ? undefined : parseMotionEvents(rawEvents, input.durationInFrames);
+404:     if (laneOptions.rangeCheck) checkMotionRangeCompatibility(laneOptions.rangeCheck.expected, laneOptions.rangeCheck.candidate);
+405:     if (prepareOnly) {

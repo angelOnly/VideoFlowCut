@@ -1,0 +1,60 @@
+
+--- apps/server/src/render-reference-comparison.ts L1–L65 ---
+1: import { spawn } from "node:child_process";
+2: import { z } from "zod";
+3: 
+4: const anchor = z.object({ sourceMs: z.number(), projectFrame: z.number() });
+5: export const comparisonInputSchema = z.object({
+6:   reference: z.string(), trial: z.string(), output: z.string(), fps: z.number(),
+7:   anchors: z.array(anchor), still: anchor
+8: });
+9: 
+10: export async function renderReferenceComparison(input: z.infer<typeof comparisonInputSchema>) {
+11:   const { anchors, still, fps } = input;
+12:   const first = anchors?.[0];
+13:   const last = anchors?.at(-1);
+14:   const valid = (point: z.infer<typeof anchor>) => Number.isFinite(point.sourceMs) && point.sourceMs >= 0
+15:     && Number.isInteger(point.projectFrame) && point.projectFrame >= 0;
+16:   if (!input.reference || !input.trial || !input.output || !Number.isFinite(fps) || fps <= 0 || !first || !last
+17:     || anchors.length < 2 || anchors.some((point, index) => !valid(point) || index > 0
+18:       && (point.sourceMs <= anchors[index - 1]!.sourceMs || point.projectFrame <= anchors[index - 1]!.projectFrame))
+19:     || !still || !valid(still) || still.sourceMs < first.sourceMs || still.sourceMs >= last.sourceMs
+20:     || still.projectFrame < first.projectFrame || still.projectFrame >= last.projectFrame) {
+21:     throw new Error("检查原片、本片、帧率和递增的连续对照锚点");
+22:   }
+23: 
+24:   const frameSeconds = (frame: number) => (frame - first.projectFrame) / fps;
+25:   const fit = "scale=960:540:force_original_aspect_ratio=decrease,pad=960:540:(ow-iw)/2:(oh-ih)/2,setsar=1";
+26:   const half = (source: number, start: number, duration: number, speed: number, label: string) =>
+27:     `[${source}:v]trim=start=${start},setpts=(PTS-STARTPTS)*${speed},fps=${fps},${fit},`
+28:     + `tpad=stop_mode=clone:stop_duration=${1 / fps},trim=duration=${duration},setpts=PTS-STARTPTS[${label}]`;
+29:   const stillFrames = Math.ceil(fps * 2);
+30:   const stillEnd = stillFrames * 1000 / fps;
+31:   const stillHalf = (source: number, start: number, label: string) =>
+32:     `[${source}:v]trim=start=${start},setpts=PTS-STARTPTS,trim=end_frame=1,${fit},`
+33:     + `tpad=stop_mode=clone:stop_duration=${stillEnd / 1000},fps=${fps},trim=end_frame=${stillFrames}[${label}]`;
+34:   const graph = [
+35:     stillHalf(0, still.sourceMs / 1000, "as"),
+36:     stillHalf(1, frameSeconds(still.projectFrame), "bs"),
+37:     "[as][bs]hstack[still]"
+38:   ];
+39:   for (const [index, start] of anchors.slice(0, -1).entries()) {
+40:     const end = anchors[index + 1]!;
+41:     const duration = frameSeconds(end.projectFrame) - frameSeconds(start.projectFrame);
+42:     graph.push(half(0, start.sourceMs / 1000, duration, duration * 1000 / (end.sourceMs - start.sourceMs), `a${index}`),
+43:       half(1, frameSeconds(start.projectFrame), duration, 1, `b${index}`), `[a${index}][b${index}]hstack[p${index}]`);
+44:   }
+45:   graph.push(`[still]${anchors.slice(1).map((_, index) => `[p${index}]`).join("")}concat=n=${anchors.length}:v=1:a=0[v]`);
+46:   const child = spawn(process.env.VFC_FFMPEG ?? "ffmpeg", [
+47:     "-nostdin", "-n", "-v", "error", "-i", input.reference, "-i", input.trial, "-filter_complex", graph.join(";"),
+48:     "-map", "[v]", "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", input.output
+49:   ], { stdio: ["ignore", "ignore", "pipe"], windowsHide: true });
+50:   let diagnostics = "";
+51:   child.stderr.setEncoding("utf8").on("data", chunk => { diagnostics = (diagnostics + chunk).slice(-4000); });
+52:   await new Promise<void>((resolve, reject) => {
+53:     child.once("error", reject);
+54:     child.once("close", code => code === 0 ? resolve() : reject(new Error(`对照渲染失败（${code}） ${diagnostics}`)));
+55:   });
+56:   return { comparisonPath: input.output, stillRange: { startMs: 0, endMs: stillEnd },
+57:     timeMapping: anchors.map(point => ({ ...point, fileMs: stillEnd + frameSeconds(point.projectFrame) * 1000 })) };
+58: }
