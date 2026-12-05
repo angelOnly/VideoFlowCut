@@ -174,6 +174,13 @@ try {
   const creativeReference = await call("read_creative_case", { id: "002-c01", range: { startMs: 100, endMs: 900 }, include_storyboard: false });
   assert.equal(new URL(creativeReference.preview_url).origin, runtime.apiUrl);
   assert.equal(new URL(creativeReference.preview_url).searchParams.get("startMs"), "100");
+  assert.match(tools.tools.find(tool => tool.name === "analyze_motion_reference").description, /每秒一张图.*track_job/u);
+  const page = await client.callTool({ name: "inspect_motion_reference_frames", arguments: {
+    id: creativeReference.id, source_sha256: creativeReference.source_sha256, range: { startMs: 100, endMs: 900 }, sample_fps: 4, limit: 1
+  } });
+  assert.equal(page.isError, undefined, JSON.stringify(page.content[0]));
+  assert.equal(page.content.filter(item => item.type === "image").length, 1);
+  assert.equal(JSON.parse(page.content[0].text).next_offset, 1);
   assert.ok(tools.tools.some(tool => tool.name === "prepare_motion_handoff"), "发行 MCP 必须公开场面制作交付");
   const motionTool = tools.tools.find((tool) => tool.name === "register_motion_work");
   assert.ok(tools.tools.find(tool => tool.name === "submit_motion_work").inputSchema.required.includes("work_id"));

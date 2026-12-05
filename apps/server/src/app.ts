@@ -270,17 +270,19 @@ export async function createServer(options: ServerOptions = {}): Promise<{ app: 
   app.get("/library/reference-player.mjs", async (_request, reply) =>
     reply.type("text/javascript; charset=utf-8").send(await readFile(referencePlayerPath, "utf8")));
   app.post("/api/library/reference-playbacks", async request => {
-    const { referenceId, sourceSha256, startMs, endMs } = z.object({
-      referenceId: z.string().regex(/^\d{3}-c\d{2}$/u), sourceSha256: z.string().regex(/^[a-f0-9]{64}$/u),
-      startMs: z.number().finite().nonnegative(), endMs: z.number().finite().positive()
+    const { referenceId, sourceSha256, startMs, endMs, browser } = z.object({
+      referenceId: z.string().regex(/^\d{3}-[cm]\d{2}$/u), sourceSha256: z.string().regex(/^[a-f0-9]{64}$/u),
+      startMs: z.number().finite().nonnegative(), endMs: z.number().finite().positive(),
+      browser: z.object({ playbackRate: z.literal(1), audioEnabled: z.boolean() }).strict().optional()
     }).strict().parse(request.body);
     if (endMs <= startMs) throw new DomainError("原片观看记录需要有效区间", "REFERENCE_PLAYBACK_RANGE_INVALID");
     const range = { startMs, endMs };
-    const { result } = readCreativeCase(libraryRoot, { id: referenceId, source_sha256: sourceSha256, include_storyboard: false, range });
+    const readReference = referenceId.includes("-c") ? readCreativeCase : readLibraryMechanism;
+    const { result } = readReference(libraryRoot, { id: referenceId, source_sha256: sourceSha256, include_storyboard: false, range });
     const resources = z.object({ video: z.object({ available: z.boolean() }) }).parse(result.resources);
-    if (!resources.video.available) throw new DomainError("创意参考原片当前无法读取", "REFERENCE_PLAYBACK_SOURCE_UNAVAILABLE");
-    const evidenceRef = await recordReferencePlayback(workspaceRoot, { referenceId, sourceSha256, range });
-    return { evidenceRef };
+    if (!resources.video.available) throw new DomainError("参考原片当前无法读取", "REFERENCE_PLAYBACK_SOURCE_UNAVAILABLE");
+    const evidenceRef = await recordReferencePlayback(workspaceRoot, { referenceId, sourceSha256, range }, browser);
+    return { evidenceRef, kind: "browser_playback", browser };
   });
   // 发行版始终使用同一插件的教学媒体，开发版使用仓库维护源。
   const skillsRoot = productionSkillsRoot(runtimeConfig.runtime.distributionDirectory);

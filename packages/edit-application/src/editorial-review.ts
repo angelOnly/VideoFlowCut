@@ -115,7 +115,7 @@ export async function applyEditorialReview(application: EditingApplication, repo
       throw new DomainError("关闭职责问题需要引用同一职责的已确认复查", "RESPONSIBILITY_REVIEW_RESOLUTION_REQUIRED");
     }
     if (resolution.scope === "stage_visual") {
-      if (!originalWorkbench || finding.pass !== "mute_visual" || !evidence.length || evidence.some(entry =>
+      if (!originalWorkbench || finding.pass !== "mute_visual" || finding.category === "audio" || !evidence.length || evidence.some(entry =>
         !entry || entry.revision !== input.revision || entry.pass !== finding.pass || entry.workbenchCapture?.stageVisual?.outcome !== "confirmed"
         || finding.recordedAt && entry.recordedAt < finding.recordedAt)
         || missingReviewRanges(validRanges, range.startFrame, range.endFrame).length)

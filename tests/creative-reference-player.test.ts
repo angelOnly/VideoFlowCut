@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { execFile } from "node:child_process";
@@ -171,6 +171,15 @@ test("两类读卡可重开选段，切片与原片共用源时间并返回连�
     await second.waitForFunction(()=>document.querySelector<HTMLVideoElement>("#segments video")!.src.endsWith("m03.mp4"));
     assert.equal(await second.$eval("#segments input[type=checkbox]",(input:HTMLInputElement)=>input.checked),false);
     assert.match(await second.$eval("#segments .mechanism-clip p",node=>node.textContent||""),/3\.500–5\.500/);
+    const [motionPlayback] = await Promise.all([
+      second.waitForResponse(res => res.url().endsWith("/reference-playbacks"), { timeout: 10000 }),
+      second.$$eval("#segments button", buttons => buttons.find(button => button.textContent === "原速播放选段")!.click())
+    ]);
+    assert.equal(motionPlayback.status(), 200, await motionPlayback.text());
+    const { evidenceRef: motionReceipt } = await motionPlayback.json();
+    assert.equal(await requireReferencePlayback(directory, {
+      referenceId: motion.id, sourceSha256: motion.source_sha256, range: { startMs: 3500, endMs: 5500 }
+    }, [motionReceipt], true), motionReceipt);
     await second.goto(creative.preview_url);await second.waitForSelector(".creative-card video");
     assert.equal(await second.$eval(".creative-card .num",node=>node.textContent),"002-c01");
     assert.match(await second.$eval(".creative-card .mechanism-clip p",node=>node.textContent||""),/0\.100–0\.900/);
@@ -180,21 +189,28 @@ test("两类读卡可重开选段，切片与原片共用源时间并返回连�
       buttons.find(button => button.textContent === "复制观看记录")!.disabled), true);
     await assert.rejects(requireReferencePlayback(directory, playback, [creative.preview_url]),
       { code: "REFERENCE_PLAYBACK_REQUIRED", message: /覆盖采用段 \[100,900\)/u });
-    const observe = async () => {
+    const observe = async (audioEnabled: boolean) => {
       const [response] = await Promise.all([
         second.waitForResponse(res => res.url().endsWith("/reference-playbacks"), { timeout: 10000 }),
         second.$$eval(".creative-card button", buttons => buttons.find(button => button.textContent === "原速播放选段")!.click())
       ]);
       assert.equal(response.status(), 200, await response.text());
-      return (await response.json() as { evidenceRef: string }).evidenceRef;
+      const receipt = await response.json();
+      assert.equal(receipt.kind, "browser_playback");
+      assert.deepEqual(receipt.browser, { playbackRate: 1, audioEnabled });
+      assert.deepEqual(JSON.parse(await readFile(join(directory, "reference-playbacks", `${receipt.evidenceRef}.json`), "utf8")).browser, receipt.browser);
+      return receipt.evidenceRef;
     };
-    const firstWatch = await observe();
+    const firstWatch = await observe(false);
     assert.equal(await requireReferencePlayback(directory, playback, [firstWatch]), firstWatch);
     assert.equal(await requireReferencePlayback(directory, playback, [firstWatch], true), firstWatch);
+    await assert.rejects(requireReferencePlayback(directory, { ...playback, sourceSha256: "0".repeat(64) }, [firstWatch], true),
+      { code: "REFERENCE_PLAYBACK_REQUIRED" });
     await assert.rejects(requireReferencePlayback(directory, { ...playback, range: { startMs: 200, endMs: 400 } }, [firstWatch], true),
       { code: "REFERENCE_PLAYBACK_REQUIRED", message: /短段 \[200,400\)/u });
     await assert.rejects(requireReferencePlayback(directory, { ...playback, range: { startMs: 100, endMs: 901 } }, [firstWatch]), { code: "REFERENCE_PLAYBACK_REQUIRED" });
-    const reverseWatch = await observe();
+    await second.$$eval(".creative-card label", labels => labels.find(label => label.textContent === "启用原声")!.querySelector("input")!.click());
+    const reverseWatch = await observe(true);
     assert.notEqual(firstWatch, reverseWatch);
     assert.equal(await requireReferencePlayback(directory, playback, [reverseWatch]), reverseWatch);
     await second.goto(fractional.preview_url);await second.waitForSelector(".creative-card video");

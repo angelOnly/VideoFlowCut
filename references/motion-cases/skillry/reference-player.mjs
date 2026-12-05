@@ -100,7 +100,7 @@ export function appendReferencePlayer(parent,{id,kind,clip,video:source,offset,s
     if(selectedFingerprint&&info?.source_sha256!==selectedFingerprint)return;
     if(info?.playbackReceiptAvailable && !playbackReceiptAvailable){
       playbackReceiptAvailable=true;
-      if(kind==='creative')addPlaybackReceiptControls();
+      addPlaybackReceiptControls();
     }
     if(sourceFps||!Number.isFinite(info?.source_fps)||info.source_fps<=0||!Number.isSafeInteger(info.source_frame_count)||info.source_frame_count<1)return;
     sourceFps=info.source_fps;sourceFrameCount=info.source_frame_count;
@@ -130,6 +130,10 @@ export function appendReferencePlayer(parent,{id,kind,clip,video:source,offset,s
     let watching, record;
     const playSelection=el('button','原速播放选段');
     const copyPlayback=el('button','复制观看记录');
+    const audioLabel=el('label','启用原声');
+    const audioToggle=el('input');audioToggle.type='checkbox';audioToggle.checked=!video.muted;
+    audioToggle.addEventListener('change',()=>{video.muted=!audioToggle.checked;if(audioToggle.checked&&video.volume===0)video.volume=1;});
+    audioLabel.prepend(audioToggle);
     playSelection.type=copyPlayback.type='button';
     copyPlayback.disabled=true;
     const finish=async()=>{
@@ -137,6 +141,7 @@ export function appendReferencePlayer(parent,{id,kind,clip,video:source,offset,s
       const endToleranceMs=video.ended?1:0;
       if(!watching?.started || video.seeking || video.playbackRate!==1 || sourceSeconds()*1000+endToleranceMs<watching.range.endMs)return;
       const attempt=watching;
+      const audioEnabled=attempt.audioEnabled&&!video.muted&&video.volume>0;
       watching=undefined;
       video.pause();
       const sourceSha256=await fingerprint();
@@ -147,7 +152,8 @@ export function appendReferencePlayer(parent,{id,kind,clip,video:source,offset,s
       try{
         const response=await fetch(new URL('../api/library/reference-playbacks',import.meta.url),{
           method:'POST',headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({referenceId:id,sourceSha256,...attempt.range})
+          body:JSON.stringify({referenceId:id,sourceSha256,...attempt.range,
+            browser:{playbackRate:1,audioEnabled}})
         });
         if(!response.ok)throw new Error(`HTTP ${response.status}`);
         record={...(await response.json()),sourceSha256,range:attempt.range};
@@ -164,11 +170,16 @@ export function appendReferencePlayer(parent,{id,kind,clip,video:source,offset,s
       video.playbackRate=1;
       if(!full&&(selection.startMs<offset||selection.endMs>endMs))setSource(true,selection.startMs);
       else seek(selection.startMs);
-      watching={range:selection,started:false};
+      watching={range:selection,started:false,audioEnabled:!video.muted&&video.volume>0};
       void video.play().catch(error=>{watching=undefined;reportFailure(error.message);});
     });
     video.addEventListener('playing',()=>{
       if(watching && !watching.started && Math.abs(sourceSeconds()*1000-watching.range.startMs)<=30)watching.started=true;
+    });
+    // 音量状态仅描述浏览器配置，不能证明媒体有音轨或观察者实际听到。
+    video.addEventListener('volumechange',()=>{
+      audioToggle.checked=!video.muted&&video.volume>0;
+      if(watching&&!audioToggle.checked)watching.audioEnabled=false;
     });
     // 跳转和变速中断本遍连续观看。选段和原片坐标继续由播放器管理。
     const interrupt=()=>{if(watching?.started)watching=undefined;};
@@ -183,7 +194,7 @@ export function appendReferencePlayer(parent,{id,kind,clip,video:source,offset,s
       try{await navigator.clipboard.writeText(JSON.stringify(record));notice.textContent=`已复制观看记录：${record.evidenceRef}`;}
       catch{notice.textContent=`请手动复制观看记录编号：${record.evidenceRef}`;}
     });
-    controls.append(playSelection,copyPlayback);
+    controls.append(playSelection,audioLabel,copyPlayback);
   }
   video.addEventListener('timeupdate',()=>{
     if(loop.checked && !video.paused && currentMs()>=selection.endMs){video.currentTime=Math.max(0,(selection.startMs-(full?0:offset))/1000);}

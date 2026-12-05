@@ -44,7 +44,7 @@ export function registerCoordinationTools(groups: McpToolGroups, context: McpCon
 
   groups.production_quality.registerTool("coordinate_production", {
     title: "推进整片解说制作",
-    description: "open 建立或恢复制作，next 查询派工及阶段消息待办，issue 按主导演原件出票，read 领取原票和共享进展。视觉试剪首读使用 original_only，按本稿的 referenceRequirement 独立观察指定原段。用 progress.referenceCheck 的 observed 保存本人所见，再读冻结稿 A–D。创意复核票从 context.inputs.draft 打开同份正文及 A 节。progress 在原票记录在办原件与回复；视觉作者独立观看原片并核对 A、B、C、D 后，用原视觉票的 referenceCheck 记录 confirmed 及本人依据，再用 prepare_unit_trial 固定当前稿的试剪源码。发现原稿缺口时在当前视觉票提交 return_draft。progress_sent 登记阶段送达，sent 登记实际收件人，unavailable 记录无法接续的原因。render_unit_proof 输出指定范围校样。reconcile 办理正式回件登记，包括将 manuscript 交 submit_draft 冻结，notify 生成交回主导演的通知票。批次试剪用 draftId 领取和定位本次单元，校样返回固定版本工作台链接。",
+    description: "open 建立或恢复制作，next 查询派工及阶段消息待办，issue 按主导演原件出票，read 领取原票和共享进展。视觉试剪首读使用 original_only，按本稿的 referenceRequirement 独立观察指定原段。普通正式研究签 visual，顺序帧覆盖采用段，疑点局部加密或短播。original_speed 用于明确的整段原速票。用 progress.referenceCheck 的 observed 保存本人所见，再读冻结稿 A–D。创意复核票从 context.inputs.draft 打开同份正文及 A 节。progress 在原票记录在办原件与回复；视觉作者独立观看原片并核对 A、B、C、D 后，用原视觉票的 referenceCheck 记录 confirmed 及本人依据，再用 prepare_unit_trial 固定当前稿的试剪源码。发现原稿缺口时在当前视觉票提交 return_draft。progress_sent 登记阶段送达，sent 登记实际收件人，unavailable 记录无法接续的原因。render_unit_proof 输出指定范围校样。reconcile 办理正式回件登记，包括将 manuscript 交 submit_draft 冻结，notify 生成交回主导演的通知票。批次试剪用 draftId 领取和定位本次单元，校样返回固定版本工作台链接。",
     inputSchema: { task: taskSchema, command: commandSchema.default({ action: "next" }) }
   }, async ({ task, command }, extra) => {
     const context = { projectId: task.projectId, runId: task.runId, ticket: "ticket" in command ? command.ticket : undefined,
@@ -105,7 +105,7 @@ export function registerCoordinationTools(groups: McpToolGroups, context: McpCon
 
   groups.production_quality.registerTool("post_production_author_return", {
     title: "保存本票作者回件",
-    description: "将作者原话、原件与实际缺口保存到原委托。导演的看料项显式给 assetIds 和非空 checks，省略 body、expected 及正式交接字段。完整纯解说创意票用 manuscript 交稿。units[].bodyPath 指向含 A 原片逐拍观察的 ABCDE 正文，units[].template.research.watchEvidence.reverseAudit 记录创意作者独立复看并回写 A 的证据，units[].research 关联研究决定。作者原速连续看过本单元的实料试演后，逐单元填写 E，首遍和反查各引本遍帧页或实际播放回执。多单元票用 unitReturn 各交一项，原票保持在办，等待 reconcile 正式登记。未就绪用原票 progress。导演通过 deviationDecisions 登记改编决定。宿主办理登记并将回件送达导演。",
+    description: "将作者原话、原件与实际缺口保存到原委托。导演的看料项显式给 assetIds 和非空 checks，省略 body、expected 及正式交接字段。完整纯解说创意票用 manuscript 交稿。units[].bodyPath 指向含 A 原片逐拍观察的 ABCDE 正文，units[].template.research.watchEvidence.reverseAudit 记录创意作者独立复看并回写 A 的证据，units[].research 关联研究决定。作者核看本单元可播放的实料试演后，逐单元填写 E。按问题核对结构或实际动态、声音短段，所需输入缺失时记录待核。首遍和反查各引本遍帧页或对应的浏览器播放回执，局部 playbackExcerpts 只补充实际区间。多单元票用 unitReturn 各交一项，原票保持在办，等待 reconcile 正式登记。未就绪用原票 progress。导演通过 deviationDecisions 登记改编决定。宿主办理登记并将回件送达导演。",
     inputSchema: authorReturnSchema.omit({ action: true })
   }, async input => {
     const context: { projectId?: string; runId?: string; ticket: string } = { ticket: input.ticket };

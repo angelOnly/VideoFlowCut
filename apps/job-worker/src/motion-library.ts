@@ -145,7 +145,7 @@ export async function runMotionReferenceAnalysis(app: EditingApplication, job: J
           if (!match || time < 0 || time >= range.endMs - range.startMs) throw new Error("模型采样时间与派生源帧不一致");
           return match.sourceMs;
         });
-        sampling = { model_frame_density: "one_per_second", version: observed.version, model_frame_count: observed.frame_count,
+        sampling = { model_visual_input: "sampled_images", model_frame_density: "one_per_second", version: observed.version, model_frame_count: observed.frame_count,
           model_source_timestamps_ms: modelTimes,
           audio: { included: audio.included, sample_rate: audio.sample_rate,
             input_start_ms: offset + audio.input_start_ms, input_end_ms: offset + audio.input_end_ms,

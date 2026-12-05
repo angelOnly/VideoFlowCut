@@ -408,6 +408,13 @@ test("工作台固定版本、按范围循环时不创建预览文件或切换�
     const finding = firstStage.editorialReview?.findings.at(-1);
     assert.ok(finding?.workbenchEvidenceId);
     assert.equal(firstStage.editorialReview?.evidenceRecords?.at(-1)?.workbenchCapture?.stageVisual?.outcome, "issue");
+    const audioIssue = await application.recordEditorialQualityReview({
+      projectId, runId: stageRun.id, revision: version, operationId: "stage-audio-finding",
+      passes: ["mute_visual", "audiovisual"], previewEvidence: ["隔离夹具"], findings: [
+        { pass: "mute_visual", category: "audio", severity: "major", summary: "声音问题", evidence: "需复听", impact: "落点不清", frameRange: { startFrame: 4, endFrame: 23 } },
+        { pass: "audiovisual", category: "pacing", severity: "major", summary: "声画问题", evidence: "需复看", impact: "接续不清", frameRange: { startFrame: 4, endFrame: 23 } }
+      ]
+    });
 
     const repaired = application.repository.commit(projectId, application.readProject(projectId).revision.number, "移除夹具字幕遮挡", snapshot => {
       snapshot.timeline.captions = [];
@@ -428,6 +435,14 @@ test("工作台固定版本、按范围循环时不创建预览文件或切换�
     const secondStage = await application.readSkillExecutionReport({ projectId, runId: stageRun.id });
     assert.equal(secondStage.editorialReview?.resolutions?.at(-1)?.findingId, finding.id);
     assert.equal(secondStage.editorialReview?.resolutions?.at(-1)?.scope, "stage_visual");
+    for (const issue of audioIssue.editorialReview!.findings.slice(-2)) {
+      await assert.rejects(application.recordEditorialQualityReview({
+        projectId, runId: stageRun.id, revision: repaired, operationId: `stage-reject-${issue.id}`,
+        passes: [issue.pass], previewEvidence: [], findings: [],
+        resolutions: [{ findingId: issue.id, evidenceIds: secondStage.editorialReview!.resolutions!.at(-1)!.evidenceIds,
+          scope: "stage_visual", note: "仅有阶段帧页" }]
+      }), { code: "EDITORIAL_RESOLUTION_EVIDENCE_REQUIRED" });
+    }
 
   } finally {
     await browser?.close();

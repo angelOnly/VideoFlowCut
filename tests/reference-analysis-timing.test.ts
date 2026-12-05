@@ -42,11 +42,12 @@ test("真实参考的分数边界和完整声画窗口进入派生文件并映�
       { id: "026-m07", startMs: 10083, endMs: 22017, source_sha256: motion.source_sha256 },
       { id: "026-m07", startMs: 10083.5, endMs: 12017.25, source_sha256: motion.source_sha256 },
       { id: "041-m01", startMs: 3875, endMs: 11750, source_sha256: motion.source_sha256 },
+      { id: "015-m05", startMs: 11300, endMs: 13800, source_sha256: motion.source_sha256 },
       { id: "130-c01", startMs: 0, endMs: 10500, source_sha256: creative.source_sha256 },
       { id: "016-c01", startMs: 0, endMs: 15000, source_sha256: creative.source_sha256 }
     ]) {
       const range = { startMs: item.startMs, endMs: item.endMs };
-      const payload = { id: item.id, source_sha256: item.source_sha256, range, modelConfig, analysisMode: "audiovisual",
+      const payload = { id: item.id, source_sha256: item.source_sha256, range, modelConfig, analysisMode: item.startMs === 10083.5 ? "visual" : "audiovisual",
         samplingVersion: "minicpmo-one-per-second-v1", referencePreprocessingVersion: REFERENCE_PREPROCESSING_VERSION };
       const job = app.repository.createJob({ projectId, kind: "motion_reference_analysis", payload, idempotencyKey: `${item.id}:${item.startMs}` });
       const result = await runMotionReferenceAnalysis(app, job, bridge);
@@ -56,6 +57,9 @@ test("真实参考的分数边界和完整声画窗口进入派生文件并映�
       assert.ok(input.video_coverage.source_end_ms >= item.endMs, item.id);
       assert.ok(input.video_coverage.boundary_marker_ms >= item.endMs - item.startMs - 0.002, item.id);
       assert.ok(input.video_coverage.derived_end_ms >= item.endMs - item.startMs - 0.02, item.id);
+      assert.equal((result.sampling as { model_visual_input: string }).model_visual_input, "sampled_images");
+      if (payload.analysisMode === "visual") assert.equal((result.sampling as { audio: { included: boolean } }).audio.included, false);
+      if (item.id === "015-m05") assert.equal((result.sampling as { audio: { included: boolean } }).audio.included, true);
       const times = (result.sampling as { model_source_timestamps_ms: number[] }).model_source_timestamps_ms;
       assert.equal(times.length, Math.ceil((item.endMs - item.startMs) / 1000));
       assert.ok(times.every(time => time < item.endMs), item.id);

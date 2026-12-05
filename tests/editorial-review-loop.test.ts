@@ -50,11 +50,11 @@ test("真实 MCP Schema 支持阶段审片并把结构化证据和对账返回�
     const coordination = tools.find(tool => tool.name === "coordinate_production")!;
     assert.match(coordination.description!, /按本稿的 referenceRequirement 独立观察/u);
     const authorReturn = tools.find(tool => tool.name === "post_production_author_return")!;
-    assert.match(authorReturn.description!, /原速连续看过本单元的实料试演/u);
+    assert.match(authorReturn.description!, /核看本单元可播放的实料试演/u);
     for (const tool of [coordination, authorReturn]) {
       assert.match(JSON.stringify(tool.inputSchema), /"enum":\["visual_only","playback"\]/u);
     }
-    assert.match(tools.find(tool => tool.name === "update_production_run")!.description!, /连续核看同版对照的采用段/u);
+    assert.match(tools.find(tool => tool.name === "update_production_run")!.description!, /按问题核看同版对照/u);
     const schema = tools.find((tool) => tool.name === "record_editorial_quality_review")!.inputSchema;
     const editor = await client.callTool({ name: "get_editor_url", arguments: { project_id: f.projectId, production_run_id: f.run.id, revision: f.base.revision, from_frame: 5, to_frame: 12 } });
     assert.notEqual(editor.isError, true);

@@ -12,11 +12,13 @@ type ReferencePlayback = {
 
 const evidencePattern = /^reference_playback_[a-f0-9-]{36}$/u;
 
-export async function recordReferencePlayback(workspaceRoot: string, playback: ReferencePlayback) {
+type BrowserPlayback = { playbackRate: 1; audioEnabled: boolean };
+
+export async function recordReferencePlayback(workspaceRoot: string, playback: ReferencePlayback, browser?: BrowserPlayback) {
   const id = `reference_playback_${randomUUID()}`;
   const directory = join(workspaceRoot, "reference-playbacks");
   await mkdir(directory, { recursive: true });
-  await writeFile(join(directory, `${id}.json`), JSON.stringify({ ...playback, recordedAt: new Date().toISOString() }), { flag: "wx" });
+  await writeFile(join(directory, `${id}.json`), JSON.stringify({ ...playback, kind: "browser_playback", browser, recordedAt: new Date().toISOString() }), { flag: "wx" });
   return id;
 }
 

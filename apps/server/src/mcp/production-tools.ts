@@ -55,7 +55,7 @@ export function registerProductionTools(groups: McpToolGroups, context: McpConte
 
   const production_update_production_run = groups.production_quality.registerTool("update_production_run", {
     title: "更新制作职责与范围",
-    description: "登记分派、接替、任务目标和逐单元交接。watch_job 将原 Job、实际范围、是否必需和回件后的动作关联到当前 Run；完成接回后用 unwatch_job 解除等待。record_unit_handoff 的 submit_draft 将 body 原样保存为受管 Markdown，登记 draft.path 和 draft.sha256，并冻结模板、参考、素材绑定与实料试用。完整解说主单元使用 full_reference，在 body 的 A 节保存完整原片逐拍观察，V2 template.research 保存观察索引。改编引用同项导演批准，独立局部机制使用 local_mechanism。视觉作者发现原稿缺口时用当前视觉票的 return_draft 退回当前 draftId，附原片时间和差异。通过制作前核验后，视觉作者用 submit_comparison 冻结完整动态对照，原创意作者用 review_comparison 复用同稿 A、连续核看同版对照的采用段，V2 提交 elementReviews 与 relationReviews，视觉作者用 accept_draft 引用当前对照及确认接件。使用当前审计版本和稳定操作编号，回读 unitHandoffs。",
+    description: "登记分派、接替、任务目标和逐单元交接。watch_job 将原 Job、实际范围、是否必需和回件后的动作关联到当前 Run；完成接回后用 unwatch_job 解除等待。record_unit_handoff 的 submit_draft 将 body 原样保存为受管 Markdown，登记 draft.path 和 draft.sha256，并冻结模板、参考、素材绑定与实料试用。完整解说主单元使用 full_reference，在 body 的 A 节保存完整原片逐拍观察，V2 template.research 保存观察索引。改编引用同项导演批准，独立局部机制使用 local_mechanism。视觉作者发现原稿缺口时用当前视觉票的 return_draft 退回当前 draftId，附原片时间和差异。通过制作前核验后，视觉作者用 submit_comparison 冻结完整动态对照，原创意作者用 review_comparison 复用同稿 A 和时间映射，按问题核看同版对照，结构用项目帧，动态及声画疑点用实际连续短段，V2 提交 elementReviews 与 relationReviews，视觉作者用 accept_draft 引用当前对照及确认接件。使用当前审计版本和稳定操作编号，回读 unitHandoffs。",
     inputSchema: {
       project_id: z.string().optional(), run_id: z.string().min(1), expected_audit_version: z.number().int().positive(), operation_id: productionOperationIdSchema,
       action: z.enum(["update_scope", "add_assignment", "replace_assignment", "select_delivery_artifact", "record_unit_handoff", "watch_job", "unwatch_job"]), completion_scope: productionCompletionScopeSchema.optional(), reason: z.string().optional(), artifact_id: z.string().min(1).optional(),
@@ -205,7 +205,7 @@ export function registerProductionTools(groups: McpToolGroups, context: McpConte
 
   const production_record_creative_decision = groups.production_quality.registerTool("record_creative_decision", {
     title: "记录创作判断",
-    description: "持久化作者判断、真实分派、输入版本和上游决定。observed_relation 写原片实见，decision 和 rationale 写选片用途和理由；主参考改为局部借用时，以新决定的 input_decision_ids 关联原决定并说明取舍。完整新制创意研究登记三层覆盖，covered 填实际研究与本片迁移，not_applicable 说明原因。有未完成层次或阻断问题时登记 pending；完整参考的 researched 由创意作者按票核看完整采用段、定位关键中途，并用本轮实料试演后填写。写入成功仅表示记录已保存。正式采用须引用固定交付及视觉设计。research_references.source_sha256 使用读卡结果顶层资料库指纹。记录后由主任务转交。完整解说新片正式采用覆盖全片的导演稿时，引用同版视觉设计和冻结清单。每个主要视觉单元都要有覆盖其帧段的完整主参考；实际采用的辅助机制、原片区间和保持关系映射到同一版研究决定。前期研究、局部接件和候选设计可按其实际范围登记。",
+    description: "持久化作者判断、真实分派、输入版本和上游决定。observed_relation 写原片实见，decision 和 rationale 写选片用途和理由；主参考改为局部借用时，以新决定的 input_decision_ids 关联原决定并说明取舍。完整新制创意研究登记三层覆盖，covered 填实际研究与本片迁移，not_applicable 说明原因。有未完成层次或阻断问题时登记 pending；完整参考的 researched 由创意作者按票选择足以回答问题的方式核对采用段和关键中途，并根据本轮实料试演亲自判断后填写。写入成功仅表示记录已保存。正式采用须引用固定交付及视觉设计。research_references.source_sha256 使用读卡结果顶层资料库指纹。记录后由主任务转交。完整解说新片正式采用覆盖全片的导演稿时，引用同版视觉设计和冻结清单。每个主要视觉单元都要有覆盖其帧段的完整主参考；实际采用的辅助机制、原片区间和保持关系映射到同一版研究决定。前期研究、局部接件和候选设计可按其实际范围登记。",
     inputSchema: {
       project_id: z.string().optional(),
       run_id: z.string().min(1),

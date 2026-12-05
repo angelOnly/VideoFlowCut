@@ -160,6 +160,10 @@ test("正式 MCP 搜索、核读、track_job 与恢复均精简出口，完整�
     assert.equal(creative.reference_id, "002-c01");
     assert.match(String(app.trackJob(creative.id).payload.videoPrompt), /小窗如何接管画面/);
     assert.equal(app.trackJob(creative.id).payload.analysisMode, "audiovisual");
+    const visual = await call("analyze_motion_reference", { ...creativeRequest, mode: "visual" });
+    assert.notEqual(visual.id, creative.id);
+    assert.equal((await call("track_job", { job_id: visual.id })).requested_mode, "visual");
+    assert.equal((await call("track_job", { job_id: creative.id })).requested_mode, "audiovisual");
     const differentQuestion = await call("analyze_motion_reference", { ...creativeRequest, observation_questions: ["同期声音是否触发动作？"] });
     assert.notEqual(differentQuestion.id, creative.id, "不同观察问题不得复用旧任务");
     assert.equal(app.readProject(projectId).revision.number, 1);

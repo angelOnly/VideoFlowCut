@@ -36,6 +36,7 @@ async function sample(card, range, sampleFps, expectedCount, capture) {
   const start = performance.now();
   const rows = [];
   const pages = [];
+  let jpegBytes = 0;
   let offset = 0;
   let fileHash;
   do {
@@ -57,6 +58,7 @@ async function sample(card, range, sampleFps, expectedCount, capture) {
     assert.equal(page.source_hash, fileHash);
     for (const [i, image] of images.entries()) {
       const data = Buffer.from(image.data, "base64");
+      jpegBytes += data.byteLength;
       assert.equal(image.mimeType, "image/jpeg");
       assert.equal(data.readUInt16BE(0), 0xffd8);
       assert.equal(data.readUInt16BE(data.length - 2), 0xffd9);
@@ -73,7 +75,7 @@ async function sample(card, range, sampleFps, expectedCount, capture) {
   assert.equal(rows.length, expectedCount);
   if (sampleFps === undefined) assert.equal(rows.at(-1).source_frame - rows[0].source_frame + 1, rows.length);
   const item = { id: card.id, range, sampleFps: sampleFps ?? null, wallMs: Math.round(performance.now() - start),
-    fileHash, sourceSha256: card.source_sha256, pages, rows };
+    fileHash, sourceSha256: card.source_sha256, jpegBytes, pages, rows };
   report.cases.push(item);
   await save();
   return item;
@@ -108,7 +110,9 @@ async function play(browser, card, times) {
         page.$eval(selector, v => [...v.closest("section").querySelectorAll("button")].find(b => b.textContent === "原速播放选段").click())
       ]);
       assert.equal(response.status(), 200, await response.text());
-      const { evidenceRef } = await response.json();
+      const { evidenceRef, kind, browser: browserSettings } = await response.json();
+      assert.equal(kind, "browser_playback");
+      assert.deepEqual(browserSettings, { playbackRate: 1, audioEnabled: false });
       assert.ok(evidenceRef && !receipts.includes(evidenceRef));
       const speed = await page.$eval(selector, video => video.playbackRate);
       assert.equal(speed, 1);
@@ -127,7 +131,7 @@ async function play(browser, card, times) {
   } finally { await page.close(); }
 }
 
-async function testHandoff(card, imageSample, receipts, supportsCapture, originalOnly = false) {
+async function testHandoff(card, imageSample, receipts, supportsCapture, originalOnly = false, excerpt) {
   const task = { workspace: options.workspaceRoot, runtimeOrigin: options.apiUrl, operationId: randomUUID(),
     name: "隔离抽帧交稿回归", authorInput: "用明确标注的技术夹具验证抽帧交正式稿及原速对照。" };
   const coordinate = command => call("coordinate_production", { task, command });
@@ -193,9 +197,12 @@ async function testHandoff(card, imageSample, receipts, supportsCapture, origina
   const research = [{ key: "card", study: { choice: "测试原段", why: "同一输入对照", sceneIds: [sceneId], outcome: "researched",
     sources: [{ id: card.id, sourceSha256: card.source_sha256, ...range, observation: "接口测试输入" }],
     layers: { overallVisual: layer, sceneComposition: layer, motionMechanisms: layer } } }];
-  function submission(mode, refs, reverseRefs = [refs.at(-1)]) {
+  function submission(mode, refs, reverseRefs = [refs.at(-1)], playbackExcerpt = excerpt) {
     const template = { schemaVersion: 2, research: { referenceId: card.id, sourceSha256: card.source_sha256, sourceRange: range,
-      watchEvidence: { mode, watchedRanges: [range], evidenceRefs: refs, observations: [{ sourceMs: range.startMs, observation: "接口夹具第一遍" }],
+      watchEvidence: { mode, watchedRanges: [range],
+        evidenceRefs: [...new Set([...refs, ...(playbackExcerpt ? [playbackExcerpt.evidenceRef] : [])])],
+        observations: [{ sourceMs: range.startMs, observation: "接口夹具第一遍" }],
+        ...(playbackExcerpt ? { playbackExcerpts: [playbackExcerpt] } : {}),
         reverseAudit: { watchedRanges: [range], evidenceRefs: reverseRefs, reconciled: true,
           ...(mode === "sampled_frames" && supportsCapture ? { mode } : {}),
           observations: [{ sourceMs: range.startMs, observation: "接口夹具第二遍", finding: "no_change" }] } }, researchConclusion: "结构对照" },
@@ -224,6 +231,13 @@ async function testHandoff(card, imageSample, receipts, supportsCapture, origina
       reverseFrameRefs = reverseRefs;
       const missing = await rawCall("post_production_author_return", submission("sampled_frames", refs, [refs[0]]));
       assert.equal(missing.isError, true, "同一页不得代替首遍与独立反查");
+      if (excerpt) {
+        const wrongRange = { ...excerpt, range: { ...excerpt.range, startMs: excerpt.range.startMs + 1 } };
+        const wrong = await rawCall("post_production_author_return", submission("sampled_frames", refs, reverseRefs, wrongRange));
+        assert.equal(wrong.isError, true, "局部回执须与声明区间精确一致");
+        const shortOnly = await rawCall("post_production_author_return", submission("sampled_frames", [excerpt.evidenceRef], reverseRefs));
+        assert.equal(shortOnly.isError, true, "局部播放不能补齐首遍帧页");
+      }
       handoff.wrongPassRejected = true;
     }
     const candidate = await rawCall("post_production_author_return", submission("sampled_frames", refs, reverseRefs));
@@ -357,10 +371,32 @@ try {
   const registeredMode = await testHandoff(cards[0], report.cases[1], supportsCapture ? [] : await play(browser, cards[0], 2), supportsCapture);
   if (registeredMode === "sampled_frames") {
     assert.equal(report.playbacks.length, 0);
+    const candidates = await call("search_creative_cases", { limit: 20 });
+    const shortlist = [];
+    for (const candidate of candidates.cards) {
+      const card = await call("read_creative_case", { id: candidate.id, source_sha256: candidates.source_sha256, include_storyboard: false });
+      const { startMs, endMs } = card.range;
+      try {
+        shortlist.push(await sample(card, card.range, 1, Math.ceil((endMs - startMs) / 1000)));
+      } catch (error) {
+        // 目录时长可能含超出视频流的尾部，保留实际缺口并改看下一候选。
+        if (!String(error.message).includes("MOTION_REFERENCE_VIDEO_COVERAGE_MISSING")) throw error;
+        (report.unavailableCandidates ??= []).push({ id: card.id, range: card.range, message: error.message });
+      }
+      if (shortlist.length === 10) break;
+    }
+    assert.equal(shortlist.length, 10);
+    report.shortlist = shortlist.map(({ id, range, wallMs, jpegBytes, pages, rows }) =>
+      ({ id, range, wallMs, jpegBytes, requests: pages.length, frames: rows.length }));
+    assert.equal(report.playbacks.length, 0, "候选粗看无需整段播放");
     const excerpt = await call("read_creative_case", { id: cards[0].id, source_sha256: cards[0].source_sha256,
       range: { startMs: 4800, endMs: 5800 }, include_storyboard: false });
-    await play(browser, excerpt, 1);
+    const [evidenceRef] = await play(browser, excerpt, 1);
+    await testHandoff(cards[0], report.cases[1], [], supportsCapture, false,
+      { range: excerpt.range, evidenceRef, observation: "隔离夹具浏览器短播" });
     await testHandoff(cards[0], report.cases[1], await play(browser, cards[0], 3), supportsCapture, true);
+    const motion = await call("read_motion_mechanism", { id: "001-m03", include_storyboard: false });
+    await play(browser, motion, 1);
     report.outcome = "technical_round_trip_passed";
   } else {
     report.outcome = "sampled_formal_return_rejected";

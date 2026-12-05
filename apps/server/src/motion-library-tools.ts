@@ -115,7 +115,7 @@ export function registerMotionLibraryTools(server: ToolRegistrar, root = resolve
   });
   server.registerTool("inspect_motion_reference_frames", {
     title:"按区间和帧率抽取创意或动效原片",
-    description:"传卡号、读卡顶层资料库指纹、原片毫秒半开区间和可选 sample_fps，直接返回一批带原片帧号和时码的 JPEG。可用小数帧率粗看，再缩小范围加密，省略帧率逐帧查看。超过源密度时只取实际不同源帧。按 next_offset 原参数续页。仅含画面。正式观察传 capture 留本票页。节奏或声音疑点用读卡工具定位短段播放。试演与正式对照通过 file_source 按文件毫秒取图。",
+    description:"传卡号、读卡顶层资料库指纹、原片毫秒半开区间和可选 sample_fps，直接返回一批带原片帧号和时码的 JPEG。可用小数帧率粗看，再缩小范围加密，省略帧率逐帧查看。超过源密度时只取实际不同源帧。按 next_offset 原参数续页。仅含画面。正式观察传 capture 记录本票帧页的身份、范围与时码。作者在本人回件说明实际所见。节奏或声音疑点用读卡工具定位短段播放。试演与正式对照通过 file_source 按文件毫秒取图。",
     annotations:{readOnlyHint:false,destructiveHint:false,openWorldHint:false},
     inputSchema:{id:z.string().regex(/^\d{3}-[mc]\d{2}$/u).optional(),source_sha256:fingerprint.optional(),range:timeRangeSchema,
       file_source:z.discriminatedUnion("kind", [
@@ -215,7 +215,7 @@ export function registerMotionLibraryTools(server: ToolRegistrar, root = resolve
   });
   if(app&&projectIdFrom) server.registerTool("analyze_motion_reference", {
     title:"分析创意或动效参考原片",
-    description:"按创意卡或动效卡编号、读卡结果顶层 source_sha256、原片毫秒范围和观察问题提交异步理解，单段最多15秒。默认保留同段原声，track_job 返回实际输入和采样边界。失败任务沿 retry_media_job 显式恢复。",
+    description:"按创意卡或动效卡编号、读卡结果顶层 source_sha256、原片毫秒范围和观察问题提交辅助分析，单段最多15秒。当前模型接收约每秒一张图。audiovisual 请求保留原声，实际模型输入帧和音频覆盖以 track_job 的 sampling 为准。失败任务沿 retry_media_job 显式恢复。",
     annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:true},
     inputSchema:{project_id:z.string().optional(),id:z.string().regex(/^\d{3}-[mc]\d{2}$/u),source_sha256:fingerprint,range:timeRangeSchema,
       mode:z.enum(["visual","audiovisual"]).default("audiovisual"),observation_questions:z.array(z.string().min(1).max(1000)).max(8).optional()}

@@ -41,7 +41,7 @@
 
 - `responsibility:"creative_research"`
 - `expectedHandoff:"submit_draft"`
-- 正式照排票由导演写明 `referenceRequirement`。纯视觉原片观察用 `visual`，明确要求整段原速时用 `original_speed`。两种方式的单元分别签票。
+- 正式照排票由导演写明 `referenceRequirement`。普通研究用 `visual`，两遍各留本人页，疑点可按需附 `playbackExcerpts`。明确要求整段原速时用 `original_speed`。两种方式分别签票，采样率和补播范围由作者决定。
 - `draftUnits`
 
 逐单元填写：
@@ -115,7 +115,7 @@ A 写在正式正文中，`template.research` 保存结构化观察索引。
 
 复核优先使用 A，不重新完整研究原片。
 
-复用当前稿 A，按时间映射定位，原速连续观看同版对照中的本片完整采用段。用 `elementReviews`、`relationReviews` 提交本人所见、差异和结论。
+复用当前稿 A，按时间映射定位，核对同版本片差异，结构用项目帧，动态疑点用实际连续短段。用 `elementReviews`、`relationReviews` 提交本人所见、差异和结论。
 
 发现创意迁移缺口时，明确定位原片时间和本片帧段。
 

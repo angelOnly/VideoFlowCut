@@ -11288,7 +11288,7 @@
     {
       "name": "inspect_motion_reference_frames",
       "title": "按区间和帧率抽取创意或动效原片",
-      "description": "传卡号、读卡顶层资料库指纹、原片毫秒半开区间和可选 sample_fps，直接返回一批带原片帧号和时码的 JPEG。可用小数帧率粗看，再缩小范围加密，省略帧率逐帧查看。超过源密度时只取实际不同源帧。按 next_offset 原参数续页。仅含画面。正式观察传 capture 留本票页。节奏或声音疑点用读卡工具定位短段播放。试演与正式对照通过 file_source 按文件毫秒取图。",
+      "description": "传卡号、读卡顶层资料库指纹、原片毫秒半开区间和可选 sample_fps，直接返回一批带原片帧号和时码的 JPEG。可用小数帧率粗看，再缩小范围加密，省略帧率逐帧查看。超过源密度时只取实际不同源帧。按 next_offset 原参数续页。仅含画面。正式观察传 capture 记录本票帧页的身份、范围与时码。作者在本人回件说明实际所见。节奏或声音疑点用读卡工具定位短段播放。试演与正式对照通过 file_source 按文件毫秒取图。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -11458,7 +11458,7 @@
     {
       "name": "analyze_motion_reference",
       "title": "分析创意或动效参考原片",
-      "description": "按创意卡或动效卡编号、读卡结果顶层 source_sha256、原片毫秒范围和观察问题提交异步理解，单段最多15秒。默认保留同段原声，track_job 返回实际输入和采样边界。失败任务沿 retry_media_job 显式恢复。",
+      "description": "按创意卡或动效卡编号、读卡结果顶层 source_sha256、原片毫秒范围和观察问题提交辅助分析，单段最多15秒。当前模型接收约每秒一张图。audiovisual 请求保留原声，实际模型输入帧和音频覆盖以 track_job 的 sampling 为准。失败任务沿 retry_media_job 显式恢复。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -13793,7 +13793,7 @@
     {
       "name": "update_production_run",
       "title": "更新制作职责与范围",
-      "description": "登记分派、接替、任务目标和逐单元交接。watch_job 将原 Job、实际范围、是否必需和回件后的动作关联到当前 Run；完成接回后用 unwatch_job 解除等待。record_unit_handoff 的 submit_draft 将 body 原样保存为受管 Markdown，登记 draft.path 和 draft.sha256，并冻结模板、参考、素材绑定与实料试用。完整解说主单元使用 full_reference，在 body 的 A 节保存完整原片逐拍观察，V2 template.research 保存观察索引。改编引用同项导演批准，独立局部机制使用 local_mechanism。视觉作者发现原稿缺口时用当前视觉票的 return_draft 退回当前 draftId，附原片时间和差异。通过制作前核验后，视觉作者用 submit_comparison 冻结完整动态对照，原创意作者用 review_comparison 复用同稿 A、连续核看同版对照的采用段，V2 提交 elementReviews 与 relationReviews，视觉作者用 accept_draft 引用当前对照及确认接件。使用当前审计版本和稳定操作编号，回读 unitHandoffs。",
+      "description": "登记分派、接替、任务目标和逐单元交接。watch_job 将原 Job、实际范围、是否必需和回件后的动作关联到当前 Run；完成接回后用 unwatch_job 解除等待。record_unit_handoff 的 submit_draft 将 body 原样保存为受管 Markdown，登记 draft.path 和 draft.sha256，并冻结模板、参考、素材绑定与实料试用。完整解说主单元使用 full_reference，在 body 的 A 节保存完整原片逐拍观察，V2 template.research 保存观察索引。改编引用同项导演批准，独立局部机制使用 local_mechanism。视觉作者发现原稿缺口时用当前视觉票的 return_draft 退回当前 draftId，附原片时间和差异。通过制作前核验后，视觉作者用 submit_comparison 冻结完整动态对照，原创意作者用 review_comparison 复用同稿 A 和时间映射，按问题核看同版对照，结构用项目帧，动态及声画疑点用实际连续短段，V2 提交 elementReviews 与 relationReviews，视觉作者用 accept_draft 引用当前对照及确认接件。使用当前审计版本和稳定操作编号，回读 unitHandoffs。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -15301,7 +15301,7 @@
     {
       "name": "record_creative_decision",
       "title": "记录创作判断",
-      "description": "持久化作者判断、真实分派、输入版本和上游决定。observed_relation 写原片实见，decision 和 rationale 写选片用途和理由；主参考改为局部借用时，以新决定的 input_decision_ids 关联原决定并说明取舍。完整新制创意研究登记三层覆盖，covered 填实际研究与本片迁移，not_applicable 说明原因。有未完成层次或阻断问题时登记 pending；完整参考的 researched 由创意作者按票核看完整采用段、定位关键中途，并用本轮实料试演后填写。写入成功仅表示记录已保存。正式采用须引用固定交付及视觉设计。research_references.source_sha256 使用读卡结果顶层资料库指纹。记录后由主任务转交。完整解说新片正式采用覆盖全片的导演稿时，引用同版视觉设计和冻结清单。每个主要视觉单元都要有覆盖其帧段的完整主参考；实际采用的辅助机制、原片区间和保持关系映射到同一版研究决定。前期研究、局部接件和候选设计可按其实际范围登记。",
+      "description": "持久化作者判断、真实分派、输入版本和上游决定。observed_relation 写原片实见，decision 和 rationale 写选片用途和理由；主参考改为局部借用时，以新决定的 input_decision_ids 关联原决定并说明取舍。完整新制创意研究登记三层覆盖，covered 填实际研究与本片迁移，not_applicable 说明原因。有未完成层次或阻断问题时登记 pending；完整参考的 researched 由创意作者按票选择足以回答问题的方式核对采用段和关键中途，并根据本轮实料试演亲自判断后填写。写入成功仅表示记录已保存。正式采用须引用固定交付及视觉设计。research_references.source_sha256 使用读卡结果顶层资料库指纹。记录后由主任务转交。完整解说新片正式采用覆盖全片的导演稿时，引用同版视觉设计和冻结清单。每个主要视觉单元都要有覆盖其帧段的完整主参考；实际采用的辅助机制、原片区间和保持关系映射到同一版研究决定。前期研究、局部接件和候选设计可按其实际范围登记。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -17185,7 +17185,7 @@
     {
       "name": "coordinate_production",
       "title": "推进整片解说制作",
-      "description": "open 建立或恢复制作，next 查询派工及阶段消息待办，issue 按主导演原件出票，read 领取原票和共享进展。视觉试剪首读使用 original_only，按本稿的 referenceRequirement 独立观察指定原段。用 progress.referenceCheck 的 observed 保存本人所见，再读冻结稿 A–D。创意复核票从 context.inputs.draft 打开同份正文及 A 节。progress 在原票记录在办原件与回复；视觉作者独立观看原片并核对 A、B、C、D 后，用原视觉票的 referenceCheck 记录 confirmed 及本人依据，再用 prepare_unit_trial 固定当前稿的试剪源码。发现原稿缺口时在当前视觉票提交 return_draft。progress_sent 登记阶段送达，sent 登记实际收件人，unavailable 记录无法接续的原因。render_unit_proof 输出指定范围校样。reconcile 办理正式回件登记，包括将 manuscript 交 submit_draft 冻结，notify 生成交回主导演的通知票。批次试剪用 draftId 领取和定位本次单元，校样返回固定版本工作台链接。",
+      "description": "open 建立或恢复制作，next 查询派工及阶段消息待办，issue 按主导演原件出票，read 领取原票和共享进展。视觉试剪首读使用 original_only，按本稿的 referenceRequirement 独立观察指定原段。普通正式研究签 visual，顺序帧覆盖采用段，疑点局部加密或短播。original_speed 用于明确的整段原速票。用 progress.referenceCheck 的 observed 保存本人所见，再读冻结稿 A–D。创意复核票从 context.inputs.draft 打开同份正文及 A 节。progress 在原票记录在办原件与回复；视觉作者独立观看原片并核对 A、B、C、D 后，用原视觉票的 referenceCheck 记录 confirmed 及本人依据，再用 prepare_unit_trial 固定当前稿的试剪源码。发现原稿缺口时在当前视觉票提交 return_draft。progress_sent 登记阶段送达，sent 登记实际收件人，unavailable 记录无法接续的原因。render_unit_proof 输出指定范围校样。reconcile 办理正式回件登记，包括将 manuscript 交 submit_draft 冻结，notify 生成交回主导演的通知票。批次试剪用 draftId 领取和定位本次单元，校样返回固定版本工作台链接。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -19811,7 +19811,7 @@
     {
       "name": "post_production_author_return",
       "title": "保存本票作者回件",
-      "description": "将作者原话、原件与实际缺口保存到原委托。导演的看料项显式给 assetIds 和非空 checks，省略 body、expected 及正式交接字段。完整纯解说创意票用 manuscript 交稿。units[].bodyPath 指向含 A 原片逐拍观察的 ABCDE 正文，units[].template.research.watchEvidence.reverseAudit 记录创意作者独立复看并回写 A 的证据，units[].research 关联研究决定。作者原速连续看过本单元的实料试演后，逐单元填写 E，首遍和反查各引本遍帧页或实际播放回执。多单元票用 unitReturn 各交一项，原票保持在办，等待 reconcile 正式登记。未就绪用原票 progress。导演通过 deviationDecisions 登记改编决定。宿主办理登记并将回件送达导演。",
+      "description": "将作者原话、原件与实际缺口保存到原委托。导演的看料项显式给 assetIds 和非空 checks，省略 body、expected 及正式交接字段。完整纯解说创意票用 manuscript 交稿。units[].bodyPath 指向含 A 原片逐拍观察的 ABCDE 正文，units[].template.research.watchEvidence.reverseAudit 记录创意作者独立复看并回写 A 的证据，units[].research 关联研究决定。作者核看本单元可播放的实料试演后，逐单元填写 E。按问题核对结构或实际动态、声音短段，所需输入缺失时记录待核。首遍和反查各引本遍帧页或对应的浏览器播放回执，局部 playbackExcerpts 只补充实际区间。多单元票用 unitReturn 各交一项，原票保持在办，等待 reconcile 正式登记。未就绪用原票 progress。导演通过 deviationDecisions 登记改编决定。宿主办理登记并将回件送达导演。",
       "inputSchema": {
         "type": "object",
         "properties": {

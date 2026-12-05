@@ -66,7 +66,7 @@ function projectMotionAnalysisResult(value: unknown): Data {
   return {
     ...pick(source, ["id", "source_sha256", "source_hash", "description", "model", "schema", "run_id"]),
     ...(source.range ? { range: pick(source.range, ["startMs", "endMs"]) } : {}),
-    ...(source.sampling ? { sampling: { ...pick(source.sampling, ["model_frame_density", "version", "model_frame_count", "model_source_timestamps_ms", "limitation"]),
+    ...(source.sampling ? { sampling: { ...pick(source.sampling, ["model_visual_input", "model_frame_density", "version", "model_frame_count", "model_source_timestamps_ms", "limitation"]),
       ...(object(source.sampling).audio ? { audio: pick(object(source.sampling).audio, ["included", "sample_rate", "input_start_ms", "input_end_ms", "decoded_intervals_ms"]) } : {}) } } : {}),
     ...(source.input ? { input: {
       ...pick(input, ["source_has_audio", "has_audio"]),
@@ -124,7 +124,7 @@ export function projectMotionJob(job: JobRecord): JobRecord | Data {
     ...pick(job, ["id", "projectId", "kind", "status", "error", "attempt", "createdAt", "updatedAt"]),
     source_sha256: job.payload.source_sha256,
     ...(job.payload.retryOfJobId ? { retryOfJobId: job.payload.retryOfJobId } : {}),
-    ...(job.kind === "motion_reference_analysis" ? { reference_id: job.payload.id, range: pick(job.payload.range, ["startMs", "endMs"]) } : {}),
+    ...(job.kind === "motion_reference_analysis" ? { reference_id: job.payload.id, requested_mode: job.payload.analysisMode, range: pick(job.payload.range, ["startMs", "endMs"]) } : {}),
     ...(job.result ? { result: {
       ...projected,
       ...(result.creativeIndex ? { creativeIndex: pick(result.creativeIndex, ["completed", "total", "source_sha256"]) } : {}),
