@@ -1,0 +1,2228 @@
+{
+  "说明": "从主聊天与创意作者日志截至北京时间 23:33 提取提及的 Job ID，使用 track_jobs 和失败 Job 的 track_job 读回；仅保留统计字段，时刻为 UTC；不是项目全部 Job。",
+  "projectId": "project_6d30abb6-18b9-4558-b140-e0bd87342e68",
+  "数量": 158,
+  "jobs": [
+    {
+      "id": "job_002a58be-6fda-4486-ab8d-d159f95506ea",
+      "kind": "asset_acquisition",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T09:27:26.416Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T09:27:47.935Z",
+          "finishedAt": "2026-12-05T09:27:54.177Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_031b9b11-7de7-42d2-95b4-a64e951a60e3",
+      "kind": "motion_inspection",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T11:07:31.521Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T11:07:32.107Z",
+          "finishedAt": "2026-12-05T11:07:42.543Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_045eacad-e418-47db-85d0-e6f05915618d",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:49:30.364Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:49:30.796Z",
+          "finishedAt": "2026-12-05T08:50:44.982Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_04df67c8-9958-466f-896b-c54300d4a672",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:22:24.895Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:22:25.708Z",
+          "finishedAt": "2026-12-05T08:23:30.191Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_059d3125-9e1f-4df1-841c-bee9324a5fd3",
+      "kind": "voice_synthesis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T06:12:20.018Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T06:12:20.059Z",
+          "finishedAt": "2026-12-05T06:16:04.173Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_063c393d-ebd2-43b7-ac32-ad424fdae83f",
+      "kind": "creative_library_search",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T06:24:35.097Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T06:24:35.850Z",
+          "finishedAt": "2026-12-05T06:24:40.323Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_0687b451-103b-4846-919f-9957458b59fb",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T06:12:40.732Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T06:12:40.747Z",
+          "finishedAt": "2026-12-05T06:12:41.095Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_08625ad7-3b89-49a2-9e9b-3ea16721da45",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:56:09.374Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:56:09.853Z",
+          "finishedAt": "2026-12-05T10:56:10.040Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_09577328-e9fe-48b6-aeb3-4fc36764ebb5",
+      "kind": "motion_inspection",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T12:07:01.871Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T12:07:35.188Z",
+          "finishedAt": "2026-12-05T12:07:48.510Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_0b4a3d2d-d5ed-4962-a853-42cdfe033a69",
+      "kind": "motion_inspection",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T13:00:39.553Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T13:02:38.122Z",
+          "finishedAt": "2026-12-05T13:02:56.110Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_0bae948e-c796-44fa-862b-81f0ddc8cd49",
+      "kind": "asset_acquisition",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T07:45:35.513Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T07:45:35.896Z",
+          "finishedAt": "2026-12-05T07:45:41.832Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_0c9a929b-04de-47a4-b04a-23a110a2b96a",
+      "kind": "asset_acquisition",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T09:27:26.343Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T09:27:26.893Z",
+          "finishedAt": "2026-12-05T09:27:43.448Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_0eaf7c1d-12e6-4a2f-a1b3-593bbcd67cb4",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T11:28:18.266Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T11:28:18.665Z",
+          "finishedAt": "2026-12-05T11:28:20.556Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_0eb05c06-a9db-4ba8-8ff8-f86a7715254c",
+      "kind": "creative_library_search",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T07:09:42.676Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T07:09:43.103Z",
+          "finishedAt": "2026-12-05T07:09:48.246Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_0f77540a-4dfa-4fcb-999f-e512370ca931",
+      "kind": "motion_generation",
+      "status": "failed",
+      "createdAt": "2026-12-05T08:09:29.682Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:09:29.934Z",
+          "finishedAt": "2026-12-05T08:09:45.829Z",
+          "outcome": "failed"
+        }
+      ],
+      "error": "MOTION_VIDEO_FRAME_DECODE_FAILED: {\"phase\":\"video_seek\",\"frame\":120,\"img\":\"g7\",\"slot\":\"v7\",\"status\":\"failed\",\"resource\":\"video_frame\",\"complete\":false,\"naturalWidth\":0,\"naturalHeight\":0,\"exception\":\"TimeoutError\"}\ndecodeImage (https://motion.invalid/:105:24)\nasync https://motion.invalid/:137:130\nasync Promise.all (index 14)\nasync window.__motionSeek (https://motion.invalid/:136:3)"
+    },
+    {
+      "id": "job_13f91839-d702-43a2-a0c4-02544a66b581",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:19:47.827Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:19:47.901Z",
+          "finishedAt": "2026-12-05T08:20:14.240Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_141ca429-ed29-433f-9c88-06194dc50a1b",
+      "kind": "media_understanding",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T06:16:41.981Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T06:16:42.244Z",
+          "finishedAt": "2026-12-05T06:17:28.192Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_146e07c1-01ce-45a7-9919-b189eea99bdf",
+      "kind": "asset_acquisition",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T07:45:35.549Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T07:45:35.932Z",
+          "finishedAt": "2026-12-05T07:45:48.045Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_157a86bd-e842-45cd-9849-462dd662c4b0",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T06:45:37.615Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T06:45:38.213Z",
+          "finishedAt": "2026-12-05T06:47:56.074Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_1591d530-dd2c-4a7a-bd2b-16754371e153",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T12:47:20.266Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T12:49:12.452Z",
+          "finishedAt": "2026-12-05T12:51:07.655Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_1617bc57-4f23-440f-bc46-463e7e673b9e",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:22:10.348Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:22:10.590Z",
+          "finishedAt": "2026-12-05T10:22:13.845Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_184ab069-18a9-4584-b96c-40aaa4c51eb4",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:18:09.299Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:19:02.143Z",
+          "finishedAt": "2026-12-05T08:19:07.657Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_1956ec78-7336-4cb8-a7f9-9029b47ae295",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T07:25:10.751Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T07:25:10.808Z",
+          "finishedAt": "2026-12-05T07:25:12.774Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_19f1f33f-2913-4fdc-8987-a9b2123196ca",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:56:10.717Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:56:11.012Z",
+          "finishedAt": "2026-12-05T10:56:11.136Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_1a34e24d-f652-4b54-8730-a85778d67432",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T12:29:34.046Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T12:29:34.698Z",
+          "finishedAt": "2026-12-05T12:30:48.228Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_1e0f95f0-9f4a-4696-b44c-4acd661354a7",
+      "kind": "creative_library_search",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T07:37:32.473Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T07:37:37.380Z",
+          "finishedAt": "2026-12-05T07:37:43.218Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_1e6ee62b-61e3-4f5d-8c6c-5cf5e1d9f995",
+      "kind": "asset_acquisition",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T07:50:35.530Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T07:50:36.093Z",
+          "finishedAt": "2026-12-05T07:50:39.499Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_1e75644e-8fa5-4136-bf3d-3f2810dba041",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T11:20:04.697Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T11:20:05.348Z",
+          "finishedAt": "2026-12-05T11:20:37.903Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_1ff2f8b4-d9eb-43fd-a51c-4a69bc105932",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:26:50.695Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:26:50.807Z",
+          "finishedAt": "2026-12-05T08:26:54.563Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_20028fe2-141e-406e-8f57-d711a52ea1b3",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:35:10.091Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:35:10.212Z",
+          "finishedAt": "2026-12-05T08:35:52.063Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_2054b220-2f4e-4c50-91d6-959178de7520",
+      "kind": "motion_inspection",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T13:25:26.015Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T13:28:38.812Z",
+          "finishedAt": "2026-12-05T13:29:10.209Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_25db6895-2b94-41c4-940e-cba5121ecc70",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:50:46.079Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:50:46.533Z",
+          "finishedAt": "2026-12-05T10:51:06.833Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_2a353010-0238-476b-9ca7-e2bb5d22d4df",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:12:54.519Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:12:54.898Z",
+          "finishedAt": "2026-12-05T10:13:00.803Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_2f53a208-288e-4c91-aabf-7f1838e8dfd6",
+      "kind": "creative_library_search",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T06:11:13.077Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T06:11:17.962Z",
+          "finishedAt": "2026-12-05T06:11:23.817Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_2f8b2980-bd11-4524-b112-4d2a9def184c",
+      "kind": "motion_inspection",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T13:14:33.755Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T13:14:34.022Z",
+          "finishedAt": "2026-12-05T13:15:44.730Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_326454d5-f089-4684-be80-f91693d681ae",
+      "kind": "motion_generation",
+      "status": "failed",
+      "createdAt": "2026-12-05T10:23:55.231Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:23:55.675Z",
+          "finishedAt": "2026-12-05T10:24:18.792Z",
+          "outcome": "failed"
+        }
+      ],
+      "error": "MOTION_VIDEO_FRAME_DECODE_FAILED: {\"phase\":\"video_seek\",\"frame\":140,\"img\":\"panel7\",\"slot\":\"v7\",\"status\":\"failed\",\"resource\":\"video_frame\",\"complete\":false,\"naturalWidth\":0,\"naturalHeight\":0,\"exception\":\"TimeoutError\"}\ndecodeImage (https://motion.invalid/:105:24)\nasync https://motion.invalid/:137:130\nasync Promise.all (index 7)\nasync window.__motionSeek (https://motion.invalid/:136:3)"
+    },
+    {
+      "id": "job_342ba5c7-9892-47e7-a1e8-3c4065b45304",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:35:36.734Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:35:52.075Z",
+          "finishedAt": "2026-12-05T08:35:59.323Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_366afec8-74bf-4b63-aa4b-6a8047fca354",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:56:09.471Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:56:09.977Z",
+          "finishedAt": "2026-12-05T10:56:10.142Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_37199523-3a99-4814-8e39-d9891c1075d7",
+      "kind": "motion_inspection",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:44:09.669Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:45:24.130Z",
+          "finishedAt": "2026-12-05T10:45:29.447Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_3a78cbf9-f267-437e-b218-3e10f37371c9",
+      "kind": "asset_acquisition",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:39:42.164Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:39:42.900Z",
+          "finishedAt": "2026-12-05T08:40:37.170Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_3aa24ac5-1c3c-43bd-ad3e-b4aef4ef2abb",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T11:57:11.527Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T11:57:11.944Z",
+          "finishedAt": "2026-12-05T11:57:13.841Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_3ae3f9c6-a209-416e-9739-4d05f55baaed",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:42:56.975Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:42:57.222Z",
+          "finishedAt": "2026-12-05T10:42:58.818Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_3b8cf844-07e9-4496-b500-c97e261d261f",
+      "kind": "asset_acquisition",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:39:42.209Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:39:42.935Z",
+          "finishedAt": "2026-12-05T08:39:49.736Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_3bef8975-a67e-4f53-b676-01af76a3f3b0",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T11:03:30.870Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T11:03:31.293Z",
+          "finishedAt": "2026-12-05T11:03:31.929Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_3fe3e1bc-28e2-4ce7-bf6a-768c54911ec0",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T12:28:09.366Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T12:28:09.996Z",
+          "finishedAt": "2026-12-05T12:28:12.180Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_423acda7-ec48-45c0-b379-4078aec696ff",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T13:02:12.362Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T13:02:56.124Z",
+          "finishedAt": "2026-12-05T13:06:22.636Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_4243b69c-1bcc-41ac-84d1-d6dc414c1a8e",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:46:54.662Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:46:55.128Z",
+          "finishedAt": "2026-12-05T08:46:57.216Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_440ba595-7b1f-4140-b670-36b67a3b2886",
+      "kind": "asset_acquisition",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:17:09.044Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:17:09.291Z",
+          "finishedAt": "2026-12-05T10:17:31.386Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_4620dd61-7ba9-4a1a-a181-22c5b441ce40",
+      "kind": "motion_inspection",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T11:30:07.183Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T11:30:39.817Z",
+          "finishedAt": "2026-12-05T11:30:50.077Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_47b569fd-ece5-460e-b697-090509fedd0f",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T09:08:38.639Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T09:08:38.921Z",
+          "finishedAt": "2026-12-05T09:08:40.556Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_47cdc58c-eeb1-4148-8208-59343dd5c111",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T13:00:39.520Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T13:00:39.769Z",
+          "finishedAt": "2026-12-05T13:02:38.109Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_4b48d7ae-08f1-413b-a9ea-ca0ffc9c8712",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T12:51:40.152Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T12:51:40.849Z",
+          "finishedAt": "2026-12-05T12:51:45.422Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_4d70b964-fa0b-4c8c-9cb4-56ce831521c8",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:43:21.391Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:43:21.923Z",
+          "finishedAt": "2026-12-05T10:43:27.127Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_52e01dbc-bd21-46b3-9ed5-aa2f68660b2a",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T06:17:34.405Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T06:17:34.438Z",
+          "finishedAt": "2026-12-05T06:17:34.626Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_591c264d-daf0-48e1-b6e5-334b11a3b0f0",
+      "kind": "asset_acquisition",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T06:14:10.068Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T06:14:10.156Z",
+          "finishedAt": "2026-12-05T06:14:16.354Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_5a334d8b-0d25-4833-ad11-dc853c3c3588",
+      "kind": "motion_inspection",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T12:15:32.546Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T12:16:06.073Z",
+          "finishedAt": "2026-12-05T12:16:19.270Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_5b2e059d-9627-4555-85af-f202353d29f9",
+      "kind": "asset_acquisition",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T07:50:35.575Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T07:50:38.955Z",
+          "finishedAt": "2026-12-05T07:50:47.022Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_5c198afc-913d-4971-a0cd-add0fe15d253",
+      "kind": "motion_inspection",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T12:29:59.097Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T12:32:01.844Z",
+          "finishedAt": "2026-12-05T12:32:28.201Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_5c96ea23-c78b-44d5-8f24-5f65b41a4b41",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T07:07:27.429Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T07:07:27.855Z",
+          "finishedAt": "2026-12-05T07:07:31.284Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_5e8de37f-70fc-4efe-b8a7-9c53be378cd5",
+      "kind": "source_caption_alignment",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T06:23:47.532Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T06:23:47.601Z",
+          "finishedAt": "2026-12-05T06:24:11.711Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_5edf57c8-0e6c-4932-b19d-23d1283b7c07",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:56:07.016Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:56:07.040Z",
+          "finishedAt": "2026-12-05T10:56:07.339Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_5fb69ce6-715a-4654-8d36-49a653e0a850",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:30:33.328Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:30:33.498Z",
+          "finishedAt": "2026-12-05T10:31:01.285Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_606734bf-9ac7-4c73-abf9-b49971a1dacb",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T12:05:53.646Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T12:05:54.452Z",
+          "finishedAt": "2026-12-05T12:05:56.519Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_62ad6dae-d9d8-44b0-a46d-52b7656d87d2",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:40:33.680Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:40:33.949Z",
+          "finishedAt": "2026-12-05T10:40:36.244Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_642232c0-aa51-4057-aa89-c3f9a674976f",
+      "kind": "motion_inspection",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T12:29:34.074Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T12:30:48.240Z",
+          "finishedAt": "2026-12-05T12:30:59.960Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_65c182bc-fd79-4454-92ec-24233c5af2e5",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T13:25:25.983Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T13:25:26.666Z",
+          "finishedAt": "2026-12-05T13:28:38.799Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_6c1194c1-7bf0-4777-9fff-27dac4c16dcc",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:08:57.937Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:08:58.615Z",
+          "finishedAt": "2026-12-05T08:09:07.748Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_6d927411-7545-45f1-be23-e452d17eb610",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:58:21.915Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:58:22.518Z",
+          "finishedAt": "2026-12-05T10:58:22.732Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_6ddf2356-4c48-4082-b9ea-e45277819821",
+      "kind": "creative_library_search",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T07:37:32.402Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T07:37:32.695Z",
+          "finishedAt": "2026-12-05T07:37:37.366Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_714022f8-529f-4309-b4fb-5b2eb2d6e144",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T09:57:23.979Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T09:57:24.507Z",
+          "finishedAt": "2026-12-05T09:57:53.569Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_72c83609-6457-4e91-86b9-374a833e2021",
+      "kind": "motion_inspection",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T12:46:51.602Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T12:48:55.092Z",
+          "finishedAt": "2026-12-05T12:49:12.440Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_752fd4fa-7060-4362-9c4b-d278157f15ac",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:37:56.674Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:37:57.349Z",
+          "finishedAt": "2026-12-05T08:38:07.642Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_761223b5-ea24-44f6-8517-9a87d6544425",
+      "kind": "asset_acquisition",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T09:27:26.296Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T09:27:26.851Z",
+          "finishedAt": "2026-12-05T09:27:47.912Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_766cad5f-f865-45fa-92e4-4dcf16b361a1",
+      "kind": "creative_library_search",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:02:27.290Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:02:27.586Z",
+          "finishedAt": "2026-12-05T10:02:32.224Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_77f9ee23-2fe7-4075-9ae1-cc855cf220cc",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T11:58:34.199Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T11:58:34.376Z",
+          "finishedAt": "2026-12-05T11:59:07.464Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_79d6b353-dd02-4ad1-8d2c-766311faa371",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:13:47.171Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:15:34.335Z",
+          "finishedAt": "2026-12-05T08:15:43.020Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_7a3613ee-56ea-4940-a54d-57a3ae2678d1",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:56:09.671Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:56:10.163Z",
+          "finishedAt": "2026-12-05T10:56:10.344Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_7a564668-49ab-4dce-88ad-e4acb50a87bb",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T09:21:28.463Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T09:21:29.060Z",
+          "finishedAt": "2026-12-05T09:21:34.477Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_7a5dfc47-15b2-4aa9-a0c0-5bf1dbb0732d",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:25:12.968Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:25:13.700Z",
+          "finishedAt": "2026-12-05T08:25:37.208Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_7b3b268d-a809-4b18-b8e3-f82a79587cd4",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:10:33.473Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:10:33.601Z",
+          "finishedAt": "2026-12-05T08:10:35.525Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_7d16ce20-02f5-4423-89c4-c324f6c5230e",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T09:22:49.598Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T09:22:49.956Z",
+          "finishedAt": "2026-12-05T09:22:51.531Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_7d7f6830-db54-4619-93e8-fe64fd456e6f",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T12:15:32.517Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T12:15:33.121Z",
+          "finishedAt": "2026-12-05T12:16:06.060Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_7de2087f-717b-47de-aa57-993e64d4bafd",
+      "kind": "asset_acquisition",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:39:42.252Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:39:49.749Z",
+          "finishedAt": "2026-12-05T08:39:59.712Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_83528187-1f1b-4e0d-9cf1-22924d4f4872",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:43:41.875Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:43:42.422Z",
+          "finishedAt": "2026-12-05T10:44:02.966Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_88f86a91-5513-4c16-ba2e-17d4cad26ee8",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T09:12:52.627Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T09:13:07.919Z",
+          "finishedAt": "2026-12-05T09:14:03.091Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_8d4b783e-bfb4-418e-8e07-1cb8b199d8a6",
+      "kind": "creative_library_search",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:59:03.495Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:59:09.220Z",
+          "finishedAt": "2026-12-05T08:59:15.021Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_8e73e28e-e7af-45ae-ab32-f4f9018afdbb",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:56:07.893Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:56:07.946Z",
+          "finishedAt": "2026-12-05T10:56:08.187Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_8fc76ab2-110a-4001-b825-18ccbe289eaa",
+      "kind": "motion_generation",
+      "status": "failed",
+      "createdAt": "2026-12-05T08:18:01.273Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:18:01.956Z",
+          "finishedAt": "2026-12-05T08:19:02.130Z",
+          "outcome": "failed"
+        }
+      ],
+      "error": "MOTION_VIDEO_FRAME_DECODE_FAILED: {\"phase\":\"video_seek\",\"frame\":180,\"img\":\"g7\",\"slot\":\"v7\",\"status\":\"failed\",\"resource\":\"video_frame\",\"complete\":false,\"naturalWidth\":0,\"naturalHeight\":0,\"exception\":\"TimeoutError\"}\ndecodeImage (https://motion.invalid/:105:24)\nasync https://motion.invalid/:137:130\nasync Promise.all (index 14)\nasync window.__motionSeek (https://motion.invalid/:136:3)"
+    },
+    {
+      "id": "job_912ca870-38bc-4743-b812-880dd463dee4",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:21:32.354Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:21:32.915Z",
+          "finishedAt": "2026-12-05T08:21:40.227Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_918f9c2d-5955-40fe-9f28-7134eafc96ac",
+      "kind": "motion_generation",
+      "status": "failed",
+      "createdAt": "2026-12-05T07:08:58.321Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T07:08:58.723Z",
+          "finishedAt": "2026-12-05T07:10:47.938Z",
+          "outcome": "failed"
+        }
+      ],
+      "error": "MOTION_VIDEO_FRAME_DECODE_FAILED: {\"phase\":\"video_seek\",\"frame\":357,\"img\":\"s1\",\"slot\":\"server\",\"status\":\"failed\",\"resource\":\"video_frame\",\"complete\":true,\"naturalWidth\":0,\"naturalHeight\":0,\"exception\":\"EncodingError\"}\ndecodeImage (https://motion.invalid/:121:24)\nasync https://motion.invalid/:153:130\nasync Promise.all (index 2)\nasync window.__motionSeek (https://motion.invalid/:152:3)"
+    },
+    {
+      "id": "job_92683859-39a4-425a-a8e8-9633b5328c92",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T07:15:08.919Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T07:15:09.650Z",
+          "finishedAt": "2026-12-05T07:17:09.391Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_930b81e6-b757-43b8-804e-a939c79b4d1c",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:24:17.424Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:24:17.769Z",
+          "finishedAt": "2026-12-05T08:24:23.273Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_93372b99-c0ae-4023-8f73-d6e812d1b18e",
+      "kind": "creative_library_search",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T06:11:13.340Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T06:11:23.832Z",
+          "finishedAt": "2026-12-05T06:11:30.373Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_95f8eb4a-4078-4d91-bd24-c83cc4dd9872",
+      "kind": "asset_acquisition",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T06:17:31.273Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T06:17:31.322Z",
+          "finishedAt": "2026-12-05T06:17:34.416Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_983c8c6b-ebe9-4899-8d64-d01f633d7425",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:56:08.518Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:56:08.596Z",
+          "finishedAt": "2026-12-05T10:56:08.870Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_98948d0f-898a-4468-b9a9-8cea6e5ebb11",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:33:10.071Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:33:10.611Z",
+          "finishedAt": "2026-12-05T08:33:16.393Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_9b60f47a-7946-4674-809e-aa3a9f5bd336",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:56:09.259Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:56:09.697Z",
+          "finishedAt": "2026-12-05T10:56:09.958Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_9c747d0b-e5f3-4332-b474-e8f74469a2e4",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:56:10.814Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:56:11.148Z",
+          "finishedAt": "2026-12-05T10:56:11.254Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_9cfb4544-a34d-4ac2-8aee-fcf4a52148c7",
+      "kind": "motion_generation",
+      "status": "failed",
+      "createdAt": "2026-12-05T10:25:46.832Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:25:46.887Z",
+          "finishedAt": "2026-12-05T10:26:24.724Z",
+          "outcome": "failed"
+        }
+      ],
+      "error": "MOTION_VIDEO_FRAME_DECODE_FAILED: {\"phase\":\"video_seek\",\"frame\":170,\"img\":\"panel10\",\"slot\":\"v10\",\"status\":\"failed\",\"resource\":\"video_frame\",\"complete\":false,\"naturalWidth\":0,\"naturalHeight\":0,\"exception\":\"TimeoutError\"}\ndecodeImage (https://motion.invalid/:105:24)\nasync https://motion.invalid/:137:130\nasync Promise.all (index 10)\nasync window.__motionSeek (https://motion.invalid/:136:3)"
+    },
+    {
+      "id": "job_9e132d0e-ccad-434c-b515-7a73272f8342",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T07:26:24.254Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T07:26:24.617Z",
+          "finishedAt": "2026-12-05T07:28:25.971Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_9f6a7369-a35d-4b36-938c-619ea2ec4f19",
+      "kind": "asset_acquisition",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T07:50:35.496Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T07:50:36.059Z",
+          "finishedAt": "2026-12-05T07:50:38.933Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_a1b9bec6-fbc4-47ca-b7fd-2d90e68eb74f",
+      "kind": "motion_library_search",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T06:11:13.011Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T06:11:13.088Z",
+          "finishedAt": "2026-12-05T06:11:17.950Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_a2fb3de9-445a-4609-b895-0633df55ce9d",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:14:33.539Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:14:33.982Z",
+          "finishedAt": "2026-12-05T10:15:08.417Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_a3eae734-02d3-4bc7-8d77-3122cb25abe3",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T11:03:30.952Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T11:03:31.757Z",
+          "finishedAt": "2026-12-05T11:03:31.991Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_a4bb6dfb-03c8-4fce-b921-bb2d5615b3d4",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T09:52:14.208Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T09:52:14.973Z",
+          "finishedAt": "2026-12-05T09:52:19.385Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_a5852312-9a67-4690-b26d-fe9ba1d7ef65",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:55:35.463Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:55:35.519Z",
+          "finishedAt": "2026-12-05T10:55:35.766Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_a669b4ee-4b05-465d-8dc9-b0c00e7ed7e5",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T06:37:01.290Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T06:37:01.761Z",
+          "finishedAt": "2026-12-05T06:39:33.134Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_a9c0743a-2b22-4958-a74d-9fde16f166e3",
+      "kind": "motion_inspection",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T12:47:20.301Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T12:51:07.666Z",
+          "finishedAt": "2026-12-05T12:51:34.713Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_a9c2f6b1-038f-4795-97e9-8bb7ea6c1ce9",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T12:07:01.841Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T12:07:02.082Z",
+          "finishedAt": "2026-12-05T12:07:35.176Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_aaf956a5-95ca-47bf-bde9-fd8b6025906d",
+      "kind": "motion_inspection",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T12:19:28.355Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T12:19:29.027Z",
+          "finishedAt": "2026-12-05T12:19:40.795Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_ad620adf-f708-44cb-a51c-63c28c35cae9",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:28:09.037Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:28:09.202Z",
+          "finishedAt": "2026-12-05T08:29:11.994Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_ae074bd7-1d41-4855-a81d-d0faf1ee96c8",
+      "kind": "motion_generation",
+      "status": "failed",
+      "createdAt": "2026-12-05T10:43:52.193Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:44:42.536Z",
+          "finishedAt": "2026-12-05T10:45:24.118Z",
+          "outcome": "failed"
+        }
+      ],
+      "error": "MOTION_VIDEO_FRAME_DECODE_FAILED: {\"phase\":\"video_seek\",\"frame\":230,\"img\":\"p5\",\"slot\":\"v5\",\"status\":\"failed\",\"resource\":\"video_frame\",\"complete\":false,\"naturalWidth\":0,\"naturalHeight\":0,\"exception\":\"TimeoutError\"}\ndecodeImage (https://motion.invalid/:105:24)\nasync https://motion.invalid/:137:130\nasync Promise.all (index 5)\nasync window.__motionSeek (https://motion.invalid/:136:3)"
+    },
+    {
+      "id": "job_b02981b5-b6e3-4297-929c-9c78886abe7e",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:50:15.604Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:50:15.957Z",
+          "finishedAt": "2026-12-05T10:50:18.992Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_b0618ae9-e186-402d-ad42-6a0e6511cc20",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T13:22:36.005Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T13:22:36.367Z",
+          "finishedAt": "2026-12-05T13:22:41.896Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_b09a3c29-199a-4978-87b5-6b421977d912",
+      "kind": "asset_acquisition",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T09:27:26.380Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T09:27:43.461Z",
+          "finishedAt": "2026-12-05T09:27:48.178Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_b1c17b1c-dd57-41f5-907e-713cc02a7f42",
+      "kind": "motion_inspection",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T11:58:34.231Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T11:59:07.477Z",
+          "finishedAt": "2026-12-05T11:59:19.476Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_b46267c7-af47-4ef1-a4bc-b8594e331a97",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T12:45:31.048Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T12:45:31.296Z",
+          "finishedAt": "2026-12-05T12:45:32.607Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_b498710c-5d82-485e-98a6-31ed2afceb94",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:49:11.402Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:49:11.627Z",
+          "finishedAt": "2026-12-05T10:49:12.156Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_b80a5bb5-6356-4491-a6e6-24d431096603",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:48:08.021Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:48:08.242Z",
+          "finishedAt": "2026-12-05T08:49:00.115Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_b8aecf73-0b18-4a98-b820-4fa6c87a5e98",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:11:52.228Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:12:16.193Z",
+          "finishedAt": "2026-12-05T08:15:34.323Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_b97f9d14-dab1-4d54-b2a4-a02d00687214",
+      "kind": "motion_library_search",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:59:03.422Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:59:04.161Z",
+          "finishedAt": "2026-12-05T08:59:09.206Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_ba763de7-cf3d-4649-bc38-44b672a84414",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T09:10:35.467Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T09:10:35.546Z",
+          "finishedAt": "2026-12-05T09:10:36.962Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_ba8cba32-1ea5-47db-9d75-c7790b8b40e2",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T11:06:20.532Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T11:06:20.575Z",
+          "finishedAt": "2026-12-05T11:06:52.669Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_bae8953d-1d05-4c3f-865d-162c4a43833c",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:58:21.876Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:58:22.433Z",
+          "finishedAt": "2026-12-05T10:58:22.675Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_bb19daea-2b63-4331-858c-7e32149b62b9",
+      "kind": "creative_library_search",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T09:24:46.889Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T09:24:47.284Z",
+          "finishedAt": "2026-12-05T09:24:52.164Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_bdcb1085-6620-4b9e-beef-003088a3fe9a",
+      "kind": "motion_inspection",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T11:20:04.730Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T11:20:37.915Z",
+          "finishedAt": "2026-12-05T11:20:51.488Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_c17bb1e4-25f6-41c7-81d2-c62ffc281d7b",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T12:44:54.949Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T12:44:55.307Z",
+          "finishedAt": "2026-12-05T12:45:02.934Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_c23c4181-84c0-466b-a28c-0cf3b4dd4ffa",
+      "kind": "asset_acquisition",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T06:17:12.627Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T06:17:13.128Z",
+          "finishedAt": "2026-12-05T06:17:16.993Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_c37d4bf3-fc6d-4c2c-920e-ddab256bcd59",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T11:30:07.150Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T11:30:07.490Z",
+          "finishedAt": "2026-12-05T11:30:39.805Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_c3c785a0-bdfd-4ce6-9154-fcdbab14604f",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:29:26.342Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:29:26.678Z",
+          "finishedAt": "2026-12-05T10:29:29.000Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_c49d4a5c-0491-4969-9a97-d0f2abb89943",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T07:57:51.923Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T07:57:52.391Z",
+          "finishedAt": "2026-12-05T07:57:59.629Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_c71376f7-7807-483c-9415-e034b67e9760",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T07:01:15.613Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T07:01:16.203Z",
+          "finishedAt": "2026-12-05T07:01:17.938Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_c7d10ba5-4051-4a41-8ddb-648db9a4de1a",
+      "kind": "motion_generation",
+      "status": "failed",
+      "createdAt": "2026-12-05T10:42:29.884Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:42:29.932Z",
+          "finishedAt": "2026-12-05T10:42:54.910Z",
+          "outcome": "failed"
+        }
+      ],
+      "error": "MOTION_VIDEO_FRAME_DECODE_FAILED: {\"phase\":\"video_seek\",\"frame\":230,\"img\":\"p5\",\"slot\":\"v5\",\"status\":\"failed\",\"resource\":\"video_frame\",\"complete\":false,\"naturalWidth\":0,\"naturalHeight\":0,\"exception\":\"TimeoutError\"}\ndecodeImage (https://motion.invalid/:105:24)\nasync https://motion.invalid/:137:130\nasync Promise.all (index 5)\nasync window.__motionSeek (https://motion.invalid/:136:3)"
+    },
+    {
+      "id": "job_c81dcaac-5756-49a7-9417-e040dd375381",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T09:01:05.654Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T09:01:06.135Z",
+          "finishedAt": "2026-12-05T09:02:05.008Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_cbffc101-d590-47d9-ae13-e1cd48c1b78b",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T11:18:49.807Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T11:18:49.959Z",
+          "finishedAt": "2026-12-05T11:18:52.066Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_ce189beb-2111-49a6-a41e-1f3140d4a0d4",
+      "kind": "asset_acquisition",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:22:00.697Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:22:01.311Z",
+          "finishedAt": "2026-12-05T10:22:18.758Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_d2d2d7b5-f2ba-457f-b29b-96e3e8bb7f62",
+      "kind": "media_analysis",
+      "status": "failed",
+      "createdAt": "2026-12-05T10:56:07.274Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:56:07.350Z",
+          "finishedAt": "2026-12-05T10:56:07.935Z",
+          "outcome": "failed"
+        }
+      ]
+    },
+    {
+      "id": "job_d6ef3a4b-bd0d-439d-a408-e09f08a9d827",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:56:09.564Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:56:10.052Z",
+          "finishedAt": "2026-12-05T10:56:10.228Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_d7b94fed-db9c-4132-9a63-6bc2629ab775",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T09:25:56.377Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T09:25:56.669Z",
+          "finishedAt": "2026-12-05T09:26:36.098Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_d7db9369-f57a-433e-a45a-454a87d36924",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T06:44:25.445Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T06:44:25.926Z",
+          "finishedAt": "2026-12-05T06:44:27.754Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_de6918d9-1c04-413d-8a55-8d5e90096f4d",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T06:14:16.349Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T06:14:16.366Z",
+          "finishedAt": "2026-12-05T06:14:16.756Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_e02c4924-dc09-446a-8885-bb3042e4e6b5",
+      "kind": "motion_generation",
+      "status": "failed",
+      "createdAt": "2026-12-05T09:55:15.359Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T09:55:16.085Z",
+          "finishedAt": "2026-12-05T09:55:31.552Z",
+          "outcome": "failed"
+        }
+      ],
+      "error": "MOTION_VIDEO_FRAME_DECODE_FAILED: {\"phase\":\"video_seek\",\"frame\":120,\"img\":\"v3\",\"slot\":\"v3\",\"status\":\"failed\",\"resource\":\"video_frame\",\"complete\":false,\"naturalWidth\":0,\"naturalHeight\":0,\"exception\":\"TimeoutError\"}\ndecodeImage (https://motion.invalid/:105:24)\nasync https://motion.invalid/:137:130\nasync Promise.all (index 3)\nasync window.__motionSeek (https://motion.invalid/:136:3)"
+    },
+    {
+      "id": "job_e255fdde-8a4d-4b1f-ac90-03ce3fcc3216",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T12:46:51.574Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T12:46:52.122Z",
+          "finishedAt": "2026-12-05T12:48:55.080Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_e3b30da0-d982-4688-be3f-79e3c79dd7e0",
+      "kind": "asset_acquisition",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T06:12:32.848Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T06:12:33.094Z",
+          "finishedAt": "2026-12-05T06:12:40.735Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_e3cd03ac-da2d-41a8-9732-c061c0b45a14",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T06:17:16.987Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T06:17:17.005Z",
+          "finishedAt": "2026-12-05T06:17:17.166Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_e50db6b8-e81e-40c6-a8c8-5022667a5eb9",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T12:14:04.457Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T12:14:04.603Z",
+          "finishedAt": "2026-12-05T12:14:06.309Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_e6b72401-1434-4ed2-914d-5838c28efaec",
+      "kind": "motion_generation",
+      "status": "failed",
+      "createdAt": "2026-12-05T08:11:52.179Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:11:52.836Z",
+          "finishedAt": "2026-12-05T08:12:16.181Z",
+          "outcome": "failed"
+        }
+      ],
+      "error": "MOTION_VIDEO_FRAME_DECODE_FAILED: {\"phase\":\"video_seek\",\"frame\":136,\"img\":\"g7\",\"slot\":\"v7\",\"status\":\"failed\",\"resource\":\"video_frame\",\"complete\":false,\"naturalWidth\":0,\"naturalHeight\":0,\"exception\":\"TimeoutError\"}\ndecodeImage (https://motion.invalid/:105:24)\nasync https://motion.invalid/:137:130\nasync Promise.all (index 14)\nasync window.__motionSeek (https://motion.invalid/:136:3)"
+    },
+    {
+      "id": "job_e7d35fbc-b851-4961-af4c-7317f46fb904",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:43:41.951Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:44:02.978Z",
+          "finishedAt": "2026-12-05T10:44:42.524Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_e92b9b4b-8b3f-447d-a25f-cef344a72e0a",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:58:29.488Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:58:29.934Z",
+          "finishedAt": "2026-12-05T08:58:35.754Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_eaafd71b-0ad3-4a28-a595-5bb663029b23",
+      "kind": "asset_acquisition",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T10:12:03.414Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:12:04.044Z",
+          "finishedAt": "2026-12-05T10:12:14.244Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_eb26ce2d-2114-4ad2-bb1d-ea0546e88075",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T06:35:03.904Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T06:35:04.254Z",
+          "finishedAt": "2026-12-05T06:35:13.929Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_ebc99dba-cdfe-462b-88a0-5c2350b25f16",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T07:13:48.873Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T07:13:49.570Z",
+          "finishedAt": "2026-12-05T07:13:51.255Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_f0c36efc-fc66-4fdc-b0f8-23a12436362b",
+      "kind": "media_analysis",
+      "status": "failed",
+      "createdAt": "2026-12-05T10:56:09.142Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T10:56:09.659Z",
+          "finishedAt": "2026-12-05T10:56:09.677Z",
+          "outcome": "failed"
+        }
+      ]
+    },
+    {
+      "id": "job_f1094990-e55a-4207-82af-14df530ca760",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T09:12:52.575Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T09:12:53.075Z",
+          "finishedAt": "2026-12-05T09:13:07.908Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_f57490bf-709f-4416-af96-be0538f128e9",
+      "kind": "media_analysis",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T11:17:47.338Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T11:17:47.962Z",
+          "finishedAt": "2026-12-05T11:17:48.488Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_fd4d6bdf-96cb-46f5-9743-bf938e20420f",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T08:00:18.508Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T08:00:19.042Z",
+          "finishedAt": "2026-12-05T08:03:01.830Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_fd9bfd09-ccb3-44ee-84b7-b92d79e6f6ca",
+      "kind": "motion_generation",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T11:05:09.002Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T11:05:09.083Z",
+          "finishedAt": "2026-12-05T11:05:12.527Z",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "job_fe14d998-ca8f-4e00-942d-e01af3819de1",
+      "kind": "motion_inspection",
+      "status": "succeeded",
+      "createdAt": "2026-12-05T12:29:59.063Z",
+      "attempts": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T12:30:59.974Z",
+          "finishedAt": "2026-12-05T12:32:01.830Z",
+          "outcome": "succeeded"
+        }
+      ]
+    }
+  ]
+}
