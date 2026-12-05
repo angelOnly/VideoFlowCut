@@ -1,0 +1,103 @@
+{
+  "01-原创意作者\\原创意作者-至2330完整记录.jsonl": {
+    "source_filename": "rollout-2026-12-05T14-10-37-01a244d3-7212-7cd0-8e87-0030f5fef5da.jsonl",
+    "start_filter_utc": null,
+    "cutoff_inclusive_utc": "2026-12-05T15:30:00.999999Z",
+    "lines": 5302,
+    "bytes": 165018462,
+    "sha256": "ac41a270bf5b0e8c7d7f9c9ec5dccc551e455dca46cc904819d096338b907808",
+    "first_record_utc": "2026-12-05T06:10:38.000Z",
+    "last_record_utc": "2026-12-05T13:35:15.943Z",
+    "record_types": {
+      "session_meta": 2,
+      "event_msg": 2312,
+      "response_item": 2172,
+      "world_state": 19,
+      "turn_context": 5,
+      "inter_agent_communication_metadata": 109,
+      "token_usage_record": 681,
+      "compacted": 2
+    },
+    "unparseable_source_lines": 0,
+    "content": "原始行逐字节保留；按时间范围筛选，未删减行内字段"
+  },
+  "02-主聊天\\主聊天-至2330完整上下文.jsonl": {
+    "source_filename": "rollout-2026-12-05T14-02-50-01a244cc-5074-7553-9688-a619bc408551.jsonl",
+    "start_filter_utc": null,
+    "cutoff_inclusive_utc": "2026-12-05T15:30:00.999999Z",
+    "lines": 9173,
+    "bytes": 17393686,
+    "sha256": "ca3b15335244cdb5f3150accfa2d71e538fc3b79e24f41e8640ceec9061cae34",
+    "first_record_utc": "2026-12-05T06:02:50.996Z",
+    "last_record_utc": "2026-12-05T15:29:36.097Z",
+    "record_types": {
+      "session_meta": 1,
+      "event_msg": 3710,
+      "response_item": 3754,
+      "world_state": 26,
+      "turn_context": 2,
+      "token_usage_record": 1416,
+      "inter_agent_communication_metadata": 263,
+      "compacted": 1
+    },
+    "unparseable_source_lines": 0,
+    "content": "原始行逐字节保留；按时间范围筛选，未删减行内字段"
+  },
+  "02-主聊天\\主聊天-2125至2330.jsonl": {
+    "source_filename": "rollout-2026-12-05T14-02-50-01a244cc-5074-7553-9688-a619bc408551.jsonl",
+    "start_filter_utc": "2026-12-05T13:25:00Z",
+    "cutoff_inclusive_utc": "2026-12-05T15:30:00.999999Z",
+    "lines": 219,
+    "bytes": 710513,
+    "sha256": "eaa25327f3273b24afd65cecc9c6c7e51fe9a411dabc701eaf209ac27c28bf60",
+    "first_record_utc": "2026-12-05T13:25:07.926Z",
+    "last_record_utc": "2026-12-05T15:29:36.097Z",
+    "record_types": {
+      "response_item": 89,
+      "token_usage_record": 32,
+      "event_msg": 90,
+      "inter_agent_communication_metadata": 5,
+      "compacted": 1,
+      "world_state": 1,
+      "turn_context": 1
+    },
+    "unparseable_source_lines": 0,
+    "content": "原始行逐字节保留；按时间范围筛选，未删减行内字段"
+  },
+  "项目记录说明": {
+    "db": "production-dispatch/host-dispatch.sqlite 的 dispatches 表，只读查询目标 project+run 的全部记录；data 字段完整解析后输出，未按 23:30 筛选",
+    "ticket_count": 70,
+    "production_report_source_modified": "2026-12-05T16:02:02.397885+00:00",
+    "observation_files": [
+      {
+        "filename": "creative-stage-index.md",
+        "source_modified_utc": "2026-12-05T13:33:12.543778+00:00"
+      },
+      {
+        "filename": "unit-boundary-observation.md",
+        "source_modified_utc": "2026-12-05T16:00:18.119483+00:00"
+      },
+      {
+        "filename": "unit-career-observation.md",
+        "source_modified_utc": "2026-12-05T16:07:45.834163+00:00"
+      },
+      {
+        "filename": "unit-competition-133-observation.md",
+        "source_modified_utc": "2026-12-05T12:42:32.054104+00:00"
+      },
+      {
+        "filename": "unit-competition-observation.md",
+        "source_modified_utc": "2026-12-05T09:41:30.798995+00:00"
+      },
+      {
+        "filename": "unit-compute-observation.md",
+        "source_modified_utc": "2026-12-05T15:46:41.115132+00:00"
+      },
+      {
+        "filename": "unit-decision-observation.md",
+        "source_modified_utc": "2026-12-05T12:35:25.289599+00:00"
+      }
+    ],
+    "note": "派工、生产报告和观察正文均为导出时现状，可能包含 23:30 后内容，不能伪称当时历史快照"
+  }
+}

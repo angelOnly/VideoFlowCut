@@ -1,0 +1,1618 @@
+{
+  "projectId": "project_6d30abb6-18b9-4558-b140-e0bd87342e68",
+  "revision": 222,
+  "generatedAt": "2026-12-05T16:12:25.101Z",
+  "completion": {
+    "runId": "production_run_26a69798a0b00a267781ba18ca0c2ec2",
+    "revision": 222,
+    "completionScope": {
+      "kind": "project"
+    },
+    "recordedStatus": "active",
+    "recordedCompletionScope": {
+      "kind": "project"
+    },
+    "nextActions": [
+      {
+        "code": "RESPONSIBILITY_REVIEW_PENDING",
+        "scope": {
+          "kind": "frames",
+          "startFrame": 0,
+          "endFrame": 1714
+        },
+        "revision": 222,
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "relatedRefs": [],
+        "question": "创意作品复核尚未完成：0–1714",
+        "nextAction": "在当前作品中补充该职责的观察",
+        "closesWhen": "提交当前范围的有效观察或修订结果"
+      },
+      {
+        "code": "RESPONSIBILITY_REVIEW_PENDING",
+        "scope": {
+          "kind": "frames",
+          "startFrame": 0,
+          "endFrame": 1714
+        },
+        "revision": 222,
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "relatedRefs": [],
+        "question": "动效机制作品复核尚未完成：0–1714",
+        "nextAction": "在当前作品中补充该职责的观察",
+        "closesWhen": "提交当前范围的有效观察或修订结果"
+      },
+      {
+        "code": "RESPONSIBILITY_REVIEW_PENDING",
+        "scope": {
+          "kind": "frames",
+          "startFrame": 0,
+          "endFrame": 1714
+        },
+        "revision": 222,
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "relatedRefs": [],
+        "question": "美术视觉作品复核尚未完成：0–1714",
+        "nextAction": "在当前作品中补充该职责的观察",
+        "closesWhen": "提交当前范围的有效观察或修订结果"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_15288793d750b99747cfbfc6e62a857d"
+          ]
+        },
+        "revision": 222,
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "relatedRefs": [
+          "scene_15288793d750b99747cfbfc6e62a857d"
+        ],
+        "question": "动效机制研究尚未完成",
+        "nextAction": "续接研究负责人",
+        "closesWhen": "提交当前范围的有效观察或修订结果"
+      },
+      {
+        "code": "VISUAL_DESIGN_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_15288793d750b99747cfbfc6e62a857d"
+          ]
+        },
+        "revision": 222,
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "relatedRefs": [
+          "scene_15288793d750b99747cfbfc6e62a857d"
+        ],
+        "question": "目标范围尚未接回视觉方案",
+        "nextAction": "续接视觉作者",
+        "closesWhen": "提交当前范围的有效观察或修订结果"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+          ]
+        },
+        "revision": 222,
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "relatedRefs": [
+          "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+        ],
+        "question": "创意研究尚未完成",
+        "nextAction": "续接创意作者补充已覆盖层次的研究正文",
+        "closesWhen": "提交当前范围的有效观察或修订结果"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+          ]
+        },
+        "revision": 222,
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "relatedRefs": [
+          "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+        ],
+        "question": "动效机制研究尚未完成",
+        "nextAction": "续接研究负责人",
+        "closesWhen": "提交当前范围的有效观察或修订结果"
+      },
+      {
+        "code": "VISUAL_DESIGN_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+          ]
+        },
+        "revision": 222,
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "relatedRefs": [
+          "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+        ],
+        "question": "目标范围尚未接回视觉方案",
+        "nextAction": "续接视觉作者",
+        "closesWhen": "提交当前范围的有效观察或修订结果"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_1591d06fa368f1cb7fe30c1178563d92"
+          ]
+        },
+        "revision": 222,
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "relatedRefs": [
+          "scene_1591d06fa368f1cb7fe30c1178563d92"
+        ],
+        "question": "创意研究尚未完成",
+        "nextAction": "续接创意作者补充已覆盖层次的研究正文",
+        "closesWhen": "提交当前范围的有效观察或修订结果"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_1591d06fa368f1cb7fe30c1178563d92"
+          ]
+        },
+        "revision": 222,
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "relatedRefs": [
+          "scene_1591d06fa368f1cb7fe30c1178563d92"
+        ],
+        "question": "动效机制研究尚未完成",
+        "nextAction": "续接研究负责人",
+        "closesWhen": "提交当前范围的有效观察或修订结果"
+      },
+      {
+        "code": "VISUAL_DESIGN_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_1591d06fa368f1cb7fe30c1178563d92"
+          ]
+        },
+        "revision": 222,
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "relatedRefs": [
+          "scene_1591d06fa368f1cb7fe30c1178563d92"
+        ],
+        "question": "目标范围尚未接回视觉方案",
+        "nextAction": "续接视觉作者",
+        "closesWhen": "提交当前范围的有效观察或修订结果"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_7c474757e611d4ab1e00d284bcdef2d0"
+          ]
+        },
+        "revision": 222,
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "relatedRefs": [
+          "scene_7c474757e611d4ab1e00d284bcdef2d0"
+        ],
+        "question": "创意研究尚未完成",
+        "nextAction": "续接创意作者补充已覆盖层次的研究正文",
+        "closesWhen": "提交当前范围的有效观察或修订结果"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_7c474757e611d4ab1e00d284bcdef2d0"
+          ]
+        },
+        "revision": 222,
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "relatedRefs": [
+          "scene_7c474757e611d4ab1e00d284bcdef2d0"
+        ],
+        "question": "动效机制研究尚未完成",
+        "nextAction": "续接研究负责人",
+        "closesWhen": "提交当前范围的有效观察或修订结果"
+      },
+      {
+        "code": "VISUAL_DESIGN_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_7c474757e611d4ab1e00d284bcdef2d0"
+          ]
+        },
+        "revision": 222,
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "relatedRefs": [
+          "scene_7c474757e611d4ab1e00d284bcdef2d0"
+        ],
+        "question": "目标范围尚未接回视觉方案",
+        "nextAction": "续接视觉作者",
+        "closesWhen": "提交当前范围的有效观察或修订结果"
+      },
+      {
+        "code": "MOTION_COVERAGE_MISSING",
+        "scope": {
+          "kind": "frames",
+          "startFrame": 0,
+          "endFrame": 387
+        },
+        "revision": 222,
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "relatedRefs": [
+          "scene_15288793d750b99747cfbfc6e62a857d"
+        ],
+        "question": "场面「技能与职业」缺少已采用的同版受管作品（0–387 帧）",
+        "nextAction": "续接原视觉作者，接回同版受管作品并核对实际范围",
+        "closesWhen": "提交当前范围的有效观察或修订结果"
+      },
+      {
+        "code": "MOTION_COVERAGE_MISSING",
+        "scope": {
+          "kind": "frames",
+          "startFrame": 387,
+          "endFrame": 752
+        },
+        "revision": 222,
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "relatedRefs": [
+          "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+        ],
+        "question": "场面「AI 参与研发」缺少已采用的同版受管作品（387–752 帧）",
+        "nextAction": "续接原视觉作者，接回同版受管作品并核对实际范围",
+        "closesWhen": "提交当前范围的有效观察或修订结果"
+      },
+      {
+        "code": "MOTION_COVERAGE_MISSING",
+        "scope": {
+          "kind": "frames",
+          "startFrame": 752,
+          "endFrame": 1194
+        },
+        "revision": 222,
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "relatedRefs": [
+          "scene_1591d06fa368f1cb7fe30c1178563d92"
+        ],
+        "question": "场面「能力与边界」缺少已采用的同版受管作品（752–1194 帧）",
+        "nextAction": "续接原视觉作者，接回同版受管作品并核对实际范围",
+        "closesWhen": "提交当前范围的有效观察或修订结果"
+      },
+      {
+        "code": "MOTION_COVERAGE_MISSING",
+        "scope": {
+          "kind": "frames",
+          "startFrame": 1194,
+          "endFrame": 1714
+        },
+        "revision": 222,
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "relatedRefs": [
+          "scene_7c474757e611d4ab1e00d284bcdef2d0"
+        ],
+        "question": "场面「竞争与决定权」缺少已采用的同版受管作品（1194–1714 帧）",
+        "nextAction": "续接原视觉作者，接回同版受管作品并核对实际范围",
+        "closesWhen": "提交当前范围的有效观察或修订结果"
+      },
+      {
+        "code": "VISUAL_AUTHOR_REVIEW_PENDING",
+        "scope": {
+          "kind": "project"
+        },
+        "revision": 222,
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "relatedRefs": [],
+        "question": "当前整片合成缺少原视觉作者一次全长连续观察及职责确认",
+        "nextAction": "续接原视觉作者，在工作台或同版预览连续审看整片并登记视觉职责确认",
+        "closesWhen": "提交当前范围的有效观察或修订结果"
+      },
+      {
+        "code": "OBSERVATION_PENDING",
+        "scope": {
+          "kind": "frames",
+          "startFrame": 0,
+          "endFrame": 1714
+        },
+        "revision": 222,
+        "relatedRefs": [],
+        "question": "缺少 audiovisual 实际观察",
+        "nextAction": "打开本次制作的固定版本工作台，播放并保存该范围的实际观察",
+        "closesWhen": "当前范围获得符合方式的有效观察"
+      },
+      {
+        "code": "DELIVERY_ARTIFACT_PENDING",
+        "scope": {
+          "kind": "project"
+        },
+        "revision": 222,
+        "relatedRefs": [],
+        "question": "缺少有效交付文件",
+        "nextAction": "导出当前版本并选择本次交付文件",
+        "closesWhen": "选择哈希有效的当前版本文件"
+      },
+      {
+        "code": "PRODUCTION_BLOCKER",
+        "scope": {
+          "kind": "project"
+        },
+        "revision": 222,
+        "assignmentId": "author-d1ae465c0b6b33d01b480444fd626715",
+        "relatedRefs": [],
+        "question": "missing_treatment：没有明确关联本 Beat 的视觉计划；检查是否遗漏，不能把共用 Scene 当成逐拍计划。",
+        "nextAction": "续接主导演定位问题并交原负责人处理",
+        "closesWhen": "相关制作缺项不再阻塞本次范围"
+      },
+      {
+        "code": "PRODUCTION_BLOCKER",
+        "scope": {
+          "kind": "project"
+        },
+        "revision": 222,
+        "assignmentId": "author-d1ae465c0b6b33d01b480444fd626715",
+        "relatedRefs": [],
+        "question": "缺少 语义决策记录。",
+        "nextAction": "续接主导演定位问题并交原负责人处理",
+        "closesWhen": "相关制作缺项不再阻塞本次范围"
+      },
+      {
+        "code": "PRODUCTION_BLOCKER",
+        "scope": {
+          "kind": "project"
+        },
+        "revision": 222,
+        "assignmentId": "author-d1ae465c0b6b33d01b480444fd626715",
+        "relatedRefs": [],
+        "question": "缺少 故事决策记录。",
+        "nextAction": "续接主导演定位问题并交原负责人处理",
+        "closesWhen": "相关制作缺项不再阻塞本次范围"
+      },
+      {
+        "code": "PRODUCTION_BLOCKER",
+        "scope": {
+          "kind": "project"
+        },
+        "revision": 222,
+        "assignmentId": "author-d1ae465c0b6b33d01b480444fd626715",
+        "relatedRefs": [],
+        "question": "技术/用途条件：视觉解释片需要就绪 Explainer Program，或在 ExplainerScene 内连续覆盖场景的受管作品。结构合格不代表动态、声音或整片审阅通过。",
+        "nextAction": "续接主导演定位问题并交原负责人处理",
+        "closesWhen": "相关制作缺项不再阻塞本次范围"
+      },
+      {
+        "code": "PRODUCTION_BLOCKER",
+        "scope": {
+          "kind": "project"
+        },
+        "revision": 222,
+        "assignmentId": "author-d1ae465c0b6b33d01b480444fd626715",
+        "relatedRefs": [],
+        "question": "技术/用途条件：ExplainerScene 需要一个有效 Program，或由同画幅、按真实时间采样的就绪受管作品连续覆盖全场景；草稿容器和局部装饰不能代替主视觉。",
+        "nextAction": "续接主导演定位问题并交原负责人处理",
+        "closesWhen": "相关制作缺项不再阻塞本次范围"
+      }
+    ],
+    "ready": false,
+    "completionBlockers": [
+      "missing_treatment：没有明确关联本 Beat 的视觉计划；检查是否遗漏，不能把共用 Scene 当成逐拍计划。",
+      "缺少 语义决策记录。",
+      "缺少 故事决策记录。",
+      "尚未选择本次验收的交付文件。",
+      "创意作品复核尚未完成：0–1714",
+      "动效机制作品复核尚未完成：0–1714",
+      "美术视觉作品复核尚未完成：0–1714",
+      "动效机制研究尚未完成",
+      "目标范围尚未接回视觉方案",
+      "创意研究尚未完成",
+      "场面「技能与职业」缺少已采用的同版受管作品（0–387 帧）",
+      "场面「AI 参与研发」缺少已采用的同版受管作品（387–752 帧）",
+      "场面「能力与边界」缺少已采用的同版受管作品（752–1194 帧）",
+      "场面「竞争与决定权」缺少已采用的同版受管作品（1194–1714 帧）",
+      "当前整片合成缺少原视觉作者一次全长连续观察及职责确认",
+      "技术/用途条件：视觉解释片需要就绪 Explainer Program，或在 ExplainerScene 内连续覆盖场景的受管作品。结构合格不代表动态、声音或整片审阅通过。",
+      "技术/用途条件：ExplainerScene 需要一个有效 Program，或由同画幅、按真实时间采样的就绪受管作品连续覆盖全场景；草稿容器和局部装饰不能代替主视觉。",
+      "声画待观察范围：0–1714（audiovisual）。"
+    ],
+    "validObservations": [],
+    "observationGaps": [
+      {
+        "startFrame": 0,
+        "endFrame": 1714,
+        "method": "audiovisual"
+      }
+    ],
+    "openRequiredFindingIds": [],
+    "coordinationIssues": [
+      {
+        "code": "RESPONSIBILITY_REVIEW_PENDING",
+        "scope": {
+          "kind": "frames",
+          "startFrame": 0,
+          "endFrame": 1714
+        },
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [],
+        "state": "pending",
+        "message": "创意作品复核尚未完成：0–1714",
+        "nextAction": "在当前作品中补充该职责的观察"
+      },
+      {
+        "code": "RESPONSIBILITY_REVIEW_PENDING",
+        "scope": {
+          "kind": "frames",
+          "startFrame": 0,
+          "endFrame": 1714
+        },
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [],
+        "state": "pending",
+        "message": "动效机制作品复核尚未完成：0–1714",
+        "nextAction": "在当前作品中补充该职责的观察"
+      },
+      {
+        "code": "RESPONSIBILITY_REVIEW_PENDING",
+        "scope": {
+          "kind": "frames",
+          "startFrame": 0,
+          "endFrame": 1714
+        },
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [],
+        "state": "pending",
+        "message": "美术视觉作品复核尚未完成：0–1714",
+        "nextAction": "在当前作品中补充该职责的观察"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_15288793d750b99747cfbfc6e62a857d"
+          ]
+        },
+        "responsibility": "motion_research",
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_15288793d750b99747cfbfc6e62a857d"
+        ],
+        "state": "pending",
+        "message": "动效机制研究尚未完成",
+        "nextAction": "续接研究负责人"
+      },
+      {
+        "code": "VISUAL_DESIGN_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_15288793d750b99747cfbfc6e62a857d"
+          ]
+        },
+        "responsibility": "visual_design",
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_15288793d750b99747cfbfc6e62a857d"
+        ],
+        "state": "pending",
+        "message": "目标范围尚未接回视觉方案",
+        "nextAction": "续接视觉作者"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+          ]
+        },
+        "responsibility": "creative_research",
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+        ],
+        "state": "pending",
+        "message": "创意研究尚未完成",
+        "nextAction": "续接创意作者补充已覆盖层次的研究正文"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+          ]
+        },
+        "responsibility": "motion_research",
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+        ],
+        "state": "pending",
+        "message": "动效机制研究尚未完成",
+        "nextAction": "续接研究负责人"
+      },
+      {
+        "code": "VISUAL_DESIGN_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+          ]
+        },
+        "responsibility": "visual_design",
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+        ],
+        "state": "pending",
+        "message": "目标范围尚未接回视觉方案",
+        "nextAction": "续接视觉作者"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_1591d06fa368f1cb7fe30c1178563d92"
+          ]
+        },
+        "responsibility": "creative_research",
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_1591d06fa368f1cb7fe30c1178563d92"
+        ],
+        "state": "pending",
+        "message": "创意研究尚未完成",
+        "nextAction": "续接创意作者补充已覆盖层次的研究正文"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_1591d06fa368f1cb7fe30c1178563d92"
+          ]
+        },
+        "responsibility": "motion_research",
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_1591d06fa368f1cb7fe30c1178563d92"
+        ],
+        "state": "pending",
+        "message": "动效机制研究尚未完成",
+        "nextAction": "续接研究负责人"
+      },
+      {
+        "code": "VISUAL_DESIGN_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_1591d06fa368f1cb7fe30c1178563d92"
+          ]
+        },
+        "responsibility": "visual_design",
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_1591d06fa368f1cb7fe30c1178563d92"
+        ],
+        "state": "pending",
+        "message": "目标范围尚未接回视觉方案",
+        "nextAction": "续接视觉作者"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_7c474757e611d4ab1e00d284bcdef2d0"
+          ]
+        },
+        "responsibility": "creative_research",
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_7c474757e611d4ab1e00d284bcdef2d0"
+        ],
+        "state": "pending",
+        "message": "创意研究尚未完成",
+        "nextAction": "续接创意作者补充已覆盖层次的研究正文"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_7c474757e611d4ab1e00d284bcdef2d0"
+          ]
+        },
+        "responsibility": "motion_research",
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_7c474757e611d4ab1e00d284bcdef2d0"
+        ],
+        "state": "pending",
+        "message": "动效机制研究尚未完成",
+        "nextAction": "续接研究负责人"
+      },
+      {
+        "code": "VISUAL_DESIGN_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_7c474757e611d4ab1e00d284bcdef2d0"
+          ]
+        },
+        "responsibility": "visual_design",
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_7c474757e611d4ab1e00d284bcdef2d0"
+        ],
+        "state": "pending",
+        "message": "目标范围尚未接回视觉方案",
+        "nextAction": "续接视觉作者"
+      },
+      {
+        "code": "MOTION_COVERAGE_MISSING",
+        "message": "场面「技能与职业」缺少已采用的同版受管作品（0–387 帧）",
+        "scope": {
+          "kind": "frames",
+          "startFrame": 0,
+          "endFrame": 387
+        },
+        "state": "missing",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_15288793d750b99747cfbfc6e62a857d"
+        ],
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "nextAction": "续接原视觉作者，接回同版受管作品并核对实际范围"
+      },
+      {
+        "code": "MOTION_COVERAGE_MISSING",
+        "message": "场面「AI 参与研发」缺少已采用的同版受管作品（387–752 帧）",
+        "scope": {
+          "kind": "frames",
+          "startFrame": 387,
+          "endFrame": 752
+        },
+        "state": "missing",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+        ],
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "nextAction": "续接原视觉作者，接回同版受管作品并核对实际范围"
+      },
+      {
+        "code": "MOTION_COVERAGE_MISSING",
+        "message": "场面「能力与边界」缺少已采用的同版受管作品（752–1194 帧）",
+        "scope": {
+          "kind": "frames",
+          "startFrame": 752,
+          "endFrame": 1194
+        },
+        "state": "missing",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_1591d06fa368f1cb7fe30c1178563d92"
+        ],
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "nextAction": "续接原视觉作者，接回同版受管作品并核对实际范围"
+      },
+      {
+        "code": "MOTION_COVERAGE_MISSING",
+        "message": "场面「竞争与决定权」缺少已采用的同版受管作品（1194–1714 帧）",
+        "scope": {
+          "kind": "frames",
+          "startFrame": 1194,
+          "endFrame": 1714
+        },
+        "state": "missing",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_7c474757e611d4ab1e00d284bcdef2d0"
+        ],
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "nextAction": "续接原视觉作者，接回同版受管作品并核对实际范围"
+      },
+      {
+        "code": "VISUAL_AUTHOR_REVIEW_PENDING",
+        "scope": {
+          "kind": "project"
+        },
+        "state": "pending",
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [],
+        "message": "当前整片合成缺少原视觉作者一次全长连续观察及职责确认",
+        "nextAction": "续接原视觉作者，在工作台或同版预览连续审看整片并登记视觉职责确认"
+      }
+    ],
+    "deliveryReview": "pending"
+  },
+  "progress": {
+    "state": "actionable",
+    "actionable": [
+      {
+        "code": "UNIT_WAITING_FOR_DRAFT",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_15288793d750b99747cfbfc6e62a857d"
+          ]
+        },
+        "responsibility": "creative_research",
+        "sceneId": "scene_15288793d750b99747cfbfc6e62a857d",
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "nextAction": "续接创意作者提交本单元的本片正文与素材绑定",
+        "revision": 222,
+        "agentId": "/root/creative_research_3cd7655ae91b"
+      },
+      {
+        "code": "UNIT_WAITING_FOR_DRAFT",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+          ]
+        },
+        "responsibility": "creative_research",
+        "sceneId": "scene_0ebff3e95cbdaf32219f9d3f2261f178",
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "nextAction": "续接创意作者提交本单元的本片正文与素材绑定",
+        "revision": 222,
+        "agentId": "/root/creative_research_3cd7655ae91b"
+      },
+      {
+        "code": "UNIT_WAITING_FOR_DRAFT",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_1591d06fa368f1cb7fe30c1178563d92"
+          ]
+        },
+        "responsibility": "creative_research",
+        "sceneId": "scene_1591d06fa368f1cb7fe30c1178563d92",
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "nextAction": "续接创意作者提交本单元的本片正文与素材绑定",
+        "revision": 222,
+        "agentId": "/root/creative_research_3cd7655ae91b"
+      },
+      {
+        "code": "UNIT_WAITING_FOR_DRAFT",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_7c474757e611d4ab1e00d284bcdef2d0"
+          ]
+        },
+        "responsibility": "creative_research",
+        "sceneId": "scene_7c474757e611d4ab1e00d284bcdef2d0",
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "nextAction": "续接创意作者提交本单元的本片正文与素材绑定",
+        "revision": 222,
+        "agentId": "/root/creative_research_3cd7655ae91b"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_15288793d750b99747cfbfc6e62a857d"
+          ]
+        },
+        "responsibility": "motion_research",
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "sceneId": "scene_15288793d750b99747cfbfc6e62a857d",
+        "detail": "动效机制研究尚未完成",
+        "relatedDecisionIds": [],
+        "nextAction": "续接研究负责人",
+        "revision": 222,
+        "agentId": "/root/motion_research_50d3cbc71e38"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+          ]
+        },
+        "responsibility": "creative_research",
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "sceneId": "scene_0ebff3e95cbdaf32219f9d3f2261f178",
+        "detail": "创意研究尚未完成",
+        "relatedDecisionIds": [],
+        "nextAction": "续接创意作者补充已覆盖层次的研究正文",
+        "revision": 222,
+        "agentId": "/root/creative_research_3cd7655ae91b"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+          ]
+        },
+        "responsibility": "motion_research",
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "sceneId": "scene_0ebff3e95cbdaf32219f9d3f2261f178",
+        "detail": "动效机制研究尚未完成",
+        "relatedDecisionIds": [],
+        "nextAction": "续接研究负责人",
+        "revision": 222,
+        "agentId": "/root/motion_research_50d3cbc71e38"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_1591d06fa368f1cb7fe30c1178563d92"
+          ]
+        },
+        "responsibility": "creative_research",
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "sceneId": "scene_1591d06fa368f1cb7fe30c1178563d92",
+        "detail": "创意研究尚未完成",
+        "relatedDecisionIds": [],
+        "nextAction": "续接创意作者补充已覆盖层次的研究正文",
+        "revision": 222,
+        "agentId": "/root/creative_research_3cd7655ae91b"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_1591d06fa368f1cb7fe30c1178563d92"
+          ]
+        },
+        "responsibility": "motion_research",
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "sceneId": "scene_1591d06fa368f1cb7fe30c1178563d92",
+        "detail": "动效机制研究尚未完成",
+        "relatedDecisionIds": [],
+        "nextAction": "续接研究负责人",
+        "revision": 222,
+        "agentId": "/root/motion_research_50d3cbc71e38"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_7c474757e611d4ab1e00d284bcdef2d0"
+          ]
+        },
+        "responsibility": "creative_research",
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "sceneId": "scene_7c474757e611d4ab1e00d284bcdef2d0",
+        "detail": "创意研究尚未完成",
+        "relatedDecisionIds": [],
+        "nextAction": "续接创意作者补充已覆盖层次的研究正文",
+        "revision": 222,
+        "agentId": "/root/creative_research_3cd7655ae91b"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_7c474757e611d4ab1e00d284bcdef2d0"
+          ]
+        },
+        "responsibility": "motion_research",
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "sceneId": "scene_7c474757e611d4ab1e00d284bcdef2d0",
+        "detail": "动效机制研究尚未完成",
+        "relatedDecisionIds": [],
+        "nextAction": "续接研究负责人",
+        "revision": 222,
+        "agentId": "/root/motion_research_50d3cbc71e38"
+      }
+    ],
+    "waiting": [],
+    "blocked": []
+  },
+  "production": {
+    "status": "pending",
+    "visualAuthorReview": "pending",
+    "deliveryReview": "pending"
+  },
+  "preparation": {
+    "revision": 222,
+    "scope": {
+      "kind": "project"
+    },
+    "ready": false,
+    "issues": [
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_15288793d750b99747cfbfc6e62a857d"
+          ]
+        },
+        "responsibility": "motion_research",
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_15288793d750b99747cfbfc6e62a857d"
+        ],
+        "state": "pending",
+        "message": "动效机制研究尚未完成",
+        "nextAction": "续接研究负责人"
+      },
+      {
+        "code": "VISUAL_DESIGN_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_15288793d750b99747cfbfc6e62a857d"
+          ]
+        },
+        "responsibility": "visual_design",
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_15288793d750b99747cfbfc6e62a857d"
+        ],
+        "state": "pending",
+        "message": "目标范围尚未接回视觉方案",
+        "nextAction": "续接视觉作者"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+          ]
+        },
+        "responsibility": "creative_research",
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+        ],
+        "state": "pending",
+        "message": "创意研究尚未完成",
+        "nextAction": "续接创意作者补充已覆盖层次的研究正文"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+          ]
+        },
+        "responsibility": "motion_research",
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+        ],
+        "state": "pending",
+        "message": "动效机制研究尚未完成",
+        "nextAction": "续接研究负责人"
+      },
+      {
+        "code": "VISUAL_DESIGN_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+          ]
+        },
+        "responsibility": "visual_design",
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+        ],
+        "state": "pending",
+        "message": "目标范围尚未接回视觉方案",
+        "nextAction": "续接视觉作者"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_1591d06fa368f1cb7fe30c1178563d92"
+          ]
+        },
+        "responsibility": "creative_research",
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_1591d06fa368f1cb7fe30c1178563d92"
+        ],
+        "state": "pending",
+        "message": "创意研究尚未完成",
+        "nextAction": "续接创意作者补充已覆盖层次的研究正文"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_1591d06fa368f1cb7fe30c1178563d92"
+          ]
+        },
+        "responsibility": "motion_research",
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_1591d06fa368f1cb7fe30c1178563d92"
+        ],
+        "state": "pending",
+        "message": "动效机制研究尚未完成",
+        "nextAction": "续接研究负责人"
+      },
+      {
+        "code": "VISUAL_DESIGN_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_1591d06fa368f1cb7fe30c1178563d92"
+          ]
+        },
+        "responsibility": "visual_design",
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_1591d06fa368f1cb7fe30c1178563d92"
+        ],
+        "state": "pending",
+        "message": "目标范围尚未接回视觉方案",
+        "nextAction": "续接视觉作者"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_7c474757e611d4ab1e00d284bcdef2d0"
+          ]
+        },
+        "responsibility": "creative_research",
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_7c474757e611d4ab1e00d284bcdef2d0"
+        ],
+        "state": "pending",
+        "message": "创意研究尚未完成",
+        "nextAction": "续接创意作者补充已覆盖层次的研究正文"
+      },
+      {
+        "code": "RESEARCH_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_7c474757e611d4ab1e00d284bcdef2d0"
+          ]
+        },
+        "responsibility": "motion_research",
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_7c474757e611d4ab1e00d284bcdef2d0"
+        ],
+        "state": "pending",
+        "message": "动效机制研究尚未完成",
+        "nextAction": "续接研究负责人"
+      },
+      {
+        "code": "VISUAL_DESIGN_PENDING",
+        "scope": {
+          "kind": "objects",
+          "objectIds": [
+            "scene_7c474757e611d4ab1e00d284bcdef2d0"
+          ]
+        },
+        "responsibility": "visual_design",
+        "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+        "relatedDecisionIds": [],
+        "relatedObjectIds": [
+          "scene_7c474757e611d4ab1e00d284bcdef2d0"
+        ],
+        "state": "pending",
+        "message": "目标范围尚未接回视觉方案",
+        "nextAction": "续接视觉作者"
+      }
+    ],
+    "directWholeFilm": {
+      "revision": 222,
+      "ready": false,
+      "issues": [
+        {
+          "code": "RESEARCH_PENDING",
+          "scope": {
+            "kind": "objects",
+            "objectIds": [
+              "scene_15288793d750b99747cfbfc6e62a857d"
+            ]
+          },
+          "responsibility": "motion_research",
+          "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+          "relatedDecisionIds": [],
+          "relatedObjectIds": [
+            "scene_15288793d750b99747cfbfc6e62a857d"
+          ],
+          "state": "pending",
+          "message": "动效机制研究尚未完成",
+          "nextAction": "续接研究负责人"
+        },
+        {
+          "code": "VISUAL_DESIGN_PENDING",
+          "scope": {
+            "kind": "objects",
+            "objectIds": [
+              "scene_15288793d750b99747cfbfc6e62a857d"
+            ]
+          },
+          "responsibility": "visual_design",
+          "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+          "relatedDecisionIds": [],
+          "relatedObjectIds": [
+            "scene_15288793d750b99747cfbfc6e62a857d"
+          ],
+          "state": "pending",
+          "message": "目标范围尚未接回视觉方案",
+          "nextAction": "续接视觉作者"
+        },
+        {
+          "code": "RESEARCH_PENDING",
+          "scope": {
+            "kind": "objects",
+            "objectIds": [
+              "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+            ]
+          },
+          "responsibility": "creative_research",
+          "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+          "relatedDecisionIds": [],
+          "relatedObjectIds": [
+            "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+          ],
+          "state": "pending",
+          "message": "创意研究尚未完成",
+          "nextAction": "续接创意作者补充已覆盖层次的研究正文"
+        },
+        {
+          "code": "RESEARCH_PENDING",
+          "scope": {
+            "kind": "objects",
+            "objectIds": [
+              "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+            ]
+          },
+          "responsibility": "motion_research",
+          "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+          "relatedDecisionIds": [],
+          "relatedObjectIds": [
+            "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+          ],
+          "state": "pending",
+          "message": "动效机制研究尚未完成",
+          "nextAction": "续接研究负责人"
+        },
+        {
+          "code": "VISUAL_DESIGN_PENDING",
+          "scope": {
+            "kind": "objects",
+            "objectIds": [
+              "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+            ]
+          },
+          "responsibility": "visual_design",
+          "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+          "relatedDecisionIds": [],
+          "relatedObjectIds": [
+            "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+          ],
+          "state": "pending",
+          "message": "目标范围尚未接回视觉方案",
+          "nextAction": "续接视觉作者"
+        },
+        {
+          "code": "RESEARCH_PENDING",
+          "scope": {
+            "kind": "objects",
+            "objectIds": [
+              "scene_1591d06fa368f1cb7fe30c1178563d92"
+            ]
+          },
+          "responsibility": "creative_research",
+          "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+          "relatedDecisionIds": [],
+          "relatedObjectIds": [
+            "scene_1591d06fa368f1cb7fe30c1178563d92"
+          ],
+          "state": "pending",
+          "message": "创意研究尚未完成",
+          "nextAction": "续接创意作者补充已覆盖层次的研究正文"
+        },
+        {
+          "code": "RESEARCH_PENDING",
+          "scope": {
+            "kind": "objects",
+            "objectIds": [
+              "scene_1591d06fa368f1cb7fe30c1178563d92"
+            ]
+          },
+          "responsibility": "motion_research",
+          "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+          "relatedDecisionIds": [],
+          "relatedObjectIds": [
+            "scene_1591d06fa368f1cb7fe30c1178563d92"
+          ],
+          "state": "pending",
+          "message": "动效机制研究尚未完成",
+          "nextAction": "续接研究负责人"
+        },
+        {
+          "code": "VISUAL_DESIGN_PENDING",
+          "scope": {
+            "kind": "objects",
+            "objectIds": [
+              "scene_1591d06fa368f1cb7fe30c1178563d92"
+            ]
+          },
+          "responsibility": "visual_design",
+          "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+          "relatedDecisionIds": [],
+          "relatedObjectIds": [
+            "scene_1591d06fa368f1cb7fe30c1178563d92"
+          ],
+          "state": "pending",
+          "message": "目标范围尚未接回视觉方案",
+          "nextAction": "续接视觉作者"
+        },
+        {
+          "code": "RESEARCH_PENDING",
+          "scope": {
+            "kind": "objects",
+            "objectIds": [
+              "scene_7c474757e611d4ab1e00d284bcdef2d0"
+            ]
+          },
+          "responsibility": "creative_research",
+          "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+          "relatedDecisionIds": [],
+          "relatedObjectIds": [
+            "scene_7c474757e611d4ab1e00d284bcdef2d0"
+          ],
+          "state": "pending",
+          "message": "创意研究尚未完成",
+          "nextAction": "续接创意作者补充已覆盖层次的研究正文"
+        },
+        {
+          "code": "RESEARCH_PENDING",
+          "scope": {
+            "kind": "objects",
+            "objectIds": [
+              "scene_7c474757e611d4ab1e00d284bcdef2d0"
+            ]
+          },
+          "responsibility": "motion_research",
+          "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+          "relatedDecisionIds": [],
+          "relatedObjectIds": [
+            "scene_7c474757e611d4ab1e00d284bcdef2d0"
+          ],
+          "state": "pending",
+          "message": "动效机制研究尚未完成",
+          "nextAction": "续接研究负责人"
+        },
+        {
+          "code": "VISUAL_DESIGN_PENDING",
+          "scope": {
+            "kind": "objects",
+            "objectIds": [
+              "scene_7c474757e611d4ab1e00d284bcdef2d0"
+            ]
+          },
+          "responsibility": "visual_design",
+          "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+          "relatedDecisionIds": [],
+          "relatedObjectIds": [
+            "scene_7c474757e611d4ab1e00d284bcdef2d0"
+          ],
+          "state": "pending",
+          "message": "目标范围尚未接回视觉方案",
+          "nextAction": "续接视觉作者"
+        },
+        {
+          "code": "DIRECT_WHOLE_FILM_DELIVERY_MISSING",
+          "scope": {
+            "kind": "project"
+          },
+          "relatedDecisionIds": [],
+          "relatedObjectIds": [
+            "scene_15288793d750b99747cfbfc6e62a857d",
+            "scene_0ebff3e95cbdaf32219f9d3f2261f178",
+            "scene_1591d06fa368f1cb7fe30c1178563d92",
+            "scene_7c474757e611d4ab1e00d284bcdef2d0"
+          ],
+          "state": "missing",
+          "message": "整片需要唯一一份覆盖全部场面的已采用清单",
+          "nextAction": "续接视觉作者和导演确认同版整片清单"
+        }
+      ]
+    }
+  },
+  "unitHandoffs": [
+    {
+      "sceneId": "scene_15288793d750b99747cfbfc6e62a857d",
+      "status": "waiting_for_draft",
+      "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+      "nextAction": "续接创意作者提交本单元的本片正文与素材绑定"
+    },
+    {
+      "sceneId": "scene_0ebff3e95cbdaf32219f9d3f2261f178",
+      "status": "waiting_for_draft",
+      "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+      "nextAction": "续接创意作者提交本单元的本片正文与素材绑定"
+    },
+    {
+      "sceneId": "scene_1591d06fa368f1cb7fe30c1178563d92",
+      "status": "waiting_for_draft",
+      "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+      "nextAction": "续接创意作者提交本单元的本片正文与素材绑定"
+    },
+    {
+      "sceneId": "scene_7c474757e611d4ab1e00d284bcdef2d0",
+      "status": "waiting_for_draft",
+      "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+      "nextAction": "续接创意作者提交本单元的本片正文与素材绑定"
+    }
+  ],
+  "responsibilityOptions": [
+    {
+      "responsibility": "visual_design",
+      "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+      "agentId": "/root/visual_design_93dd157c533b",
+      "decisions": []
+    },
+    {
+      "responsibility": "creative_research",
+      "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+      "agentId": "/root/creative_research_3cd7655ae91b",
+      "decisions": [
+        {
+          "id": "creative_decision_fa574a2a-a664-4e95-8aef-c616ceb16b4c",
+          "decision": "130-c01 嵌窗逐层接管"
+        }
+      ]
+    },
+    {
+      "responsibility": "motion_research",
+      "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+      "agentId": "/root/motion_research_50d3cbc71e38",
+      "decisions": []
+    }
+  ],
+  "work": {
+    "commissions": [],
+    "adopted": [],
+    "direct": [],
+    "pending": [
+      {
+        "jobId": "job_ae074bd7-1d41-4855-a81d-d0faf1ee96c8",
+        "kind": "motion_generation",
+        "status": "failed",
+        "inputBundle": null,
+        "error": "MOTION_VIDEO_FRAME_DECODE_FAILED: {\"phase\":\"video_seek\",\"frame\":230,\"img\":\"p5\",\"slot\":\"v5\",\"status\":\"failed\",\"resource\":\"video_frame\",\"complete\":false,\"naturalWidth\":0,\"naturalHeight\":0,\"exception\":\"TimeoutError\"}\ndecodeImage (https://motion.invalid/:105:24)\nasync https://motion.invalid/:137:130\nasync Promise.all (index 5)\nasync window.__motionSeek (https://motion.invalid/:136:3)",
+        "execution": {
+          "attempts": [
+            {
+              "attempt": 1,
+              "startedAt": "2026-12-05T10:44:42.536Z",
+              "finishedAt": "2026-12-05T10:45:24.118Z",
+              "outcome": "failed"
+            }
+          ],
+          "lastProgressAt": "2026-12-05T10:45:24.118Z"
+        }
+      },
+      {
+        "jobId": "job_c7d10ba5-4051-4a41-8ddb-648db9a4de1a",
+        "kind": "motion_generation",
+        "status": "failed",
+        "inputBundle": null,
+        "error": "MOTION_VIDEO_FRAME_DECODE_FAILED: {\"phase\":\"video_seek\",\"frame\":230,\"img\":\"p5\",\"slot\":\"v5\",\"status\":\"failed\",\"resource\":\"video_frame\",\"complete\":false,\"naturalWidth\":0,\"naturalHeight\":0,\"exception\":\"TimeoutError\"}\ndecodeImage (https://motion.invalid/:105:24)\nasync https://motion.invalid/:137:130\nasync Promise.all (index 5)\nasync window.__motionSeek (https://motion.invalid/:136:3)",
+        "execution": {
+          "attempts": [
+            {
+              "attempt": 1,
+              "startedAt": "2026-12-05T10:42:29.932Z",
+              "finishedAt": "2026-12-05T10:42:54.910Z",
+              "outcome": "failed"
+            }
+          ],
+          "lastProgressAt": "2026-12-05T10:42:54.910Z"
+        }
+      },
+      {
+        "jobId": "job_9cfb4544-a34d-4ac2-8aee-fcf4a52148c7",
+        "kind": "motion_generation",
+        "status": "failed",
+        "inputBundle": null,
+        "error": "MOTION_VIDEO_FRAME_DECODE_FAILED: {\"phase\":\"video_seek\",\"frame\":170,\"img\":\"panel10\",\"slot\":\"v10\",\"status\":\"failed\",\"resource\":\"video_frame\",\"complete\":false,\"naturalWidth\":0,\"naturalHeight\":0,\"exception\":\"TimeoutError\"}\ndecodeImage (https://motion.invalid/:105:24)\nasync https://motion.invalid/:137:130\nasync Promise.all (index 10)\nasync window.__motionSeek (https://motion.invalid/:136:3)",
+        "execution": {
+          "attempts": [
+            {
+              "attempt": 1,
+              "startedAt": "2026-12-05T10:25:46.887Z",
+              "finishedAt": "2026-12-05T10:26:24.724Z",
+              "outcome": "failed"
+            }
+          ],
+          "lastProgressAt": "2026-12-05T10:26:24.724Z"
+        }
+      },
+      {
+        "jobId": "job_326454d5-f089-4684-be80-f91693d681ae",
+        "kind": "motion_generation",
+        "status": "failed",
+        "inputBundle": null,
+        "error": "MOTION_VIDEO_FRAME_DECODE_FAILED: {\"phase\":\"video_seek\",\"frame\":140,\"img\":\"panel7\",\"slot\":\"v7\",\"status\":\"failed\",\"resource\":\"video_frame\",\"complete\":false,\"naturalWidth\":0,\"naturalHeight\":0,\"exception\":\"TimeoutError\"}\ndecodeImage (https://motion.invalid/:105:24)\nasync https://motion.invalid/:137:130\nasync Promise.all (index 7)\nasync window.__motionSeek (https://motion.invalid/:136:3)",
+        "execution": {
+          "attempts": [
+            {
+              "attempt": 1,
+              "startedAt": "2026-12-05T10:23:55.675Z",
+              "finishedAt": "2026-12-05T10:24:18.792Z",
+              "outcome": "failed"
+            }
+          ],
+          "lastProgressAt": "2026-12-05T10:24:18.792Z"
+        }
+      },
+      {
+        "jobId": "job_e02c4924-dc09-446a-8885-bb3042e4e6b5",
+        "kind": "motion_generation",
+        "status": "failed",
+        "inputBundle": null,
+        "error": "MOTION_VIDEO_FRAME_DECODE_FAILED: {\"phase\":\"video_seek\",\"frame\":120,\"img\":\"v3\",\"slot\":\"v3\",\"status\":\"failed\",\"resource\":\"video_frame\",\"complete\":false,\"naturalWidth\":0,\"naturalHeight\":0,\"exception\":\"TimeoutError\"}\ndecodeImage (https://motion.invalid/:105:24)\nasync https://motion.invalid/:137:130\nasync Promise.all (index 3)\nasync window.__motionSeek (https://motion.invalid/:136:3)",
+        "execution": {
+          "attempts": [
+            {
+              "attempt": 1,
+              "startedAt": "2026-12-05T09:55:16.085Z",
+              "finishedAt": "2026-12-05T09:55:31.552Z",
+              "outcome": "failed"
+            }
+          ],
+          "lastProgressAt": "2026-12-05T09:55:31.552Z"
+        }
+      },
+      {
+        "jobId": "job_8fc76ab2-110a-4001-b825-18ccbe289eaa",
+        "kind": "motion_generation",
+        "status": "failed",
+        "inputBundle": null,
+        "error": "MOTION_VIDEO_FRAME_DECODE_FAILED: {\"phase\":\"video_seek\",\"frame\":180,\"img\":\"g7\",\"slot\":\"v7\",\"status\":\"failed\",\"resource\":\"video_frame\",\"complete\":false,\"naturalWidth\":0,\"naturalHeight\":0,\"exception\":\"TimeoutError\"}\ndecodeImage (https://motion.invalid/:105:24)\nasync https://motion.invalid/:137:130\nasync Promise.all (index 14)\nasync window.__motionSeek (https://motion.invalid/:136:3)",
+        "execution": {
+          "attempts": [
+            {
+              "attempt": 1,
+              "startedAt": "2026-12-05T08:18:01.956Z",
+              "finishedAt": "2026-12-05T08:19:02.130Z",
+              "outcome": "failed"
+            }
+          ],
+          "lastProgressAt": "2026-12-05T08:19:02.130Z"
+        }
+      },
+      {
+        "jobId": "job_e6b72401-1434-4ed2-914d-5838c28efaec",
+        "kind": "motion_generation",
+        "status": "failed",
+        "inputBundle": null,
+        "error": "MOTION_VIDEO_FRAME_DECODE_FAILED: {\"phase\":\"video_seek\",\"frame\":136,\"img\":\"g7\",\"slot\":\"v7\",\"status\":\"failed\",\"resource\":\"video_frame\",\"complete\":false,\"naturalWidth\":0,\"naturalHeight\":0,\"exception\":\"TimeoutError\"}\ndecodeImage (https://motion.invalid/:105:24)\nasync https://motion.invalid/:137:130\nasync Promise.all (index 14)\nasync window.__motionSeek (https://motion.invalid/:136:3)",
+        "execution": {
+          "attempts": [
+            {
+              "attempt": 1,
+              "startedAt": "2026-12-05T08:11:52.836Z",
+              "finishedAt": "2026-12-05T08:12:16.181Z",
+              "outcome": "failed"
+            }
+          ],
+          "lastProgressAt": "2026-12-05T08:12:16.181Z"
+        }
+      },
+      {
+        "jobId": "job_0f77540a-4dfa-4fcb-999f-e512370ca931",
+        "kind": "motion_generation",
+        "status": "failed",
+        "inputBundle": null,
+        "error": "MOTION_VIDEO_FRAME_DECODE_FAILED: {\"phase\":\"video_seek\",\"frame\":120,\"img\":\"g7\",\"slot\":\"v7\",\"status\":\"failed\",\"resource\":\"video_frame\",\"complete\":false,\"naturalWidth\":0,\"naturalHeight\":0,\"exception\":\"TimeoutError\"}\ndecodeImage (https://motion.invalid/:105:24)\nasync https://motion.invalid/:137:130\nasync Promise.all (index 14)\nasync window.__motionSeek (https://motion.invalid/:136:3)",
+        "execution": {
+          "attempts": [
+            {
+              "attempt": 1,
+              "startedAt": "2026-12-05T08:09:29.934Z",
+              "finishedAt": "2026-12-05T08:09:45.829Z",
+              "outcome": "failed"
+            }
+          ],
+          "lastProgressAt": "2026-12-05T08:09:45.829Z"
+        }
+      },
+      {
+        "jobId": "job_918f9c2d-5955-40fe-9f28-7134eafc96ac",
+        "kind": "motion_generation",
+        "status": "failed",
+        "inputBundle": null,
+        "error": "MOTION_VIDEO_FRAME_DECODE_FAILED: {\"phase\":\"video_seek\",\"frame\":357,\"img\":\"s1\",\"slot\":\"server\",\"status\":\"failed\",\"resource\":\"video_frame\",\"complete\":true,\"naturalWidth\":0,\"naturalHeight\":0,\"exception\":\"EncodingError\"}\ndecodeImage (https://motion.invalid/:121:24)\nasync https://motion.invalid/:153:130\nasync Promise.all (index 2)\nasync window.__motionSeek (https://motion.invalid/:152:3)",
+        "execution": {
+          "attempts": [
+            {
+              "attempt": 1,
+              "startedAt": "2026-12-05T07:08:58.723Z",
+              "finishedAt": "2026-12-05T07:10:47.938Z",
+              "outcome": "failed"
+            }
+          ],
+          "lastProgressAt": "2026-12-05T07:10:47.938Z"
+        }
+      }
+    ]
+  },
+  "cutawayOverlaps": [],
+  "files": {
+    "previews": [],
+    "exports": []
+  },
+  "audio": {
+    "intentCoverage": [],
+    "pending": []
+  },
+  "observations": {
+    "sound": [],
+    "motion": [],
+    "editorial": {
+      "observationGaps": [
+        {
+          "startFrame": 0,
+          "endFrame": 1714,
+          "method": "audiovisual"
+        }
+      ],
+      "openRequiredFindingIds": []
+    }
+  },
+  "user": []
+}

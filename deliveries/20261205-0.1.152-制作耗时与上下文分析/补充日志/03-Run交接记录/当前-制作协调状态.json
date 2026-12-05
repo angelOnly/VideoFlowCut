@@ -1,0 +1,539 @@
+{
+  "sceneHandoffs": [
+    {
+      "sceneId": "scene_15288793d750b99747cfbfc6e62a857d",
+      "startFrame": 0,
+      "endFrame": 387,
+      "units": [
+        {
+          "sceneId": "scene_15288793d750b99747cfbfc6e62a857d",
+          "status": "waiting_for_draft",
+          "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+          "nextAction": "续接创意作者提交本单元的本片正文与素材绑定"
+        }
+      ],
+      "acceptanceOverlaps": false,
+      "missingDraftRanges": [
+        {
+          "startFrame": 0,
+          "endFrame": 387
+        }
+      ],
+      "missingAcceptanceRanges": [
+        {
+          "startFrame": 0,
+          "endFrame": 387
+        }
+      ]
+    },
+    {
+      "sceneId": "scene_0ebff3e95cbdaf32219f9d3f2261f178",
+      "startFrame": 387,
+      "endFrame": 752,
+      "units": [
+        {
+          "sceneId": "scene_0ebff3e95cbdaf32219f9d3f2261f178",
+          "status": "waiting_for_draft",
+          "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+          "nextAction": "续接创意作者提交本单元的本片正文与素材绑定"
+        }
+      ],
+      "acceptanceOverlaps": false,
+      "missingDraftRanges": [
+        {
+          "startFrame": 387,
+          "endFrame": 752
+        }
+      ],
+      "missingAcceptanceRanges": [
+        {
+          "startFrame": 387,
+          "endFrame": 752
+        }
+      ]
+    },
+    {
+      "sceneId": "scene_1591d06fa368f1cb7fe30c1178563d92",
+      "startFrame": 752,
+      "endFrame": 1194,
+      "units": [
+        {
+          "sceneId": "scene_1591d06fa368f1cb7fe30c1178563d92",
+          "status": "waiting_for_draft",
+          "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+          "nextAction": "续接创意作者提交本单元的本片正文与素材绑定"
+        }
+      ],
+      "acceptanceOverlaps": false,
+      "missingDraftRanges": [
+        {
+          "startFrame": 752,
+          "endFrame": 1194
+        }
+      ],
+      "missingAcceptanceRanges": [
+        {
+          "startFrame": 752,
+          "endFrame": 1194
+        }
+      ]
+    },
+    {
+      "sceneId": "scene_7c474757e611d4ab1e00d284bcdef2d0",
+      "startFrame": 1194,
+      "endFrame": 1714,
+      "units": [
+        {
+          "sceneId": "scene_7c474757e611d4ab1e00d284bcdef2d0",
+          "status": "waiting_for_draft",
+          "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+          "nextAction": "续接创意作者提交本单元的本片正文与素材绑定"
+        }
+      ],
+      "acceptanceOverlaps": false,
+      "missingDraftRanges": [
+        {
+          "startFrame": 1194,
+          "endFrame": 1714
+        }
+      ],
+      "missingAcceptanceRanges": [
+        {
+          "startFrame": 1194,
+          "endFrame": 1714
+        }
+      ]
+    }
+  ],
+  "projectId": "project_6d30abb6-18b9-4558-b140-e0bd87342e68",
+  "runId": "production_run_26a69798a0b00a267781ba18ca0c2ec2",
+  "revision": 222,
+  "auditVersion": 9,
+  "state": "actionable",
+  "actions": [
+    {
+      "code": "UNIT_WAITING_FOR_DRAFT",
+      "scope": {
+        "kind": "objects",
+        "objectIds": [
+          "scene_15288793d750b99747cfbfc6e62a857d"
+        ]
+      },
+      "responsibility": "creative_research",
+      "sceneId": "scene_15288793d750b99747cfbfc6e62a857d",
+      "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+      "nextAction": "续接创意作者提交本单元的本片正文与素材绑定",
+      "revision": 222,
+      "agentId": "/root/creative_research_3cd7655ae91b",
+      "recipient": {
+        "agentId": "/root/creative_research_3cd7655ae91b",
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "responsibility": "creative_research"
+      },
+      "inputs": {
+        "assets": [],
+        "scene": {
+          "id": "scene_15288793d750b99747cfbfc6e62a857d",
+          "type": "ExplainerScene",
+          "title": "技能与职业",
+          "purpose": "引出职业技能被追赶和角色变化，衔接 AI 参与研发。",
+          "startFrame": 0,
+          "endFrame": 387,
+          "assetIds": [],
+          "narrativeBeatIds": [
+            "story_beat_24875e1c-ee91-409c-8c04-c33ad591a0c8"
+          ],
+          "status": "draft",
+          "stylePackId": "default-clean"
+        }
+      }
+    },
+    {
+      "code": "UNIT_WAITING_FOR_DRAFT",
+      "scope": {
+        "kind": "objects",
+        "objectIds": [
+          "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+        ]
+      },
+      "responsibility": "creative_research",
+      "sceneId": "scene_0ebff3e95cbdaf32219f9d3f2261f178",
+      "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+      "nextAction": "续接创意作者提交本单元的本片正文与素材绑定",
+      "revision": 222,
+      "agentId": "/root/creative_research_3cd7655ae91b",
+      "recipient": {
+        "agentId": "/root/creative_research_3cd7655ae91b",
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "responsibility": "creative_research"
+      },
+      "inputs": {
+        "assets": [],
+        "scene": {
+          "id": "scene_0ebff3e95cbdaf32219f9d3f2261f178",
+          "type": "ExplainerScene",
+          "title": "AI 参与研发",
+          "purpose": "呈现计算能力及人负责设定、验证的关系，引出控制问题。",
+          "startFrame": 387,
+          "endFrame": 752,
+          "assetIds": [],
+          "narrativeBeatIds": [
+            "story_beat_1e1fff02-f1fe-416a-963d-0e9d8f510845"
+          ],
+          "status": "draft",
+          "stylePackId": "default-clean"
+        }
+      }
+    },
+    {
+      "code": "UNIT_WAITING_FOR_DRAFT",
+      "scope": {
+        "kind": "objects",
+        "objectIds": [
+          "scene_1591d06fa368f1cb7fe30c1178563d92"
+        ]
+      },
+      "responsibility": "creative_research",
+      "sceneId": "scene_1591d06fa368f1cb7fe30c1178563d92",
+      "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+      "nextAction": "续接创意作者提交本单元的本片正文与素材绑定",
+      "revision": 222,
+      "agentId": "/root/creative_research_3cd7655ae91b",
+      "recipient": {
+        "agentId": "/root/creative_research_3cd7655ae91b",
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "responsibility": "creative_research"
+      },
+      "inputs": {
+        "assets": [],
+        "scene": {
+          "id": "scene_1591d06fa368f1cb7fe30c1178563d92",
+          "type": "ExplainerScene",
+          "title": "能力与边界",
+          "purpose": "从能力转向控制，交代任务完成和遵守边界的区别。",
+          "startFrame": 752,
+          "endFrame": 1194,
+          "assetIds": [],
+          "narrativeBeatIds": [
+            "story_beat_08a62bd6-fd30-4047-90a1-28ef0e96db16"
+          ],
+          "status": "draft",
+          "stylePackId": "default-clean"
+        }
+      }
+    },
+    {
+      "code": "UNIT_WAITING_FOR_DRAFT",
+      "scope": {
+        "kind": "objects",
+        "objectIds": [
+          "scene_7c474757e611d4ab1e00d284bcdef2d0"
+        ]
+      },
+      "responsibility": "creative_research",
+      "sceneId": "scene_7c474757e611d4ab1e00d284bcdef2d0",
+      "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+      "nextAction": "续接创意作者提交本单元的本片正文与素材绑定",
+      "revision": 222,
+      "agentId": "/root/creative_research_3cd7655ae91b",
+      "recipient": {
+        "agentId": "/root/creative_research_3cd7655ae91b",
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "responsibility": "creative_research"
+      },
+      "inputs": {
+        "assets": [],
+        "scene": {
+          "id": "scene_7c474757e611d4ab1e00d284bcdef2d0",
+          "type": "ExplainerScene",
+          "title": "竞争与决定权",
+          "purpose": "将竞争、测试和部署约束收束至人的决定权。",
+          "startFrame": 1194,
+          "endFrame": 1714,
+          "assetIds": [],
+          "narrativeBeatIds": [
+            "story_beat_5569c9b0-77e0-4119-b63e-db2d9f91ec7a"
+          ],
+          "status": "draft",
+          "stylePackId": "default-clean"
+        }
+      }
+    },
+    {
+      "code": "RESEARCH_PENDING",
+      "scope": {
+        "kind": "objects",
+        "objectIds": [
+          "scene_15288793d750b99747cfbfc6e62a857d"
+        ]
+      },
+      "responsibility": "motion_research",
+      "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+      "sceneId": "scene_15288793d750b99747cfbfc6e62a857d",
+      "detail": "动效机制研究尚未完成",
+      "relatedDecisionIds": [],
+      "nextAction": "续接研究负责人",
+      "revision": 222,
+      "agentId": "/root/motion_research_50d3cbc71e38",
+      "recipient": {
+        "agentId": "/root/motion_research_50d3cbc71e38",
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "responsibility": "motion_research"
+      },
+      "inputs": {
+        "assets": [],
+        "scene": {
+          "id": "scene_15288793d750b99747cfbfc6e62a857d",
+          "type": "ExplainerScene",
+          "title": "技能与职业",
+          "purpose": "引出职业技能被追赶和角色变化，衔接 AI 参与研发。",
+          "startFrame": 0,
+          "endFrame": 387,
+          "assetIds": [],
+          "narrativeBeatIds": [
+            "story_beat_24875e1c-ee91-409c-8c04-c33ad591a0c8"
+          ],
+          "status": "draft",
+          "stylePackId": "default-clean"
+        }
+      }
+    },
+    {
+      "code": "RESEARCH_PENDING",
+      "scope": {
+        "kind": "objects",
+        "objectIds": [
+          "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+        ]
+      },
+      "responsibility": "creative_research",
+      "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+      "sceneId": "scene_0ebff3e95cbdaf32219f9d3f2261f178",
+      "detail": "创意研究尚未完成",
+      "relatedDecisionIds": [],
+      "nextAction": "续接创意作者补充已覆盖层次的研究正文",
+      "revision": 222,
+      "agentId": "/root/creative_research_3cd7655ae91b",
+      "recipient": {
+        "agentId": "/root/creative_research_3cd7655ae91b",
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "responsibility": "creative_research"
+      },
+      "inputs": {
+        "assets": [],
+        "scene": {
+          "id": "scene_0ebff3e95cbdaf32219f9d3f2261f178",
+          "type": "ExplainerScene",
+          "title": "AI 参与研发",
+          "purpose": "呈现计算能力及人负责设定、验证的关系，引出控制问题。",
+          "startFrame": 387,
+          "endFrame": 752,
+          "assetIds": [],
+          "narrativeBeatIds": [
+            "story_beat_1e1fff02-f1fe-416a-963d-0e9d8f510845"
+          ],
+          "status": "draft",
+          "stylePackId": "default-clean"
+        }
+      }
+    },
+    {
+      "code": "RESEARCH_PENDING",
+      "scope": {
+        "kind": "objects",
+        "objectIds": [
+          "scene_0ebff3e95cbdaf32219f9d3f2261f178"
+        ]
+      },
+      "responsibility": "motion_research",
+      "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+      "sceneId": "scene_0ebff3e95cbdaf32219f9d3f2261f178",
+      "detail": "动效机制研究尚未完成",
+      "relatedDecisionIds": [],
+      "nextAction": "续接研究负责人",
+      "revision": 222,
+      "agentId": "/root/motion_research_50d3cbc71e38",
+      "recipient": {
+        "agentId": "/root/motion_research_50d3cbc71e38",
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "responsibility": "motion_research"
+      },
+      "inputs": {
+        "assets": [],
+        "scene": {
+          "id": "scene_0ebff3e95cbdaf32219f9d3f2261f178",
+          "type": "ExplainerScene",
+          "title": "AI 参与研发",
+          "purpose": "呈现计算能力及人负责设定、验证的关系，引出控制问题。",
+          "startFrame": 387,
+          "endFrame": 752,
+          "assetIds": [],
+          "narrativeBeatIds": [
+            "story_beat_1e1fff02-f1fe-416a-963d-0e9d8f510845"
+          ],
+          "status": "draft",
+          "stylePackId": "default-clean"
+        }
+      }
+    },
+    {
+      "code": "RESEARCH_PENDING",
+      "scope": {
+        "kind": "objects",
+        "objectIds": [
+          "scene_1591d06fa368f1cb7fe30c1178563d92"
+        ]
+      },
+      "responsibility": "creative_research",
+      "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+      "sceneId": "scene_1591d06fa368f1cb7fe30c1178563d92",
+      "detail": "创意研究尚未完成",
+      "relatedDecisionIds": [],
+      "nextAction": "续接创意作者补充已覆盖层次的研究正文",
+      "revision": 222,
+      "agentId": "/root/creative_research_3cd7655ae91b",
+      "recipient": {
+        "agentId": "/root/creative_research_3cd7655ae91b",
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "responsibility": "creative_research"
+      },
+      "inputs": {
+        "assets": [],
+        "scene": {
+          "id": "scene_1591d06fa368f1cb7fe30c1178563d92",
+          "type": "ExplainerScene",
+          "title": "能力与边界",
+          "purpose": "从能力转向控制，交代任务完成和遵守边界的区别。",
+          "startFrame": 752,
+          "endFrame": 1194,
+          "assetIds": [],
+          "narrativeBeatIds": [
+            "story_beat_08a62bd6-fd30-4047-90a1-28ef0e96db16"
+          ],
+          "status": "draft",
+          "stylePackId": "default-clean"
+        }
+      }
+    },
+    {
+      "code": "RESEARCH_PENDING",
+      "scope": {
+        "kind": "objects",
+        "objectIds": [
+          "scene_1591d06fa368f1cb7fe30c1178563d92"
+        ]
+      },
+      "responsibility": "motion_research",
+      "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+      "sceneId": "scene_1591d06fa368f1cb7fe30c1178563d92",
+      "detail": "动效机制研究尚未完成",
+      "relatedDecisionIds": [],
+      "nextAction": "续接研究负责人",
+      "revision": 222,
+      "agentId": "/root/motion_research_50d3cbc71e38",
+      "recipient": {
+        "agentId": "/root/motion_research_50d3cbc71e38",
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "responsibility": "motion_research"
+      },
+      "inputs": {
+        "assets": [],
+        "scene": {
+          "id": "scene_1591d06fa368f1cb7fe30c1178563d92",
+          "type": "ExplainerScene",
+          "title": "能力与边界",
+          "purpose": "从能力转向控制，交代任务完成和遵守边界的区别。",
+          "startFrame": 752,
+          "endFrame": 1194,
+          "assetIds": [],
+          "narrativeBeatIds": [
+            "story_beat_08a62bd6-fd30-4047-90a1-28ef0e96db16"
+          ],
+          "status": "draft",
+          "stylePackId": "default-clean"
+        }
+      }
+    },
+    {
+      "code": "RESEARCH_PENDING",
+      "scope": {
+        "kind": "objects",
+        "objectIds": [
+          "scene_7c474757e611d4ab1e00d284bcdef2d0"
+        ]
+      },
+      "responsibility": "creative_research",
+      "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+      "sceneId": "scene_7c474757e611d4ab1e00d284bcdef2d0",
+      "detail": "创意研究尚未完成",
+      "relatedDecisionIds": [],
+      "nextAction": "续接创意作者补充已覆盖层次的研究正文",
+      "revision": 222,
+      "agentId": "/root/creative_research_3cd7655ae91b",
+      "recipient": {
+        "agentId": "/root/creative_research_3cd7655ae91b",
+        "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+        "responsibility": "creative_research"
+      },
+      "inputs": {
+        "assets": [],
+        "scene": {
+          "id": "scene_7c474757e611d4ab1e00d284bcdef2d0",
+          "type": "ExplainerScene",
+          "title": "竞争与决定权",
+          "purpose": "将竞争、测试和部署约束收束至人的决定权。",
+          "startFrame": 1194,
+          "endFrame": 1714,
+          "assetIds": [],
+          "narrativeBeatIds": [
+            "story_beat_5569c9b0-77e0-4119-b63e-db2d9f91ec7a"
+          ],
+          "status": "draft",
+          "stylePackId": "default-clean"
+        }
+      }
+    },
+    {
+      "code": "RESEARCH_PENDING",
+      "scope": {
+        "kind": "objects",
+        "objectIds": [
+          "scene_7c474757e611d4ab1e00d284bcdef2d0"
+        ]
+      },
+      "responsibility": "motion_research",
+      "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+      "sceneId": "scene_7c474757e611d4ab1e00d284bcdef2d0",
+      "detail": "动效机制研究尚未完成",
+      "relatedDecisionIds": [],
+      "nextAction": "续接研究负责人",
+      "revision": 222,
+      "agentId": "/root/motion_research_50d3cbc71e38",
+      "recipient": {
+        "agentId": "/root/motion_research_50d3cbc71e38",
+        "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+        "responsibility": "motion_research"
+      },
+      "inputs": {
+        "assets": [],
+        "scene": {
+          "id": "scene_7c474757e611d4ab1e00d284bcdef2d0",
+          "type": "ExplainerScene",
+          "title": "竞争与决定权",
+          "purpose": "将竞争、测试和部署约束收束至人的决定权。",
+          "startFrame": 1194,
+          "endFrame": 1714,
+          "assetIds": [],
+          "narrativeBeatIds": [
+            "story_beat_5569c9b0-77e0-4119-b63e-db2d9f91ec7a"
+          ],
+          "status": "draft",
+          "stylePackId": "default-clean"
+        }
+      }
+    }
+  ],
+  "waiting": [],
+  "blocked": [],
+  "exports": []
+}

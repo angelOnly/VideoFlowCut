@@ -1,0 +1,264 @@
+{
+  "id": "production_run_26a69798a0b00a267781ba18ca0c2ec2",
+  "projectId": "project_6d30abb6-18b9-4558-b140-e0bd87342e68",
+  "status": "active",
+  "releaseEvidence": {
+    "mcpReleaseId": "release-16b8d9339054b29ef0242e050265046f2376aac455cfbf8e2d4b5f6971ca3ad3",
+    "runtimeReleaseId": "release-16b8d9339054b29ef0242e050265046f2376aac455cfbf8e2d4b5f6971ca3ad3",
+    "source": "runtime-status"
+  },
+  "baseRevision": 1,
+  "intent": "full_creation",
+  "completionScope": {
+    "kind": "project"
+  },
+  "deliveryReviewRequired": true,
+  "assignments": [
+    {
+      "assignmentId": "author-9a85ec39445070391f96fb70b8eb0f40",
+      "agentId": "/root/director",
+      "responsibilities": [
+        "director"
+      ],
+      "skillIds": [
+        "project-basics",
+        "production-director",
+        "production-coordinator",
+        "visual-explainer-director"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 1,
+      "operationId": "author-9a85ec39445070391f96fb70b8eb0f40"
+    },
+    {
+      "assignmentId": "author-b0da3ceb38e5828731328b7adb2fb6fb",
+      "agentId": "/root/narration_b0da3ceb38e5",
+      "responsibilities": [
+        "narration"
+      ],
+      "skillIds": [
+        "narration-writing",
+        "voice-production"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 1,
+      "operationId": "author-b0da3ceb38e5828731328b7adb2fb6fb"
+    },
+    {
+      "assignmentId": "author-4e0e28cbd96fa28b5c2106e6077e1150",
+      "agentId": "/root/asset_sourcing_4e0e28cbd96f",
+      "responsibilities": [
+        "asset_sourcing"
+      ],
+      "skillIds": [
+        "visual-asset-sourcing"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 1,
+      "operationId": "author-4e0e28cbd96fa28b5c2106e6077e1150"
+    },
+    {
+      "assignmentId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+      "agentId": "/root/visual_design_93dd157c533b",
+      "responsibilities": [
+        "visual_design"
+      ],
+      "skillIds": [
+        "visual-treatment-planning",
+        "creative-reference-to-sequence"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 1,
+      "operationId": "author-93dd157c533b1ba209bbf4e7a9d1c3ed"
+    },
+    {
+      "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+      "agentId": "/root/creative_research_3cd7655ae91b",
+      "responsibilities": [
+        "creative_research"
+      ],
+      "skillIds": [
+        "creative-sequence-design",
+        "creative-case-library"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 12,
+      "operationId": "author-3cd7655ae91bb98d0753f918aa13374f"
+    },
+    {
+      "assignmentId": "author-d1ae465c0b6b33d01b480444fd626715",
+      "agentId": "/root/director_d1ae465c0b6b",
+      "responsibilities": [
+        "director"
+      ],
+      "skillIds": [
+        "project-basics",
+        "production-director",
+        "production-coordinator",
+        "visual-explainer-director"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 213,
+      "supersedesAssignmentId": "author-9a85ec39445070391f96fb70b8eb0f40",
+      "operationId": "author-d1ae465c0b6b33d01b480444fd626715"
+    },
+    {
+      "assignmentId": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+      "agentId": "/root/motion_research_50d3cbc71e38",
+      "responsibilities": [
+        "motion_research"
+      ],
+      "skillIds": [
+        "motion-case-library"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 213,
+      "operationId": "author-50d3cbc71e38046a4b6f7129013c6bbe"
+    }
+  ],
+  "auditVersion": 9,
+  "operations": [
+    {
+      "id": "new-ai-operator-control-20261205",
+      "hash": "a9cffd589935d440fb45c32d64ffc884296cf7ffa681f1429e8c2cd705e8c71b"
+    },
+    {
+      "id": "author-9a85ec39445070391f96fb70b8eb0f40",
+      "hash": "561134280673eb81d2ce8ff362b544b55b400968d438c390d4e2254ce9516861"
+    },
+    {
+      "id": "author-b0da3ceb38e5828731328b7adb2fb6fb",
+      "hash": "78918fc7c4f25e62a2f20ccc4f7b7d6df091631280d70c17df191a2f2a8007fc"
+    },
+    {
+      "id": "author-4e0e28cbd96fa28b5c2106e6077e1150",
+      "hash": "77974804b95bfc48f9ff09a2c1ae05a8e6605e60bf85e9b17636e209033eed9b"
+    },
+    {
+      "id": "author-93dd157c533b1ba209bbf4e7a9d1c3ed",
+      "hash": "783827718021d73fde5a44a21146d37dc1f87079b7ae94eea3711d8d9b86e8ef"
+    },
+    {
+      "id": "author-3cd7655ae91bb98d0753f918aa13374f",
+      "hash": "3c1b2fbdcbbd3edeee7d08f77daa26c306ed0eeea2618f2bc45549b6a619d0ce"
+    },
+    {
+      "id": "author-d1ae465c0b6b33d01b480444fd626715",
+      "hash": "c6584293354718c1b11f25df01b27a78e4d7790445e0fb5e1aafe93424e4bba7"
+    },
+    {
+      "id": "author-50d3cbc71e38046a4b6f7129013c6bbe",
+      "hash": "418989e3f43c4bfdc92df746d12f29badb4caeadaea6d9a4f9e109e27177a681"
+    },
+    {
+      "id": "delivery-7fd1cbd6-f6c6-458a-86aa-ec21ee96c746-2",
+      "hash": "4f3c99dee6ffedfec9f784b1024939c67464127cdf27070d64b2b9c2b6c9867f"
+    }
+  ],
+  "loadedSkills": [
+    "project-basics",
+    "production-coordinator"
+  ],
+  "loadedReferences": [],
+  "creativeDecisions": [
+    {
+      "id": "creative_decision_fa574a2a-a664-4e95-8aef-c616ceb16b4c",
+      "category": "visual",
+      "decision": "130-c01 嵌窗逐层接管",
+      "rationale": "逐层推进角色变化并落至芯片图标与标题",
+      "objectIds": [
+        "scene_15288793d750b99747cfbfc6e62a857d"
+      ],
+      "evidence": [
+        "frame_page_b9e7f8f98665a7f41dcc6d211663e7b1030fe5262853906108f709749fb11d0c",
+        "frame_page_a867e4274eb582c0da155fcc1f050de429dc2c4b1a950a87296d5e45203d30f0"
+      ],
+      "phase": "creative_research",
+      "assignmentId": "author-3cd7655ae91bb98d0753f918aa13374f",
+      "inputRevision": 222,
+      "inputDecisionIds": [],
+      "researchOutcome": "researched",
+      "researchCoverage": {
+        "overallVisual": "covered",
+        "sceneComposition": "covered",
+        "motionMechanisms": "covered",
+        "layerNotes": {
+          "overallVisual": "多级嵌套与白底末态",
+          "sceneComposition": "内外画框关系及末态构图",
+          "motionMechanisms": "静帧仅支持接管前后结构；速度、惯性和停顿未核，可能影响节奏判断。旁白同期及接场未核。"
+        },
+        "notApplicableReasons": {},
+        "blockingQuestions": []
+      },
+      "researchReferences": [
+        {
+          "kind": "creative",
+          "id": "130-c01",
+          "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+          "startMs": 0,
+          "endMs": 10500,
+          "observedRelation": "帆船、桥、月面、星图层层嵌套接管并落至白底图标标题，帧间运动未知。"
+        }
+      ],
+      "operationId": "delivery-7fd1cbd6-f6c6-458a-86aa-ec21ee96c746-2",
+      "createdAt": "2026-12-05T16:02:02.397Z"
+    }
+  ],
+  "quietRanges": [],
+  "effectDecisions": [],
+  "rejectedAlternatives": [],
+  "mcpCommands": [
+    {
+      "name": "start_production_run",
+      "revision": 1,
+      "createdAt": "2026-12-05T06:04:19.920Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-12-05T06:04:31.561Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-12-05T06:05:54.822Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-12-05T06:05:54.849Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-12-05T06:06:15.470Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-12-05T06:10:41.696Z"
+    },
+    {
+      "name": "replace_assignment",
+      "createdAt": "2026-12-05T11:31:12.553Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-12-05T11:36:10.862Z"
+    }
+  ],
+  "previewEvidence": [],
+  "composedFrameEvidence": [],
+  "qualityReview": [],
+  "completionBlockers": [],
+  "createdAt": "2026-12-05T06:04:19.920Z"
+}
