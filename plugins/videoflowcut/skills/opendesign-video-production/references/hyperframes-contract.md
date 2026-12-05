@@ -1,6 +1,6 @@
 # HyperFrames 受管源码合同
 
-以连接 Runtime 的 `read_motion_capabilities.html` 为实际能力依据；本版源码引擎为 `managed-hyperframes-4`，固定 HyperFrames 0.8.1、GSAP 3.14.2，正式源码容量为 2,000,000 字符。完整单页 HTML，CSS 与普通 JavaScript 内联。平台提供运行库，移除 CDN、模块导入、外部样式和原生音视频，不复制 OD 的预览播放器；未切换的 Runtime 不冒称支持本版接口。
+通过连接 Runtime 的 `read_motion_capabilities` 读取 `engineVersion` 和 `html`。本版源码合同为 `managed-hyperframes-5`，使用 HyperFrames 0.8.1、GSAP 3.14.2，源码容量为 2,000,000 字符。交付完整单页 HTML，CSS 与普通 JavaScript 内联，运行库由平台提供。提交前移除 CDN、模块导入、外部样式、原生音视频及 OpenDesign 的预览播放器。打开历史作品时按该作品登记的引擎身份定位。
 
 ## 入口、初始化与时间
 
@@ -20,7 +20,7 @@
 
 图片沿 `imageBindings` 绑定真实 Asset；`<img data-vfc-image-slot="photo">` 或 SVG `<image data-vfc-image-slot="photo">` 由平台填充资源。背景与遮罩使用 `var(--vfc-image-photo)`，其值已是 `url(...)`；脚本可用 `vfc.assets.photo`。不得同时在槽元素上填写 src/href/srcset，不保留 OD 临时文件路径。图片按原有解码与资源预算处理。
 
-视频沿 `videoBindings` 固定 Asset、哈希、源毫秒范围和作品根帧范围。使用稳定 ID 的 `<img id="presenter" data-vfc-video-slot="actor">`，CSS `object-fit` 与容器处理取景。平台设置 timed-media 的 data-start/data-duration，每个根帧由原 MotionVideoProvider 提供静音画面；区间外隐藏。多个窗口可使用同一槽位、不同稳定 ID，源时刻一致。容器移动、缩放、显隐和嵌套不重新开始源视频；不要改写平台控制的 src 和范围。
+视频沿 `videoBindings` 固定 Asset、哈希、源毫秒区间和作品根帧区间。使用稳定且唯一 ID 的 `<img id="presenter" data-vfc-video-slot="actor">`。平台按作品根帧在绑定区间内注入正常速度的静音源画面，区间外通过 `data-vfc-out-of-range` 隐藏。槽位起止从绑定读取。画面取景、层级、容器运动和主动显隐按作者的 CSS 与 GSAP 编排。多个元素可使用同一槽、各有自己的 ID，并呈现相同源时刻。保留根组合的 `data-start="0"`。源地址和绑定范围由平台管理，移动、缩放和遮挡都沿原源时钟继续。
 
 `sourceStartMs/sourceEndMs` 是源毫秒，`startFrame/endFrame` 是作品根帧，均为半开区间；按 fps 正常速度重采样并静音。时长匹配允许 1 毫秒取整与不足一帧余量，不能变速或冻结末帧补齐。所有槽元素须在作者初始化结束前建立，后续动画保持同一 DOM 元素。
 

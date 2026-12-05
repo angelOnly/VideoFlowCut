@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { Call, DispatchTicket } from "./production-coordination.js";
-import { ProductionConnectionError } from "./production-source-mcp.js";
+import type { Call, DispatchTicket } from "../apps/server/src/production/coordination.js";
+import { ProductionConnectionError } from "../apps/server/src/production/connection-error.js";
 
 type Queue = {
   projectId: string; runId: string; runStatus: string; finalRevision?: number; deliveryArtifactId?: string;
@@ -8,12 +8,12 @@ type Queue = {
   progressDispatches?: Array<{ progressId: string; agentId: string; message: string; needsDecision: boolean }>;
   progress?: Array<{ id: string; decisionPending: boolean }>;
   pendingOrders: Array<{ sourceTicket: string; deliveryIndex: number }>;
-  pendingReconciliations: string[]; pendingNotifications: string[];
+  pendingReconciliations: string[]; pendingNotifications: string[]; pendingUnitNotifications?: Array<{ sourceTicket: string; unitReturnId: string }>;
   directorResults: Array<{ ticket: string; result: unknown }>;
   director?: { agentId: string; assignmentId: string };
-  jobReceipts: Array<{ jobId: string; ticket: string; scope: unknown; watched: boolean }>;
+  jobReceipts: Array<{ jobId: string; ticket: string; scope: DispatchTicket["scope"]; required?: boolean; watched: boolean }>;
   stageSequences: Record<string, number>;
-  waiting: Array<{ jobId: string; status: string }>;
+  waiting: Array<{ jobId: string; status: string; required?: boolean; scope?: DispatchTicket["scope"] }>;
   draftGaps?: Array<{ sceneId: string; startFrame: number; endFrame: number }>;
   actions: unknown[]; blocked: unknown[];
 };
@@ -40,7 +40,9 @@ export async function driveProduction(call: Call, task: Record<string, unknown>,
     const jobResults = [];
     for (const receipt of new Map(queue.jobReceipts.map(entry => [entry.jobId, entry])).values()) {
       const job = await call<{ status: string; kind: string; result?: unknown; error?: string }>("track_job", { job_id: receipt.jobId });
-      jobs.set(receipt.jobId, { jobId: receipt.jobId, status: job.status });
+      const watch = jobs.get(receipt.jobId);
+      jobs.set(receipt.jobId, { jobId: receipt.jobId, status: job.status,
+        required: watch?.required ?? receipt.required ?? true, scope: watch?.scope ?? receipt.scope });
       if (!receipt.watched && ["queued", "running"].includes(job.status))
         await coordinate({ action: "watch_returned_job", ticket: receipt.ticket, jobId: receipt.jobId });
       if (job.kind === "motion_authoring") {
@@ -62,6 +64,7 @@ export async function driveProduction(call: Call, task: Record<string, unknown>,
       for (const ticket of queue.pendingReconciliations) await coordinate({ action: "reconcile", ticket });
       continue;
     }
+    for (const unit of queue.pendingUnitNotifications ?? []) await coordinate({ action: "notify", ...unit });
     for (const sourceTicket of queue.pendingNotifications) await coordinate({ action: "notify", sourceTicket });
     for (const order of queue.pendingOrders) {
       try { await coordinate({ action: "issue", ...order }); }
@@ -70,7 +73,7 @@ export async function driveProduction(call: Call, task: Record<string, unknown>,
         await coordinate({ action: "reject_order", ...order, reason: error instanceof Error ? error.message : String(error) });
       }
     }
-    if (queue.pendingOrders.length || queue.pendingNotifications.length) continue;
+    if (queue.pendingOrders.length || queue.pendingNotifications.length || queue.pendingUnitNotifications?.length) continue;
     // 同一作者一次只领一张票。不同作者的可投递委托在同一批返回给原制作聊天。
     const busy = new Map(queue.outstanding.map(t => [t.agentId, t.ticket]));
     const deferredDispatches: Array<Pick<DispatchTicket, "ticket" | "responsibility" | "scope" | "inputRevision"> & { blockingTicket: string }> = [];
@@ -95,7 +98,8 @@ export async function driveProduction(call: Call, task: Record<string, unknown>,
       if (replacement) return { status: "awaiting_host" as const, ...hostWork, dispatches: [replacement] };
       return { status: "blocked" as const, ...hostWork, reason: directorFailure.unavailableReason, ticket: directorFailure.ticket };
     }
-    const pendingJob = [...jobs.values()].some(job => ["queued", "running", "pending"].includes(job.status));
+    const activeJobs = [...jobs.values()].filter(job => ["queued", "running", "pending"].includes(job.status));
+    const pendingJob = activeJobs.some(job => job.required !== false && (!job.scope || job.scope.kind === "project"));
     if (queue.director && !busy.has(queue.director.agentId)) {
       const settled = queue.waiting.filter(job => !["queued", "running", "pending"].includes(job.status));
       const results: unknown[] = [...(queue.progress ?? []).filter(entry => entry.decisionPending).map(entry => ({
@@ -109,7 +113,9 @@ export async function driveProduction(call: Call, task: Record<string, unknown>,
       const unsigned = queue.draftGaps ?? [];
       if (unsigned.length) results.push({ draftGaps: unsigned });
       const gaps = { actions: queue.actions, blocked: queue.blocked };
-      if (!queue.outstanding.length && !queue.dispatches.length && !pendingJob) results.push(gaps);
+      // 局部依赖由制作进度按 scope 过滤。无可办事项时继续跟踪正在运行的作业。
+      if (!queue.outstanding.length && !queue.dispatches.length && !pendingJob
+        && (queue.actions.length || queue.blocked.length || !activeJobs.length)) results.push(gaps);
       let scheduled = false;
       for (const result of results) {
         const ticket = await resume(result);

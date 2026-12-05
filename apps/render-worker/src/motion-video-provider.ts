@@ -121,8 +121,16 @@ export async function createMotionVideoProvider(root: string, _directory: string
           data.copy(buffer, filled, offset, offset + size); filled += size; offset += size;
           if (filled !== frameBytes) continue;
           if (frames >= count) throw new Error("MOTION_VIDEO_FRAME_COUNT");
-          const image = new PNG({ width: clip.width, height: clip.height }); image.data = buffer;
-          const png = PNG.sync.write(image, { colorType: 6, deflateLevel: 3 });
+          // 编码期间让出事件循环，工作台仍能响应其他已缓存帧。
+          const image = new PNG({ width: clip.width, height: clip.height, colorType: 6, deflateLevel: 3 });
+          image.data = buffer;
+          const png = await new Promise<Buffer>((resolvePng, rejectPng) => {
+            const parts: Buffer[] = [];
+            image.on("data", (part: Buffer) => parts.push(part));
+            image.once("error", rejectPng);
+            image.once("end", () => resolvePng(Buffer.concat(parts)));
+            image.pack();
+          });
           bytes += png.length;
           if (bytes > maximumBytes) throw new Error("MOTION_VIDEO_WORKING_SET: 解码块超过预留空间");
           await writeFile(join(chunkDir, `${frames}.png`), png, { flag: "wx" });
@@ -151,7 +159,7 @@ export async function createMotionVideoProvider(root: string, _directory: string
     }
   };
 
-  const get = async (slot: string, frame: number): Promise<Buffer> => {
+  const locate = (slot: string, frame: number) => {
     controller.signal.throwIfAborted();
     if (closed) throw new Error("MOTION_VIDEO_PROVIDER_CLOSED");
     const clip = plan.clips[slot];
@@ -170,8 +178,18 @@ export async function createMotionVideoProvider(root: string, _directory: string
     const key = digest(JSON.stringify(signature));
     const index = absoluteIndex - start;
     const memoryKey = `${key}:${index}`;
+    return { clip, key, start, count, phase, perFrame, index, memoryKey };
+  };
+  const fromMemory = ({ key, memoryKey }: ReturnType<typeof locate>) => {
     const hit = memory.get(memoryKey);
     if (hit) { memory.delete(memoryKey); memory.set(memoryKey, hit); const chunk = chunks.get(key); if (chunk) chunk.touched = Date.now(); stats.cacheHits++; return hit; }
+    return undefined;
+  };
+  const get = async (location: ReturnType<typeof locate>): Promise<Buffer> => {
+    controller.signal.throwIfAborted();
+    const { clip, key, start, count, phase, perFrame, index, memoryKey } = location;
+    const hit = fromMemory(location);
+    if (hit) return hit;
     let chunk = chunks.get(key);
     const cacheHit = Boolean(chunk);
     if (!chunk) chunk = await decode(clip, key, start, count, phase, perFrame * count + 16384);
@@ -197,6 +215,7 @@ export async function createMotionVideoProvider(root: string, _directory: string
     }
     return png;
   };
+  const pendingFrames = new Map<string, Promise<Buffer>>();
   return {
     videos: Object.fromEntries(Object.entries(plan.clips).map(([slot, { binding: _binding, source: _source, ...video }]) => [slot, video])), stats,
     workingSetBytes: Object.values(plan.clips).reduce((maximum, clip) => {
@@ -205,9 +224,18 @@ export async function createMotionVideoProvider(root: string, _directory: string
       return Math.max(maximum, Math.max(1, count) * perFrame + 16384);
     }, 0),
     reserveDiskSpace(bytes) { const task = queue.then(() => reserveDiskSpace(bytes)); queue = task.catch(() => undefined); return task; },
-    getFrame(slot, frame) {
-      // 所有 FFmpeg 解码串行；相同请求排队后命中缓存，不产生第二份解码。
-      const task = queue.then(() => get(slot, frame)); queue = task.catch(() => undefined); return task;
+    async getFrame(slot, frame) {
+      const location = locate(slot, frame);
+      // 内存中的帧可立即读取，磁盘块的读写仍由原队列保护。
+      const hit = fromMemory(location);
+      if (hit) return hit;
+      const pending = pendingFrames.get(location.memoryKey);
+      if (pending) return pending;
+      const task = queue.then(() => get(location));
+      pendingFrames.set(location.memoryKey, task);
+      queue = task.catch(() => undefined);
+      try { return await task; }
+      finally { pendingFrames.delete(location.memoryKey); }
     },
     releaseBefore() { const task = queue.then(() => evict(0)); queue = task.catch(() => undefined); return task; },
     async verifySources() {

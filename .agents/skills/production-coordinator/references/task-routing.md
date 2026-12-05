@@ -304,7 +304,7 @@ OD 返回同版作品、源码、资源与实际范围后，交回原视觉作�
 
 ### 等待、续办与阻塞
 
-有可执行动作时先做该范围。某场在等分析、素材或回件时，继续推进其他不依赖该结果的场面。需要持续等待的 Job 通过 `update_production_run` 的 `watch_job` 登记 `job_id`、`job_scope`、`required`、回件后的 `next_action` 及实际负责人。辅助分析可用其他证据完成时，`required` 填 false。接回结果后用 `unwatch_job` 取消等待；若状态显示的是恢复子任务，传入 `originalJobId` 解除原登记。`progress.waiting` 读取原任务或恢复子任务的实际状态。
+有可执行动作时先做该范围。某个制作单元在等待分析、素材或回件时，继续推进其他不依赖该结果的单元。需要持续等待的 Job 通过 `update_production_run` 的 `watch_job` 登记 `job_id`、`job_scope`、`required`、回件后的 `next_action` 和实际负责人。只有该 Job 是当前范围后续动作的必要前置时，`required` 才填 `true`；辅助检索、可由其他证据替代的分析和后台补充任务填 `false`。接回结果后按现有规则 `unwatch_job`。通过 `project_action` 交回作业时，在 `data.jobRequired` 声明是否必需，省略时按必需登记。可选 Job 仍要跟踪结果，但不能阻塞无依赖的制作工作。若状态显示的是恢复子任务，传入 `originalJobId` 解除原登记。`progress.waiting` 读取原任务或恢复子任务的实际状态。
 
 辅助分析超时后，按[参考辅助分析等待超时](project-writes.md#参考辅助分析等待超时)对账。
 可从实际原片和试摆取得所需证据时，交相应作者继续核对，按实际观察方式登记。

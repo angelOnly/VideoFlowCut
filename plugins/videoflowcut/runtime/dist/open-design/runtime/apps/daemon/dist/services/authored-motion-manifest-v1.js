@@ -44,8 +44,12 @@ export function validateMotionWorkFields(value, ctx) {
         const frames = binding.endFrame - binding.startFrame, duration = binding.sourceEndMs - binding.sourceStartMs;
         if (frames <= 0 || binding.endFrame > value.durationInFrames)
             ctx.addIssue({ code: "custom", path: ["videoBindings", name], message: "视频作品帧范围必须为正且位于作品内" });
-        if (duration <= 0 || duration + 1 < frames * 1000 / value.fps || duration - frames * 1000 / value.fps >= 1000 / value.fps + 1)
-            ctx.addIssue({ code: "custom", path: ["videoBindings", name], message: "视频源范围与作品帧范围不匹配" });
+        const requiredMs = frames * 1000 / value.fps;
+        if (duration <= 0 || duration + 1 < requiredMs || duration - requiredMs >= 1000 / value.fps + 1)
+            ctx.addIssue({
+                code: "custom", path: ["videoBindings", name],
+                message: `视频源范围与作品帧范围不匹配。槽 ${name} 的源长为 ${duration} 毫秒，所需 ${requiredMs.toFixed(3)} 毫秒，差值 ${(duration - requiredMs).toFixed(3)} 毫秒。`
+            });
     }
 }
 export const authoredMotionWorkFields = motionWorkFields.extend({ creativeBrief: z.string().trim().min(1).max(6000).describe("作者创作说明，完整指令使用交付文件") }).strict();

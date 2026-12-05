@@ -999,3 +999,14 @@ export async function assertFileReadable(filePath: string): Promise<void> {
   const data = await stat(filePath);
   if (data.size <= 0) throw new DomainError("生成文件为空", "EMPTY_OUTPUT_FILE");
 }
+
+export async function validateOutputFrameRate(targetPath: string, fps: number, frameCount: number): Promise<{ fps: number; frameCount: number }> {
+  const probe = JSON.parse(await runProcess("ffprobe", ["-v", "error", "-select_streams", "v:0", "-count_frames", "-show_entries", "stream=avg_frame_rate,nb_read_frames", "-of", "json", targetPath]));
+  const stream = probe.streams?.[0];
+  const rate = String(stream?.avg_frame_rate).split("/").map(Number);
+  const actualFps = rate[0] / rate[1], actualFrames = Number(stream?.nb_read_frames);
+  if (!Number.isFinite(actualFps) || Math.abs(actualFps - fps) > 1e-7 || actualFrames !== frameCount) {
+    throw new Error(`输出规格异常：期望${fps}fps/${frameCount}帧，实际${stream?.avg_frame_rate ?? "未知"}/${stream?.nb_read_frames ?? "未知"}帧`);
+  }
+  return { fps: actualFps, frameCount: actualFrames };
+}

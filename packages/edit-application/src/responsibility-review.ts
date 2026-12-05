@@ -6,7 +6,7 @@ import { responsibilityAssignmentRanges, responsibilityDecisionRanges } from "./
 /** 校验职责结论和当前分派、实际决定及观察范围的对应关系。 */
 export function validateResponsibilityReviews(input: {
   report?: SkillExecutionReport; snapshot: ProjectSnapshot; reviews?: ResponsibilityReview[];
-  startFrame: number; endFrame: number; method: string; findings: EditorialReviewFinding[]; captionTextOnly: boolean;
+  startFrame: number; endFrame: number; method: string; findings: EditorialReviewFinding[]; captionTextOnly: boolean; stageVisual?: boolean;
 }): void {
   for (const review of input.reviews ?? []) {
     const report = input.report;
@@ -28,7 +28,7 @@ export function validateResponsibilityReviews(input: {
       || input.snapshot.effectCues.some(item => item.startFrame < range.endFrame && item.endFrame > range.startFrame)
       || input.snapshot.timeline.captions.some(item => item.startFrame < range.endFrame && item.endFrame > range.startFrame);
     if (hasPicture && review.responsibility === "motion_research" && review.outcome !== "inconclusive"
-      && !["continuous_video", "audiovisual"].includes(input.method) && !(input.method === "frames" && input.captionTextOnly)) {
+      && !["continuous_video", "audiovisual"].includes(input.method) && !(input.method === "frames" && (input.captionTextOnly || input.stageVisual))) {
       throw new DomainError("运动过程复核需要连续观察", "RESPONSIBILITY_REVIEW_METHOD_INVALID");
     }
     if (hasPicture && review.outcome !== "inconclusive" && !["frames", "continuous_video", "audiovisual"].includes(input.method)) {

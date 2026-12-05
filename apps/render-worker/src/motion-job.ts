@@ -101,16 +101,28 @@ async function executeMotionJob(application: EditingApplication, job: JobRecord,
   await mkdir(parent, { recursive: true });
   const pixelKey = motionPixelKey(work, boundImages, boundVideos, boundFonts, frameRange);
   const reusable = job.payload.reusableAsset as Asset | undefined;
-  const reusableProof = job.payload.reusableProof as { jobId: string; version: string } | undefined;
+  const reusableProof = job.payload.reusableProof as { jobId: string; version: string; automatic?: boolean } | undefined;
   if (reusableProof && !await stat(directory).catch(() => undefined)) {
     const proofDirectory = join(snapshot.project.rootPath, "previews", "motion", reusableProof.jobId, reusableProof.version);
-    const original = JSON.parse(await readFile(join(proofDirectory, "manifest.json"), "utf8"));
-    if (proof || original.version !== version || original.pixelKey !== pixelKey || JSON.stringify(original.frameRange) !== JSON.stringify(frameRange)) throw new Error("MOTION_PROOF_REUSE_MISMATCH");
     const temporary = await mkdtemp(join(parent, ".adopt-"));
     try {
-      // 正式登记保留独立产物，校样 Job 与原证据保持不变；随后走同一完整性检查。
+      const original = JSON.parse(await readFile(join(proofDirectory, "manifest.json"), "utf8"));
+      if (original.version !== version || original.pixelKey !== pixelKey || JSON.stringify(original.frameRange) !== JSON.stringify(frameRange)
+        || (original.hashEngineVersion ?? original.engineVersion) !== hashEngineVersion
+        || JSON.stringify(original.boundImages ?? []) !== JSON.stringify(boundImages)
+        || JSON.stringify(original.boundVideos ?? []) !== JSON.stringify(boundVideos)
+        || JSON.stringify(original.boundFonts ?? []) !== JSON.stringify(boundFonts))
+        throw new Error("MOTION_PROOF_REUSE_MISMATCH");
+      // 保留原证据，新 Job 复制产物并以当前源码和范围登记，随后走同一完整性检查。
       await cp(proofDirectory, temporary, { recursive: true });
-      signal?.throwIfAborted(); await rename(temporary, directory);
+      await writeFile(join(temporary, "source.json"), JSON.stringify(work, null, 2));
+      await writeFile(join(temporary, "manifest.json"), JSON.stringify({ ...original, version, pixelKey, frameRange,
+        boundImages, boundVideos, boundFonts, reusedFrom: reusableProof.jobId }, null, 2));
+      signal?.throwIfAborted();
+      await rename(temporary, directory);
+    } catch (error) {
+      if (!reusableProof.automatic || (error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      // 后台清理过的自动缓存按普通校样重新生成。
     } finally { await rm(temporary, { recursive: true, force: true }); }
   }
   if (!proof && reusable?.motion?.output && !await stat(directory).catch(() => undefined)) {
@@ -194,7 +206,7 @@ async function executeMotionJob(application: EditingApplication, job: JobRecord,
     }
   }
   diagnostics.stage("output_validation");
-  const manifest = JSON.parse(await readFile(join(directory, "manifest.json"), "utf8")) as MotionRenderResult & { version: string; hashEngineVersion?: string; previewHash: string; imageDecodes: MotionImageDecode[]; videoDecodes?: Record<string, unknown> };
+  const manifest = JSON.parse(await readFile(join(directory, "manifest.json"), "utf8")) as MotionRenderResult & { version: string; hashEngineVersion?: string; previewHash: string; reusedFrom?: string; imageDecodes: MotionImageDecode[]; videoDecodes?: Record<string, unknown> };
   if (rangeExpectation && rangeCandidate) checkMotionRangeCompatibility(rangeExpectation, rangeCandidate);
   const storedSource = motionSubmissionSchema.parse(JSON.parse(await readFile(join(directory, "source.json"), "utf8")));
   if (manifest.version !== version || (manifest as any).pixelKey !== pixelKey || !Array.isArray(manifest.frameHashes) || manifest.frameHashes.length !== frameCount || JSON.stringify((manifest as any).frameRange) !== JSON.stringify(frameRange) || motionHash(storedSource, boundImages, manifest.hashEngineVersion ?? manifest.engineVersion, boundVideos, boundFonts, sourceDisplay) !== version) throw new Error("MOTION_CACHE_CORRUPT");
@@ -230,18 +242,18 @@ async function executeMotionJob(application: EditingApplication, job: JobRecord,
   const eventMap = manifest.events === undefined ? undefined : { version, fps: work.fps, frameCount: work.durationInFrames, events: parseMotionEvents(manifest.events, work.durationInFrames) };
   signal?.throwIfAborted();
   diagnostics.stage("completed");
+  const reused = Boolean(manifest.reusedFrom);
+  // 已复用的 Job 单独记录原渲染指标，本次捕获次数为零。
+  const metrics = reused ? { capturedFrames: 0, captureMs: 0, seekMs: 0, screenshotMs: 0, pixelDecodeMs: 0, pipeWriteMs: 0, encoderFinishMs: 0, previewEncodeMs: 0,
+    outputBytes: (await stat(outputPath)).size, peakWorkerRssBytes: process.memoryUsage().rss, wallMs: Date.now() - startedAt } : manifest.metrics;
   if (proof) return { kind: "motion_proof", version, frameRange, frameCount, sourceHash, previewHash: manifest.previewHash,
     sourcePath: relative(snapshot.project.rootPath, join(directory, "source.json")), previewPath: relative(snapshot.project.rootPath, previewPath),
     revision: job.payload.requestedRevision, workId: job.payload.fixedWorkId, definitionHash: job.payload.fixedDefinitionHash,
-    fullWorkDurationInFrames: work.durationInFrames, metrics: manifest.metrics, scope: "局部同源校样；未登记完整作品素材", determinism: manifest.determinism };
+    fullWorkDurationInFrames: work.durationInFrames, reused, metrics, ...(reused ? { reusedSourceMetrics: manifest.metrics, reusedFrom: manifest.reusedFrom } : {}), scope: "局部同源校样；未登记完整作品素材", determinism: manifest.determinism };
   const asset = application.completeManagedMotion({ projectId: job.projectId, jobId: job.id, engineVersion: manifest.engineVersion, sourceHash, metadata: { ...metadata, hasAlpha: work.compositing !== "opaque" }, eventMap,
     output: { ...manifest.output, path: relative(snapshot.project.rootPath, outputPath).replaceAll("\\", "/") },
     ...(previewPath !== outputPath ? { preview: { path: relative(snapshot.project.rootPath, previewPath).replaceAll("\\", "/"), hash: manifest.previewHash } } : {}) });
   const motionDiagnostics = manifest.determinism ? { ...manifest.determinism, reportPath: relative(snapshot.project.rootPath, join(directory, "diagnostics", "report.json")).replaceAll("\\", "/") } : undefined;
-  const reused = Boolean(reusable || reusableProof);
-  // 采用旧媒体时，新 Job 的工作量不能沿用原捕获次数；历史渲染指标单独保留来源。
-  const metrics = reused ? { capturedFrames: 0, captureMs: 0, seekMs: 0, screenshotMs: 0, pixelDecodeMs: 0, pipeWriteMs: 0, encoderFinishMs: 0, previewEncodeMs: 0,
-    outputBytes: (await stat(outputPath)).size, peakWorkerRssBytes: process.memoryUsage().rss, wallMs: Date.now() - startedAt } : manifest.metrics;
   return { assetId: asset.id, continuation: application.trackJob(job.id).result?.continuation, version, frameRange, fullWorkDurationInFrames: work.durationInFrames, videoDecodes: manifest.videoDecodes, sandbox: manifest.sandbox, workReviewRequired: true, workId: asset.motion!.workId, previewPath: asset.motion!.preview?.path ?? asset.managedPath, output: asset.motion!.output, reused, metrics,
     ...(reused ? { reusedSourceMetrics: manifest.metrics } : {}), ...(motionDiagnostics ? { motionDiagnostics } : {}) };
 }

@@ -129,7 +129,15 @@ test("独立派工、同稿回读和按任务逐步加载的教学入口均可�
   assert.match(routing, /主导演签发本轮专业委托[\s\S]*宿主按/u);
   assert.match(routing, /主导演指定下游使用创意作者冻结的完整迁移稿/u);
   assert.match(writes, /submit_draft[\s\S]*mode、body 和 assets[\s\S]*accept_draft[\s\S]*unitHandoffs[\s\S]*visualPlan\.units/u);
-  assert.match(creative, /创意研究必读案例[\s\S]*首次研究的原速对照/u);
-  assert.match(visual, /视觉创意研究必读案例[\s\S]*首次研究的原速对照[\s\S]*动效编排必读案例[\s\S]*首次编排的原速练习/u);
+  const creativeEntry = ".agents/skills/creative-sequence-design/SKILL.md";
+  const visualEntry = ".agents/skills/visual-treatment-planning/SKILL.md";
+  for (const { entry, markdown, target, heading } of [
+    { entry: creativeEntry, markdown: creative, target: "references/R40-机器人进厂/README.md", heading: "首次研究的原片对照" },
+    { entry: visualEntry, markdown: visual, target: "../creative-sequence-design/references/R40-机器人进厂/README.md", heading: "首次研究的原片对照" },
+    { entry: visualEntry, markdown: visual, target: "references/whole-scene-collaboration/REFERENCE.md", heading: "首次编排的整段练习" }
+  ]) {
+    assert.ok(markdown.includes(`](${target}#${heading})`), entry);
+    assert.ok(read(resolve(dirname(entry), target)).split("\n").includes(`## ${heading}`), target);
+  }
   assert.match(art, /用真实素材组织完整段落的案例[\s\S]*0\.1\.92[\s\S]*AiBrakes\.tsx/u);
 });

@@ -10,7 +10,7 @@ async function digest(path) {
 }
 
 /** 只替换内容变化的文件；未改媒体不删除，源中已移除的对象仍准确清理。 */
-export async function syncTree(source, target) {
+export async function syncTree(source, target, includeRootEntry = () => true) {
   const root = resolve(target);
   const sourceRoot = resolve(source);
   const overlap = relative(sourceRoot, root);
@@ -21,7 +21,8 @@ export async function syncTree(source, target) {
   };
   const walk = async (from, to) => {
     await mkdir(to, { recursive: true });
-    const sources = await readdir(from, { withFileTypes: true });
+    const sources = (await readdir(from, { withFileTypes: true }))
+      .filter(entry => from !== sourceRoot || includeRootEntry(entry.name));
     const names = new Set(sources.map(entry => entry.name));
     for (const entry of await readdir(to, { withFileTypes: true })) {
       const path = join(to, entry.name);

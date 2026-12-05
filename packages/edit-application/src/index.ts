@@ -1,3 +1,5 @@
+import { resolveCompositionReachability } from "@videocut/domain";
+import { applyEditorialReview, type EditorialReviewInput } from "./editorial-review.js";
 import { readProductionStatus, type ProductionStatusContext } from "./production-status.js";
 import { referenceComparisonsForRevision } from "./reference-comparison.js";
 import { readCreativeCase } from "../../../references/motion-cases/skillry/tools/creative-library.mjs";
@@ -7,12 +9,12 @@ import { responsibilityReviewFindings, validateResponsibilityReviews } from "./r
 import { MotionAuthoringCoordinationError, ProductionReferenceResearchError } from "./motion-coordination-error.js";
 import { assertVisualDesign, probe, readFrozenAuthorRequest, scopeReferenceManifest } from "./opendesign-reference-package.mjs";
 import { readMotionDefinition, storeMotionDefinition } from "./motion-definition.js";
-import { motionWorkForCue, motionWorkVersion, type MotionWork } from "@videocut/contracts";
+import { motionMediaForCue, motionWorkForCue, motionWorkVersion, type MotionWork } from "@videocut/contracts";
 import { PresenterLibraryService } from "./presenter-library.js";
 import { checkMotionRangeCompatibility, motionRangeExpectation, replaceMotionRange } from "./motion-range-replacement.js";
 import { applyMotionAdoption, motionHandoffDependencyHash, motionTargetDependencyHash, validateMotionContinuation } from "./motion-adoption.js";
 import { motionAuthoringInputsCurrent, motionTreatmentSignature } from "./motion-dependencies.js";
-import { sameVisualDelivery, visualDesignCovers, visualScopeSceneIds } from "./visual-design-revisions.js";
+import { sameFrozenCreativeInputs, sameVisualDelivery, visualDesignCovers, visualScopeSceneIds } from "./visual-design-revisions.js";
 import { buildUnitHandoffEvent, requiresVisualReferenceUnits, unitHandoffDeliveryIssues } from "./production-unit-handoff.js";
 import { productionUnitHandoffSchema, type DeviationApproval, type ProductionUnitHandoffInput } from "../../contracts/src/production-unit-handoff.js";
 import { motionOnSuccessSchema } from "../../contracts/src/motion-continuation.js";
@@ -49,7 +51,7 @@ import { submitSfxGeneration, completeSfxGeneration } from "./sfx-generation.js"
 import { createHash, randomUUID } from "node:crypto";
 import { bindEffectAudioEvent, type EffectAudioEventInput } from "./effect-audio-events.js";
 import { resolveAudioProgramEndFrame } from "../../edit-domain/src/audio-program-range.js";
-import { applicableWorkbenchEvidence, evidenceHash, productionObservationRanges, validateEditorialObservations } from "./editorial-evidence.js";
+import { applicableWorkbenchEvidence, evidenceHash, productionObservationRanges } from "./editorial-evidence.js";
 import type { ProductionCompletionEvaluation } from "@videocut/contracts";
 import { validateMotionReviewEvidence, validateSourceMotionReviewEvidence } from "./motion-review.js";
 import type { MotionReviewEvidenceInput, MotionReviewOutcome } from "@videocut/contracts";
@@ -209,6 +211,7 @@ import { sourceCaptionDisplayTextIsValid } from "@videocut/domain";
 import type { SourceCaptionTextReviewInput, AssetProvenance } from "@videocut/contracts";
 import { readRuntimeConfig } from "@videocut/project-overview";
 import { editPresenterSourceInSnapshot, type PresenterSourceEditInput } from "./presenter-source-edit";
+import type { PreviewInspectionEvidence } from "./persistence/types.js";
 import {
   NotFoundError,
   ProjectRepository,
@@ -225,17 +228,6 @@ export {
   RevisionConflictError,
   type ProjectState
 } from "./persistence";
-
-/**
- * 预览检查是 Job 的派生证据：只有 inspect_composed_frames 成功后才会写入。
- * 它不进入 Revision Snapshot，避免把审片产物误当成剪辑状态。
- */
-type PreviewInspectionEvidence = {
-  revision: number;
-  sourcePreviewJobId: Id;
-  inspectedAt: string;
-  frames: Array<{ frame: number; relativePath: string }>;
-};
 
 /**
  * Avatar Job 只保存一次提交时已确认的输入事实。Worker 只消费这份合同，
@@ -1458,6 +1450,16 @@ export interface AssetSearchCandidateInput {
 
 /** Editing Application 是唯一命令入口；HTTP、MCP 和 Worker 都委托这里。 */
 /** 根据场面计算整片同一根时钟的上轨目标。 */
+function projectExplicitCueBeats(snapshot: ProjectSnapshot, target: MotionAuthoringSceneTarget["target"], treatmentIds: Id[]) {
+  const scene = snapshot.scenes.find(entry => entry.id === target.sceneId)!;
+  const beats = snapshot.visualTreatments.flatMap(treatment =>
+    treatmentIds.includes(treatment.id) && treatment.narrativeBeatId ? [treatment.narrativeBeatId] : []);
+  if (beats.some(id => !scene.narrativeBeatIds.includes(id) || !snapshot.story.beats.some(beat => beat.id === id))) {
+    throw new DomainError(`场面 ${scene.title} 的已采用视觉计划关联了范围外的 Beat`, "MOTION_AUTHORING_TREATMENT_BEAT_INVALID");
+  }
+  if (beats.length) target.coveredNarrativeBeatIds = [...new Set(beats)];
+}
+
 function wholeFilmSceneTargets(scenes: ProjectSnapshot["scenes"], rootStart = scenes[0]?.startFrame ?? 0): MotionAuthoringSceneTarget["target"][] {
   return scenes.map(scene => ({ action: "create_cue", sceneId: scene.id, layer: "fullscreen", audioPolicy: "rebind_unchanged_events",
     startFrame: scene.startFrame, endFrame: scene.endFrame,
@@ -2408,6 +2410,7 @@ export class EditingApplication {
         review.evidenceRecords!.find(evidence => evidence.id === id)?.revision !== revision))) return false;
       if (!entry.evidenceIds.length || entry.evidenceIds.some(id => !validIds.has(id))) return false;
       const ranges = applicableEvidence.filter(part => entry.evidenceIds.includes(part.evidenceId));
+      if (entry.scope === "stage_visual" && entry.revision !== revision) return false;
       if (entry.scope === "caption_text") {
         const finding = review.findings.find(item => item.id === entry.findingId);
         const before = this.repository.getRevision(input.projectId, entry.revision).snapshot.timeline.captions.find(item => item.id === finding?.objectId);
@@ -2456,9 +2459,10 @@ export class EditingApplication {
     this.inspectAgentWorkOrderObjects(snapshot, scope.objectIds);
   }
 
-  async startProductionRun(input: { projectId: Id; baseRevision: number; intent: ProductionIntent; completionScope: ProductionCompletionScope; operationId: string; loadedSkills: string[]; loadedReferences?: string[]; deliveryReviewRequired?: boolean; deliveryProductionRunId?: Id }): Promise<SkillExecutionReport> {
+  async startProductionRun(input: { projectId: Id; baseRevision: number; intent: ProductionIntent; completionScope: ProductionCompletionScope; operationId: string; loadedSkills: string[]; loadedReferences?: string[]; deliveryReviewRequired?: boolean; deliveryProductionRunId?: Id; releaseEvidence?: SkillExecutionReport["releaseEvidence"] }): Promise<SkillExecutionReport> {
     return this.withProductionAuditLock(input.projectId, async () => {
       if (!/^[a-zA-Z0-9_-]{1,160}$/u.test(input.operationId)) throw new DomainError("操作编号格式无效", "PRODUCTION_OPERATION_INVALID");
+      const { releaseEvidence, ...operationInput } = input;
       const current = this.readProject(input.projectId);
       const base = this.repository.getRevision(input.projectId, input.baseRevision);
       this.assertProductionScope(base.snapshot, input.completionScope);
@@ -2466,7 +2470,7 @@ export class EditingApplication {
       const id = `production_run_${createHash("sha256").update(input.operationId).digest("hex").slice(0, 32)}`;
       if (existsSync(this.reportPath(input.projectId, id))) {
         const existing = await this.readSkillExecutionReport({ projectId: input.projectId, runId: id });
-        this.addProductionOperation(existing, input.operationId, input);
+        this.addProductionOperation(existing, input.operationId, operationInput);
         return existing;
       }
       const production = input.deliveryProductionRunId ? await this.readSkillExecutionReport({
@@ -2483,6 +2487,7 @@ export class EditingApplication {
       id,
       projectId: input.projectId,
       status: "active",
+      ...(releaseEvidence ? { releaseEvidence } : {}),
       baseRevision: input.baseRevision,
       intent: input.intent,
       completionScope: normalizeProductionScope(input.completionScope),
@@ -2506,7 +2511,7 @@ export class EditingApplication {
       completionBlockers: [],
       createdAt: now()
     };
-    this.addProductionOperation(report, input.operationId, input);
+    this.addProductionOperation(report, input.operationId, operationInput);
     await this.writeSkillExecutionReport(report);
     return report;
     });
@@ -2518,7 +2523,7 @@ export class EditingApplication {
     | { action: "watch_job"; jobId: Id; scope: ProductionCompletionScope; required: boolean; nextAction: string; assignmentId?: Id }
     | { action: "unwatch_job"; jobId: Id }
     | { action: "add_assignment" | "replace_assignment"; assignment: Omit<ProductionAssignment, "operationId">; materialInspection?: boolean }
-    | { action: "record_unit_handoff"; handoff: ProductionUnitHandoffInput; deviationApprovals?: readonly DeviationApproval[] })): Promise<SkillExecutionReport> {
+    | { action: "record_unit_handoff"; handoff: ProductionUnitHandoffInput; deviationApprovals?: readonly DeviationApproval[]; referenceTicket?: Parameters<typeof buildUnitHandoffEvent>[8] })): Promise<SkillExecutionReport> {
     return this.withProductionAuditLock(input.projectId, async () => {
       const report = await this.readSkillExecutionReport({ projectId: input.projectId, runId: input.runId });
       if (!report.operations) throw new DomainError("旧制作记录只保留审计", "PRODUCTION_RUN_LEGACY_READ_ONLY");
@@ -2564,7 +2569,7 @@ export class EditingApplication {
         const current = this.readProject(input.projectId).snapshot;
         const source = this.repository.getRevision(input.projectId, handoff.inputRevision).snapshot;
         const event = await buildUnitHandoffEvent(report, source, current, handoff,
-          join(this.getProjectRoot(input.projectId), "reports", "unit-drafts", report.id), sha256File, input.deviationApprovals);
+          join(this.getProjectRoot(input.projectId), "reports", "unit-drafts", report.id), sha256File, this.repository.workspaceRoot, input.deviationApprovals, input.referenceTicket);
         (report.unitHandoffs ??= []).push({ ...event, operationId: input.operationId });
         report.mcpCommands.push({ name: input.action, revision: handoff.inputRevision, createdAt: now() });
       } else {
@@ -2902,28 +2907,7 @@ export class EditingApplication {
   }
 
   /** 分阶段累积真实审片；记录与复核不会创建视频 Revision。 */
-  async recordEditorialQualityReview(input: {
-    projectId: Id;
-    runId: Id;
-    revision: number;
-    operationId: string;
-    passes: EditorialReviewPass[];
-    previewEvidence: string[];
-    observations?: EditorialReviewObservation[];
-    resolutions?: Array<{ findingId: Id; evidenceIds: Id[]; note: string; scope?: "caption_text" }>;
-    findings: Array<{
-      pass: EditorialReviewPass;
-      severity: EditorialReviewSeverity;
-      category: EditorialReviewCategory;
-      summary: string;
-      evidence: string;
-      impact: string;
-      suggestedFix?: string;
-      verificationMethod?: string;
-      objectId?: Id;
-      frameRange?: { startFrame: number; endFrame: number };
-    }>;
-  }): Promise<SkillExecutionReport> {
+  async recordEditorialQualityReview(input: EditorialReviewInput): Promise<SkillExecutionReport> {
     return this.withProductionAuditLock(input.projectId, () => this.recordEditorialQualityReviewUnlocked(input));
   }
 
@@ -2932,108 +2916,7 @@ export class EditingApplication {
     if (!report.operations) throw new DomainError("旧制作记录只保留审计", "PRODUCTION_RUN_LEGACY_READ_ONLY");
     if (!this.addProductionOperation(report, input.operationId, input)) return report;
     this.resumeIncompleteProductionRun(report, "审片");
-    const target = this.repository.getRevision(input.projectId, input.revision);
-    const passes = [...new Set(input.passes)];
-    if (!passes.length || passes.some((pass) => !EDITORIAL_PASSES.includes(pass))) {
-      throw new DomainError("审片至少记录一个真实执行的轮次", "EDITORIAL_REVIEW_INCOMPLETE");
-    }
-    if ((input.observations ?? []).some((entry) => !passes.includes(entry.pass))) throw new DomainError("证据引用了未执行的轮次", "EDITORIAL_REVIEW_PASS_MISSING");
-    const previous = await this.readEditorialQualityReview({ projectId: input.projectId, revision: input.revision });
-    validateReferenceReviews((input.observations ?? []).flatMap(entry => entry.referenceReviews ?? []), openEditorialFindings(previous));
-    const captionTextOnly = isCaptionTextOnlyChange(this.repository.getRevision(input.projectId, report.baseRevision).snapshot, target.snapshot, report.completionScope);
-    for (const observation of input.observations ?? []) validateResponsibilityReviews({ report, snapshot: target.snapshot,
-      reviews: observation.responsibilityReviews, startFrame: observation.startFrame, endFrame: observation.endFrame,
-      method: observation.method, findings: openEditorialFindings(previous), captionTextOnly });
-    for (const reference of (input.observations ?? []).flatMap(entry => entry.adoptionRefs ?? [])) {
-      const source = await this.readSkillExecutionReport({ projectId: input.projectId, runId: reference.productionRunId });
-      if (!source.creativeDecisions.some(decision => decision.id === reference.decisionId && decision.phase === "adoption")) {
-        throw new DomainError("对照观察需要引用本项目的导演采用决定", "EDITORIAL_ADOPTION_INVALID");
-      }
-    }
-    const evidenceRecords = await validateEditorialObservations(target.snapshot, input.revision, this.repository.listJobs(input.projectId), input.observations ?? []);
-    for (const evidence of evidenceRecords) await validateReferenceReviewMappings(this, target.snapshot, evidence, "workbench");
-    for (const evidence of evidenceRecords) evidence.operationId = input.operationId;
-    const previewEvidence = [...new Set(input.previewEvidence.map((evidence) => evidence.trim()).filter(Boolean))];
-    if (previewEvidence.length === 0 && evidenceRecords.length === 0 && !input.resolutions?.length) throw new DomainError("审片必须附至少一条真实预览证据", "PREVIEW_EVIDENCE_REQUIRED");
-    const findings: EditorialReviewFinding[] = input.findings.map((finding) => {
-      if (!passes.includes(finding.pass)) throw new DomainError("审片问题引用了未执行的审片轮次", "EDITORIAL_REVIEW_PASS_MISSING");
-      const summary = finding.summary.trim();
-      const evidence = finding.evidence.trim();
-      const impact = finding.impact.trim();
-      if (!summary || !evidence || !impact) throw new DomainError("审片问题必须说明现象、证据和影响", "INVALID_EDITORIAL_FINDING");
-      if (finding.frameRange && (!Number.isInteger(finding.frameRange.startFrame) || !Number.isInteger(finding.frameRange.endFrame) || finding.frameRange.startFrame < 0 || finding.frameRange.endFrame <= finding.frameRange.startFrame || finding.frameRange.endFrame > target.snapshot.timeline.durationInFrames)) {
-        throw new DomainError("审片问题的帧范围无效", "INVALID_EDITORIAL_FRAME_RANGE");
-      }
-      return {
-        id: createId("editorial_finding"),
-        revision: input.revision,
-        recordedAt: now(),
-        pass: finding.pass,
-        severity: finding.severity,
-        category: finding.category,
-        summary,
-        evidence,
-        impact,
-        suggestedFix: finding.suggestedFix?.trim() || undefined,
-        verificationMethod: finding.verificationMethod?.trim() || undefined,
-        objectId: finding.objectId,
-        frameRange: finding.frameRange
-      };
-    });
-    for (const entry of evidenceRecords) findings.push(...referenceReviewFindings({ references: entry.referenceReviews,
-      evidenceId: entry.id, revision: input.revision, pass: entry.pass, startFrame: entry.startFrame, endFrame: entry.endFrame,
-      observation: entry.observation, recordedAt: entry.recordedAt }));
-    for (const entry of evidenceRecords) findings.push(...responsibilityReviewFindings({ reviews: entry.responsibilityReviews,
-      evidenceId: entry.id, revision: input.revision, pass: entry.pass, startFrame: entry.startFrame, endFrame: entry.endFrame,
-      recordedAt: entry.recordedAt, captionTextOnly, objectId: report.completionScope.kind === "objects" && report.completionScope.objectIds.length === 1 ? report.completionScope.objectIds[0] : undefined }));
-    const availableEvidence = [...(previous?.evidenceRecords ?? []), ...evidenceRecords];
-    const applicableRanges = [...(previous?.applicableEvidence ?? []), ...evidenceRecords.map(entry => ({ evidenceId: entry.id, targetRevision: input.revision, startFrame: entry.startFrame, endFrame: entry.endFrame }))];
-    const resolutions: EditorialFindingResolution[] = (input.resolutions ?? []).map((resolution) => {
-      const finding = openEditorialFindings(previous).find((entry) => entry.id === resolution.findingId);
-      if (!finding || !resolution.note.trim()) throw new DomainError("复核必须引用仍待修的问题并说明结果", "EDITORIAL_RESOLUTION_INVALID");
-      const range = finding.revision === input.revision
-        ? finding.frameRange ?? { startFrame: 0, endFrame: target.snapshot.timeline.durationInFrames }
-        : finding.revision === undefined ? { startFrame: 0, endFrame: target.snapshot.timeline.durationInFrames }
-        : editorialResolutionRange(finding, this.repository.getRevision(input.projectId, finding.revision).snapshot, target.snapshot);
-      const evidence = resolution.evidenceIds.map((id) => availableEvidence.find((entry) => entry.id === id));
-      const validRanges = applicableRanges.filter(entry => resolution.evidenceIds.includes(entry.evidenceId));
-      if (finding.referenceReview && evidence.some(entry => !entry?.referenceReviews?.some(reference =>
-        reference.outcome === "confirmed" && reference.findingId === finding.id && sameReferenceReview(finding.referenceReview!, reference)))) {
-        throw new DomainError("关闭参考问题需要引用同一参考的已实现复查", "REFERENCE_REVIEW_RESOLUTION_REQUIRED");
-      }
-      if (finding.responsibilityReview && evidence.some(entry => !entry?.responsibilityReviews?.some(item =>
-        item.outcome === "confirmed" && item.findingId === finding.id && item.responsibility === finding.responsibilityReview!.responsibility))) {
-        throw new DomainError("关闭职责问题需要引用同一职责的已确认复查", "RESPONSIBILITY_REVIEW_RESOLUTION_REQUIRED");
-      }
-      if (resolution.scope === "caption_text") {
-        const caption = target.snapshot.timeline.captions.find((entry) => entry.id === finding.objectId);
-        // 只允许有实际字幕对象的文字问题；单帧不因此取得声音或整轮连续覆盖资格。
-        if (!caption || finding.pass !== "mute_visual" || !["semantic", "typography"].includes(finding.category)
-          || !evidence.length || evidence.some((entry) => !entry || entry.revision !== input.revision || entry.pass !== "mute_visual" || entry.method !== "frames"
-            || entry.endFrame !== entry.startFrame + 1 || entry.startFrame < caption.startFrame || entry.endFrame > caption.endFrame
-            || (finding.recordedAt && entry.recordedAt < finding.recordedAt) || missingReviewRanges(validRanges, entry.startFrame, entry.endFrame).length)) throw new DomainError("文字复核仅接受当前字幕卡内、发现问题后登记的单帧静音证据；不能关闭声音或运动问题", "EDITORIAL_RESOLUTION_EVIDENCE_REQUIRED");
-        return { findingId: finding.id, revision: input.revision, evidenceIds: [...new Set(resolution.evidenceIds)], note: resolution.note.trim(), resolvedAt: now(), scope: "caption_text", frameRange: { startFrame: caption.startFrame, endFrame: caption.endFrame } };
-      }
-      if (!evidence.length || evidence.some((entry) => !entry || entry.revision !== input.revision || entry.pass !== finding.pass || !evidenceSupportsPass(entry) || (finding.recordedAt && entry.recordedAt < finding.recordedAt)) || missingReviewRanges(validRanges, range.startFrame, range.endFrame).length) throw new DomainError("问题关闭需要发现问题之后登记的当前 Revision、对应轮次与完整复核范围的连续证据", "EDITORIAL_RESOLUTION_EVIDENCE_REQUIRED");
-      return { findingId: finding.id, revision: input.revision, evidenceIds: [...new Set(resolution.evidenceIds)], note: resolution.note.trim(), resolvedAt: now(), frameRange: { startFrame: range.startFrame, endFrame: range.endFrame } };
-    });
-    if (report.editorialReview && report.editorialReview.revision !== input.revision) {
-      (report.editorialReviewHistory ??= []).push(report.editorialReview);
-      report.editorialReview = undefined;
-    }
-    const ownPrevious = report.editorialReview;
-    report.editorialReview = {
-      revision: input.revision,
-      passes: [...new Set([...(ownPrevious?.passes ?? []), ...passes])],
-      previewEvidence: [...new Set([...(ownPrevious?.previewEvidence ?? []), ...previewEvidence, ...evidenceRecords.flatMap((entry) => entry.relativePath ? [entry.relativePath] : [])])],
-      findings: [...(ownPrevious?.findings ?? []), ...findings.map(finding => ({ ...finding, operationId: input.operationId }))],
-      evidenceRecords: [...(ownPrevious?.evidenceRecords ?? []), ...evidenceRecords],
-      resolutions: [...(ownPrevious?.resolutions ?? []), ...resolutions],
-      reviewedAt: now()
-    };
-    report.previewEvidence = [...new Set([...report.previewEvidence, ...previewEvidence])];
-    report.qualityReview.push(`R${input.revision} 追加 ${passes.join("、")} 审片记录；全片覆盖以结构化证据为准。`);
-    report.mcpCommands.push({ name: "record_editorial_quality_review", revision: input.revision, createdAt: now() });
+    await applyEditorialReview(this, report, input);
     await this.writeSkillExecutionReport(report);
     this.publish({ projectId: input.projectId, revision: input.revision, type: "review" });
     return report;
@@ -3251,7 +3134,10 @@ export class EditingApplication {
     const reviewMethod = report.intent === "review_only" && !reviewProduction ? ownEvidence.find(entry => ranges.some(range => entry.startFrame < range.endFrame && entry.endFrame > range.startFrame))?.method : undefined;
     const method: ProductionCompletionEvaluation["observationGaps"][number]["method"] = reviewMethod ?? (captionTextOnly ? "frames" : audioOnly ? "audio" : hasAudio ? "audiovisual" : "continuous_video");
     const currentOnly = requiresVisualReferenceUnits(report, target.snapshot) && scope.kind === "project";
+    const workbenchRequired = currentOnly && target.snapshot.project.profile === "visual_explainer"
+      && report.deliveryReviewRequired === true && report.status !== "completed";
     const evidence = (projectReview?.evidenceRecords ?? []).filter(entry => (!currentOnly || entry.revision === finalRevision)
+      && (!workbenchRequired || entry.source === "workbench" && entry.workbenchCapture && ownEvidenceIds.has(entry.id))
       && (entry.source === "workbench" || entry.source === "artifact") && (entry.method === method
       || entry.method === "audiovisual" && (method === "audio" || method === "continuous_video" || method === "frames")
       || entry.method === "continuous_video" && method === "frames") && (report.intent !== "review_only" || ownEvidenceIds.has(entry.id)));
@@ -3340,7 +3226,8 @@ export class EditingApplication {
         assignmentId: issue.assignmentId, relatedRefs: [...issue.relatedDecisionIds, ...issue.relatedObjectIds], referenceReview: issue.referenceReview, question: issue.message, nextAction: issue.nextAction, closesWhen: "提交当前范围的有效观察或修订结果" })),
       ...nextGaps.map(gap => ({ code: "OBSERVATION_PENDING", scope: { kind: "frames" as const, startFrame: gap.startFrame, endFrame: gap.endFrame },
         revision: finalRevision, artifactId: deliveryArtifact?.id, assignmentId: assignmentForScope("review", { kind: "frames", startFrame: gap.startFrame, endFrame: gap.endFrame })?.assignmentId, relatedRefs: [],
-        question: `缺少 ${gap.method} 实际观察`, nextAction: "续接审阅负责人检查该范围并保存实际结果", closesWhen: "当前范围获得符合方式的有效观察" })),
+        question: `缺少 ${gap.method} 实际观察`, nextAction: workbenchRequired ? "打开本次制作的固定版本工作台，播放并保存该范围的实际观察"
+          : "续接审阅负责人检查该范围并保存实际结果", closesWhen: "当前范围获得符合方式的有效观察" })),
       ...eventPending.map(gap => ({ code: "EVENT_REVIEW_PENDING", scope: { kind: "frames" as const, startFrame: gap.startFrame, endFrame: gap.endFrame },
         revision: finalRevision, artifactId: deliveryArtifact?.id, assignmentId: assignmentForScope("review", { kind: "frames", startFrame: gap.startFrame, endFrame: gap.endFrame })?.assignmentId, relatedRefs: [gap.subjectId],
         question: `事件 ${gap.subjectId} 需要声画时序观察`, nextAction: "续接审阅和声音作者定位事件", closesWhen: "登记能够回答该事件的有效测量" })),
@@ -3494,6 +3381,7 @@ export class EditingApplication {
         }).map(treatment => treatment.id);
         try {
           if (!ids.length) throw new DomainError("该场尚未采用同版画面方案", "ADOPTION_PENDING");
+          projectExplicitCueBeats(state.snapshot, target, ids);
           validateMotionContinuation(state.snapshot, target);
           const inputs = await this.resolveMotionAuthoringInputs({ projectId, productionRunId: runId, visualTreatmentIds: ids, target }, state, manifests);
           this.assertMotionAuthoringInputsCurrent(state.snapshot, scene.id, inputs, true, target);
@@ -3549,7 +3437,6 @@ export class EditingApplication {
     const continuations: FrozenMotionContinuation[] = [];
     for (const target of wholeFilmSceneTargets(scenes, 0)) {
       const scene = scenes.find(item => item.id === target.sceneId)!;
-      validateMotionContinuation(state.snapshot, target);
       const ids = state.snapshot.visualTreatments.filter(treatment => {
         const ref = treatment.adoptedDecisionRef;
         const decision = ref?.productionRunId === report.id ? report.creativeDecisions.find(item => item.id === ref.decisionId && item.phase === "adoption") : undefined;
@@ -3558,6 +3445,8 @@ export class EditingApplication {
       }).map(treatment => treatment.id);
       if (!ids.length) throw new MotionAuthoringCoordinationError([{ code: "ADOPTION_PENDING", scope: { kind: "objects", objectIds: [scene.id] },
         relatedDecisionIds: [], relatedObjectIds: [scene.id], state: "missing", message: `场面 ${scene.title} 尚未采用画面方案`, nextAction: "续接主导演确认该场" }]);
+      projectExplicitCueBeats(state.snapshot, target, ids);
+      validateMotionContinuation(state.snapshot, target);
       const authoringInputs = await this.resolveMotionAuthoringInputs({ projectId: input.projectId, productionRunId: report.id, visualTreatmentIds: ids, target }, state, manifests);
       this.assertMotionAuthoringInputsCurrent(state.snapshot, scene.id, authoringInputs, true, target);
       continuations.push({ request: target, authoringInputs, targetDependencyHash: motionTargetDependencyHash(state.snapshot, target, ids) });
@@ -3887,6 +3776,8 @@ export class EditingApplication {
             && (treatment.sceneId === scene.id || !treatment.sceneId && treatment.narrativeBeatId && scene.narrativeBeatIds.includes(treatment.narrativeBeatId))).map(treatment => treatment.id);
           if (!ids.length) throw new DomainError(`场面 ${scene.id} 缺少已采用的视觉计划`, "MOTION_AUTHORING_TREATMENT_REQUIRED");
           const inputs = await this.resolveMotionAuthoringInputs({ ...input, target, visualTreatmentIds: ids }, state, manifests);
+          projectExplicitCueBeats(state.snapshot, target, inputs.map(entry => entry.visualTreatmentId));
+          validateMotionContinuation(state.snapshot, target);
           frozenSceneTargets.push({ target, authoringInputs: inputs, initialTargetHash: motionTargetDependencyHash(state.snapshot, target, ids) });
         }
         authoringInputs = frozenSceneTargets.flatMap(entry => entry.authoringInputs);
@@ -4070,14 +3961,17 @@ export class EditingApplication {
       if (error instanceof MotionSourceValidationError) throw new MotionSubmissionValidationError(error);
       throw error;
     }
-    const existing = this.repository.listJobs(input.projectId).find((job) => job.idempotencyKey === `motion:${input.idempotencyKey}`);
+    const jobs = this.repository.listJobs(input.projectId);
+    const existing = jobs.find((job) => job.idempotencyKey === `motion:${input.idempotencyKey}`);
     if (existing) {
+      const priorProof = existing.payload.reusableProof as { jobId?: string; automatic?: boolean } | undefined;
+      const requestedProofId = priorProof?.automatic ? undefined : priorProof?.jobId;
       if (existing.payload.fixedWorkId !== input.fixedWorkId || existing.payload.fixedDefinitionHash !== input.fixedDefinitionHash || existing.payload.logicalWorkId !== input.logicalWorkId) throw new DomainError("幂等键已用于不同固定作品", "MOTION_IDEMPOTENCY_CONFLICT");
       if (JSON.stringify((existing.payload.continuation as FrozenMotionContinuation | undefined)?.request) !== JSON.stringify(onSuccess)) throw new DomainError("幂等键已用于不同采用指令", "MOTION_IDEMPOTENCY_CONFLICT");
       if (JSON.stringify(existing.payload.wholeFilmContinuations) !== JSON.stringify(input.wholeFilmContinuations)
         || existing.payload.directManifestSha256 !== input.directManifestSha256) throw new DomainError("幂等键已用于不同整片制作目标", "MOTION_IDEMPOTENCY_CONFLICT");
       if (existing.payload.requestedRevision !== input.baseRevision || (!input.fixedWorkId && JSON.stringify(existing.payload.productionOrigin) !== JSON.stringify(input.productionOrigin)) || JSON.stringify(existing.payload.inputBundle) !== JSON.stringify(input.inputBundle) || JSON.stringify(existing.payload.readyRanges) !== JSON.stringify(input.readyRanges)) throw new DomainError("幂等键已用于不同基准、可用范围或冻结来源", "MOTION_IDEMPOTENCY_CONFLICT");
-      if (existing.kind !== "motion_generation" || motionHash(motionSubmissionSchema.parse(existing.payload.work)) !== motionHash(work) || JSON.stringify(existing.payload.frameRange) !== JSON.stringify(frameRange) || (existing.payload.outputIntent ?? (existing.payload.frameRange ? "proof" : "asset")) !== outputIntent || (existing.payload.reusableProof as { jobId?: string } | undefined)?.jobId !== input.proofJobId) throw new DomainError("幂等键已用于不同作品输入", "MOTION_IDEMPOTENCY_CONFLICT");
+      if (existing.kind !== "motion_generation" || motionHash(motionSubmissionSchema.parse(existing.payload.work)) !== motionHash(work) || JSON.stringify(existing.payload.frameRange) !== JSON.stringify(frameRange) || (existing.payload.outputIntent ?? (existing.payload.frameRange ? "proof" : "asset")) !== outputIntent || requestedProofId !== input.proofJobId) throw new DomainError("幂等键已用于不同作品输入", "MOTION_IDEMPOTENCY_CONFLICT");
       return existing;
     }
     if (!work.creativeBrief) throw new DomainError("新作品必须提供创作说明 creativeBrief；参考可选，不填写占位参考", "MOTION_CREATIVE_BRIEF_REQUIRED");
@@ -4135,13 +4029,20 @@ export class EditingApplication {
     const version = motionHash(work, boundImages, MOTION_ENGINE_VERSION, boundVideos, boundFonts, sourceDisplay);
     if (fixedWork && version !== fixedWork.version) throw new DomainError("烘焙输入与固定作品不一致", "MOTION_VERSION_MISMATCH");
     const pixelKey = motionPixelKey(work, boundImages, boundVideos, boundFonts, frameRange);
-    let reusableProof: { jobId: string; version: string } | undefined;
+    let reusableProof: { jobId: string; version: string; automatic?: boolean } | undefined;
     if (input.proofJobId) {
       const proof = this.repository.getJob(input.proofJobId);
       if (outputIntent !== "asset" || proof.projectId !== input.projectId || proof.kind !== "motion_generation" || proof.status !== "succeeded"
         || proof.result?.kind !== "motion_proof" || proof.payload.version !== version || proof.payload.pixelKey !== pixelKey
         || JSON.stringify(proof.payload.frameRange) !== JSON.stringify(frameRange)) throw new DomainError("只采用同项目、同源码、资源、范围及引擎的成功校样", "MOTION_PROOF_REUSE_MISMATCH");
       reusableProof = { jobId: proof.id, version: String(proof.payload.version) };
+    }
+    if (outputIntent === "proof") {
+      // 跨票仍登记当前 Job，只有像素身份、完整版本及范围完全相同才复用已完成校样。
+      const proof = jobs.find(job => job.kind === "motion_generation" && job.status === "succeeded"
+        && job.result?.kind === "motion_proof" && job.payload.version === version && job.payload.pixelKey === pixelKey
+        && JSON.stringify(job.payload.frameRange) === JSON.stringify(frameRange));
+      if (proof) reusableProof = { jobId: proof.id, version, automatic: true };
     }
     const reusable = current.snapshot.assets.find(asset => asset.status === "ready" && asset.motion?.output && asset.motion.pixelKey === pixelKey
       && (!work.renderedAssetId || asset.id === work.renderedAssetId));
@@ -7940,7 +7841,7 @@ export class EditingApplication {
   }
 
   /** 采用和普通更新都核对提交后的计划，避免从其他入口绕过交付检查。 */
-  private assertVisualTreatmentAdoption(snapshot: ProjectSnapshot, treatment: VisualTreatment): void {
+  private assertVisualTreatmentAdoption(snapshot: ProjectSnapshot, treatment: VisualTreatment) {
     const adoption = treatment.adoptedDecisionRef;
     if (!adoption) return;
     let report: SkillExecutionReport;
@@ -7994,13 +7895,14 @@ export class EditingApplication {
         sceneIds, decision?.operationId, treatment);
     }
     assertVisualMaterialDelivery(snapshot, treatment, manifest, true);
+    return delivery;
   }
 
   /** 一次采用中的所有计划在同一项目版本生效。 */
   applyVisualAdoptions(input: {
     projectId: Id;
     baseRevision: number;
-    adoptions: Array<{ visualTreatmentId: Id; adoptedDecisionRef: CreativeAdoptionRef; adoptedMaterialAssetIds?: Id[];
+    adoptions: Array<{ visualTreatmentId: Id; adoptedDecisionRef: CreativeAdoptionRef; adoptedMaterialAssetIds?: Id[]; rebindCueIds?: Id[];
       sceneId?: Id | null; narrativeBeatId?: Id | null; mode?: VisualTreatmentMode; intensity?: VisualTreatmentIntensity;
       primaryAttention?: string; narrativePurpose?: string; quietReason?: string | null; fallbackPlan?: string | null;
       presenterUses?: import("@videocut/contracts").PresenterUse[] }>;
@@ -8022,6 +7924,9 @@ export class EditingApplication {
         && (item.narrativePurpose === undefined || treatment.narrativePurpose === item.narrativePurpose.trim())
         && (item.quietReason === undefined || treatment.quietReason === (item.quietReason?.trim() || undefined))
         && (item.fallbackPlan === undefined || treatment.fallbackPlan === (item.fallbackPlan?.trim() || undefined))
+        && (item.rebindCueIds ?? []).every(id => state.snapshot.effectCues.some(cue => cue.id === id && cue.status === "ready"
+          && cue.authoringInputs?.some(entry => entry.visualTreatmentId === item.visualTreatmentId
+            && entry.adoptedDecisionRef.decisionId === item.adoptedDecisionRef.decisionId)))
         && (item.presenterUses === undefined || JSON.stringify(treatment.presenterUses) === JSON.stringify(item.presenterUses));
     });
     let state: ProjectState;
@@ -8043,7 +7948,25 @@ export class EditingApplication {
             fallbackPlan: item.fallbackPlan === undefined ? treatment.fallbackPlan : item.fallbackPlan ?? "", presenterUses: item.presenterUses });
         }
         for (const item of input.adoptions) {
-          this.assertVisualTreatmentAdoption(snapshot, visualTreatmentById(snapshot, item.visualTreatmentId));
+          const treatment = visualTreatmentById(snapshot, item.visualTreatmentId);
+          const delivery = this.assertVisualTreatmentAdoption(snapshot, treatment);
+          for (const cueId of item.rebindCueIds ?? []) {
+            const cue = snapshot.effectCues.find(entry => entry.id === cueId && entry.type === "ManagedMotion" && entry.status === "ready");
+            const bound = cue?.authoringInputs?.find(entry => entry.visualTreatmentId === treatment.id);
+            // 仅同一份冻结制作交付可以直接重绑。画面输入变化由原依赖校验处理。
+            if (!cue || !bound || !delivery || bound.adoptedDecisionRef.productionRunId !== item.adoptedDecisionRef.productionRunId
+              || !sameFrozenCreativeInputs(bound.deliveryRef, delivery) || !motionWorkForCue(snapshot, cue)) {
+              throw new DomainError(`画面 ${cueId} 的固定制作清单或采用范围已变化，请按当前稿续修`, "MOTION_AUTHORING_ADOPTION_CHANGED");
+            }
+            const earlier = { ...snapshot, visualTreatments: snapshot.visualTreatments.map(plan =>
+              plan.id === treatment.id ? { ...plan, adoptedDecisionRef: bound.adoptedDecisionRef } : plan) };
+            if (motionTreatmentSignature(earlier, treatment.id) !== bound.treatmentSignature)
+              throw new DomainError(`画面 ${cueId} 的素材或视觉计划已变化`, "MOTION_AUTHORING_ADOPTION_CHANGED");
+            bound.adoptedDecisionRef = structuredClone(item.adoptedDecisionRef);
+            bound.deliveryRef = structuredClone(delivery);
+            bound.treatmentSignature = motionTreatmentSignature(snapshot, item.visualTreatmentId);
+            impact.changed.push(cue.id);
+          }
         }
       });
     } catch (error) {
@@ -8064,6 +7987,7 @@ export class EditingApplication {
     projectId: Id;
     baseRevision: number;
     action: "upsert" | "remove";
+    operationId?: string;
     visualTreatmentId?: Id;
     narrativeBeatId?: Id;
     sceneId?: Id;
@@ -8074,11 +7998,16 @@ export class EditingApplication {
     quietReason?: string;
     fallbackPlan?: string;
   }): ProjectState {
-    const state = this.repository.commit(input.projectId, input.baseRevision, input.action === "remove" ? "移除视觉处理计划" : "更新视觉处理计划",
-      (snapshot, impact) => {
-        const treatment = this.mutateVisualTreatment(snapshot, impact, input);
-        if (treatment) this.assertVisualTreatmentAdoption(snapshot, treatment);
-      });
+    const summary = input.action === "remove" ? "移除视觉处理计划" : "更新视觉处理计划";
+    const mutate = (snapshot: ProjectSnapshot, impact: ImpactReport) => {
+      const treatment = this.mutateVisualTreatment(snapshot, impact, input);
+      if (treatment) this.assertVisualTreatmentAdoption(snapshot, treatment);
+    };
+    const state = input.operationId
+      ? this.repository.commitVisualPlan(input.projectId, input.baseRevision, summary, mutate, {
+        id: input.operationId, inputHash: createHash("sha256").update(JSON.stringify(input)).digest("hex")
+      })
+      : this.repository.commit(input.projectId, input.baseRevision, summary, mutate);
     this.publish({ projectId: input.projectId, revision: state.revision.number, type: "revision" });
     return state;
   }
@@ -9808,6 +9737,29 @@ export class EditingApplication {
     if (source.kind === "voice_synthesis") return this.resumeVoiceSynthesis(source.id);
     if (source.kind === "avatar_generation") return this.resumeAvatarGeneration(source.id);
     if (source.kind === "dialogue_processing" && source.payload.requestedRevision !== this.readProject(projectId).revision.number) throw new DomainError("对白处理输入已改变，需要明确提交当前声音", "DIALOGUE_PROCESSING_RETRY_STALE");
+    const previewDependencies = source.kind === "preview"
+      ? source.payload.motionDependencies as Array<{ jobId: Id }> | undefined : undefined;
+    if (previewDependencies?.length) {
+      const jobs = this.repository.listJobs(projectId);
+      const reused = jobs.find(job => job.idempotencyKey === `retry:${source.id}`);
+      if (reused) return reused;
+      const motionDependencies = previewDependencies.map(dependency => {
+        let original = jobs.find(job => job.id === dependency.jobId);
+        if (!original) throw new DomainError(`预览依赖 ${dependency.jobId} 已缺失`, "MOTION_MEDIA_REQUIRED");
+        for (;;) {
+          const retry = jobs.find(job => job.payload.retryOfJobId === original!.id);
+          if (!retry) break;
+          original = retry;
+        }
+        const next = this.retryJob(projectId, original.id);
+        return { ...dependency, jobId: next.id };
+      });
+      const preview = this.repository.createJob({ projectId, kind: "preview",
+        payload: { ...source.payload, motionDependencies, retryOfJobId: source.id },
+        idempotencyKey: `retry:${source.id}` });
+      this.publish({ projectId, revision: this.readProject(projectId).revision.number, type: "job" });
+      return preview;
+    }
     const job = this.repository.createRetryJob(projectId, source.id);
     this.publish({ projectId, revision: this.readProject(projectId).revision.number, type: "job" });
     return job;
@@ -9822,11 +9774,67 @@ export class EditingApplication {
     if (!Number.isInteger(fromFrame) || !Number.isInteger(toFrame) || fromFrame < 0 || toFrame <= fromFrame || toFrame > target.snapshot.timeline.durationInFrames) {
       throw new DomainError("局部预览范围无效", "INVALID_PREVIEW_RANGE");
     }
+    const jobs = this.repository.listJobs(input.projectId);
+    const idempotencyKey = input.idempotencyKey ?? `preview:${revision}:${fromFrame}:${toFrame}`;
+    const previous = jobs.find(job => job.idempotencyKey === idempotencyKey);
+    if (previous) {
+      if (previous.kind !== "preview" || previous.payload.revision !== revision || previous.payload.fromFrame !== fromFrame
+        || previous.payload.toFrame !== toFrame) throw new DomainError("预览操作号已用于不同输入", "IDEMPOTENCY_CONFLICT");
+      return previous;
+    }
+    const snapshot = target.snapshot;
+    const range = { startFrame: fromFrame, endFrame: toFrame };
+    const active = resolveCompositionReachability(snapshot);
+    const supplementalAssetIds = new Set<Id>();
+    const requirements = new Map<string, { work: MotionWork; ranges: MotionFrameRange[] }>();
+    for (const cue of snapshot.effectCues) {
+      if (cue.type !== "ManagedMotion" || cue.status !== "ready" || !active.effectCueIds.has(cue.id)
+        || cue.startFrame >= toFrame || cue.endFrame <= fromFrame) continue;
+      const work = motionWorkForCue(snapshot, cue);
+      if (!work) throw new DomainError("固定预览缺少作品定义", "MOTION_MEDIA_REQUIRED");
+      if (motionMediaForCue(snapshot, cue, range)) continue;
+      const existing = motionMediaForCue({ ...snapshot, assets: current.snapshot.assets }, cue, range);
+      if (existing) {
+        supplementalAssetIds.add(existing.id);
+        continue;
+      }
+      const start = (cue.sourceStartFrame ?? 0) + Math.max(fromFrame, cue.startFrame) - cue.startFrame;
+      const end = start + Math.min(toFrame, cue.endFrame) - Math.max(fromFrame, cue.startFrame);
+      const key = JSON.stringify([work.id, work.definitionHash]);
+      const group = requirements.get(key) ?? { work, ranges: [] };
+      group.ranges.push(motionRootRangeAtProjectRange(start, end, work.fps, snapshot.timeline.fps));
+      requirements.set(key, group);
+    }
+    const motionDependencies = [];
+    for (const { work, ranges } of requirements.values()) {
+      const merged: MotionFrameRange[] = [];
+      for (const range of ranges.sort((left, right) => left.startFrame - right.startFrame)) {
+        const last = merged.at(-1);
+        if (last && range.startFrame <= last.endFrame) last.endFrame = Math.max(last.endFrame, range.endFrame);
+        else merged.push({ ...range });
+      }
+      for (const frameRange of merged) {
+        const live = motionWorkVersion(current.snapshot.motionWorks, work.id, work.definitionHash);
+        if (live?.version !== work.version) throw new DomainError("当前项目已无法取得固定预览作品", "MOTION_MEDIA_REQUIRED");
+        const existing = jobs.find(job => {
+          const covering = (job.payload.frameRange ?? { startFrame: 0, endFrame: work.frameCount }) as MotionFrameRange;
+          return job.kind === "motion_generation" && ["queued", "running"].includes(job.status)
+            && job.payload.outputIntent === "asset" && job.payload.fixedWorkId === work.id
+            && job.payload.fixedDefinitionHash === work.definitionHash && job.payload.version === work.version
+            && covering.startFrame <= frameRange.startFrame && covering.endFrame >= frameRange.endFrame;
+        });
+        const key = `preview-media:${work.id}:${work.definitionHash}:${frameRange.startFrame}:${frameRange.endFrame}`;
+        const latest = jobs.find(job => job.idempotencyKey === `motion:${key}`);
+        const dependency = existing ?? latest ?? this.submitMotionBake({ projectId: input.projectId, baseRevision: current.revision.number,
+          idempotencyKey: key, workId: work.id, definitionHash: work.definitionHash, frameRange, outputIntent: "asset" });
+        motionDependencies.push({ jobId: dependency.id, workId: work.id, definitionHash: work.definitionHash, version: work.version, frameRange });
+      }
+    }
     const job = this.repository.createJob({
       projectId: input.projectId,
       kind: "preview",
-      payload: { revision, fromFrame, toFrame },
-      idempotencyKey: input.idempotencyKey ?? `preview:${revision}:${fromFrame}:${toFrame}`
+      payload: { revision, fromFrame, toFrame, motionDependencies, supplementalAssetIds: [...supplementalAssetIds] },
+      idempotencyKey
     });
     this.publish({ projectId: input.projectId, revision: current.revision.number, type: "job" });
     return job;
@@ -9834,12 +9842,13 @@ export class EditingApplication {
 
   /**
    * 将 inspect_composed_frames 的真实产物回写到对应 Preview Job。
-   * MCP 是唯一调用入口；此处仍重复校验 Job、帧范围和项目内文件，避免审片报告依赖自由文本。
+   * 工作台和 MCP 共用此入口，核对 Job、项目帧号和实际文件。
    */
   async recordPreviewInspection(input: {
     projectId: Id;
     previewJobId: Id;
     revision: number;
+    sourceHash?: string;
     frames: Array<{ frame: number; relativePath: string }>;
   }): Promise<JobRecord> {
     const job = this.repository.getJob(input.previewJobId);
@@ -9875,10 +9884,13 @@ export class EditingApplication {
     const inspection: PreviewInspectionEvidence = {
       revision,
       sourcePreviewJobId: job.id,
+      sourceHash: input.sourceHash,
       inspectedAt: now(),
       frames: [...uniqueFrames.entries()].sort(([left], [right]) => left - right).map(([frame, relativePath]) => ({ frame, relativePath }))
     };
-    return this.updateJob(job.id, { status: "succeeded", result: { ...job.result, inspection } });
+    const updated = this.repository.mergePreviewInspection(inspection);
+    this.publish({ projectId: job.projectId, revision: this.repository.getProjectRow(job.projectId).current_revision_number, type: "job" });
+    return updated;
   }
 
   /** 将当前 SpeechAsset 的最终音频、字幕和真实段级时序同步到可播放 Timeline。 */
@@ -11009,6 +11021,9 @@ export class EditingApplication {
     const allEvidence = [...(artifact.artifactReview?.observations ?? []), ...records];
     const resolutions: EditorialFindingResolution[] = (input.resolutions ?? []).map(resolution => {
       const finding = allFindings.find(item => item.id === resolution.findingId);
+      if (finding?.workbenchEvidenceId) {
+        throw new DomainError("请在本版工作台复查原问题并保存观察", "WORKBENCH_RECHECK_REQUIRED");
+      }
       const relevant = resolution.evidenceIds.map(id => allEvidence.find(item => item.id === id));
       const range = finding?.revision !== undefined && finding.revision !== artifact.revision
         ? editorialResolutionRange(finding, this.repository.getRevision(input.projectId, finding.revision).snapshot, snapshot)

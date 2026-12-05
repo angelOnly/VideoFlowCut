@@ -250,10 +250,12 @@ input:focus, select:focus, textarea:focus { border-color: #728cff; box-shadow: 0
 .advanced-job-card > div { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 2px; }
 .advanced-job-card p { grid-column: 1 / -1; margin: 2px 0 0; color: #ed9ba7; font-size: 10px; line-height: 1.4; }
 
-.preview-panel { grid-column: 3; grid-row: 1; display: flex; min-width: 0; min-height: 0; flex-direction: column; background: #151720; }
+.preview-panel { grid-column: 3; grid-row: 1; display: flex; min-width: 0; min-height: 0; flex-direction: column; overflow-y: auto; background: #151720; }
 .preview-toolbar { display: flex; justify-content: space-between; gap: 10px; padding: 9px 14px; color: #a7afc0; border-bottom: 1px solid #2d3140; background: #1d202a; font-size: 11px; }
 .preview-toolbar > :first-child { color: #e0e4ef; font-weight: 700; }
 .preview-status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.review-playback-status { align-items: center; justify-content: center; gap: .7em; padding: 4%; background: #151720; color: #e0e4ef; text-align: center; }
+.review-playback-status button { font: inherit; }
 .preview-stage { position: relative; display: flex; min-height: 0; flex: 1; align-items: center; justify-content: center; padding: 12px 20px; overflow: hidden; background: radial-gradient(ellipse at center, #2a2f41, #11131a 70%); }
 .preview-stage > :first-child { max-width: 100%; max-height: 100%; aspect-ratio: 9 / 16; box-shadow: 0 24px 60px #000a; }
 .preview-controls { display: flex; min-height: 39px; flex-wrap: wrap; align-items: center; gap: 7px; padding: 5px 12px; border-top: 1px solid #2d3140; background: #1d202a; }
@@ -261,6 +263,10 @@ input:focus, select:focus, textarea:focus { border-color: #728cff; box-shadow: 0
 .preview-controls input[type="number"] { width: 70px; }
 .workbench-review { padding: 8px 12px; overflow: auto; max-height: 230px; border-top: 1px solid #303443; font-size: 12px; }
 .workbench-review summary { cursor: pointer; }
+.frame-sampler .workbench-review-actions { align-items: center; }
+.sampled-frame-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; }
+.sampled-frame-grid figure { margin: 0; min-width: 0; }
+.sampled-frame-grid img { display: block; width: 100%; object-fit: contain; }
 .workbench-review label { display: block; margin: 6px 0; }
 .workbench-review textarea, .workbench-review input:not([type="checkbox"]) { width: 100%; }
 .workbench-review-fields, .workbench-review-actions { display: flex; flex-wrap: wrap; gap: 8px; }

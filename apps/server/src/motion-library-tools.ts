@@ -1,4 +1,9 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { isAbsolute, join } from "node:path";
+import { readFile } from "node:fs/promises";
+import { recordFramePage } from "../../../packages/edit-application/src/frame-page-evidence.js";
+import { HostDispatchLog } from "./production/host-dispatch.js";
+import { type DirectorOrder } from "./production/author-deliveries.js";
+import type { ToolRegistrar } from "./mcp/tool-groups.js";
 import { resolve } from "node:path";
 import { z } from "zod";
 import { loadLibraryIndex, searchLibraryIndex, readLibraryMechanism } from "../../../references/motion-cases/skillry/tools/library-store.mjs";
@@ -13,14 +18,27 @@ import { MOTION_TEXT_VERSION, MOTION_INSTRUCTION_VERSION, MOTION_QUERY_INSTRUCTI
 import { motionJobRecovery, projectMotionJob, projectMotionMechanismResult, projectMotionSearchResult } from "./motion-library-output.js";
 import { latestLibraryAttempt as latestAttempt } from "./library-job.js";
 import { libraryOrigin } from "./library-origin.js";
-import { referenceFrames } from "./reference-frames.js";
+import { readSourceFramePage, referenceFrames } from "./reference-frames.js";
 
 const id = z.string().regex(/^\d{3}-m\d{2}$/u);
 const fingerprint = z.string().regex(/^[a-f0-9]{64}$/u);
 const choices = (field: string) => z.array(z.enum(termsFor(field) as [string, ...string[]])).max(20).optional();
 const failure = (error: unknown, sideEffects: "none" | "unknown" = "none") => ({ isError: true, content: [{ type: "text" as const, text: JSON.stringify({code:error instanceof DomainError?error.code:"MOTION_LIBRARY_UNAVAILABLE",message:error instanceof Error?error.message:"参考资料读取失败",sideEffects}) }] });
 
-export function registerMotionLibraryTools(server: McpServer, root = resolve(process.cwd(), "references/motion-cases/skillry"), app?: EditingApplication, projectIdFrom?: (id?: string) => string) {
+export function motionLibraryJobPayload(sourceSha256: string, request?: Record<string, unknown>) {
+  const config = readRuntimeConfig();
+  return { ...(request ? { request } : { mode: "prepare_index" }), source_sha256: sourceSha256,resultFormatVersion:"semantic-pools-v1",
+    modelConfig: { ...config.semantic, apiBaseUrl: config.bridge.apiBaseUrl }, textVersion: MOTION_TEXT_VERSION,
+    instructionVersion: MOTION_INSTRUCTION_VERSION, instruction: MOTION_QUERY_INSTRUCTION };
+}
+
+export function prepareMotionLibraryIndex(app: EditingApplication, projectId: string) {
+  const index = loadLibraryIndex(resolve(process.cwd(), "references/motion-cases/skillry"));
+  const payload = motionLibraryJobPayload(index.source_sha256);
+  return app.repository.createJob({ projectId, kind: "motion_library_search", payload, idempotencyKey: `motion-library-prepare:${digest(payload)}` });
+}
+
+export function registerMotionLibraryTools(server: ToolRegistrar, root = resolve(process.cwd(), "references/motion-cases/skillry"), app?: EditingApplication, projectIdFrom?: (id?: string) => string) {
   // 启动器将 cwd 固定到源码仓库；只接收编号，调用方不能指定磁盘路径。
   server.registerTool("search_motion_mechanisms", {
     title:"查找运动机制",
@@ -44,7 +62,7 @@ export function registerMotionLibraryTools(server: McpServer, root = resolve(pro
         const normalized={...searchRequest,
           ...(searchRequest.query!==undefined?{query:searchRequest.query.trim().normalize("NFC")}:{}),
           ...(searchRequest.stages?{stages:searchRequest.stages.map(stage=>stage.trim().normalize("NFC"))}:{})};
-        const payload={request:normalized,source_sha256:lexical.source_sha256,resultFormatVersion:"semantic-pools-v1",modelConfig:{...config.semantic,apiBaseUrl:config.bridge.apiBaseUrl},textVersion:MOTION_TEXT_VERSION,instructionVersion:MOTION_INSTRUCTION_VERSION,instruction:MOTION_QUERY_INSTRUCTION};
+        const payload=motionLibraryJobPayload(index.source_sha256, normalized);
         sideEffects="unknown";
         const submitted=app.repository.createJob({projectId,kind:"motion_library_search",payload,idempotencyKey:`motion-library:${digest(payload)}`});
         // 显式恢复后沿同一请求返回最新尝试，不自动重放失败或未知提交。
@@ -96,15 +114,103 @@ export function registerMotionLibraryTools(server: McpServer, root = resolve(pro
     } catch(error) {return failure(error);}
   });
   server.registerTool("inspect_motion_reference_frames", {
-    title:"逐帧核查参考短窗",
-    description:"按创意或动效卡编号、读卡顶层资料库指纹和原片毫秒范围，返回不跳采的源帧及各自时间戳。每次最多 2 秒、96 帧；只按需解码，未运行模型，也不包含声音。",
-    annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false},
-    inputSchema:{id:z.string().regex(/^\d{3}-[mc]\d{2}$/u),source_sha256:fingerprint,range:timeRangeSchema}
+    title:"按区间和帧率抽取创意或动效原片",
+    description:"传卡号、读卡顶层资料库指纹、原片毫秒半开区间和可选 sample_fps，直接返回一批带原片帧号和时码的 JPEG。可用小数帧率粗看，再缩小范围加密，省略帧率逐帧查看。超过源密度时只取实际不同源帧。按 next_offset 原参数续页。仅含画面。正式观察传 capture 留本票页。节奏或声音疑点用读卡工具定位短段播放。试演与正式对照通过 file_source 按文件毫秒取图。",
+    annotations:{readOnlyHint:false,destructiveHint:false,openWorldHint:false},
+    inputSchema:{id:z.string().regex(/^\d{3}-[mc]\d{2}$/u).optional(),source_sha256:fingerprint.optional(),range:timeRangeSchema,
+      file_source:z.discriminatedUnion("kind", [
+        z.object({kind:z.literal("trial"),ticket:z.string(),agentId:z.string(),sceneId:z.string(),unitId:z.string(),path:z.string(),sha256:fingerprint}).strict(),
+        z.object({kind:z.literal("comparison"),ticket:z.string(),agentId:z.string(),draftId:z.string(),
+          comparisonReceiptId:fingerprint.optional(),comparisonId:z.string().optional()}).strict()
+      ]).optional(),
+      sample_fps:z.number().finite().positive().optional(),offset:z.number().int().nonnegative().optional(),limit:z.number().int().min(1).max(96).optional(),
+      capture:z.object({ticket:z.string(),agentId:z.string(),sceneId:z.string(),unitId:z.string(),
+        pass:z.enum(["first","reverse","visual"]),draftId:z.string().optional()}).strict().optional()}
   },async request=>{
     try {
-      const {frames,...summary}=await referenceFrames(root,request);
-      return {content:[{type:"text" as const,text:JSON.stringify(summary)},...frames.flatMap(frame=>[
-        {type:"text" as const,text:`原片 ${frame.source_ms} 毫秒`},{type:"image" as const,data:frame.data,mimeType:"image/jpeg"}])]};
+      const {capture, file_source, ...selection} = request;
+      if (file_source && (capture || selection.id || selection.source_sha256) || !file_source && (!selection.id || !selection.source_sha256))
+        throw new Error("请选择案例卡或本票文件之一");
+      let owner;
+      if (capture) {
+        if (!app) throw new Error("未连接正式观察工作区");
+        const log = new HostDispatchLog(join(app.repository.workspaceRoot, "production-dispatch"), true);
+        try {
+          const ticket = log.read(capture.ticket);
+          const runKey = log.keyFor(capture.ticket);
+          const order = ticket?.context as (DirectorOrder & { draftBaselines?: Record<string, string | null> }) | undefined;
+          if (!ticket || !runKey || ticket.sentTo !== capture.agentId || !ticket.assignmentId || ticket.unavailableReason || ticket.reply)
+            throw new Error("正式页须由在办原票的实际作者取得");
+          const [projectId] = JSON.parse(runKey) as [string, string];
+          let draftId = capture.draftId;
+          if (capture.pass === "visual") {
+            if (!draftId || order?.expectedHandoff !== "submit_comparison"
+              || order.draftId !== draftId && !order.handoffUnits?.some(unit => unit.draftId === draftId))
+              throw new Error("视觉取页须指明本票冻结稿");
+            const report = await app.readSkillExecutionReport({ projectId, runId: ticket.runId });
+            const draft = report.unitHandoffs?.find(event => event.action === "submit_draft" && event.draft.id === draftId);
+            if (draft?.action !== "submit_draft" || draft.draft.sceneId !== capture.sceneId || draft.draft.unitId !== capture.unitId
+              || draft.draft.reference.id !== selection.id || draft.draft.reference.sourceSha256 !== selection.source_sha256)
+              throw new Error("视觉取页与本稿单元或原片不符");
+          } else {
+            if (order?.expectedHandoff !== "submit_draft" || !order.draftUnits?.some(unit =>
+              unit.sceneId === capture.sceneId && unit.unitId === capture.unitId))
+              throw new Error("首遍和反查须引用创意票单元");
+            draftId = order.draftBaselines?.[JSON.stringify([capture.sceneId, capture.unitId])] ?? undefined;
+          }
+          owner = { ...capture, draftId, projectId, runId: ticket.runId, revision: ticket.revision, assignmentId: ticket.assignmentId };
+        } finally { log.close(); }
+      }
+      let result;
+      let mapping;
+      if (file_source) {
+        if (!app) throw new Error("未连接正式观察工作区");
+        const log = new HostDispatchLog(join(app.repository.workspaceRoot, "production-dispatch"), true);
+        const { ticket, runKey } = (() => {
+          try { return { ticket: log.read(file_source.ticket), runKey: log.keyFor(file_source.ticket) }; }
+          finally { log.close(); }
+        })();
+        if (!ticket || !runKey || ticket.sentTo !== file_source.agentId || ticket.unavailableReason)
+          throw new Error("本票文件须由实际收件人读取");
+        const [projectId] = JSON.parse(runKey) as [string, string];
+        const order = ticket.context as DirectorOrder | undefined;
+        if (file_source.kind === "trial") {
+          if (order?.expectedHandoff !== "submit_draft" || !order.draftUnits?.some(unit =>
+            unit.sceneId === file_source.sceneId && unit.unitId === file_source.unitId) || !isAbsolute(file_source.path))
+            throw new Error("试演须为本人本票单元的真实文件");
+          result = await readSourceFramePage(file_source.path, selection, file_source.sha256);
+        } else {
+          const selected = order?.handoffUnits?.find(unit => unit.draftId === file_source.draftId) ?? order;
+          if (selected?.draftId !== file_source.draftId || Boolean(file_source.comparisonId) === Boolean(file_source.comparisonReceiptId))
+            throw new Error("请指明本稿的一个正式对照");
+          let receiptId = file_source.comparisonReceiptId;
+          if (file_source.comparisonId) {
+            if (selected.comparisonId !== file_source.comparisonId) throw new Error("对照不属于本票");
+            const report = await app.readSkillExecutionReport({ projectId, runId: ticket.runId });
+            const comparison = report.unitHandoffs?.find(event => event.action === "submit_comparison"
+              && event.id === file_source.comparisonId && event.draftId === file_source.draftId);
+            if (comparison?.action === "submit_comparison") receiptId = comparison.trialSource?.comparisonReceiptId;
+          }
+          if (!receiptId || !/^[a-f0-9]{64}$/u.test(receiptId)) throw new Error("当前对照没有受管回执");
+          const directory = join(app.getProjectRoot(projectId), "reports", "unit-drafts", ticket.runId, "comparisons", receiptId);
+          const receipt = JSON.parse(await readFile(join(directory, "receipt.json"), "utf8"));
+          if (receipt.draftId !== file_source.draftId || file_source.comparisonReceiptId && receipt.ticket !== ticket.ticket)
+            throw new Error("对照回执与本稿不符");
+          result = await readSourceFramePage(join(directory, "comparison.mp4"), selection, receipt.fileHash);
+          mapping = { stillRange: receipt.stillRange, timeMapping: receipt.timeMapping };
+        }
+      } else {
+        result = await referenceFrames(root, { ...selection, id: selection.id!, source_sha256: selection.source_sha256! });
+      }
+      const {frames,...summary} = result;
+      const page_ref = owner && app && await recordFramePage(app.repository.workspaceRoot, {
+        owner, sourceId: selection.id!, sourceVersion: selection.source_sha256, sourceHash: summary.source_hash,
+        range: { start: selection.range.startMs, end: selection.range.endMs }, sampleFps: summary.sample_fps,
+        offset: summary.offset, total: summary.total_frames,
+        frames: summary.frame_times.map(frame => ({ frame: frame.source_frame, pts: frame.source_pts }))
+      });
+      return {content:[{type:"text" as const,text:JSON.stringify({...summary, ...mapping, page_ref})},...frames.flatMap(frame=>[
+        {type:"text" as const,text:`原片 ${frame.source_ms} 毫秒 · F${frame.source_frame}`},{type:"image" as const,data:frame.data,mimeType:"image/jpeg"}])]};
     } catch(error) {return failure(error);}
   });
   if(app&&projectIdFrom) server.registerTool("analyze_motion_reference", {

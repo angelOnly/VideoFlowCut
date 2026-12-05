@@ -15,7 +15,7 @@ import { createServer, type Server } from "node:http";
 import { dirname, extname, isAbsolute, join, relative, resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { bundle } from "@remotion/bundler";
-import { openBrowser, renderMedia, renderStill, selectComposition } from "@remotion/renderer";
+import { openBrowser, renderFrames, renderMedia, renderStill, selectComposition } from "@remotion/renderer";
 import { resolveRenderBrowser } from "../../../packages/remotion-runtime/src/browser.js";
 export { resolveRenderBrowser } from "../../../packages/remotion-runtime/src/browser.js";
 import { withRenderNavigationRecovery } from "./navigation-recovery.js";
@@ -24,7 +24,7 @@ import { EFFECT_TYPES, inspectEffectContentContract, type SourceManifest, type E
 import { createId, DomainError, resolveCompositionReachability } from "@videocut/domain";
 import { readRuntimeConfig } from "@videocut/project-overview";
 import { evaluateQualityWithBrowser, exportBlockingIssues } from "@videocut/quality";
-import { probeMedia, runProcess } from "@videocut/speech";
+import { probeMedia, runProcess, validateOutputFrameRate } from "@videocut/speech";
 import { readMotionFontFile } from "../../../packages/motion-work/src/fonts.js";
 
 const contentTypeByExtension: Record<string, string> = {
@@ -222,7 +222,8 @@ export async function verifySourceFiles(snapshot: ProjectSnapshot, hashes?: Map<
 /** 透明帧也是正式依赖，不能只验证审阅 MP4 存在就放行导出。 */
 export async function verifyMotionFrameCaches(snapshot: ProjectSnapshot, probe: typeof probeMedia = probeMedia, range = { startFrame: 0, endFrame: snapshot.timeline.durationInFrames }): Promise<void> {
   const used = usedAssetIds(snapshot, range);
-  for (const cue of snapshot.effectCues.filter((cue) => cue.type === "ManagedMotion" && cue.status === "ready" && cue.startFrame < range.endFrame && cue.endFrame > range.startFrame)) {
+  const active = resolveCompositionReachability(snapshot);
+  for (const cue of snapshot.effectCues.filter((cue) => active.effectCueIds.has(cue.id) && cue.type === "ManagedMotion" && cue.status === "ready" && cue.startFrame < range.endFrame && cue.endFrame > range.startFrame)) {
     const content = inspectEffectContentContract(cue, snapshot.assets, snapshot.timeline, snapshot.motionWorks);
     if (!content.ready) throw new DomainError(content.missing.join("；"), "MOTION_CONTENT_INVALID");
     if (!motionMediaForCue(snapshot, cue, range)) throw new DomainError(`作品 ${cue.workId} 尚无覆盖选段的派生媒体；按 workId 生成后固定最新版本导出`, "MOTION_MEDIA_REQUIRED");
@@ -461,6 +462,29 @@ export class RevisionRenderer implements RevisionRenderEngine {
     return this.renderRange(snapshot, 0, snapshot.timeline.durationInFrames, targetPath);
   }
 
+  /** 校样视频和普通字幕在工作台是两层；只合成这批请求帧，复用同一个播放器组件。 */
+  async renderUnitProofFrames(snapshot: ProjectSnapshot, proof: { path: string; startFrame: number }, frames: number[]) {
+    const server = await startProjectMediaServer(snapshot);
+    try {
+      const serveUrl = await this.getBundle(), browserExecutable = await resolveRenderBrowser();
+      const mediaPath = proof.path.split("/").map(encodeURIComponent).join("/");
+      const inputProps = { snapshot, mediaBaseUrl: server.mediaBaseUrl, startFrame: proof.startFrame,
+        src: `${server.mediaBaseUrl}/media/${encodeURIComponent(snapshot.project.id)}/${mediaPath}` };
+      const composition = await selectComposition({ serveUrl, id: "videocut-unit-proof", inputProps, browserExecutable, logLevel: "error" });
+      const images = new Map<number, Buffer>();
+      const local = frames.map(frame => frame - proof.startFrame);
+      await renderFrames({ serveUrl, composition, inputProps, browserExecutable, frames: local, outputDir: null,
+        scale: Math.min(1, 960 / snapshot.timeline.width), imageFormat: "jpeg", jpegQuality: 90,
+        concurrency: Math.min(4, local.length), logLevel: "error", onStart() {}, onFrameUpdate() {},
+        onFrameBuffer: (buffer, frame) => { images.set(frame, buffer); } });
+      return local.map(frame => {
+        const bytes = images.get(frame);
+        if (!bytes?.length) throw new Error(`校样 F${proof.startFrame + frame} 合成失败`);
+        return bytes;
+      });
+    } finally { await server.close(); }
+  }
+
   async renderRange(snapshot: ProjectSnapshot, fromFrame: number, toFrame: number, targetPath: string): Promise<void> {
     const range = { startFrame: fromFrame, endFrame: toFrame };
     await verifySourceFiles(snapshot, undefined, range);
@@ -524,16 +548,7 @@ export class RevisionRenderer implements RevisionRenderEngine {
 export interface ExportValidation extends ExportTechnicalValidation {}
 
 /** 导出后解码、探测音轨并扫描持续黑帧；任何技术异常会阻止任务被标记成功。 */
-export async function validateOutputFrameRate(targetPath: string, fps: number, frameCount: number): Promise<{ fps: number; frameCount: number }> {
-  const probe = JSON.parse(await runProcess("ffprobe", ["-v", "error", "-select_streams", "v:0", "-count_frames", "-show_entries", "stream=avg_frame_rate,nb_read_frames", "-of", "json", targetPath]));
-  const stream = probe.streams?.[0];
-  const rate = String(stream?.avg_frame_rate).split("/").map(Number);
-  const actualFps = rate[0] / rate[1], actualFrames = Number(stream?.nb_read_frames);
-  if (!Number.isFinite(actualFps) || Math.abs(actualFps - fps) > 1e-7 || actualFrames !== frameCount) {
-    throw new DomainError(`输出规格异常：期望${fps}fps/${frameCount}帧，实际${stream?.avg_frame_rate ?? "未知"}/${stream?.nb_read_frames ?? "未知"}帧`, "OUTPUT_FRAME_RATE_MISMATCH");
-  }
-  return { fps: actualFps, frameCount: actualFrames };
-}
+export { validateOutputFrameRate } from "@videocut/speech";
 
 export async function validateExport(targetPath: string, expectedDurationMs: number, target?: { fps: number; frameCount: number }): Promise<ExportValidation> {
   const metadata = await probeMedia(targetPath);
@@ -718,6 +733,31 @@ export async function runPreviewJob(
   if (fromFrame < 0 || toFrame <= fromFrame || toFrame > revision.snapshot.timeline.durationInFrames) {
     throw new DomainError("局部预览范围超出指定 Revision", "INVALID_PREVIEW_RANGE");
   }
+  // 在渲染副本上补媒体。版本、时间线和采用仍固定在原请求。
+  const dependencies = (job.payload.motionDependencies ?? []) as Array<{
+    jobId: string; workId: string; definitionHash: string; version: string; frameRange: { startFrame: number; endFrame: number };
+  }>;
+  const assetIds = new Set((job.payload.supplementalAssetIds ?? []) as string[]);
+  const live = dependencies.length || assetIds.size ? application.readProject(job.projectId).snapshot : undefined;
+  for (const dependency of dependencies) {
+    const prerequisite = application.trackJob(dependency.jobId);
+    const asset = live?.assets.find(entry => entry.id === prerequisite.result?.assetId);
+    const media = asset?.motion;
+    if (prerequisite.projectId !== job.projectId || prerequisite.status !== "succeeded" || !asset || asset.status !== "ready"
+      || media?.workId !== dependency.workId || media.definitionHash !== dependency.definitionHash || media.version !== dependency.version
+      || !media.output || (media.rootRange?.startFrame ?? 0) > dependency.frameRange.startFrame
+      || (media.rootRange?.endFrame ?? media.frameCount) < dependency.frameRange.endFrame) {
+      throw new DomainError(`预览依赖 ${dependency.jobId} 未提供固定作品的范围媒体，请检查原烘焙任务`, "MOTION_MEDIA_REQUIRED");
+    }
+    assetIds.add(asset.id);
+  }
+  for (const id of assetIds) {
+    const asset = live?.assets.find(entry => entry.id === id);
+    const output = asset?.motion?.output;
+    if (!asset || asset.status !== "ready" || !output || await hashMediaFile(resolve(revision.snapshot.project.rootPath, output.path)) !== output.hash)
+      throw new DomainError(`预览依赖媒体 ${id} 已变化`, "MOTION_MEDIA_REQUIRED");
+    if (!revision.snapshot.assets.some(entry => entry.id === id)) revision.snapshot.assets.push(asset);
+  }
   const relativePath = join("previews", `revision-${revisionNumber}-${fromFrame}-${toFrame}.mp4`);
   const targetPath = join(revision.snapshot.project.rootPath, relativePath);
   await mkdir(dirname(targetPath), { recursive: true });
@@ -743,6 +783,7 @@ export async function runPreviewJob(
     releaseId: readRuntimeConfig().runtime.releaseId,
     fromFrame,
     toFrame,
+    motionDependencyJobIds: dependencies.map(entry => entry.jobId),
     path: targetPath,
     relativePath,
     motionCues: revision.snapshot.effectCues.filter(cue => active.effectCueIds.has(cue.id) && cue.startFrame < toFrame && fromFrame < cue.endFrame).flatMap(cue => {

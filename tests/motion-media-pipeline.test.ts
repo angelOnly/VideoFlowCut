@@ -15,7 +15,7 @@ import { MotionFrameCache } from "../packages/media-intelligence/src/motion-fram
 import { motionPixelKey } from "../packages/motion-work/src/compiler.js";
 import { compositeTimeline } from "../apps/render-worker/src/ffmpeg-compositor.js";
 import { buildRenderPlan } from "../packages/edit-domain/src/render-plan.js";
-import { validateOutputFrameRate } from "../apps/render-worker/src/exporter.js";
+import { runPreviewJob, validateOutputFrameRate } from "../apps/render-worker/src/exporter.js";
 import { renderTimelineAudio } from "../apps/render-worker/src/timeline-audio.js";
 import { createMotionStreamEncoder } from "../apps/render-worker/src/motion-stream-encoder.js";
 
@@ -58,6 +58,45 @@ test("正式透明媒体无损往返、缓存淘汰重建、说明修改复用�
     await writeFile(join(projectRoot,asset.managedPath),"损坏正式产物");
     await assert.rejects(cache.get(projectRoot,asset,asset.sourceHash!,1),/MOTION_OUTPUT_CHANGED/);
   } finally {app.close();await rm(root,{recursive:true,force:true});}
+});
+
+test("固定版本预览共用范围烘焙，烘焙后仍渲染原版本", { timeout: 60_000 }, async () => {
+  const root = await mkdtemp(join(tmpdir(), "vfc-preview-dependency-"));
+  const app = createApplication(root);
+  try {
+    const created = app.createProject({ name: "预览依赖隔离" });
+    const projectId = created.snapshot.project.id;
+    const canvas = app.repository.commit(projectId, created.revision.number, "隔离画布", snapshot =>
+      Object.assign(snapshot.timeline, { width: 128, height: 128, fps: 30, durationInFrames: 8 }));
+    const work = sizeMotionFixture({ ...motionFixture, width: 128, height: 128, durationInFrames: 8 });
+    const setup = app.registerMotionWork({ projectId, baseRevision: canvas.revision.number, idempotencyKey: "prepared", work });
+    const prepared = await runMotionJob(app, setup);
+    app.repository.updateJob(setup.id, { status: "succeeded", result: prepared });
+    const scene = app.createScene({ projectId, baseRevision: app.readProject(projectId).revision.number,
+      type: "ExplainerScene", title: "校样", purpose: "测试固定画面", startFrame: 0, endFrame: 8 });
+    const placed = app.createEffectCue({ projectId, baseRevision: scene.revision.number, sceneId: scene.snapshot.scenes.at(-1)!.id,
+      type: "ManagedMotion", layer: "fullscreen", startFrame: 0, endFrame: 8, workId: String(prepared.workId) });
+    const input = { projectId, revision: placed.revision.number, fromFrame: 0, toFrame: 8 };
+    const preview = app.submitPreview(input);
+    const repeat = app.submitPreview({ ...input, idempotencyKey: "other-client" });
+    assert.deepEqual(preview.payload.motionDependencies, repeat.payload.motionDependencies);
+    const [dependency] = preview.payload.motionDependencies as Array<{ jobId: string }>;
+    assert.ok(dependency);
+    assert.equal(app.repository.claimNextJob(["preview"]), undefined);
+    const bake = app.repository.claimNextJob(["motion_generation"])!;
+    assert.equal(bake.id, dependency.jobId);
+    const output = await runMotionJob(app, bake);
+    app.repository.updateJob(bake.id, { status: "succeeded", result: output });
+    assert.ok(app.readProject(projectId).revision.number > input.revision);
+    assert.equal(app.repository.claimNextJob(["preview"])?.id, preview.id);
+    const rendered = await runPreviewJob(app, preview);
+    assert.equal(rendered.revision, input.revision);
+    assert.equal(rendered.frameCount, 8);
+    assert.equal(app.readProject(projectId, input.revision).snapshot.assets.some(asset => asset.id === output.assetId), false);
+  } finally {
+    app.close();
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test("统一声音按全局时钟处理循环交叠、淡入、总增益与局部范围",{timeout:30_000},async()=>{

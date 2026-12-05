@@ -1,4 +1,4 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { ToolRegistrar } from "./mcp/tool-groups.js";
 import type { FastifyInstance } from "fastify";
 import type { EditingApplication } from "@videocut/application";
 import { DomainError } from "@videocut/domain";
@@ -13,7 +13,7 @@ export async function researchViaRuntime(projectId: string, action: string, inpu
   if (!response.ok) throw new DomainError(value.message ?? "来源操作失败", value.error ?? "SOURCE_RESEARCH_FAILED");
   return value;
 }
-export function registerSourceResearchTools(server: McpServer, projectIdFrom: (id?: string) => string) {
+export function registerSourceResearchTools(server: ToolRegistrar, projectIdFrom: (id?: string) => string) {
   const handler = (action: string) => async ({ project_id, input }: { project_id?: string; input: unknown }) => {
     try { return { content: [{ type: "text" as const, text: JSON.stringify(await researchViaRuntime(projectIdFrom(project_id), action, input)) }] }; }
     catch (error) { return { isError: true, content: [{ type: "text" as const, text: JSON.stringify({ code: error instanceof DomainError ? error.code : "SOURCE_RESEARCH_FAILED", message: error instanceof Error ? error.message : "来源操作失败" }) }] }; }

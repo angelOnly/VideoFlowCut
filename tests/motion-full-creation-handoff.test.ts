@@ -1,3 +1,4 @@
+import { recordReferencePlayback } from "../packages/edit-application/src/reference-playback.js";
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { createServer, type Server } from "node:http";
@@ -17,8 +18,8 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { registerMotionTools } from "../apps/server/src/motion-tools.js";
 import { productionCoordinationView, productionSkillsRoot } from "../apps/server/src/production-briefs.js";
 import { motionBundleHash } from "../packages/edit-application/src/motion-input.js";
-import { HostDispatchLog } from "../scripts/production-host-dispatch.js";
-import { freezeManuscript, manuscriptSchema } from "../scripts/production-manuscript.js";
+import { HostDispatchLog } from "../apps/server/src/production/host-dispatch.js";
+import { freezeManuscript, manuscriptSchema } from "../apps/server/src/production/manuscript.js";
 import { withMcpClient } from "../scripts/production-source-mcp.js";
 import { runMotionJob } from "../apps/render-worker/src/motion-job.js";
 import { RevisionRenderer, runExportJob, runPreviewJob } from "../apps/render-worker/src/exporter.js";
@@ -59,6 +60,8 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       title: "第二场真实素材", purpose: "验证跨场接回", startFrame: firstFrame + 25, endFrame: firstFrame + 50 }).snapshot.scenes.at(-1) : undefined;
     if (directWhole) app.repository.commit(projectId, rev(), "固定整片范围", snapshot => { snapshot.timeline.durationInFrames = 50; });
     const sceneIds = [scene.id, ...(secondScene ? [secondScene.id] : [])];
+    const beatIds = wholeFilm ? app.updateStory({ projectId, baseRevision: rev(), beats: sceneIds.map((id, index) =>
+      ({ title: `验证 Beat ${index + 1}`, purpose: "核对明确关联", sceneIds: [id] })) }).snapshot.story.beats.map(beat => beat.id) : [];
     const endFrame = secondScene?.endFrame ?? scene.endFrame;
     const workLength = endFrame - scene.startFrame;
     const projectRoot = app.getProjectRoot(projectId), assetRelative = "assets/source/真实 主体 (测试).png", assetPath = join(projectRoot, assetRelative);
@@ -188,6 +191,8 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
     type Submission = Extract<ProductionUnitHandoffInput, { action: "submit_draft" }>;
     const trialSha = createHash("sha256").update(await readFile(restagePath)).digest("hex");
     const sourceRange = { startMs: 100, endMs: 900 };
+    const playback = { referenceId: "002-c01", sourceSha256: fingerprint, range: sourceRange };
+    const [firstWatch, reverseWatch] = await Promise.all([recordReferencePlayback(root, playback), recordReferencePlayback(root, playback)]);
     const draftSubmission = (item: typeof scene, caption = "继续运行"): Submission => ({
       action: "submit_draft", assignmentId: "creative", inputRevision: rev(),
       sceneId: item.id, unitId: item.id, startFrame: item.startFrame, endFrame: item.endFrame, creativeDecisionId: research.id,
@@ -208,8 +213,8 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       template: { schemaVersion: 2,
         research: { referenceId: "002-c01", sourceSha256: fingerprint, sourceRange,
           watchEvidence: { mode: "original_speed", watchedRanges: [sourceRange],
-            observations: [{ sourceMs: 200, observation: "主体建立" }], evidenceRefs: ["原片"],
-            reverseAudit: { watchedRanges: [sourceRange], evidenceRefs: ["原片"], reconciled: true,
+            observations: [{ sourceMs: 200, observation: "主体建立" }], evidenceRefs: [firstWatch, reverseWatch],
+            reverseAudit: { watchedRanges: [sourceRange], evidenceRefs: [reverseWatch], reconciled: true,
               observations: [{ sourceMs: 500, observation: "测试作者报告主体持续", finding: "no_change" }] } }, researchConclusion: "保持主体与层级" },
         relations: [], migrationReview: { authorConclusion: "ready", conclusion: "试用确认",
           preservedElementIds: ["graphic"], unresolvedElements: [], trialEvidence: {
@@ -341,6 +346,17 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
             const job = app.claimNextJob(["motion_generation"], 60_000);
             assert.ok(job && job.id === prepareJobId);
             await processClaimedJob(app, job, claimed => runMotionJob(app, claimed));
+          }
+          await assert.rejects(coordinate("render_unit_proof", { operationId: "outside", prepareJobId,
+            proofRange: { startFrame: draft.startFrame, endFrame: draft.endFrame + 1 } }), /原票范围/u);
+          if (draft.sceneId === scene.id) {
+            const local = await coordinate("render_unit_proof", { operationId: "local-proof", prepareJobId,
+              proofRange: { startFrame: draft.startFrame + 1, endFrame: draft.startFrame + 3 } });
+            const job = app.claimNextJob(["motion_generation"], 60_000);
+            assert.ok(job && job.id === local.proofJobId);
+            assert.deepEqual(job.payload.frameRange, { startFrame: 1, endFrame: 3 });
+            await processClaimedJob(app, job, claimed => runMotionJob(app, claimed));
+            assert.equal(app.trackJob(local.proofJobId).result?.frameCount, 2);
           }
           const { proofJobId } = await coordinate("render_unit_proof", { operationId: "proof", prepareJobId });
           {
@@ -717,7 +733,7 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
     assert.deepEqual(comparison.performance, scenePlans[0]!.units[0]!.performance);
     assert.deepEqual(comparison.sequence, scenePlans[0]?.sequence);
     const adoption = await recordPackageDecision("adoption", [design.id]);
-    const treatment = app.manageVisualTreatment({ projectId, baseRevision: rev(), action: "upsert", sceneId: scene.id, mode: "b_roll", intensity: "medium",
+    const treatment = app.manageVisualTreatment({ projectId, baseRevision: rev(), action: "upsert", sceneId: scene.id, narrativeBeatId: beatIds[0], mode: "b_roll", intensity: "medium",
       primaryAttention: "主体", narrativePurpose: "说明", adoptedMaterialAssetIds: [asset.id], adoptedDecisionRef: { productionRunId: run.id, decisionId: adoption.id } }).snapshot.visualTreatments[0]!;
     if (directWhole) {
       const preparation = await app.readDirectWholeFilmPreparation(projectId, run.id);
@@ -734,7 +750,7 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       assert.ok(diagnostic.issues.some((issue: { relatedObjectIds: string[] }) => issue.relatedObjectIds.includes(secondScene!.id)));
       assert.equal(app.repository.listJobs(projectId).filter(job => job.kind === "motion_generation").length, 0);
     }
-    const secondTreatment = secondScene ? app.manageVisualTreatment({ projectId, baseRevision: rev(), action: "upsert", sceneId: secondScene.id, mode: "b_roll", intensity: "medium",
+    const secondTreatment = secondScene ? app.manageVisualTreatment({ projectId, baseRevision: rev(), action: "upsert", sceneId: secondScene.id, narrativeBeatId: beatIds[1], mode: "b_roll", intensity: "medium",
       primaryAttention: "主体", narrativePurpose: "说明", adoptedMaterialAssetIds: [asset.id], adoptedDecisionRef: { productionRunId: run.id, decisionId: adoption.id } }).snapshot.visualTreatments.at(-1) : undefined;
     if (directWhole) {
       const preparation = await app.readDirectWholeFilmPreparation(projectId, run.id);
@@ -807,6 +823,7 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       } else {
         assert.equal(result.status, "applied");
         assert.deepEqual(snapshot.effectCues.map(cue => [cue.startFrame, cue.endFrame, cue.sourceStartFrame, cue.sourceEndFrame]), [[0, 25, 0, 25], [25, 50, 25, 50]]);
+        assert.deepEqual(snapshot.effectCues.map(cue => cue.coveredNarrativeBeatIds), beatIds.map(id => [id]));
         assert.equal((await app.readProductionStatus(projectId, { runId: run.id })).cutawayOverlaps.length, 2);
         const workId = snapshot.motionWorks![0]!.id;
         const bake = app.submitMotionBake({ projectId, baseRevision: rev(), idempotencyKey: "whole-bake", workId, outputIntent: "asset" });
@@ -898,7 +915,7 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       { code: "MOTION_AUTHORING_REQUEST_MISMATCH" });
     assert.equal(app.repository.listJobs(projectId).filter(item => item.kind === "motion_authoring").length, 0);
     const updateMaterials = (assetIds: string[]) => app.manageVisualTreatment({ projectId, baseRevision: rev(), action: "upsert", visualTreatmentId: treatment.id,
-      sceneId: scene.id, mode: "b_roll", intensity: "medium", primaryAttention: "主体", narrativePurpose: "说明", adoptedMaterialAssetIds: assetIds,
+      sceneId: scene.id, narrativeBeatId: beatIds[0], mode: "b_roll", intensity: "medium", primaryAttention: "主体", narrativePurpose: "说明", adoptedMaterialAssetIds: assetIds,
       adoptedDecisionRef: { productionRunId: run.id, decisionId: adoption.id } });
     if (scenario === "direct" || scenario === "takeover") {
       const failed = scenario === "takeover" ? await app.startMotionAuthoring({ ...request, baseRevision: rev() }) : undefined;
@@ -1127,6 +1144,7 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
       const cues = app.readProject(projectId).snapshot.effectCues;
       assert.deepEqual(cues.map(cue => [cue.sceneId, cue.authoringInputs?.map(input => input.visualTreatmentId)]),
         [[scene.id, [treatment.id]], [secondScene.id, [secondTreatment!.id]]]);
+      assert.deepEqual(cues.map(cue => cue.coveredNarrativeBeatIds), beatIds.map(id => [id]));
       assert.ok(prompt.includes(secondScene.id));
       const secondRange = await mcpClient.callTool({ name: "wait_motion_authoring", arguments: {
         project_id: projectId, job_id: job.id, timeout_ms: 0,

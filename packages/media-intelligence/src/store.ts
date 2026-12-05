@@ -77,6 +77,19 @@ export class MediaIntelligenceStore {
   saveSearch(session: MediaSearchSession): void {
     this.db.prepare("INSERT INTO media_search_sessions(id,project_id,request_id,data) VALUES(?,?,?,?)").run(session.id, session.projectId, session.requestId, JSON.stringify(session));
   }
+  claimLibraryIndexBuild(key: string, owner: string, now: number, ttl: number): boolean {
+    return Boolean(this.db.prepare(`INSERT INTO library_index_builds(build_key,owner_id,lease_until,updated_at)
+      VALUES(?,?,?,?) ON CONFLICT(build_key) DO UPDATE SET owner_id=excluded.owner_id,
+      lease_until=excluded.lease_until, updated_at=excluded.updated_at
+      WHERE library_index_builds.lease_until<=excluded.updated_at`).run(key, owner, now + ttl, now).changes);
+  }
+  renewLibraryIndexBuild(key: string, owner: string, now: number, ttl: number): boolean {
+    return Boolean(this.db.prepare(`UPDATE library_index_builds SET lease_until=?, updated_at=?
+      WHERE build_key=? AND owner_id=? AND lease_until>?`).run(now + ttl, now, key, owner, now).changes);
+  }
+  releaseLibraryIndexBuild(key: string, owner: string): void {
+    this.db.prepare("DELETE FROM library_index_builds WHERE build_key=? AND owner_id=?").run(key, owner);
+  }
   libraryCache<T>(key: string): T | undefined {
     const row = this.db.prepare("SELECT data FROM motion_library_cache WHERE key=?").get(key) as JsonRow | undefined;
     return row ? JSON.parse(row.data) as T : undefined;

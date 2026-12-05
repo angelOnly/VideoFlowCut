@@ -15,10 +15,10 @@ export async function searchCreativeLibrary(app:EditingApplication,job:JobRecord
     throw new DomainError("检索任务缺少有效指令快照，请重新检索", "LIBRARY_INSTRUCTION_SNAPSHOT_MISSING");
   }
   const snapshot = { instruction: job.payload.instruction, instructionVersion: job.payload.instructionVersion, textVersion: CREATIVE_TEXT_VERSION };
-  const query=String((job.payload.request as {query:string}).query);
+  const query=job.payload.mode === "prepare_index" ? "" : String((job.payload.request as {query:string}).query);
   return runLibrarySemanticSearch(app,job,bridge,{
     namespace:"creative",source:index.source_sha256,instruction:snapshot.instruction,instructionVersion:snapshot.instructionVersion,
-    documents:index.cards.map(card=>{const text=creativeSearchText(card);return {id:card.id,text,identity:[card.id,text]};}),queries:[query],cacheKey:(identity,version,mode)=>creativeCacheKey(identity,version,mode,snapshot),
+    documents:index.cards.map(card=>{const text=creativeSearchText(card);return {id:card.id,text,identity:[card.id,text]};}),queries:job.payload.mode === "prepare_index" ? [] : [query],cacheKey:(identity,version,mode)=>creativeCacheKey(identity,version,mode,snapshot),
     assertCurrent:()=>assertCreativeSnapshot(loadCreativeIndex(root),index.source_sha256),
     project:pools=>({source_sha256:index.source_sha256,cards:pools[query].map(entry=>({...creativeCard(index.cards.find(card=>card.id===entry.id)!),score:entry.score}))})
   });

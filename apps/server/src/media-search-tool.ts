@@ -1,4 +1,4 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { ToolRegistrar } from "./mcp/tool-groups.js";
 import { z } from "zod";
 import type { createApplication } from "@videocut/application";
 import { AssetProviderError, type AssetProviderRegistry } from "@videocut/acquisition";
@@ -8,7 +8,7 @@ import { decodeSearchCursor } from "../../../packages/asset-acquisition/src/curs
 import { assetSearchErrorResult } from "./asset-search-errors.js";
 
 /** 生产入口与协议测试共用注册函数，Provider 可在隔离测试中受控返回。 */
-export function registerMediaSearchTool(server: McpServer, application: ReturnType<typeof createApplication>, assetProviders: AssetProviderRegistry, projectIdFrom: (id?: string) => string) {
+export function registerMediaSearchTool(server: ToolRegistrar, application: ReturnType<typeof createApplication>, assetProviders: AssetProviderRegistry, projectIdFrom: (id?: string) => string) {
   const asText = (value: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }] });
 server.registerTool("search_media_candidates", {
   title: "搜索素材候选",

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { checkReferencePublication } from "./check-reference-publication.mjs";
+import { isPublishedSkillEntry } from "./skill-publication.mjs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
@@ -29,6 +30,7 @@ const releaseFiles = [
   ["GSAP 运行库", join(runtimeRoot, "hyperframes", "gsap.min.js")],
   ["受管 HTML 依赖版本", join(runtimeRoot, "hyperframes", "versions.json")],
   ["Web 入口", join(runtimeRoot, "web", "index.html")],
+  ["创意参考库播放器", join(runtimeRoot, "library", "reference-player.mjs")],
   ["画面模块发行信息", join(runtimeRoot, "open-design", "component.json")],
   ["画面模块源码入口", join(runtimeRoot, "open-design", "runtime", "apps", "daemon", "src", "sidecar", "index.ts")],
   ["画面模块编译入口", join(runtimeRoot, "open-design", "runtime", "apps", "daemon", "dist", "cli.js")],
@@ -71,7 +73,7 @@ async function assertNoSourceRuntimeLaunch(path) {
 }
 
 if (!existsSync(targetRoot)) throw new Error("插件 Skills 尚未生成。请先执行 npm run plugin:sync-skills。");
-const sourceFiles = await listFiles(sourceRoot);
+const sourceFiles = (await listFiles(sourceRoot)).filter(file => isPublishedSkillEntry(file.split("/")[0]));
 const targetFiles = (await listFiles(targetRoot)).filter((file) => !generatedSharedFiles.has(file));
 if (sourceFiles.sort().join("\n") !== targetFiles.sort().join("\n")) {
   throw new Error("插件 Skills 与根目录 .agents/skills 不一致。请执行 npm run plugin:sync-skills。");

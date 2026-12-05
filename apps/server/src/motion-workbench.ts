@@ -13,9 +13,9 @@ import { prepareMotionVideos } from "../../render-worker/src/motion-video.js";
 /** 工作台只读取固定作品；解码资源按短会话释放，不创建媒体 Job 或改写时间线。 */
 export function registerMotionWorkbenchRoutes(app: FastifyInstance, application: EditingApplication) {
   type Session = Awaited<ReturnType<typeof open>>;
-  const sessions = new Map<string, { value: Promise<Session>; users: number; timer?: ReturnType<typeof setTimeout> }>();
-  const open = async (projectId: string, workId: string, revision: number, definitionHash: string) => {
-    const { work } = application.readSourceMotionWork(projectId, workId, revision, definitionHash);
+  const sessions = new Map<string, { value: Promise<Session>; revisions: Set<number>; users: number; timer?: ReturnType<typeof setTimeout> }>();
+  const closing = new Map<string, Promise<void>>();
+  const open = async (projectId: string, revision: number, work: ReturnType<EditingApplication["readSourceMotionWork"]>["work"]) => {
     const root = application.readProject(projectId, revision).snapshot.project.rootPath;
     const definition = readMotionDefinition(root, work);
     const directory = join(root, "cache", "workbench-motion", work.id, work.definitionHash);
@@ -28,15 +28,23 @@ export function registerMotionWorkbenchRoutes(app: FastifyInstance, application:
     const images = await prepareMotionImages(bytes, directory);
     const fonts = prepareMotionFonts(definition.work, definition.boundFonts);
     const provider = definition.boundVideos.length ? await prepareMotionVideos(root, directory, definition.work, definition.boundVideos, work.engineVersion, undefined, join(directory, "video")) : undefined;
-    return { work, definition, images, fonts, provider };
+    return { work, definition, images, fonts, provider, document: undefined as {
+      base: string;
+      value: Promise<{ html: string; csp: string; etag: string }>;
+    } | undefined };
   };
   const session = async (projectId: string, workId: string, revision: number, definitionHash: string) => {
-    application.readSourceMotionWork(projectId, workId, revision, definitionHash);
-    const key = `${projectId}:${workId}:${definitionHash}`;
+    const key = JSON.stringify([projectId, workId, definitionHash]);
     let entry = sessions.get(key);
     if (!entry) {
-      entry = { value: open(projectId, workId, revision, definitionHash), users: 0 }; sessions.set(key, entry);
+      const { work } = application.readSourceMotionWork(projectId, workId, revision, definitionHash);
+      const previous = closing.get(key);
+      const value = previous ? previous.then(() => open(projectId, revision, work)) : open(projectId, revision, work);
+      entry = { value, revisions: new Set([revision]), users: 0 }; sessions.set(key, entry);
       void entry.value.catch(() => { if (sessions.get(key) === entry) sessions.delete(key); });
+    } else if (!entry.revisions.has(revision)) {
+      application.readSourceMotionWork(projectId, workId, revision, definitionHash);
+      entry.revisions.add(revision);
     }
     clearTimeout(entry.timer); entry.users++;
     const selected = entry;
@@ -49,7 +57,12 @@ export function registerMotionWorkbenchRoutes(app: FastifyInstance, application:
         selected.timer = setTimeout(() => {
           if (sessions.get(key) !== selected || selected.users) return;
           sessions.delete(key);
-          void selected.value.then(value => value.provider?.close()).catch(() => undefined);
+          // 等旧供应器释放目录锁，再打开同一固定作品。
+          const closed = selected.value.then(async value => { await value.provider?.close(); }).catch(error => {
+            app.log.warn({ err: error }, "工作台视频缓存关闭失败");
+          });
+          closing.set(key, closed);
+          void closed.then(() => { if (closing.get(key) === closed) closing.delete(key); });
         }, 30_000);
         selected.timer.unref();
       } };
@@ -63,9 +76,17 @@ export function registerMotionWorkbenchRoutes(app: FastifyInstance, application:
     const value = lease.value;
     try {
     const base = `${request.protocol}://${request.host}/motion-work/${encodeURIComponent(input.projectId)}/${encodeURIComponent(input.workId)}/${input.revision}/${input.definitionHash}/resources/`;
-    const fontCss = value.fonts.map(({ binding, format }) => `@font-face{font-family:'${binding.family}';src:url('${base}fonts/${binding.fontId}/${binding.hash}');font-weight:${binding.weight};font-style:${binding.style};font-display:block}`).join("");
-    const html = await compileMotion(value.definition.work, value.images.imageData, value.provider?.videos, value.definition.boundFonts, fontCss, { workId: input.workId, videoBaseUrl: `${base}video/` });
-    return reply.header("content-security-policy", motionContentSecurityPolicy(html, value.definition.work.source, base)).header("cache-control", "no-store").type("text/html").send(html);
+    if (value.document?.base !== base) {
+      const fontCss = value.fonts.map(({ binding, format }) => `@font-face{font-family:'${binding.family}';src:url('${base}fonts/${binding.fontId}/${binding.hash}');font-weight:${binding.weight};font-style:${binding.style};font-display:block}`).join("");
+      const compiled = compileMotion(value.definition.work, value.images.imageData, value.provider?.videos, value.definition.boundFonts, fontCss, { workId: input.workId, videoBaseUrl: `${base}video/` })
+        .then(html => ({ html, csp: motionContentSecurityPolicy(html, value.definition.work.source, base), etag: `"${createHash("sha256").update(html).digest("hex")}"` }));
+      value.document = { base, value: compiled };
+      void compiled.catch(() => { if (value.document?.value === compiled) value.document = undefined; });
+    }
+    const { html, csp, etag } = await value.document.value;
+    reply.header("content-security-policy", csp).header("cache-control", "private, no-cache").header("etag", etag);
+    if (request.headers["if-none-match"] === etag) return reply.code(304).send();
+    return reply.type("text/html").send(html);
     } finally { lease.release(); }
   });
   app.get(`${prefix}/resources/fonts/:fontId/:hash`, async (request, reply) => {
@@ -87,6 +108,7 @@ export function registerMotionWorkbenchRoutes(app: FastifyInstance, application:
   });
   app.addHook("onClose", async () => {
     await Promise.allSettled([...sessions.values()].map(async entry => { clearTimeout(entry.timer); await (await entry.value).provider?.close(); }));
+    await Promise.allSettled(closing.values());
     sessions.clear();
   });
 }

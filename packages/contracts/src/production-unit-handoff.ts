@@ -23,7 +23,13 @@ export const legacyReferenceTemplateSchema = z.object({
 }).strict();
 const sha256 = z.string().regex(/^[a-f0-9]{64}$/u);
 
+export const referenceRequirementSchema = z.enum(["visual", "original_speed"]);
+export const referenceWatchModeSchema = z.enum(["sampled_frames", "original_speed"]);
+export const playbackExcerptsSchema = z.array(z.object({ range: rangeMs, evidenceRef: identifier, observation: identifier }).strict());
+
 const reverseAuditSchema = z.object({
+  mode: referenceWatchModeSchema.optional(),
+  playbackExcerpts: playbackExcerptsSchema.optional(),
   watchedRanges: z.array(rangeMs).min(1),
   observations: z.array(z.object({
     sourceMs, observation: identifier,
@@ -40,7 +46,8 @@ const referenceResearchSchema = z.object({
   sourceSha256: sha256,
   sourceRange: rangeMs,
   watchEvidence: z.object({
-    mode: z.literal("original_speed"),
+    mode: referenceWatchModeSchema,
+    playbackExcerpts: playbackExcerptsSchema.optional(),
     watchedRanges: z.array(rangeMs).min(1),
     observations: z.array(z.object({
       sourceMs,
@@ -321,6 +328,7 @@ export const productionUnitHandoffSchema = z.discriminatedUnion("action", [
     }).strict()).describe("本片实际使用的受管素材；视频填写源区间"),
     template: referenceTemplateSchema.optional(),
     expectedBaseDraftId: identifier.nullable().optional(),
+    sourceTicket: identifier.optional(),
     adoptedRelation: identifier.optional(),
     materialTrial: z.object({ path: identifier, sha256: z.string().regex(/^[a-f0-9]{64}$/u), durationMs: z.number().positive() }).strict().optional(),
     reference: z.object({ researchDecisionId: identifier, kind: z.enum(["creative", "motion"]), id: identifier,

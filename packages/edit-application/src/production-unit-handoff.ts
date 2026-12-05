@@ -1,3 +1,4 @@
+import { requireFramePageCoverage, type FramePageOwner } from "./frame-page-evidence.js";
 import { fullReferenceDraftSections, fullReferenceObservationSections, legacyFullReferenceObservationSections } from "../../contracts/src/production-unit-handoff.js";
 import { createHash, randomUUID } from "node:crypto";
 import { copyFile, mkdir, stat, unlink, writeFile } from "node:fs/promises";
@@ -10,6 +11,7 @@ import { missingReviewRanges } from "../../quality-system/src/editorial-review.j
 import type { ReferenceManifest, ReferenceScene } from "./opendesign-reference-package.mjs";
 import { performanceErrors, probe, templateReplicationIssues } from "./opendesign-reference-package.mjs";
 import { visualScopeSceneIds } from "./visual-design-revisions.js";
+import { requireReferencePlayback } from "./reference-playback.js";
 
 type Scene = ProjectSnapshot["scenes"][number];
 type Responsibility = "creative_research" | "visual_design" | "motion_research";
@@ -20,7 +22,7 @@ export function requiresVisualReferenceUnits(report: SkillExecutionReport, snaps
   return report.intent === "full_creation" && snapshot.project.profile !== "vlog";
 }
 
-function missingMarkdownSections(body: string, headings: readonly string[]): string[] {
+export function missingMarkdownSections(body: string, headings: readonly string[]): string[] {
   const sections = new Map<string, string>();
   const markers = [...body.matchAll(/^#{1,6}[ \t]+(.+?)[ \t]*\r?$/gmu)];
   for (const [index, marker] of markers.entries()) {
@@ -280,9 +282,48 @@ function observedReferenceGap(report: SkillExecutionReport, current: ProjectSnap
   }
 }
 
+export async function verifyReferenceObservation(workspaceRoot: string, watchEvidence: ReferenceTemplateV2["research"]["watchEvidence"],
+  reference: Parameters<typeof requireReferencePlayback>[1],
+  referenceTicket?: { requirement: "visual" | "original_speed"; owner: Omit<FramePageOwner, "pass"> },
+  previousDraft?: ProductionUnitDraft) {
+  const reverseRefs = watchEvidence.reverseAudit?.evidenceRefs;
+  const passes = [
+    { pass: "first" as const, evidence: watchEvidence, refs: watchEvidence.evidenceRefs.filter(id => !reverseRefs?.includes(id)) },
+    ...(watchEvidence.reverseAudit ? [{ pass: "reverse" as const, evidence: watchEvidence.reverseAudit, refs: reverseRefs! }] : [])
+  ];
+  const prior = previousDraft?.reference;
+  const priorWatch = previousDraft?.template && "research" in previousDraft.template
+    && previousDraft.assignmentId === referenceTicket?.owner.assignmentId
+    && prior?.id === reference.referenceId && prior.sourceSha256 === reference.sourceSha256
+    && prior.startMs === reference.range.startMs && prior.endMs === reference.range.endMs
+    ? previousDraft.template.research.watchEvidence : undefined;
+  let sourceHash: string | undefined;
+  for (const { pass, evidence, refs } of passes) {
+    if (referenceTicket?.requirement === "visual") {
+      if (evidence.mode !== "sampled_frames") invalid("纯视觉票须按实际帧页提交首遍及反查");
+      sourceHash = await requireFramePageCoverage(workspaceRoot, refs, { ...referenceTicket.owner, pass },
+        { sourceId: reference.referenceId, sourceVersion: reference.sourceSha256, sourceHash },
+        { start: reference.range.startMs, end: reference.range.endMs },
+        priorWatch ? {
+          owner: { ...referenceTicket.owner, ticket: undefined, revision: undefined, draftId: undefined, pass },
+          refs: pass === "reverse" ? priorWatch.reverseAudit?.evidenceRefs ?? []
+            : priorWatch.evidenceRefs.filter(ref => !priorWatch.reverseAudit?.evidenceRefs.includes(ref))
+        } : undefined);
+    } else {
+      if (evidence.mode === "sampled_frames") invalid("抽帧稿须引用正式纯视觉票");
+      await requireReferencePlayback(workspaceRoot, reference, refs);
+    }
+    for (const excerpt of evidence.playbackExcerpts ?? []) {
+      if (!refs.includes(excerpt.evidenceRef)) invalid("短段播放须引用本遍实际回执");
+      await requireReferencePlayback(workspaceRoot, { ...reference, range: excerpt.range }, [excerpt.evidenceRef], true);
+    }
+  }
+}
+
 export async function buildUnitHandoffEvent(report: SkillExecutionReport, inputSnapshot: ProjectSnapshot,
   current: ProjectSnapshot, input: ProductionUnitHandoffInput, directory: string,
-  hashFile: (path: string) => Promise<string>, approvals: readonly DeviationApproval[] = []): Promise<ProductionUnitHandoffEvent> {
+  hashFile: (path: string) => Promise<string>, workspaceRoot: string, approvals: readonly DeviationApproval[] = [],
+  referenceTicket?: { requirement: "visual" | "original_speed"; owner: Omit<FramePageOwner, "pass"> }): Promise<ProductionUnitHandoffEvent> {
   const reviewedComparison = input.action === "review_comparison"
     ? report.unitHandoffs?.find(event => event.action === "submit_comparison" && event.id === input.comparisonId)
     : undefined;
@@ -383,6 +424,11 @@ export async function buildUnitHandoffEvent(report: SkillExecutionReport, inputS
       }
       const issues = draftTemplateIssues(template, { ...input, assets }, current);
       if (issues.length) invalid(issues.join("；"));
+      if (source.kind === "creative") {
+        await verifyReferenceObservation(workspaceRoot, template.research.watchEvidence,
+          { referenceId: source.id, sourceSha256: source.sourceSha256, range: { startMs: source.startMs, endMs: source.endMs } }, referenceTicket,
+          report.unitHandoffs?.flatMap(event => event.action === "submit_draft" && event.draft.id === input.expectedBaseDraftId ? [event.draft] : [])[0]);
+      }
     }
     // 研究记录保存原片证据，固定稿原样保存作者在本片作出的演出决定。
     if (input.mode === "local_mechanism" && input.template) invalid("局部机制不提交完整参考模板");
@@ -394,7 +440,7 @@ export async function buildUnitHandoffEvent(report: SkillExecutionReport, inputS
     return { action: input.action, draft: { id, sceneId: scene.id, unitId: input.unitId, startFrame: input.startFrame, endFrame: input.endFrame,
       assignmentId: assignment.assignmentId, inputRevision: input.inputRevision, creativeDecisionId: creative.id,
       mode: input.mode, template, deviationApprovals, materialTrial, adoptedRelation: input.adoptedRelation,
-      reference: source, assets, path, sha256: createHash("sha256").update(body).digest("hex") } };
+      reference: source, referenceRequirement: referenceTicket?.requirement, assets, path, sha256: createHash("sha256").update(body).digest("hex") } };
   }
 
   if (!submitted) invalid("视觉接件须引用已登记的本片原稿");

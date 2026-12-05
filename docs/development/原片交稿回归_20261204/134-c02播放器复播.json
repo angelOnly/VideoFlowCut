@@ -1,0 +1,274 @@
+[
+  {
+    "policy": "button-ready",
+    "before": {
+      "current": 0,
+      "duration": 9.832683,
+      "paused": true,
+      "seeking": true,
+      "ready": 1,
+      "status": "",
+      "events": []
+    },
+    "receipt": {
+      "evidenceRef": "reference_playback_a4235737-c061-4ec9-8a52-f13e5bec2c6c"
+    },
+    "wallMs": 10088,
+    "after": {
+      "current": 9.832683,
+      "duration": 9.832683,
+      "paused": true,
+      "seeking": false,
+      "ready": 4,
+      "status": "已完成原速选段播放。观看记录：reference_playback_a4235737-c061-4ec9-8a52-f13e5bec2c6c",
+      "events": [
+        [
+          "seeking",
+          0,
+          1,
+          true
+        ],
+        [
+          "play",
+          0,
+          1,
+          true
+        ],
+        [
+          "waiting",
+          0,
+          1,
+          true
+        ],
+        [
+          "seeked",
+          0.000587,
+          4,
+          false
+        ],
+        [
+          "playing",
+          0.000632,
+          4,
+          false
+        ],
+        [
+          "pause",
+          9.832683,
+          4,
+          false
+        ],
+        [
+          "ended",
+          9.832683,
+          4,
+          false
+        ]
+      ]
+    }
+  },
+  {
+    "policy": "media-ready",
+    "before": {
+      "current": 0,
+      "duration": 9.832683,
+      "paused": true,
+      "seeking": false,
+      "ready": 4,
+      "status": "",
+      "events": []
+    },
+    "receipt": {
+      "evidenceRef": "reference_playback_f512e9cb-b569-42b4-a321-b2e8733a2161"
+    },
+    "wallMs": 9981,
+    "after": {
+      "current": 9.832683,
+      "duration": 9.832683,
+      "paused": true,
+      "seeking": false,
+      "ready": 4,
+      "status": "已完成原速选段播放。观看记录：reference_playback_f512e9cb-b569-42b4-a321-b2e8733a2161",
+      "events": [
+        [
+          "seeking",
+          0,
+          1,
+          true
+        ],
+        [
+          "play",
+          0.000203,
+          4,
+          false
+        ],
+        [
+          "waiting",
+          0.000298,
+          4,
+          false
+        ],
+        [
+          "seeked",
+          0.00083,
+          4,
+          false
+        ],
+        [
+          "playing",
+          0.000862,
+          4,
+          false
+        ],
+        [
+          "pause",
+          9.832683,
+          4,
+          false
+        ],
+        [
+          "ended",
+          9.832683,
+          4,
+          false
+        ]
+      ]
+    }
+  },
+  {
+    "policy": "button-ready",
+    "before": {
+      "current": 0,
+      "duration": 9.832683,
+      "paused": true,
+      "seeking": true,
+      "ready": 1,
+      "status": "",
+      "events": []
+    },
+    "receipt": {
+      "evidenceRef": "reference_playback_6ea3937a-8700-4c30-873a-f1d8ecb8e1c0"
+    },
+    "wallMs": 10037,
+    "after": {
+      "current": 9.832683,
+      "duration": 9.832683,
+      "paused": true,
+      "seeking": false,
+      "ready": 4,
+      "status": "已完成原速选段播放。观看记录：reference_playback_6ea3937a-8700-4c30-873a-f1d8ecb8e1c0",
+      "events": [
+        [
+          "seeking",
+          0,
+          1,
+          true
+        ],
+        [
+          "play",
+          0,
+          1,
+          true
+        ],
+        [
+          "waiting",
+          0,
+          1,
+          true
+        ],
+        [
+          "seeked",
+          0.000519,
+          4,
+          false
+        ],
+        [
+          "playing",
+          0.000565,
+          4,
+          false
+        ],
+        [
+          "pause",
+          9.832683,
+          4,
+          false
+        ],
+        [
+          "ended",
+          9.832683,
+          4,
+          false
+        ]
+      ]
+    }
+  },
+  {
+    "policy": "media-ready",
+    "before": {
+      "current": 0,
+      "duration": 9.832683,
+      "paused": true,
+      "seeking": false,
+      "ready": 4,
+      "status": "",
+      "events": []
+    },
+    "receipt": {
+      "evidenceRef": "reference_playback_e186d9ad-7a86-40e7-8331-36abf483a583"
+    },
+    "wallMs": 10046,
+    "after": {
+      "current": 9.832683,
+      "duration": 9.832683,
+      "paused": true,
+      "seeking": false,
+      "ready": 4,
+      "status": "已完成原速选段播放。观看记录：reference_playback_e186d9ad-7a86-40e7-8331-36abf483a583",
+      "events": [
+        [
+          "seeking",
+          0,
+          1,
+          true
+        ],
+        [
+          "play",
+          0.000224,
+          4,
+          false
+        ],
+        [
+          "waiting",
+          0.000256,
+          4,
+          false
+        ],
+        [
+          "seeked",
+          0.000339,
+          4,
+          false
+        ],
+        [
+          "playing",
+          0.000425,
+          4,
+          false
+        ],
+        [
+          "pause",
+          9.832683,
+          4,
+          false
+        ],
+        [
+          "ended",
+          9.832683,
+          4,
+          false
+        ]
+      ]
+    }
+  }
+]

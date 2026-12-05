@@ -230,7 +230,7 @@ try {
   assert.equal(authoredState.snapshot.transcriptSentenceCandidates.length, 0);
   assert.equal((await call("read_script", { project_id: authoredProject.snapshot.project.id })).semanticUnits[0].sourceAssetId, undefined);
   const authorRun = await call("start_production_run", { project_id: authoredProject.snapshot.project.id, base_revision_id: authoredState.revision.number,
-    intent: "full_creation", completion_scope: { kind: "project" }, operation_id: "release-narration-run", loaded_skills: ["production-coordinator"] });
+    intent: "local_edit", completion_scope: { kind: "project" }, operation_id: "release-narration-run", loaded_skills: ["production-coordinator"] });
   await call("update_production_run", { project_id: authoredProject.snapshot.project.id, run_id: authorRun.id, expected_audit_version: authorRun.auditVersion,
     action: "add_assignment", operation_id: "release-narration-assignment", assignment: { assignment_id: "release-writer", agent_id: "fixture-writer",
       responsibilities: ["narration"], skill_ids: ["narration-writing"], scope: { kind: "project" }, input_revision: authoredState.revision.number } });
@@ -358,7 +358,7 @@ try {
   assert.equal(motionAsset.motion.frameCount, 792);
   assert.ok(Math.abs(motionAsset.metadata.durationMs - 33000) <= 1, "容器的毫秒取整不改变已校验的792帧");
   // 发行验证消费当前 HTML 与正式媒体合同，不再使用已停用的 TSX 夹具。
-  assert.equal(fixedMotion.work.engineVersion, "managed-hyperframes-4");
+  assert.equal(fixedMotion.work.engineVersion, "managed-hyperframes-5");
   assert.equal(motionAsset.derivedFromWorkId, fixedMotion.work.id);
   assert.equal(motionAsset.motion.output.kind, "alpha_video");
   assert.equal(motionAsset.motion.framesDirectory, undefined);

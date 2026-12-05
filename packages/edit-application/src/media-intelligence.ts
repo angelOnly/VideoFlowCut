@@ -37,7 +37,9 @@ export async function renderedAnalysisSource(app: EditingApplication, projectId:
   const rawPath = artifact?.relativePath ?? job.result?.path;
   if (typeof rawPath !== "string" || !Number.isInteger(fromFrame) || !Number.isInteger(toFrame) || fromFrame < 0 || toFrame <= fromFrame || toFrame > snapshot.timeline.durationInFrames || (!artifact && (job.result?.revision !== revision || job.result?.fromFrame !== fromFrame || job.result?.toFrame !== toFrame))) throw new DomainError("复核文件缺少一致的版本与范围", "MEDIA_REVIEW_SOURCE_INVALID");
   const path = await managedSourcePath(root, rawPath), hash = await hashMediaFile(path), file = await stat(path);
-  if (!file.isFile() || file.size <= 0 || artifact && (hash !== artifact.fileHash || file.size !== artifact.fileSizeBytes)) throw new DomainError("成片已丢失或替换，不能沿用原导出身份", "MEDIA_REVIEW_SOURCE_CHANGED");
+  const expectedHash = artifact?.fileHash ?? job.result?.sourceHash;
+  if (!file.isFile() || file.size <= 0 || typeof expectedHash === "string" && hash !== expectedHash || artifact && file.size !== artifact.fileSizeBytes)
+    throw new DomainError("成片或预览已丢失或替换，请重新读取对应产物", "MEDIA_REVIEW_SOURCE_CHANGED");
   return { path, hash, composition: { revision, fromFrame, toFrame, fps: snapshot.timeline.fps } };
 }
 

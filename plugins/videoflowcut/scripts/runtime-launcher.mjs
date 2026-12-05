@@ -186,7 +186,8 @@ export async function readActiveMcpDeployment(rawOptions = {}, previousDeploymen
   const release = resolveReleaseRuntime(activePluginRoot);
   if (release.releaseId !== state.releaseId || release.runtimeEntry !== state.runtimeEntry
     || release.root !== state.distributionRoot) throw new Error("运行实例与实际发行摘要不一致");
-  return { ...release, pluginRoot: activePluginRoot, runtimeId: state.runtimeId, apiUrl: options.apiUrl };
+  return { ...release, pluginRoot: activePluginRoot, runtimeId: state.runtimeId, apiUrl: options.apiUrl,
+    browserExecutable: state.browserExecutable };
 }
 
 /** 调用方必须持有 Runtime 操作锁；只恢复已部署版本，不让旧插件执行隐式升级或回滚。 */

@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { on } from "node:events";
 import { fileURLToPath } from "node:url";
-import { authorReturnSchema, commandSchema, taskSchema, type Call, type advanceProduction } from "./production-coordination.js";
+import { authorReturnSchema, commandSchema, taskSchema, type Call, type advanceProduction } from "../apps/server/src/production/coordination.js";
 import { driveProduction, type ProductionState } from "./production-driver.js";
 import { CallToolResultSchema, type CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { withMcpClient, ProductionConnectionError } from "./production-source-mcp.js";

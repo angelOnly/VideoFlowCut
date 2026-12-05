@@ -13,7 +13,7 @@
 3. 宿主中断后先核对原聊天的派工记录和 `list_agents`。首派名称按原分派固定。已收到原票的子代理补登送达，尚未送出的才调用投递工具。`hostAction=confirm_delivery` 表示作者原件先于宿主回执到达，核对实际发送者和原票后补登 `sent`。续派须核对该票的实际投递记录，单凭作者存在不足以补登。
 4. `waiting` 时查看 `outstanding` 中在办作者与 `waiting` 中的工程 Job。作者结束时先用 `run.next()` 接回正式原件；原票仍在办且作者已空闲时，用 `followup_task` 请本人在同一票补交。只有 Job 在运行时短暂等待后再取状态；作者与 Job 并行时也要定期取状态。名额暂满的票保留待投递，其余可办委托继续。确认某位作者无法接续后，用 `run.unavailable(ticket, reason)` 把实际原因交回导演决定接替。
 5. 在每次返回的 `progressDispatches` 中，用原生 `send_message` 将阶段消息交实际子代理，调用 `run.progressSent(progressId, agentId)` 登记送达。阶段消息可以送进在办票。已结束且需要做新工作时，继续领取由导演签发的委托。带待决事项的进展在导演空闲时会续接原导演。投递中断时核对原聊天已经发送的进展编号，再补登送达。
-6. 每次 `next()` 或 `sent()` 返回后，继续办理待对账、待通知和待送达的原票，按第 1–5 条登记实际送达。作者附的 MP4、试剪和工程可供看片。正式成片使用 `completed` 返回的 `editorUrl、artifactId、finalRevision、filePath、fileHash`。在工作台打开“本次正式成片”。导演认可了聊天附件而 Run 仍在办时，把实际欠件及原作者通知继续交导演。`blocked` 交代本次无法续办的具体原因，`abandoned` 按已终止处理。用户暂停时可用 `run.cancel()`，再用原任务文件续办。欠稿通知回件可用 `handling` 指定每个 `sceneId、unitId` 的办理方式。其 `resolution` 可引用本次新委托 `{kind:"order",index}`、在办同范围原票 `{kind:"ticket",ticket}`、其实际在办任务 `{kind:"job",jobId}`，或记录确需外部输入的事项与已尝试办法 `{kind:"external",need,attempted}`。
+6. 每次 `next()` 或 `sent()` 返回后，继续办理待对账、待通知和待送达的原票，按第 1–5 条登记实际送达。作者附的 MP4、试剪和工程可供看片。正式成片使用 `completed` 返回的 `editorUrl、artifactId、finalRevision、filePath、fileHash`。在工作台打开“本次正式成片”。导演认可了聊天附件而 Run 仍在办时，把实际欠件及原作者通知继续交导演。某段尚欠指定的原速观察时，宿主把作者已见范围和仍待判断的内容交导演，继续办理其他已签的就绪单元。原创意作者可继续本票内的实料试演。`blocked` 交代本次无法续办的具体原因，`abandoned` 按已终止处理。用户暂停时可用 `run.cancel()`，再用原任务文件续办。欠稿通知回件可用 `handling` 指定每个 `sceneId、unitId` 的办理方式。其 `resolution` 可引用本次新委托 `{kind:"order",index}`、在办同范围原票 `{kind:"ticket",ticket}`、其实际在办任务 `{kind:"job",jobId}`，或记录确需外部输入的事项与已尝试办法 `{kind:"external",need,attempted}`。
 
 ## 导演和作者怎样交件
 
@@ -41,6 +41,7 @@
 
 - `responsibility:"creative_research"`
 - `expectedHandoff:"submit_draft"`
+- 正式照排票由导演写明 `referenceRequirement`。纯视觉原片观察用 `visual`，明确要求整段原速时用 `original_speed`。两种方式的单元分别签票。
 - `draftUnits`
 
 逐单元填写：
@@ -70,13 +71,13 @@ A 写在正式正文中，`template.research` 保存结构化观察索引。
 
 已登记研究只引用当前研究决定编号，不重复创建研究记录。
 
+多场票正式交其中一场时，在 post_production_author_return 增加 unitReturn，给出本票的 sceneId、unitId 和本次操作的 operationId。manuscript.units 只放这一个单元，research 引用已有决定或本次对应的研究项。received 表示宿主已收原件。用 coordinate_production 的 read 读到登记的 submit_draft 事件和 draftId 后，该场才有正式稿。余下场面沿当前票继续。整票收尾时交剩余成果和 remaining。
+
 ### 视觉作者正式试剪票
 
-视觉试剪票填写：
+三种票的 expectedHandoff 依次为 submit_comparison、review_comparison、accept_draft。单场票使用精确 frames 和顶层 draftId。批次票用 objects 列场面，用 handoffUnits 逐项给 sceneId、unitId、startFrame、endFrame、draftId。复核项还要给 comparisonId，正式接件项再给 reviewId。每张票只办一种阶段，拒收或要求改剪按当前阶段原有动作办理。
 
-- `expectedHandoff:"submit_comparison"`
-- 当前 `draftId`
-- 当前视觉作者分派和帧范围。
+在批次票用 read 选当前 draftId。prepare_unit_trial、render_unit_proof 和 render_reference_comparison 均指明该稿，分别读回准备 Job、范围校样 Job 和对照回执。使用票上的工作台链接打开同版单场画面。正式交单项时在原回件填写匹配的 unitReturn 和一项 handoff。每项独立读回登记编号、实际范围及欠项，其他场面继续办理。
 
 正式试剪票通过 `draftId` 带出下列原件，`inputRefs` 可附补充依据：
 
@@ -87,13 +88,13 @@ A 写在正式正文中，`template.research` 保存结构化观察索引。
 - 本片真实素材和绑定。
 - 创意作者实际试用。
 
-视觉作者先使用 `coordinate_production(read)` 读取当前同一份 `context.inputs.draft`。
+视觉作者先使用 `coordinate_production(read,view="original_only")` 领取原片定位。按本稿指定的方式独立观察。先以 `progress.referenceCheck.outcome=observed` 留本人所见及本票相应的帧页或播放回执，再完整读取同一稿。
 
 **视觉作者必须先完成独立制作前检查，不能直接开始 `prepare_unit_trial`。**
 
 按[视觉作者的制作前独立核验](../../visual-treatment-planning/SKILL.md)记录检查结果。
 
-检查通过后，用当前视觉票的 `coordinate_production(progress)` 记录通过结论，再开始：
+检查通过后，用当前视觉票的 `coordinate_production(progress)` 写 `referenceCheck.outcome=confirmed` 并引用相应的本人帧页或播放回执，再开始：
 
 1. `prepare_unit_trial`
 2. `render_unit_proof`
@@ -110,28 +111,15 @@ A 写在正式正文中，`template.research` 保存结构化观察索引。
 
 ### 原创意作者复核票
 
-原创意复核票填写：
-
-- `expectedHandoff:"review_comparison"`
-- 当前 `draftId`
-- 当前 `comparisonId`
-
 通过 `coordinate_production(read)` 领取当前 `draftId`、`draft.path`、`draft.sha256` 和同版对照，打开同一冻结稿的 A 原片观察记录。
 
 复核优先使用 A，不重新完整研究原片。
 
-按原片时间轴核对本片原速连续过程，使用现有 `elementReviews`、`relationReviews` 提交结论。
+复用当前稿 A，按时间映射定位，原速连续观看同版对照中的本片完整采用段。用 `elementReviews`、`relationReviews` 提交本人所见、差异和结论。
 
 发现创意迁移缺口时，明确定位原片时间和本片帧段。
 
 ### 视觉作者正式接件票
-
-原视觉作者接件票填写：
-
-- `expectedHandoff:"accept_draft"`
-- 当前 `draftId`
-- 当前 `comparisonId`
-- 当前 `reviewId`
 
 确认创意复核和实际视觉对照属于同一冻结稿、同一版本。
 
@@ -139,7 +127,9 @@ A 写在正式正文中，`template.research` 保存结构化观察索引。
 
 ### 票据与版本要求
 
-视觉试剪、创意复核和正式接件票的 `scope` 均取该稿精确的 `frames`。
+原视觉作者观察已交回作品时用 `follow_work.inspect`。已有整片视觉待办时领取导演签发的整片范围，在固定版本工作台连续观看，按实际作品和区间逐项交回所见。阶段审片使用原审片作者的 `stageReview` 票，复查回本人的工作台观察编号。只核位置、遮挡或同时在场的对象时，填 `stageReview.purpose=visual_only`，在本票工作台抽帧核对。查动态演出、停顿或声画时，填 `stageReview.purpose=playback`，正文写清需连续看听的范围和问题。审片者保存本人结论。新版从原 Finding 复查并回 `evidence_ids`。原工程返修继续使用 `follow_work.revise`，填实际源 Job，已有问题时附原 Finding 及修改范围。恢复时先读取原 Run、票、分派和已登记原件，再办理欠项。
+
+单场正式交接票使用该稿的 frames。批次票外层列获签场面，每项只在自身冻结稿的帧段内办理。回件、退稿、同版复核及新版续派都引用实际目标，宿主逐项登记后通知原导演。
 
 以上流程沿用当前 Job、Run、Revision、Frozen Version 和 `inputRevision` 机制。
 
@@ -197,7 +187,7 @@ A 写在正式正文中，`template.research` 保存结构化观察索引。
 
 #### 视觉试剪派工正文
 
-> 本票对应冻结稿 `{draftId}`，制作范围为 `{startFrame}` 至 `{endFrame}`。用 `coordinate_production(read)` 领取当前稿，从 `draft.path` 打开正文 A，核对 `draft.sha256`、参考身份、帧段、模板、素材及审批。独立原速观看完整采用区间，对照 A、B、C、D。通过时在原视觉票登记检查记录，再开始 `prepare_unit_trial`；发现原片理解或创意迁移缺项，附原片时间、稿件位置和差异，用 `return_draft` 退回当前稿。试剪按 B+C+D 完成，用 `submit_comparison` 交同版动态对照。视觉实现偏差由原视觉作者修复，主要视觉改编由主导演审批。
+> 本票对应冻结稿 `{draftId}`，制作范围为 `{startFrame}` 至 `{endFrame}`。先用 `read(view="original_only")` 取原片，按本稿方式独立观察，提交 `progress.referenceCheck.outcome=observed`。再用完整 `read` 打开 `draft.path` 正文，核对 `draft.sha256`、参考身份、帧段、模板、素材及审批，对照 A、B、C、D。通过时在原视觉票登记 `progress.referenceCheck.outcome=confirmed`、本人依据和稿号，再开始 `prepare_unit_trial`；发现原片理解或创意迁移缺项，附原片时间、稿件位置和差异，用 `return_draft` 退回当前稿。试剪按 B+C+D 完成，用 `submit_comparison` 交同版动态对照。视觉实现偏差由原视觉作者修复，主要视觉改编由主导演审批。
 
 主导演按冻结原稿签发试剪票，保留独立元素的身份、范围和关系。原稿缺项时先由原创意作者修订，正式制作采用修订后冻结的当前稿。新稿生效后以新票、当前素材绑定及对应复核结果为准。
 
@@ -209,7 +199,7 @@ A 写在正式正文中，`template.research` 保存结构化观察索引。
 
 主导演在委托的 `shareWithAssignmentIds` 写本轮共同收件人的现任分派编号。同一份导演回件里新派的作者用 `shareWithOrderIndexes` 引用其委托在 `deliveries` 中的位置，从 0 开始。程序在对方收到委托并登记分派后送达已有进展。导演在正文写清共同看片要解决的问题和原范围内可以提出的补充请求。作者用 `coordinate_production` 的 `progress` 在原票提交 `ticket、agentId、operationId、revision、body`，用 `refs` 附可打开的受管原件、源区间或同版预览。素材尚待取得时，素材作者可在原票填写 `acquisition: { candidateId, sourceRangeMs? }` 让程序提交任务。用原 Job 查结果，取得可用素材后以新阶段编号交 `assetId`、真实版本和可播放范围。导演收到全部在办进展。其他作者按票收到阶段消息，使用各自的在办委托，以 `replyToProgressId` 引用同一份原件并提交意见。要请导演作取舍时填 `needsDecision: true`。主导演在正式回件中用 `decidedProgressIds` 关联本次已处理的待决进展。已登记的问题可以附 `findingId`。用 `read` 读回 `sharedProgress` 和实际送达情况。阶段进展提交后继续原工作，结束时使用正式回件。
 
-阶段审片由主导演签发 `responsibility: review` 的帧段票，指定 `inputRevision` 和 `stageReview: { workbench: true }` 或 `stageReview: { previewJobId }`。程序在父制作 Run 内提供固定版本的工作台入口或已就绪预览。复查票在 `stageReview.findingIds` 指定原问题。审片作者依质量核验技能观看，以 `project_action` 的 `record_editorial_quality_review` 交观察和问题。程序绑定真实作者、版本及票上媒体，回读 `evidenceIds` 和 `findingIds` 交导演。复查时先用质量工具登记新版的实际观察，观察者填本票实际收件人。正式回件的 `resolutions` 引用这些证据编号和本票指定的原问题。最终独立审片继续使用导演选定的 Artifact。
+阶段审片由主导演签发 `responsibility: review` 的帧段票，指定 `inputRevision` 和 `stageReview: { workbench: true, purpose: "visual_only" }`。本票的 `inputs.editorUrl` 打开父制作 Run 的固定版本工作台。使用 `stageReview: { previewJobId, purpose: "playback" }` 可额外带上同版预览。两种入口都由导演按审片问题显式选 `visual_only` 或 `playback`。复查票用 `stageReview.findingIds` 指定原问题。审片作者依[工作台操作](../../web-editor-operator/SKILL.md)在页面使用票上实际收件人作为观察者，按本票问题取帧或实际播放，保存观察或登记问题。复查在新版工作台从原问题进入“在本版复查”，核对新版问题及前后接点，记录实际结果。回件填写 `project_action` 的 `record_editorial_quality_review`，`params: { evidence_ids: [实际工作台观察编号] }`。程序从父 Run 读回同版、同范围的观察、问题与复查结果。最终独立审片使用导演选定的 Artifact。
 
 ## 工程交件格式
 

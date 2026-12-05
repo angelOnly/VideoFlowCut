@@ -5,7 +5,8 @@ import { DomainError } from "@videocut/domain";
 import { readRuntimeConfig } from "@videocut/project-overview";
 import { digest } from "../../../packages/media-intelligence/src/index.js";
 
-export type ExternalCheckpoint = { status: "submitting" | "running" | "succeeded" | "failed"; workflowId: string; schemaVersion: string; runId?: string; text?: string; outputKind?: string; textOutputs?: string[]; requestIdentity?: string; attemptJobId?: string; outputRejection?: { jobId: string; reason: string } };
+export type ExternalCheckpoint = { status: "submitting" | "running" | "succeeded" | "failed"; workflowId: string; schemaVersion: string; runId?: string; text?: string; outputKind?: string; textOutputs?: string[]; requestIdentity?: string; attemptJobId?: string; outputRejection?: { jobId: string; reason: string };
+  timing?: { submittedAt?: number; observedRunningAt?: number; finishedAt?: number; observedQueueMs?: number; observedExecutionMs?: number } };
 
 /** 外部 succeeded 只代表推理结束；保留坏原文，让显式重试能取得新响应。 */
 export function rejectModelOutput(app: EditingApplication, job: JobRecord, key: string, reason: string): void {
@@ -59,7 +60,9 @@ export async function modelText(app: EditingApplication, job: JobRecord, bridge:
         checkpoint = { status: "submitting", workflowId, schemaVersion: pending.workflow.schemaVersion, runId: pending.run.id, requestIdentity, attemptJobId: job.id };
         save(checkpoint);
       } });
-      checkpoint = { status: "running", workflowId, schemaVersion: submission.workflow.schemaVersion, runId: submission.run.id, requestIdentity, attemptJobId: job.id };
+      const submittedAt = Date.now();
+      checkpoint = { status: "running", workflowId, schemaVersion: submission.workflow.schemaVersion, runId: submission.run.id, requestIdentity, attemptJobId: job.id,
+        timing: { submittedAt, observedRunningAt: submission.run.status === "running" ? submittedAt : undefined } };
       save(checkpoint);
     } catch (error) {
       if (checkpoint?.status === "submitting") {
@@ -70,11 +73,28 @@ export async function modelText(app: EditingApplication, job: JobRecord, bridge:
     }
   }
   let run;
-  try { run = await bridge.waitForRun(checkpoint.runId!, { timeoutMs: 30 * 60_000, intervalMs: 1000, onUpdate: checkCancellation }); }
+  const timing = { ...checkpoint.timing };
+  try {
+    run = await bridge.waitForRun(checkpoint.runId!, { timeoutMs: 30 * 60_000, intervalMs: 1000, onUpdate: update => {
+      checkCancellation();
+      if (update.status === "running" && timing.observedRunningAt === undefined) {
+        timing.observedRunningAt = Date.now();
+        if (timing.submittedAt !== undefined) timing.observedQueueMs = timing.observedRunningAt - timing.submittedAt;
+        if (checkpoint) save({ ...checkpoint, timing });
+      }
+    } });
+  }
   catch (error) {
-    if (error instanceof BridgeError && ["BRIDGE_RUN_FAILED", "BRIDGE_RUN_CANCELLED"].includes(error.code ?? "")) save({ ...checkpoint, status: "failed" });
+    if (error instanceof BridgeError && ["BRIDGE_RUN_FAILED", "BRIDGE_RUN_CANCELLED"].includes(error.code ?? "")) {
+      timing.finishedAt = Date.now();
+      if (timing.observedRunningAt !== undefined) timing.observedExecutionMs = timing.finishedAt - timing.observedRunningAt;
+      save({ ...checkpoint, status: "failed", timing });
+    }
     throw error;
   }
+  // Bridge v2 只提供状态。记录轮询观测，未看见运行态时不推算排队或执行时间。
+  timing.finishedAt = Date.now();
+  if (timing.observedRunningAt !== undefined) timing.observedExecutionMs = timing.finishedAt - timing.observedRunningAt;
   // v2 不返回输出槽位；字幕对齐按实际 JSON 结构识别，不拼接全文与 JSON。
   const textOutputs = run.outputs.flatMap((output) => output.kind === "text" && typeof output.text === "string" ? [output.text]
     : output.kind === "json" && output.value !== undefined ? [JSON.stringify(output.value)] : []);
@@ -92,7 +112,7 @@ export async function modelText(app: EditingApplication, job: JobRecord, bridge:
   if (!outputKind) {
     try { const value = JSON.parse(text); if (value?.schema === "motion-reference-observation-v1" && typeof value.description === "string") text = value.description; } catch { /* 原有纯文本 */ }
   }
-  checkpoint = { ...checkpoint, status: "succeeded", text, outputKind, textOutputs };
+  checkpoint = { ...checkpoint, status: "succeeded", text, outputKind, textOutputs, timing };
   save(checkpoint);
   if (requestIdentity !== undefined && checkpoint.requestIdentity !== requestIdentity) throw new DomainError("旧版外部运行已完成并保存；请显式恢复或新建分析以使用当前观察版本", "MEDIA_MODEL_OUTPUT_RETRY_REQUIRED");
   return checkpoint;

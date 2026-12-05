@@ -125,7 +125,21 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return payload as T;
 }
 
+export type WorkbenchFramePage = { pageRef?: string; sourceId?: string; sourceHash?: string; unitProof?: { jobId: string; ticket: string; runId: string; revision: number }; status: "ready"; revision: number; previewJobId?: string; exportArtifactId?: string;
+  offset: number; total: number; nextOffset: number | null; frames: { frame: number; timeMs: number; relativePath: string }[] };
+type WorkbenchFramePending = { status: Exclude<JobRecord["status"], "succeeded">; previewJobId: string; error?: string };
+export type WorkbenchPlaybackFile = { status: "ready"; revision: number; previewJobId: string; sourceHash: string;
+  relativePath: string; fromFrame: number; toFrame: number };
+
 export const api = {
+  workbenchPlayback: (projectId: string, payload: { revision: number; startFrame: number; endFrame: number; previewJobId?: string }, signal: AbortSignal) =>
+    request<WorkbenchPlaybackFile | WorkbenchFramePending>(`/api/projects/${encodeURIComponent(projectId)}/workbench-playback`,
+      { method: "POST", body: JSON.stringify(payload), signal }),
+  sampleWorkbenchFrames: (projectId: string, payload: { revision: number; startFrame: number; endFrame: number;
+    sampleFps?: number; offset: number; stageCapture?: { ticket: string; agentId: string }; previewJobId?: string; exportArtifactId?: string;
+    unitProof?: { jobId: string; ticket: string; runId: string; revision: number } }, signal: AbortSignal) =>
+    request<WorkbenchFramePage | WorkbenchFramePending>(`/api/projects/${encodeURIComponent(projectId)}/workbench-frames`,
+      { method: "POST", body: JSON.stringify(payload), signal }),
   productionDelivery: (projectId: string, runId: string) =>
     request<{ status: string; relativePath?: string; finalRevision?: number }>(
       `/api/projects/${encodeURIComponent(projectId)}/production-runs/${encodeURIComponent(runId)}/delivery`),
@@ -154,9 +168,9 @@ export const api = {
   productionStatus: (projectId: string, runId: string) => request<{ completion?: import("@videocut/contracts").ProductionCompletionEvaluation;
     preparation?: { revision: number; scope: import("@videocut/contracts").ProductionCompletionScope; ready: boolean; issues: import("@videocut/contracts").ProductionCoordinationIssue[] };
     responsibilityOptions?: Array<{ responsibility: import("@videocut/contracts").VisualResponsibility; assignmentId: string; agentId: string; decisions: Array<{ id: string; decision: string }> }> }>(`/api/projects/${projectId}/production-status?runId=${encodeURIComponent(runId)}`),
-  recordWorkbenchObservation: (projectId: string, payload: { runId?: string; operationId: string; revision: number; pass: import("@videocut/contracts").EditorialReviewPass; method: "frames" | "continuous_video" | "audio" | "audiovisual"; observer: string; observation: string; startFrame: number; endFrame: number; adoptionRefs?: import("@videocut/contracts").CreativeAdoptionRef[]; referenceReviews?: import("@videocut/contracts").ReferenceReviewRef[]; responsibilityReviews?: import("@videocut/contracts").ResponsibilityReview[]; finding?: { category: import("@videocut/contracts").EditorialReviewCategory; severity: import("@videocut/contracts").EditorialReviewSeverity; summary: string; impact: string; objectId?: string } }) => request<{ runId: string; review: import("@videocut/contracts").EditorialQualityReview; evidenceId?: string; findingIds: string[] }>(`/api/projects/${projectId}/workbench-observations`, { method: "POST", body: JSON.stringify(payload) }),
+  recordWorkbenchObservation: (projectId: string, payload: { runId?: string; operationId: string; revision: number; stageVisual?: { ticket: string; pageRefs: string[]; sourceId: string; sourceHash: string; unitProof?: { jobId: string; ticket: string; runId: string; revision: number }; outcome: "confirmed" | "issue" | "inconclusive" }; playedRange?: { startFrame: number; endFrame: number }; pass: import("@videocut/contracts").EditorialReviewPass; method: "frames" | "continuous_video" | "audio" | "audiovisual"; observer: string; observation: string; startFrame: number; endFrame: number; adoptionRefs?: import("@videocut/contracts").CreativeAdoptionRef[]; referenceReviews?: import("@videocut/contracts").ReferenceReviewRef[]; responsibilityReviews?: import("@videocut/contracts").ResponsibilityReview[]; finding?: { category: import("@videocut/contracts").EditorialReviewCategory; severity: import("@videocut/contracts").EditorialReviewSeverity; summary: string; impact: string; objectId?: string } }) => request<{ runId: string; review: import("@videocut/contracts").EditorialQualityReview; evidenceId?: string; findingIds: string[] }>(`/api/projects/${projectId}/workbench-observations`, { method: "POST", body: JSON.stringify(payload) }),
   editorialResolutionRange: (projectId: string, findingId: string, revision: number) => request<{ startFrame: number; endFrame: number }>(`/api/projects/${encodeURIComponent(projectId)}/editorial-findings/${encodeURIComponent(findingId)}/resolution-range?revision=${revision}`),
-  resolveEditorialFinding: (projectId: string, payload: { runId: string; operationId: string; revision: number; pass: import("@videocut/contracts").EditorialReviewPass; findingId: string; evidenceIds: string[]; note: string; scope?: "caption_text" }) => request<{ runId: string; review: import("@videocut/contracts").EditorialQualityReview }>(`/api/projects/${projectId}/editorial-resolutions`, { method: "POST", body: JSON.stringify(payload) }),
+  resolveEditorialFinding: (projectId: string, payload: { runId: string; operationId: string; revision: number; pass: import("@videocut/contracts").EditorialReviewPass; findingId: string; evidenceIds: string[]; note: string; scope?: "caption_text" | "stage_visual" }) => request<{ runId: string; review: import("@videocut/contracts").EditorialQualityReview }>(`/api/projects/${projectId}/editorial-resolutions`, { method: "POST", body: JSON.stringify(payload) }),
   jobs: (projectId: string) => request<JobRecord[]>(`/api/projects/${projectId}/jobs`),
   revisions: (projectId: string) => request<Array<Pick<RevisionRecord, "id" | "number" | "summary" | "createdAt" | "impact">>>(`/api/projects/${projectId}/revisions`),
   agentWorkOrders: (projectId: string) => request<{ revision: number; agentWorkOrders: AgentWorkOrder[] }>(`/api/projects/${projectId}/agent-work-orders`),

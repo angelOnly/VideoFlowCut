@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import type { CreativeDecision, CreativeDeliveryRef, ProjectSnapshot, VisualTreatment } from "@videocut/contracts";
 
 type Scene = ProjectSnapshot["scenes"][number];
@@ -35,6 +38,21 @@ export function visualScopeSceneIds(snapshot: ProjectSnapshot, objectIds: string
 export function sameVisualDelivery(first: CreativeDeliveryRef | undefined, second: CreativeDeliveryRef | undefined): boolean {
   return !!first && !!second && first.manifestPath === second.manifestPath && first.manifestSha256 === second.manifestSha256
     && JSON.stringify([...first.sceneIds].sort()) === JSON.stringify([...second.sceneIds].sort());
+}
+
+/** 交付只改变存放位置或签发版时，可核对同一份制作原件。 */
+export function sameFrozenCreativeInputs(first: CreativeDeliveryRef, second: CreativeDeliveryRef): boolean {
+  if (sameVisualDelivery(first, second)) return true;
+  if (!isDeepStrictEqual([...first.sceneIds].sort(), [...second.sceneIds].sort())) return false;
+  try {
+    const read = (ref: CreativeDeliveryRef) => {
+      const bytes = readFileSync(ref.manifestPath);
+      if (createHash("sha256").update(bytes).digest("hex") !== ref.manifestSha256) throw new Error("制作清单已变化");
+      const { revision: _revision, packageRoot: _packageRoot, ...frozen } = JSON.parse(bytes.toString("utf8"));
+      return frozen;
+    };
+    return isDeepStrictEqual(read(first), read(second));
+  } catch { return false; }
 }
 
 export function visualDesignCovers(snapshot: ProjectSnapshot, decision: CreativeDecision, scene: Scene, treatment?: VisualTreatment): boolean {

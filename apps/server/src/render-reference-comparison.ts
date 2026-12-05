@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { validateOutputFrameRate } from "@videocut/speech";
 import { z } from "zod";
 
 const anchor = z.object({ sourceMs: z.number(), projectFrame: z.number() });
@@ -53,6 +54,7 @@ export async function renderReferenceComparison(input: z.infer<typeof comparison
     child.once("error", reject);
     child.once("close", code => code === 0 ? resolve() : reject(new Error(`对照渲染失败（${code}） ${diagnostics}`)));
   });
-  return { comparisonPath: input.output, stillRange: { startMs: 0, endMs: stillEnd },
+  const measured = await validateOutputFrameRate(input.output, fps, stillFrames + last.projectFrame - first.projectFrame);
+  return { ...measured, comparisonPath: input.output, stillRange: { startMs: 0, endMs: stillEnd },
     timeMapping: anchors.map(point => ({ ...point, fileMs: stillEnd + frameSeconds(point.projectFrame) * 1000 })) };
 }

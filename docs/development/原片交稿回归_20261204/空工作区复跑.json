@@ -1,0 +1,148 @@
+{
+  "releaseId": "release-361663019f78cdd52fec2bdd77c5f422636e8ce9281fba0dd463a3eeec52c6e1",
+  "toolCount": 182,
+  "exitCode": 1,
+  "outcome": "sampled_formal_return_rejected",
+  "hasCaptureInput": false,
+  "handoff": {
+    "projectId": "project_b003fd61501a57a52527e2296c9e8f44",
+    "runId": "production_run_04c9c5da21a4d2f4717bd22f18ff4878",
+    "director": "33e8ff26-eb92-4793-8da1-a0dda770d29d",
+    "creativeTicket": "baf9b4e9-3eaf-407d-a1b2-8c9a5b50f7b1",
+    "sampled": {
+      "rejected": true,
+      "response": "MCP error -32602: Input validation error: Invalid arguments for tool post_production_author_return: Invalid literal value, expected \"original_speed\" at manuscript.units[0].template.research.watchEvidence.mode"
+    },
+    "afterRejected": [
+      {
+        "target": {
+          "sceneId": "scene_cb0e7551-56da-4ecf-884d-bb513f2e29da",
+          "unitId": "sample-probe",
+          "startFrame": 0,
+          "endFrame": 12
+        },
+        "expected": "submit_draft",
+        "status": "in_progress"
+      }
+    ],
+    "registeredMode": "original_speed",
+    "registration": [
+      {
+        "target": {
+          "sceneId": "scene_cb0e7551-56da-4ecf-884d-bb513f2e29da",
+          "unitId": "sample-probe",
+          "startFrame": 0,
+          "endFrame": 12
+        },
+        "expected": "submit_draft",
+        "status": "fulfilled",
+        "actual": "submit_draft",
+        "ids": [
+          "unit_draft_ab74dbd7-89a0-49bf-9e5f-397d98cd6d6d"
+        ]
+      }
+    ],
+    "visualTicket": "c9bad2af-c386-406b-81a2-6f7d2baae08c",
+    "draftId": "unit_draft_ab74dbd7-89a0-49bf-9e5f-397d98cd6d6d",
+    "bodySha256": "a96905f97319250ff9eef241a935d7a662b5015914c96e2d7bf6985b99ed1e99"
+  },
+  "playbacks": [
+    {
+      "id": "130-c01",
+      "range": {
+        "startMs": 0,
+        "endMs": 10500
+      },
+      "speed": 1,
+      "evidenceRef": "reference_playback_cd923832-041d-40bd-95de-ef7ff2cbb77b",
+      "wallMs": 10697
+    },
+    {
+      "id": "130-c01",
+      "range": {
+        "startMs": 0,
+        "endMs": 10500
+      },
+      "speed": 1,
+      "evidenceRef": "reference_playback_0e1829eb-bc28-4394-85c5-ff4979bdf0b8",
+      "wallMs": 10594
+    },
+    {
+      "id": "134-c02",
+      "range": {
+        "startMs": 18600,
+        "endMs": 28400
+      },
+      "speed": 1,
+      "evidenceRef": "reference_playback_7c7ee4fc-9fb0-4705-9c22-ff6e916b37e1",
+      "wallMs": 9995
+    }
+  ],
+  "cases": [
+    {
+      "id": "130-c01",
+      "range": {
+        "startMs": 0,
+        "endMs": 10500
+      },
+      "sampleFps": 1,
+      "count": 11,
+      "first": 0,
+      "last": 300,
+      "wallMs": 1005
+    },
+    {
+      "id": "130-c01",
+      "range": {
+        "startMs": 0,
+        "endMs": 10500
+      },
+      "sampleFps": null,
+      "count": 315,
+      "first": 0,
+      "last": 314,
+      "wallMs": 2849
+    },
+    {
+      "id": "134-c02",
+      "range": {
+        "startMs": 18600,
+        "endMs": 28400
+      },
+      "sampleFps": 1,
+      "count": 10,
+      "first": 446,
+      "last": 662,
+      "wallMs": 10408
+    },
+    {
+      "id": "134-c02",
+      "range": {
+        "startMs": 18600,
+        "endMs": 28400
+      },
+      "sampleFps": null,
+      "count": 236,
+      "first": 446,
+      "last": 681,
+      "wallMs": 4026
+    },
+    {
+      "id": "130-c01",
+      "range": {
+        "startMs": 1901,
+        "endMs": 2799
+      },
+      "sampleFps": 7.5,
+      "count": 7,
+      "first": 57,
+      "last": 81,
+      "wallMs": 171
+    }
+  ],
+  "afterStop": {
+    "configured": false,
+    "ready": false,
+    "reason": "未启动"
+  }
+}

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { lstat, mkdir, mkdtemp, readFile, realpath, rename, rmdir, writeFile } from "node:fs/promises";
+import { lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, rmdir, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { parseArgs, promisify } from "node:util";
@@ -64,14 +64,33 @@ async function install(cli, version) {
       });
       if (!info) continue;
       assert.ok(info.isDirectory() && !info.isSymbolicLink(), `归档路径与预期不符：${source}`);
-      await rename(source, join(holding, name));
-      moved.push(name);
+      try {
+        await rename(source, join(holding, name));
+        moved.push({ name });
+      } catch (error) {
+        if (name !== "candidates" || error.code !== "EPERM") throw error;
+        // Windows 中候选目录可能被打开，逐项暂存并保留空目录供安装使用。
+        const destination = join(holding, name);
+        await mkdir(destination);
+        const entry = { name, children: [] };
+        moved.push(entry);
+        for (const child of await readdir(source)) {
+          await rename(join(source, child), join(destination, child));
+          entry.children.push(child);
+        }
+      }
     }
     const installed = await runJson(cli, ["plugin", "add", "videoflowcut@videoflowcut", "--json"], { timeout: 300_000 });
     assert.ok(installed.version === version && isAbsolute(installed.installedPath), "官方安装返回的版本或路径有误");
     return installed.installedPath;
   } finally {
-    for (const name of moved) await rename(join(holding, name), join(runtime, name));
+    for (const { name, children } of moved) {
+      if (!children) await rename(join(holding, name), join(runtime, name));
+      else {
+        for (const child of children) await rename(join(holding, name, child), join(runtime, name, child));
+        await rmdir(join(holding, name));
+      }
+    }
     await rmdir(holding);
   }
 }

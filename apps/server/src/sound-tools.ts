@@ -1,4 +1,4 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { ToolRegistrar } from "./mcp/tool-groups.js";
 import type { FastifyInstance } from "fastify";
 import type { EditingApplication } from "@videocut/application";
 import { createDefaultAssetProviderRegistry, soundSourceCapabilities } from "@videocut/acquisition";
@@ -46,7 +46,7 @@ function outputTarget(app: EditingApplication, projectId: string, baseRevision: 
   return state;
 }
 
-export function registerSoundTools(server: McpServer, app: EditingApplication, projectIdFrom: (value?: string) => string) {
+export function registerSoundTools(server: ToolRegistrar, app: EditingApplication, projectIdFrom: (value?: string) => string) {
   const result = (value: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(value) }] });
   const safely = async (work: () => unknown) => { try { return result(await work()); } catch (error) { return { ...result({ error: error instanceof Error ? error.message : String(error), code: error instanceof DomainError ? error.code : undefined }), isError: true }; } };
   server.registerTool("submit_sfx_generation", {

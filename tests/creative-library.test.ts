@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import test from "node:test";
 import { mkdtemp,mkdir,writeFile,readFile,rm,open } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -190,4 +192,59 @@ test("单卡更新只重算该卡，模型变更重建向量，运行期间资�
     assert.equal((await callbacks.get('search_creative_cases')!({})).isError,undefined);
     const missing=await callbacks.get('search_creative_cases')!({query:'观看关系'});assert.equal(missing.isError,true);assert.match(missing.content[0].text,/PROJECT_NOT_TARGETED/);
   }finally{app.close();await rm(directory,{recursive:true,force:true});}
+});
+
+test("冷索引预热与正式查询共用文档批次，独立查询仍各自编码", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "vfc-index-flight-"));
+  const library = join(directory, "library");
+  await fixture(library);
+  const workspace = join(directory, "workspace");
+  const firstApp = createApplication(workspace);
+  const secondApp = createApplication(workspace);
+  const { bridge, calls } = mockBridge();
+  try {
+    const projectId = firstApp.createProject({ name: "跨连接检索回归" }).snapshot.project.id;
+    const config = readRuntimeConfig();
+    const add = (query: string) => firstApp.repository.createJob({ projectId, kind: "creative_library_search", idempotencyKey: query,
+      payload: { request: { query }, source_sha256: loadCreativeIndex(library).source_sha256, textVersion: CREATIVE_TEXT_VERSION,
+        instructionVersion: CREATIVE_INSTRUCTION_VERSION, instruction: CREATIVE_QUERY_INSTRUCTION,
+        modelConfig: { ...config.semantic, apiBaseUrl: config.bridge.apiBaseUrl } } });
+    const request = add("并发甲");
+    const { request: _query, ...snapshot } = request.payload;
+    const warm = firstApp.repository.createJob({ projectId, kind: "creative_library_search", idempotencyKey: "prepare-index",
+      payload: { ...snapshot, mode: "prepare_index" } });
+    const [prepared, first, second] = await Promise.all([
+      searchCreativeLibrary(firstApp, warm, bridge, library),
+      searchCreativeLibrary(firstApp, request, bridge, library),
+      searchCreativeLibrary(secondApp, add("并发乙"), bridge, library)
+    ]);
+    assert.equal(calls.length, 3);
+    assert.equal(prepared.prepared, "creative");
+    assert.equal(prepared.cards, undefined);
+    assert.equal([prepared, first, second].reduce((total, result) =>
+      total + (result.diagnostics as { encoded_texts: number }).encoded_texts, 0), 4);
+    const one = firstApp.intelligence.store, two = secondApp.intelligence.store;
+    assert.equal(one.claimLibraryIndexBuild("expired", "old", 1000, 100), true);
+    assert.equal(two.claimLibraryIndexBuild("expired", "new", 1099, 100), false);
+    assert.equal(two.claimLibraryIndexBuild("expired", "new", 1100, 100), true);
+    one.releaseLibraryIndexBuild("expired", "old");
+    assert.equal(one.claimLibraryIndexBuild("expired", "old", 1101, 100), false);
+    assert.equal(two.renewLibraryIndexBuild("expired", "new", 1101, 100), true);
+    const claimInProcess = (owner: string, now: number) => promisify(execFile)(process.execPath,
+      ["--import", "tsx", "--input-type=module", "-e", `
+        import { DatabaseSync } from "node:sqlite";
+        import { MediaIntelligenceStore } from "./packages/media-intelligence/src/store.ts";
+        const db = new DatabaseSync(process.argv[1]);
+        db.exec("PRAGMA busy_timeout=5000");
+        console.log(new MediaIntelligenceStore(db).claimLibraryIndexBuild("multi-process", process.argv[2], Number(process.argv[3]), 100));
+        db.close();
+      `, join(workspace, "app.sqlite"), owner, String(now)], { windowsHide: true });
+    const claims = await Promise.all([claimInProcess("worker-a", 1000), claimInProcess("worker-b", 1000)]);
+    assert.deepEqual(claims.map(result => result.stdout.trim()).sort(), ["false", "true"]);
+    assert.equal((await claimInProcess("recovery", 1100)).stdout.trim(), "true");
+  } finally {
+    secondApp.close();
+    firstApp.close();
+    await rm(directory, { recursive: true, force: true });
+  }
 });

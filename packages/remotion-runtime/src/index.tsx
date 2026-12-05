@@ -229,8 +229,8 @@ export function resolveWordExactCaptionHighlight(
  * 关键点：浏览器只收到一或两条明确的行，并使用 whiteSpace: pre。绝不让 CSS 再把一条
  * Provider segment 偷偷折成第三行；真正不能装下时显式抛出 CAPTION_LAYOUT_OVERFLOW。
  */
-const CaptionLayer: React.FC<{ snapshot: ProjectSnapshot; caption: CaptionCard }> = ({ snapshot, caption }) => {
-  const frame = useCurrentFrame();
+const CaptionLayer: React.FC<{ snapshot: ProjectSnapshot; caption: CaptionCard; frameOffset?: number }> = ({ snapshot, caption, frameOffset = 0 }) => {
+  const frame = useCurrentFrame() + frameOffset;
   const format = resolveCaptionFormat(snapshot.timeline, caption);
   // 全片统一样式独立禁用强调；实际背景高度只由本卡排版结果决定。
   const emphasisEnabled = !snapshot.timeline.captionFormat;
@@ -321,7 +321,7 @@ export function activeCaptionsAtFrame(captions: CaptionCard[], frame: number): C
 }
 
 /** 统一字幕轨只渲染当前一条 Card；错误数据不会靠 DOM 叠加假装成功。 */
-const CaptionFontLayer: React.FC<{ snapshot: ProjectSnapshot; caption: CaptionCard; mediaBaseUrl: string }> = ({ snapshot, caption, mediaBaseUrl }) => {
+const CaptionFontLayer: React.FC<{ snapshot: ProjectSnapshot; caption: CaptionCard; mediaBaseUrl: string; frameOffset?: number }> = ({ snapshot, caption, mediaBaseUrl, frameOffset }) => {
   const format = resolveCaptionFormat(snapshot.timeline, caption);
   const font = format.font;
   if (format.fontId && font?.fontId !== format.fontId || font && font.family !== `VFC_${font.hash}`) throw new Error("CAPTION_FONT_BINDING_INVALID: 字体选择与固定绑定不符");
@@ -344,11 +344,11 @@ const CaptionFontLayer: React.FC<{ snapshot: ProjectSnapshot; caption: CaptionCa
     return () => { disposed = true; continueRender(handle); };
   }, [font, handle, mediaBaseUrl]);
   if (error) throw error;
-  return ready ? <CaptionLayer snapshot={snapshot} caption={caption} /> : null;
+  return ready ? <CaptionLayer snapshot={snapshot} caption={caption} frameOffset={frameOffset} /> : null;
 };
 
-const CaptionTrackLayer: React.FC<{ snapshot: ProjectSnapshot; mediaBaseUrl: string }> = ({ snapshot, mediaBaseUrl }) => {
-  const frame = useCurrentFrame();
+const CaptionTrackLayer: React.FC<{ snapshot: ProjectSnapshot; mediaBaseUrl: string; frameOffset?: number }> = ({ snapshot, mediaBaseUrl, frameOffset = 0 }) => {
+  const frame = useCurrentFrame() + frameOffset;
   const globalFont = snapshot.project.brief.captionMode !== "none" ? snapshot.timeline.captionFormat?.font : undefined;
   React.useEffect(() => {
     // 片头无字幕时也提前读取全片字形；失败在真正显示字幕时由正式加载门禁明确报告。
@@ -359,7 +359,7 @@ const CaptionTrackLayer: React.FC<{ snapshot: ProjectSnapshot; mediaBaseUrl: str
   if (active.length > 1) throw new CaptionTimelineOverlapError();
   const caption = active[0]!;
   const font = resolveCaptionFormat(snapshot.timeline, caption).font;
-  return <CaptionFontLayer key={font?.hash ?? "legacy"} snapshot={snapshot} caption={caption} mediaBaseUrl={mediaBaseUrl} />;
+  return <CaptionFontLayer key={font?.hash ?? "legacy"} snapshot={snapshot} caption={caption} mediaBaseUrl={mediaBaseUrl} frameOffset={frameOffset} />;
 };
 
 const itemDuration = (item: TimelineItem) => item.endFrame - item.startFrame;
@@ -458,6 +458,16 @@ const AudioLayer: React.FC<{ snapshot: ProjectSnapshot; mediaBaseUrl: string; it
  * Web Player 与 Render Worker 都消费同一 Revision Snapshot。人物 Mask、效果层和字幕
  * 均由同一组合规则渲染，未提供 Mask 时明确走可见的前景降级。
  */
+/** 校样与字幕共用播放器时钟，字幕读取固定项目版的全局帧。 */
+export function UnitProofComposition({ snapshot, mediaBaseUrl, src, startFrame }: {
+  snapshot: ProjectSnapshot; mediaBaseUrl: string; src: string; startFrame: number;
+}) {
+  return <AbsoluteFill>
+    <OffthreadVideo src={src} muted style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+    <CaptionTrackLayer snapshot={snapshot} mediaBaseUrl={mediaBaseUrl} frameOffset={startFrame} />
+  </AbsoluteFill>;
+}
+
 export const ProjectComposition: React.FC<CompositionProps> = ({ snapshot, mediaBaseUrl, revision, captionsOnly, playbackControl, renderRange }) => {
   const frame = useCurrentFrame();
   const tracksById = new Map(snapshot.timeline.tracks.map((track) => [track.id, track]));

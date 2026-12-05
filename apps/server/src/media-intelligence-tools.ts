@@ -1,4 +1,4 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { ToolRegistrar } from "./mcp/tool-groups.js";
 import type { FastifyInstance } from "fastify";
 import type { EditingApplication } from "@videocut/application";
 import { z } from "zod";
@@ -10,7 +10,7 @@ const inspectSchema = z.object({ assetId: z.string().min(1).optional(), candidat
 const correctionSchema = z.object({ observationId: z.string().min(1), facts: z.array(factSchema).max(100), unknowns: z.array(z.string().max(1000)).max(100), reason: z.string().trim().min(8).max(3000), author: z.string().trim().min(1).max(120), baseRevision: z.number().int().positive().optional() }).strict();
 
 
-export function registerMediaIntelligenceTools(server: McpServer, app: EditingApplication, projectIdFrom: (value?: string) => string) {
+export function registerMediaIntelligenceTools(server: ToolRegistrar, app: EditingApplication, projectIdFrom: (value?: string) => string) {
   const result = (value: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(value) }] });
   const failure = (error: unknown) => ({ ...result({ error: error instanceof Error ? error.message : String(error), code: error && typeof error === "object" && "code" in error ? error.code : undefined }), isError: true });
   server.registerTool("analyze_media", { title: "分析素材声画", description: "对素材、候选、不可变 exportArtifactId 或成功 previewJobId 提交异步分析。review 的 observationQuestions 是不包含预期答案的中性观察问题，comparisonReference 是仅供作者比对的资料，绝不发送给观察模型；index/discovery 保持盲观察。纯 speech 只运行真实转写。导出/预览仅支持 review，range 以该文件起点为零的毫秒计，返回 composition 映射到对应 Revision 和时间线。不修改视频 Revision。保存实际指令、源哈希、模型版本、覆盖和未知；模型复核不冒充人工或原生听觉，抽样不能证明精确同步。通过 track_job 和 read_media_observations 读取结果。", inputSchema: { project_id: z.string().optional(), input: analysisInputSchema } }, async ({ project_id, input }) => {

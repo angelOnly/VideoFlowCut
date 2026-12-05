@@ -1,5 +1,6 @@
 import { motionWorkForCue } from "@videocut/contracts";
 import type { EffectCue, ImpactReport, MotionAuthoringTreatmentInput, ProjectSnapshot } from "@videocut/contracts";
+import { sameFrozenCreativeInputs } from "./visual-design-revisions.js";
 import { createHash } from "node:crypto";
 
 /** 只冻结实际采用的计划及其素材，不把更新时间计入画面依赖。 */
@@ -69,6 +70,21 @@ export function reconcileMotionDependencies(previous: ProjectSnapshot, snapshot:
     // 比较旧作品声明的依赖，不能通过同一次主线变化顺便改覆盖声明掩盖失效。
     const sameVersion = before.workDefinitionHash ? before : { ...before, workDefinitionHash: cue.workDefinitionHash };
     if (motionCueDependencySignature(previous, before) === motionCueDependencySignature(snapshot, sameVersion)) continue;
+    const rebound = (before.authoringInputs ?? []).flatMap(input => {
+      const next = cue.authoringInputs?.find(entry => entry.visualTreatmentId === input.visualTreatmentId);
+      return next && next.adoptedDecisionRef.productionRunId === input.adoptedDecisionRef.productionRunId
+        && next.adoptedDecisionRef.decisionId !== input.adoptedDecisionRef.decisionId && sameFrozenCreativeInputs(next.deliveryRef, input.deliveryRef)
+        ? [{ previous: input, next }] : [];
+    });
+    if (rebound.length && before.workDefinitionHash === cue.workDefinitionHash && before.workId === cue.workId
+      && before.startFrame === cue.startFrame && before.endFrame === cue.endFrame && before.sourceStartFrame === cue.sourceStartFrame
+      && motionAuthoringInputsCurrent(previous, before.authoringInputs) && motionAuthoringInputsCurrent(snapshot, cue.authoringInputs)) {
+      const comparable = { ...snapshot, visualTreatments: snapshot.visualTreatments.map(treatment => {
+        const original = rebound.find(entry => entry.previous.visualTreatmentId === treatment.id)?.previous;
+        return original ? { ...treatment, adoptedDecisionRef: original.adoptedDecisionRef } : treatment;
+      }) };
+      if (motionCueDependencySignature(previous, before) === motionCueDependencySignature(comparable, sameVersion)) continue;
+    }
     cue.status = "stale";
     impact.stale.push(cue.id);
     impact.changed.push(cue.id);

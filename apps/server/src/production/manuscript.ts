@@ -1,10 +1,11 @@
+import { missingMarkdownSections } from "../../../../packages/edit-application/src/production-unit-handoff.js";
 import { createHash, randomUUID } from "node:crypto";
 import { link, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { extname, isAbsolute, join } from "node:path";
 import { z } from "zod";
-import { referenceTemplateSchema } from "../packages/contracts/src/production-unit-handoff.js";
-import { probe, reverseAuditIssues } from "../packages/edit-application/src/opendesign-reference-package.mjs";
-import type { DirectorOrder } from "./production-author-deliveries.js";
+import { fullReferenceDraftSections, referenceTemplateSchema } from "../../../../packages/contracts/src/production-unit-handoff.js";
+import { probe, reverseAuditIssues } from "../../../../packages/edit-application/src/opendesign-reference-package.mjs";
+import type { DirectorOrder } from "./author-deliveries.js";
 
 const text = z.string().trim().min(1);
 const ms = z.number().finite().nonnegative();
@@ -84,6 +85,26 @@ export async function freezeManuscript(manuscript: z.infer<typeof manuscriptSche
         throw new Error("E 与 trialPath 须引用同一份试用");
       const body = await readFile(unit.bodyPath, "utf8");
       if (!body.trim()) throw new Error("正文为空");
+      const missing = missingMarkdownSections(body, fullReferenceDraftSections);
+      if (missing.length) throw new Error("完整参考原稿缺少 Markdown 小节或正文：" + missing.join("、"));
+      const substitutions = new Map(unit.template.substitutions.map(item => [item.elementId, item]));
+      const deviations = new Set(unit.template.deviations?.filter(item => item.confirmed).map(item => item.elementId));
+      const points = unit.template.templateElements.flatMap(element => {
+        const replacement = substitutions.get(element.elementId);
+        if (!replacement || deviations.has(element.elementId)) return [];
+        return [
+          { id: element.elementId, ms: element.sourceRange.startMs, frame: replacement.targetRange.startFrame },
+          { id: element.elementId, ms: element.sourceRange.endMs, frame: replacement.targetRange.endFrame }
+        ];
+      }).sort((left, right) => left.ms - right.ms || right.frame - left.frame);
+      // 正式对照允许小于一帧的插值偏差，只有无法满足该容差时提前退件。
+      let highest = points[0];
+      for (const point of points) {
+        if (highest && highest.frame - point.frame >= 2) {
+          throw new Error(`替换映射时序冲突：${highest.id} ${highest.ms}ms → F${highest.frame}，${point.id} ${point.ms}ms → F${point.frame}`);
+        }
+        if (!highest || point.frame > highest.frame) highest = point;
+      }
       const extension = extname(unit.trialPath).toLowerCase();
       if (![".mp4", ".mov", ".webm", ".m4v"].includes(extension)) throw new Error("缺少可播放试用");
       const original = await readFile(unit.trialPath);

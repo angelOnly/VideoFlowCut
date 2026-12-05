@@ -1,10 +1,23 @@
 import { runProcess } from "@videocut/speech";
 import { DomainError } from "@videocut/domain";
 
+async function probeFrameClock(path: string) {
+  return JSON.parse(await runProcess("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_frames", "-show_entries",
+    "format=start_time:stream=avg_frame_rate,time_base,start_pts,duration_ts:frame=best_effort_timestamp,pkt_duration,duration", "-of", "json", path], 120_000));
+}
+
+// 同一原片常先粗看再局部加密；字节指纹相同时复用时间表，无须每翻一页重跑 ffprobe。
+const clocks = new Map<string, ReturnType<typeof probeFrameClock>>();
+
 /** 返回起点正在显示的帧和区间内后续源帧；无关范围的缺失时间戳不阻断本次观察。 */
-export async function referenceFrameTimes(path: string, range: { startMs: number; endMs: number }) {
-  const data = JSON.parse(await runProcess("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_frames", "-show_entries",
-    "format=start_time:stream=avg_frame_rate,time_base,start_pts,duration_ts:frame=best_effort_timestamp,best_effort_timestamp_time,pkt_duration", "-of", "json", path], 120_000));
+export async function referenceFrameTimes(path: string, range: { startMs: number; endMs: number }, sourceHash?: string) {
+  const clock = sourceHash && clocks.get(sourceHash) || probeFrameClock(path);
+  if (sourceHash && !clocks.has(sourceHash)) {
+    if (clocks.size >= 4) clocks.delete(clocks.keys().next().value!);
+    clocks.set(sourceHash, clock);
+    void clock.catch(() => { if (clocks.get(sourceHash) === clock) clocks.delete(sourceHash); });
+  }
+  const data = await clock;
   const origin = Number(data.format?.start_time ?? 0);
   const stream = data.streams?.[0];
   const [numerator, denominator] = String(stream?.time_base ?? "").split("/").map(Number);
@@ -21,7 +34,7 @@ export async function referenceFrameTimes(path: string, range: { startMs: number
   const relevant = times.slice(leadingIndex, afterIndex);
   if (relevant.some((time: number) => !Number.isFinite(time))) throw new Error("所选范围的画面缺少时间戳，无法确认连续覆盖");
   const last = data.frames.at(-1);
-  const lastPts = Number(last?.best_effort_timestamp), lastDuration = Number(last?.pkt_duration);
+  const lastPts = Number(last?.best_effort_timestamp), lastDuration = Number(last?.duration ?? last?.pkt_duration);
   const streamStart = Number(stream?.start_pts), streamDuration = Number(stream?.duration_ts);
   const frameEnd = Number.isFinite(lastPts) && lastDuration > 0 ? (lastPts + lastDuration) * numerator / denominator : NaN;
   const streamEnd = Number.isFinite(streamStart) && streamDuration > 0 ? (streamStart + streamDuration) * numerator / denominator : NaN;
@@ -32,5 +45,5 @@ export async function referenceFrameTimes(path: string, range: { startMs: number
   }
   return { origin, frameRate: data.streams?.[0]?.avg_frame_rate as string | undefined,
     timeBase: String(stream.time_base), coverageStart: times.find(Number.isFinite)!, coverageEnd, leadingPts: pts[leadingIndex]!, endPts: Math.ceil(end * denominator / numerator - 1e-7),
-    timestamps: [times[leadingIndex] as number, ...relevant.slice(1).filter((time: number) => time > start + 0.0000001 && time < end - 0.0000001)] };
+    firstFrame: leadingIndex, sourcePts: pts.slice(leadingIndex, afterIndex), timestamps: relevant };
 }

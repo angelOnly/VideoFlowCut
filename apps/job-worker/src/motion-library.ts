@@ -25,14 +25,15 @@ export async function runMotionLibrarySearch(app: EditingApplication, job: JobRe
     throw new DomainError("检索任务缺少有效指令快照，请重新检索", "LIBRARY_INSTRUCTION_SNAPSHOT_MISSING");
   }
   const snapshot = { instruction: job.payload.instruction, instructionVersion: job.payload.instructionVersion, textVersion: MOTION_TEXT_VERSION };
-  const request = job.payload.request as Record<string, unknown>;
-  searchLibraryIndex(index, request);
+  const preparing = job.payload.mode === "prepare_index";
+  const request = preparing ? {} : job.payload.request as Record<string, unknown>;
+  if (!preparing) searchLibraryIndex(index, request);
   const source = index.mechanisms.find(entry => entry.id === (request.similar_to ?? request.before ?? request.after));
   const queries = request.stages as string[] | undefined ?? [String(request.query ?? source?.search_text ?? "")];
   return runLibrarySemanticSearch(app, job, bridge, {
     namespace: "motion", source: index.source_sha256, instruction: snapshot.instruction, instructionVersion: snapshot.instructionVersion,
     documents: index.mechanisms.flatMap(mechanism => mechanismChunks(mechanism.search_text).map((text, chunk) => ({ id: mechanism.id, text, identity: [mechanism.id, mechanism.text_sha256, chunk, text] }))),
-    queries, cacheKey: (identity, version, mode) => motionCacheKey(index.source_sha256, identity, version, mode, snapshot), assertCurrent,
+    queries: preparing ? [] : queries, cacheKey: (identity, version, mode) => motionCacheKey(index.source_sha256, identity, version, mode, snapshot), assertCurrent,
     // 保存完整语义池，具体筛选、融合和分页由读取时的请求决定。
     project: pools => ({ source_sha256: index.source_sha256, pools })
   });

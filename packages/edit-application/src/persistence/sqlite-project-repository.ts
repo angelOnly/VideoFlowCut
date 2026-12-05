@@ -43,7 +43,7 @@ import { reconcileEffectAudioEvents } from "../effect-audio-events.js";
 import { projectFrameRateChange } from "../../../edit-domain/src/frame-rate-change.js";
 import { projectFrameRateSchema } from "../../../contracts/src/frame-rate.js";
 import { initializeProjectDatabase } from "./schema";
-import { NotFoundError, RevisionConflictError, type ProjectState } from "./types";
+import { NotFoundError, RevisionConflictError, type PreviewInspectionEvidence, type ProjectState } from "./types";
 import type { AdoptionMutation } from "../motion-adoption.js";
 import type { MotionContinuationResult } from "@videocut/contracts";
 import { isDeepStrictEqual } from "node:util";
@@ -393,7 +393,6 @@ export class ProjectRepository {
     };
     const existing = this.transaction(() => {
       if (input.creation) {
-        this.db.exec("CREATE TABLE IF NOT EXISTS project_creations (project_id TEXT PRIMARY KEY, input_hash TEXT NOT NULL)");
         const saved = this.db.prepare("SELECT input_hash FROM project_creations WHERE project_id=?").get(projectId);
         if (saved) {
           if (saved.input_hash !== input.creation.inputHash) throw new DomainError("开工操作编号已用于不同的项目输入", "PROJECT_CREATION_CONFLICT");
@@ -500,6 +499,24 @@ export class ProjectRepository {
 
   commit(projectId: Id, baseRevision: number, summary: string, mutate: (snapshot: ProjectSnapshot, impact: ImpactReport) => void): ProjectState {
     return this.transaction(() => this.commitRevision(projectId, baseRevision, summary, mutate));
+  }
+
+  commitVisualPlan(projectId: Id, baseRevision: number, summary: string, mutate: (snapshot: ProjectSnapshot, impact: ImpactReport) => void,
+    operation: { id: string; inputHash: string }): ProjectState {
+    // 版本与操作回执在同一事务落库，连接中断后可返回原写入结果。
+    return this.transaction(() => {
+      const saved = this.db.prepare("SELECT input_hash, revision_number FROM visual_plan_writes WHERE project_id=? AND operation_id=?")
+        .get(projectId, operation.id) as { input_hash: string; revision_number: number } | undefined;
+      if (saved) {
+        if (saved.input_hash !== operation.inputHash) throw new DomainError("视觉计划操作号已用于其他输入", "VISUAL_PLAN_OPERATION_CONFLICT");
+        const { snapshot, ...revision } = this.getRevision(projectId, saved.revision_number);
+        return { snapshot, revision, reviews: this.readReviews(projectId) };
+      }
+      const state = this.commitRevision(projectId, baseRevision, summary, mutate);
+      this.db.prepare("INSERT INTO visual_plan_writes(project_id,operation_id,input_hash,revision_number) VALUES(?,?,?,?)")
+        .run(projectId, operation.id, operation.inputHash, state.revision.number);
+      return state;
+    });
   }
 
   /** 仅供已持有数据库事务的业务提交使用，避免嵌套 BEGIN。 */
@@ -639,6 +656,21 @@ export class ProjectRepository {
     });
   }
 
+  /** 翻页和并发审阅合并同一预览文件的帧；文件变更后重新累计。 */
+  mergePreviewInspection(page: PreviewInspectionEvidence): JobRecord {
+    return this.transaction(() => {
+      const job = this.getJob(page.sourcePreviewJobId);
+      if (job.kind !== "preview" || job.status !== "succeeded" || job.result?.revision !== page.revision)
+        throw new DomainError("预览状态或版本已变，请重新读取任务", "PREVIEW_NOT_READY");
+      const previous = job.result.inspection as PreviewInspectionEvidence | undefined;
+      const frames = new Map<number, PreviewInspectionEvidence["frames"][number]>();
+      if (previous?.sourceHash === page.sourceHash) for (const item of previous?.frames ?? []) frames.set(item.frame, item);
+      for (const item of page.frames) frames.set(item.frame, item);
+      const inspection = { ...page, frames: [...frames.values()].sort((a, b) => a.frame - b.frame) };
+      return this.updateJob(job.id, { status: job.status, result: { ...job.result, inspection } });
+    });
+  }
+
   /** 原失败任务只有一个恢复子任务；检查与创建在同一短事务中完成。 */
   createRetryJob(projectId: Id, sourceJobId: Id): JobRecord {
     return this.transaction(() => {
@@ -671,7 +703,12 @@ export class ProjectRepository {
       const nowIso = now();
       const kindsClause = kinds?.length ? `AND kind IN (${kinds.map(() => "?").join(",")})` : "";
       const parameters = kinds?.length ? [nowIso, ...kinds] : [nowIso];
-      const row = this.db.prepare(`SELECT * FROM jobs WHERE (status = 'queued' OR (status = 'running' AND lease_until < ?)) ${kindsClause} ORDER BY created_at ASC LIMIT 1`).get(...parameters) as JobRow | undefined;
+      const row = this.db.prepare(`SELECT * FROM jobs WHERE (status = 'queued' OR (status = 'running' AND lease_until < ?)) ${kindsClause}
+        AND (kind <> 'preview' OR NOT EXISTS (
+          SELECT 1 FROM json_each(jobs.payload_json, '$.motionDependencies') AS dependency
+          JOIN jobs AS prerequisite ON prerequisite.id = json_extract(dependency.value, '$.jobId')
+          WHERE prerequisite.status IN ('queued', 'running')
+        )) ORDER BY created_at ASC LIMIT 1`).get(...parameters) as JobRow | undefined;
       if (!row) return undefined;
       const leaseUntil = new Date(Date.now() + leaseMilliseconds).toISOString();
       const updatedAt = now();

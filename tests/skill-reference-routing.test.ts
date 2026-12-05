@@ -1,3 +1,4 @@
+import { isPublishedSkillEntry } from "../plugins/videoflowcut/scripts/skill-publication.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir, access } from "node:fs/promises";
@@ -20,10 +21,10 @@ async function walk(path: string): Promise<string[]> {
 
 test("维护源本地链接可达，源与发行文件集合及字节一致", async () => {
   const files = await walk(root);
-  const expected = new Set(files.map(p => relative(root, p).replaceAll("\\", "/")));
+  const expected = new Set(files.map(p => relative(root, p).replaceAll("\\", "/")).filter(name => isPublishedSkillEntry(name.split("/")[0])));
   for (const path of files) {
     const bytes = await readFile(path);
-    assert.deepEqual(await readFile(join(mirror, relative(root, path))), bytes, path);
+    if (expected.has(relative(root, path).replaceAll("\\", "/"))) assert.deepEqual(await readFile(join(mirror, relative(root, path))), bytes, path);
     if (path.endsWith(".md")) for (const link of links(bytes.toString("utf8"))) await access(resolve(dirname(path), decodeURIComponent(link)));
   }
   const actual = (await walk(mirror)).map(p => relative(mirror, p).replaceAll("\\", "/")).filter(p => !["_shared/SKILL.md", "_shared/agents/openai.yaml"].includes(p));

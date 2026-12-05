@@ -6,7 +6,8 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
 
-export class ProductionConnectionError extends Error {}
+import { ProductionConnectionError } from "../apps/server/src/production/connection-error.js";
+export { ProductionConnectionError } from "../apps/server/src/production/connection-error.js";
 
 export async function withMcpClient<T>(task: { workspace: string; runtimeOrigin?: string }, work: (client: Client) => Promise<T>) {
   const client = new Client({ name: "local-explainer-production", version: "1.0.0" });

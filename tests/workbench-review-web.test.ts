@@ -1,3 +1,4 @@
+import { HostDispatchLog } from "../apps/server/src/production/host-dispatch.js";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -10,6 +11,7 @@ import { createServer } from "../apps/server/src/app.js";
 import { resolveRenderBrowser } from "../packages/remotion-runtime/src/browser.js";
 import { runProcess } from "@videocut/speech";
 import { assignVisualResponsibilities } from "./fixtures/production-run.js";
+import { runPreviewJob } from "../apps/render-worker/src/exporter.js";
 
 test("工作台固定版本、按范围循环时不创建预览文件或切换新版本", { timeout: 120_000 }, async () => {
   const root = await mkdtemp(join(tmpdir(), "vfc-workbench-review-"));
@@ -151,6 +153,8 @@ test("工作台固定版本、按范围循环时不创建预览文件或切换�
     assert.equal(referenceIssue.referenceReview?.referenceId, "fixture-reference");
     await page.$eval('[data-testid="workbench-review"] .workbench-finding', article => [...article.querySelectorAll("button")].find(button => button.textContent === "在本版复查")!.click());
     await page.waitForSelector('[aria-label="审阅结论 fixture-reference"]');
+    await page.$$eval("button", buttons => buttons.find(button => button.textContent === "播放范围")!.click());
+    await page.waitForFunction(() => document.querySelector(".preview-toolbar span:last-child")?.textContent?.endsWith("F11"));
     await page.type('[aria-label="实际观察"]', "复查窗口已接管");
     await page.type('[aria-label="本片实现 fixture-reference"]', "窗口放大接管");
     await page.type('[aria-label="缺失或偏差 fixture-reference"]', "已修复");
@@ -222,12 +226,52 @@ test("工作台固定版本、按范围循环时不创建预览文件或切换�
       const match = /F(\d+)/u.exec(document.querySelector(".preview-toolbar span:last-child")?.textContent ?? "");
       return Boolean(match && Number(match[1]) > 5 && Number(match[1]) < 14);
     });
+    await page.waitForFunction(() => document.querySelector(".preview-toolbar span:last-child")?.textContent?.endsWith("F13"));
+    await page.type('[aria-label="实际观察"]', "本轮连续复查，遮挡仍在");
+    await page.$$eval('[data-testid="workbench-review"] button', buttons => buttons.find(button => button.textContent === "保存观察")!.click());
+    await page.waitForFunction(() => document.querySelector('[data-testid="workbench-review"] [role="status"]')?.textContent?.includes("已保存实际观察"));
+    const initialRecheck = await application.readEditorialQualityReview({ projectId, revision: latest.revision.number });
+    assert.ok(!initialRecheck?.resolutions?.some(item => item.findingId === order.reviewContext?.findingIds?.[0]));
+
+    const secondRevision = application.repository.commit(projectId, latest.revision.number, "原工作单的第二轮返修", snapshot => {
+      snapshot.scenes[0]!.title = "第二轮已修";
+    }).revision.number;
+    const reopened = new URL(page.url());
+    reopened.searchParams.set("revision", String(secondRevision));
+    await page.evaluateOnNewDocument(() => {
+      // 模拟显示刷新慢于项目帧率，播放器按原速推进时会跳过部分显示帧。
+      window.requestAnimationFrame = callback => window.setTimeout(() => callback(performance.now()), 88);
+      window.cancelAnimationFrame = id => window.clearTimeout(id);
+    });
+    await page.goto(reopened.href, { waitUntil: "networkidle2" });
+    await page.click('[data-testid="workbench-review"] summary');
+    await page.type('[aria-label="观察者"]', "审片者");
+    await page.waitForSelector('[data-testid="workbench-review"] .workbench-finding');
+    await page.$$eval('[data-testid="workbench-review"] .workbench-finding', articles => {
+      const finding = articles.find(article => article.textContent?.includes("第 5 至 11 帧文字被遮挡"));
+      [...finding!.querySelectorAll("button")].find(button => button.textContent === "在本版复查")!.click();
+    });
+    await page.waitForFunction(() => (document.querySelector('[aria-label="审阅结束帧"]') as HTMLInputElement)?.value === "14");
     await page.type('[aria-label="实际观察"]', "连续复查该范围及运动，遮挡已消失");
+    await page.$$eval('[data-testid="workbench-review"] button', buttons => buttons.find(button => button.textContent === "保存观察并关闭已解决问题")!.click());
+    await page.waitForFunction(() => document.querySelector('[data-testid="workbench-review"] [role="status"]')?.textContent?.includes("请在当前版本播放"));
+    const playbackFrames = await page.evaluateHandle(() => {
+      const timecode = document.querySelector(".preview-toolbar span:last-child")!;
+      const frames = [Number(timecode.textContent?.split("F").at(-1))];
+      new MutationObserver(() => frames.push(Number(timecode.textContent?.split("F").at(-1))))
+        .observe(timecode, { childList: true, subtree: true, characterData: true });
+      return frames;
+    });
+    await page.$$eval("button", buttons => buttons.find(button => button.textContent === "播放范围")!.click());
+    await page.waitForFunction(frames => frames.some((frame, index) => frame === 5 && frames[index - 1]! > frame), { timeout: 5000 }, playbackFrames);
+    const observedFrames = await playbackFrames.jsonValue();
+    await playbackFrames.dispose();
+    assert.ok(observedFrames.some((frame, index) => frame > observedFrames[index - 1]! + 1), "复查覆盖浏览器跳过个别显示帧的情况");
     await page.$$eval('[data-testid="workbench-review"] button', buttons => buttons.find(button => button.textContent === "保存观察并关闭已解决问题")!.click());
     await page.waitForFunction(() => document.querySelector('[data-testid="workbench-review"] [role="status"]')?.textContent?.includes("已保存观察并复查该问题"), { timeout: 5000 }).catch(async error => {
       throw new Error(`复查失败：${await page.$eval('[data-testid="workbench-review"] [role="status"]', el => el.textContent)}；${error}`);
     });
-    const review = await application.readEditorialQualityReview({ projectId, revision: latest.revision.number });
+    const review = await application.readEditorialQualityReview({ projectId, revision: secondRevision });
     assert.equal(review?.findings?.find(item => item.id === order.reviewContext?.findingIds?.[0])?.severity, "major");
     assert.ok((await application.readSkillExecutionReport({ projectId, runId: run.id })).editorialReviewHistory?.length);
     assert.ok(review?.resolutions?.some(item => item.findingId === order.reviewContext?.findingIds?.[0]));
@@ -241,7 +285,7 @@ test("工作台固定版本、按范围循环时不创建预览文件或切换�
       jobId: exportJob.id, purpose: "delivery", relativePath: "assets/source/review.mp4", fileHash: createHash("sha256").update(bytes).digest("hex"),
       fileSizeBytes: bytes.length, preflight: {} as never, sourceManifest: {} as never, createdAt: new Date().toISOString(),
       validation: { durationMs: 2000, fps: 24, frameCount: 48, hasAudio: false, blackSegments: [] } });
-    const current = application.repository.commit(projectId, latest.revision.number, "后续取消原采用", snapshot => {
+    const current = application.repository.commit(projectId, secondRevision, "后续取消原采用", snapshot => {
       snapshot.visualTreatments[0]!.adoptedDecisionRef = undefined;
     });
     assert.deepEqual(await application.readRevisionReferenceComparisons(projectId, current.revision.number, { startFrame: 5, endFrame: 12 }), []);
@@ -256,6 +300,135 @@ test("工作台固定版本、按范围循环时不创建预览文件或切换�
       observations: [{ ...artifactReview.observations[0]!, startFrame: 13, endFrame: 20 }] }), { code: "EDITORIAL_ADOPTION_INVALID" });
     const saved = await application.recordExportArtifactReview(artifactReview);
     assert.equal(saved.artifactReview?.observations?.[0]?.referenceReviews?.[0]?.decisionId, adoption.id);
+    const captioned = application.importSrtCaptions({ projectId, baseRevision: current.revision.number,
+      srtText: "1\n00:00:00,130 --> 00:00:00,650\n同版校样字幕\n", sourceName: "校样字幕.srt",
+      targetRange: { startFrame: 0, endFrame: 24 }, writePolicy: "reject_conflicts", idempotencyKey: "proof-caption" });
+    const proof = application.repository.createJob({ projectId, kind: "motion_generation", payload: {}, idempotencyKey: "workbench-proof" });
+    application.repository.updateJob(proof.id, { status: "succeeded", result: { kind: "motion_proof", revision: captioned.revision.number,
+      frameRange: { startFrame: 0, endFrame: 7 }, previewPath: "assets/source/review.mp4",
+      previewHash: createHash("sha256").update(bytes).digest("hex") } });
+    await mkdir(join(root, "production-dispatch"), { recursive: true });
+    const log = new HostDispatchLog(join(root, "production-dispatch"));
+    const ticket = log.issue(JSON.stringify([projectId, run.id]), { key: "proof", code: "DIRECTOR_ORDER", runId: run.id,
+      revision: captioned.revision.number, scope: { kind: "frames", startFrame: 5, endFrame: 12 },
+      responsibility: "visual_design", skills: [], needsAssignment: false, prompt: "单场校样" });
+    log.save({ ...ticket, trialProofs: { [proof.id]: "prepare" },
+      trialPreparations: { prepare: { rootStartFrame: 0, startFrame: 5, endFrame: 12 } } });
+    log.commit();
+    log.close();
+    await page.goto(`http://127.0.0.1:${port}/?projectId=${projectId}&productionRunId=${run.id}&revision=${captioned.revision.number}&unitProofJobId=${proof.id}&unitProofTicket=${ticket.ticket}`);
+    const proofPanel = '[aria-label="单场范围校样"]';
+    await page.waitForFunction(selector => document.querySelector(selector)?.textContent?.includes("同版校样字幕"), {}, proofPanel);
+    await page.waitForSelector(`${proofPanel} video`);
+    await page.$eval(`${proofPanel} button`, button => (button as HTMLButtonElement).click());
+    await page.waitForFunction(selector => Number(document.querySelector<HTMLVideoElement>(`${selector} video`)?.currentTime) > 0, {}, proofPanel);
+    assert.equal(application.readProject(projectId).revision.number, captioned.revision.number);
+    const trialSampler = `${proofPanel} .frame-sampler`;
+    // 在矮窗口实点校样按钮，确保预览面板可滚动到控件，底部时间线不会截走点击。
+    await page.setViewport({ width: 1060, height: 600 });
+    await page.click(`${trialSampler} summary`);
+    await page.$eval(`${trialSampler} input`, input => (input as HTMLInputElement).select());
+    await page.type(`${trialSampler} input`, "24");
+    await page.click(`${trialSampler} .workbench-review-actions button`);
+    await page.waitForFunction(selector => document.querySelectorAll(`${selector} .sampled-frame-grid img`).length === 7, { timeout: 30000 }, trialSampler)
+      .catch(async reason => { throw new Error(`${reason}：${await page.$eval(trialSampler, el => el.textContent)}`); });
+    assert.deepEqual(await page.$$eval(`${trialSampler} figcaption`, els => els.map(el => el.textContent?.split(" ")[0])),
+      ["F5", "F6", "F7", "F8", "F9", "F10", "F11"]);
+    assert.equal(application.listJobs(projectId).filter(job => job.kind === "preview").length, 0);
+    await page.setViewport({ width: 1440, height: 900 });
+
+    // 从工作台实点取图，首次渲染同版时间线，翻页复用该文件；后续修订不得替换所选版。
+    const sampled = application.repository.commit(projectId, captioned.revision.number, "缩小隔离抽帧画幅", snapshot => {
+      Object.assign(snapshot.timeline, { width: 320, height: 180 });
+      Object.assign(snapshot.timeline.captionFormat!, { fontSize: 18 });
+    });
+    const version = sampled.revision.number;
+    await page.goto(`http://127.0.0.1:${port}/?projectId=${projectId}&revision=${version}&fromFrame=4&toFrame=23`);
+    await page.waitForSelector(".frame-sampler summary");
+    await page.click(".frame-sampler summary");
+    await page.$eval('.frame-sampler input', input => (input as HTMLInputElement).select());
+    await page.type('.frame-sampler input', '48');
+    await page.$$eval(".frame-sampler button", buttons => buttons.find(button => button.textContent === "抽取当前范围")!.click());
+    await page.waitForFunction(() => document.querySelector(".frame-sampler")?.textContent?.includes("完成后自动取图"));
+    const frameJob = application.listJobs(projectId).find(job => job.kind === "preview" && job.payload.revision === version)!;
+    assert.deepEqual([frameJob.payload.fromFrame, frameJob.payload.toFrame], [4, 23]);
+    application.updateStory({ projectId, baseRevision: version, title: "抽帧期间修订" });
+    application.updateJob(frameJob.id, { status: "succeeded", result: await runPreviewJob(application, frameJob) });
+    await page.waitForFunction(() => document.querySelectorAll(".sampled-frame-grid img").length === 12);
+    const firstSrc = await page.$eval(".sampled-frame-grid img", img => (img as HTMLImageElement).src);
+    await page.$$eval(".frame-sampler button", buttons => buttons.find(button => button.textContent === "下一页")!.click());
+    await page.waitForFunction(() => document.querySelectorAll(".sampled-frame-grid img").length === 7);
+    const lastSrc = await page.$$eval(".sampled-frame-grid img", imgs => (imgs.at(-1) as HTMLImageElement).src);
+    const white = await page.evaluate(async (urls: string[]) => Promise.all(urls.map(async url => {
+      const bitmap = await createImageBitmap(await (await fetch(url)).blob());
+      const canvas = document.createElement("canvas"); canvas.width = bitmap.width; canvas.height = bitmap.height;
+      const ctx = canvas.getContext("2d")!; ctx.drawImage(bitmap, 0, 0);
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4) if (Math.min(data[i]!, data[i+1]!, data[i+2]!) > 185) count++;
+      return count;
+    })), [firstSrc, lastSrc]);
+    assert.ok(white[0]! > white[1]! + 10, `同版字幕在 F4 可见，F22 已退出：${white}`);
+    const savedFrames = application.trackJob(frameJob.id).result!.inspection as { frames: { frame: number }[] };
+    assert.deepEqual(savedFrames.frames.map(entry => entry.frame), Array.from({ length: 19 }, (_, i) => i + 4));
+    assert.equal(await page.$eval('[data-testid="revision"]', el => el.textContent), `R${version}`);
+
+    const stageAuthor = "/fixture/stage-visual";
+    const stageRun = await application.startProductionRun({ operationId: "frame-review-run", intent: "review_only",
+      completionScope: { kind: "frames", startFrame: 4, endFrame: 23 }, projectId, baseRevision: version, loadedSkills: ["web-editor-operator"] });
+    const issueStage = (revision: number, startFrame: number, endFrame: number, findingIds?: string[]) => {
+      const log = new HostDispatchLog(join(root, "production-dispatch"));
+      try {
+        const issued = log.issue(JSON.stringify([projectId, stageRun.id]), { key: "stage-" + revision, code: "DIRECTOR_ORDER", runId: stageRun.id,
+          revision, scope: { kind: "frames", startFrame, endFrame }, responsibility: "review", assignmentId: "stage-author",
+          skills: [], needsAssignment: false, prompt: "核对画面层级",
+          context: { stageReview: { workbench: true, purpose: "visual_only", findingIds } } });
+        log.save({ ...issued, sentTo: stageAuthor });
+        log.commit();
+        return issued.ticket;
+      } finally { log.close(); }
+    };
+    const openStage = async (revision: number, ticket: string, startFrame: number, endFrame: number) => {
+      const params = new URLSearchParams({ projectId, productionRunId: stageRun.id, revision: String(revision),
+        fromFrame: String(startFrame), toFrame: String(endFrame), itemId, stageTicket: ticket, stageAuthor });
+      await page.goto(`http://127.0.0.1:${port}/?${params}`);
+      await page.waitForSelector(".frame-sampler summary");
+      await page.click(".frame-sampler summary");
+      await page.$$eval(".frame-sampler button", buttons => buttons.find(button => button.textContent === "抽取当前范围")!.click());
+      await page.waitForSelector(".sampled-frame-grid img", { timeout: 30_000 });
+      await page.click('[data-testid="workbench-review"] > summary');
+    };
+    await openStage(version, issueStage(version, 4, 23), 4, 23);
+    await page.type('[aria-label="实际观察"]', "隔离夹具。F4 的白色字幕占住主体底部。");
+    await page.type('[aria-label="问题影响"]', "底部画面被遮住。");
+    await page.$$eval("button", buttons => buttons.find(button => button.textContent === "记录问题")!.click());
+    await page.waitForFunction(() => Boolean(document.querySelector('[data-testid="workbench-review"] [role="status"]')?.textContent));
+    assert.match(await page.$eval('[data-testid="workbench-review"] [role="status"]', el => el.textContent ?? ""), /已记录问题/);
+    const firstStage = await application.readSkillExecutionReport({ projectId, runId: stageRun.id });
+    const finding = firstStage.editorialReview?.findings.at(-1);
+    assert.ok(finding?.workbenchEvidenceId);
+    assert.equal(firstStage.editorialReview?.evidenceRecords?.at(-1)?.workbenchCapture?.stageVisual?.outcome, "issue");
+
+    const repaired = application.repository.commit(projectId, application.readProject(projectId).revision.number, "移除夹具字幕遮挡", snapshot => {
+      snapshot.timeline.captions = [];
+    }).revision.number;
+    const repairedJob = application.submitPreview({ projectId, revision: repaired, fromFrame: 3, toFrame: 24 });
+    application.updateJob(repairedJob.id, { status: "succeeded", result: await runPreviewJob(application, repairedJob) });
+    await openStage(repaired, issueStage(repaired, 3, 24, [finding.id]), 3, 24);
+    await page.waitForFunction(summary => [...document.querySelectorAll(".workbench-finding")].some(row => row.textContent?.includes(summary)), {}, finding.summary);
+    await page.$$eval(".workbench-finding", (rows, summary) => {
+      const row = rows.find(element => element.textContent?.includes(summary))!;
+      [...row.querySelectorAll("button")].find(button => button.textContent === "在本版复查")!.click();
+    }, finding.summary);
+    await page.waitForFunction(id => (document.querySelector('[aria-label="复查问题"]') as HTMLSelectElement)?.value === id, {}, finding.id);
+    await page.type('[aria-label="实际观察"]', "新版 F4 到 F22 的主体底部都可见。");
+    await page.$$eval("button", buttons => buttons.find(button => button.textContent === "保存观察并关闭已解决问题")!.click());
+    await page.waitForFunction(() => Boolean(document.querySelector('[data-testid="workbench-review"] [role="status"]')?.textContent));
+    assert.match(await page.$eval('[data-testid="workbench-review"] [role="status"]', el => el.textContent ?? ""), /已保存观察并复查该问题/);
+    const secondStage = await application.readSkillExecutionReport({ projectId, runId: stageRun.id });
+    assert.equal(secondStage.editorialReview?.resolutions?.at(-1)?.findingId, finding.id);
+    assert.equal(secondStage.editorialReview?.resolutions?.at(-1)?.scope, "stage_visual");
+
   } finally {
     await browser?.close();
     await vite?.close();

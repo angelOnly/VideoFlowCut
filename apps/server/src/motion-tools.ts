@@ -11,7 +11,7 @@ import { commandReceipt, motionJobReceipt } from "./command-receipt.js";
 import { hyperframesContract } from "../../../packages/motion-work/src/hyperframes-contract.js";
 import { toolErrorResult } from "./tool-error.js";
 import { objectResourceCapabilities } from "../../../packages/media-intelligence/src/object-resources/index.js";
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { ToolRegistrar } from "./mcp/tool-groups.js";
 import { z } from "zod";
 import type { EditingApplication } from "@videocut/application";
 import { MOTION_SOURCES } from "../../../packages/motion-work/src/catalog.js";
@@ -79,7 +79,7 @@ const handoffSceneSchema = z.object({
   process: z.string().optional(), preserve: z.array(z.string()).optional(), adapt: z.array(z.string()).optional()
 }).strict();
 
-export function registerMotionTools(server: McpServer, application: EditingApplication, projectIdFrom: (value?: string) => string) {
+export function registerMotionTools(server: ToolRegistrar, application: EditingApplication, projectIdFrom: (value?: string) => string) {
   const result = (value: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }] });
   const failure = toolErrorResult;
   server.registerTool("read_motion_capabilities", {

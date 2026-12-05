@@ -111,6 +111,16 @@ test("正式范围采用成功校样不重画，原子替换前中后并保持�
     const proofJob=app.submitManagedMotion({projectId,baseRevision:rev(),idempotencyKey:"proof",work:changed,frameRange});
     const beforeProof=rev(),proof=await runMotionJob(app,proofJob);app.updateJob(proofJob.id,{status:"succeeded",result:proof});
     assert.equal(rev(),beforeProof);assert.equal(proof.kind,"motion_proof");
+    const repeated = app.submitManagedMotion({ projectId, baseRevision: rev(), idempotencyKey: "another-ticket", work: changed, frameRange });
+    const sameProof = await runMotionJob(app, repeated, async () => { assert.fail("跨票同身份校样不应捕获"); });
+    app.updateJob(repeated.id, { status: "succeeded", result: sameProof });
+    assert.equal(sameProof.reusedFrom, proofJob.id);
+    assert.equal(sameProof.previewHash, proof.previewHash);
+    assert.equal((sameProof.metrics as { capturedFrames: number }).capturedFrames, 0);
+    assert.notEqual(sameProof.previewPath, proof.previewPath);
+    const newPixels = app.submitManagedMotion({ projectId, baseRevision: rev(), idempotencyKey: "different-pixels", work, frameRange });
+    assert.equal(newPixels.payload.reusableProof, undefined);
+    app.updateJob(newPixels.id, { status: "cancelled" });
     const nextJob=app.submitManagedMotion({projectId,baseRevision:rev(),idempotencyKey:"adopt",work:changed,frameRange,outputIntent:"asset",proofJobId:proofJob.id});
     const result=await runMotionJob(app,nextJob,async()=>{assert.fail("采用成功同版校样不能重新捕获");});app.updateJob(nextJob.id,{status:"succeeded",result});
     assert.equal((result.metrics as {capturedFrames:number}).capturedFrames,0);

@@ -8,8 +8,8 @@ import test from "node:test";
 import { createApplication } from "@videocut/application";
 import { createMediaAsset } from "@videocut/domain";
 import { hashMediaFile } from "../packages/edit-application/src/media-intelligence.js";
-import { advanceProduction, type Call, type DispatchTicket } from "../scripts/production-coordination.js";
-import { HostDispatchLog } from "../scripts/production-host-dispatch.js";
+import { advanceProduction, type Call, type DispatchTicket } from "../apps/server/src/production/coordination.js";
+import { HostDispatchLog } from "../apps/server/src/production/host-dispatch.js";
 import { withProductionMcp } from "../scripts/run-explainer-production.js";
 
 type LookRead = {

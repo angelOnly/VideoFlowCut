@@ -226,6 +226,9 @@ async function main() {
   for (const name of new Set(["catalog.json", "OFL.txt", "OFL-Serif.txt", "NOTICE-RequestedFonts.txt",
     ...fonts.fonts.flatMap(font => [font.file, ...(font.licenseFile ? [font.licenseFile] : [])])])) await cp(join(fontRoot, name), join(distRoot, "fonts", name));
   await trimReleaseTextWhitespace(outputPaths.web);
+  // 播放器与取证接口一起构建，正式 Runtime 不从开发目录读取新控件。
+  await mkdir(join(distRoot, "library"), { recursive: true });
+  await cp(join(repoRoot, "references", "motion-cases", "skillry", "reference-player.mjs"), join(distRoot, "library", "reference-player.mjs"));
   // 外部语义节点也纳入发行身份，候选验证和部署使用同一份受管产物。
   const semanticRoot = join(distRoot, "comfyui-semantic");
   await mkdir(semanticRoot, { recursive: true });

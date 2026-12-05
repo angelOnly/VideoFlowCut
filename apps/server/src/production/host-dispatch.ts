@@ -2,9 +2,9 @@ import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import type { ProductionCompletionScope, ProductionResponsibility, SkillExecutionReport } from "@videocut/contracts";
-import type { AuthorDelivery, DeliveryResult } from "./production-author-deliveries.js";
+import type { AuthorDelivery, DeliveryResult } from "./author-deliveries.js";
 
-import { deviationDecisionSchema, deviationRequestSchema, type DeviationApproval } from "../packages/contracts/src/production-unit-handoff.js";
+import { deviationDecisionSchema, deviationRequestSchema, type DeviationApproval } from "../../../../packages/contracts/src/production-unit-handoff.js";
 import type { z } from "zod";
 
 export type AuthorProgress = {
@@ -13,6 +13,7 @@ export type AuthorProgress = {
   revision: number;
   body: string;
   refs?: string[];
+  referenceCheck?: { draftId: string; mode: "sampled_frames" | "original_speed"; outcome: "observed" | "confirmed"; playbackExcerpts?: Array<{ range: { startMs: number; endMs: number }; evidenceRef: string; observation: string }> };
   acquisition?: { candidateId: string; sourceRangeMs?: { startMs: number; endMs: number } };
   acquisitionJobId?: string;
   assetId?: string;
@@ -40,7 +41,9 @@ export type HostOrder = {
 };
 
 export type HostTicket = HostOrder & {
-  manuscript?: import("zod").infer<typeof import("./production-manuscript.js").manuscriptSchema>;
+  unitReturns?: Record<string, { signature: string; operationId: string; receivedAt: string; sceneId: string; unitId: string; start: number; end: number; reply: string }>;
+  finalReturnSignature?: string;
+  manuscript?: import("zod").infer<typeof import("./manuscript.js").manuscriptSchema>;
   ticket: string;
   supersedes?: string;
   replacesReviewTicketId?: string;
@@ -59,11 +62,12 @@ export type HostTicket = HostOrder & {
   deliveries?: AuthorDelivery[];
   deliveryInputs?: Array<AuthorDelivery | { kind: "story" | "scene" | "research" | "handoff"; path: string; researchIndex?: number; phase?: Extract<AuthorDelivery, { kind: "research" }>["phase"] }>;
   remaining?: string[];
+  deliveryBaseRevisions?: Record<number, number>;
   deliveryResults?: Array<DeliveryResult | null>;
   deliveryErrors?: Record<number, string>;
   handling?: Array<{ sceneId: string; unitId: string; resolution:
     { kind: "order"; index: number } | { kind: "ticket"; ticket: string } | { kind: "job"; jobId: string } | { kind: "external"; need: string; attempted: string } }>;
-  trialPreparations?: Record<string, { rootStartFrame: number; startFrame: number; endFrame: number }>;
+  trialPreparations?: Record<string, { rootStartFrame: number; startFrame: number; endFrame: number; draftId?: string }>;
   trialProofs?: Record<string, string>;
   watchedJobs?: string[];
   unavailableReason?: string;

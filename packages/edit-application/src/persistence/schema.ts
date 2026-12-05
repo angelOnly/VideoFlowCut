@@ -56,6 +56,15 @@ export type PersistenceTable = {
  */
 export const PROJECT_DATABASE_TABLES: PersistenceTable[] = [
   {
+    name: "project_creations", description: "记录开工操作与新建项目的固定输入，用于重试对账。",
+    columns: [
+      { name: "project_id", sqlType: "TEXT", constraints: ["PRIMARY KEY"], description: "开工操作确定的项目编号。" },
+      { name: "input_hash", sqlType: "TEXT", constraints: ["NOT NULL"], description: "首次创建请求的输入摘要。" }
+    ],
+    relations: [{ column: "project_id", target: "projects.id", enforcement: "application", description: "随创建项目和首版在同一事务写入。" }],
+    indexes: [{ name: "project_creations_pkey", columns: ["project_id"], kind: "primary_key", description: "每个开工项目只有一个固定输入。" }]
+  },
+  {
     name: "project_reviews", description: "作品与混音观察记录，不创建创作版本。",
     columns: [
       { name: "project_id", sqlType: "TEXT", constraints: ["PRIMARY KEY"], description: "所属项目。" },
@@ -230,6 +239,18 @@ export const PROJECT_DATABASE_TABLES: PersistenceTable[] = [
     { name: "text_hash", sqlType: "TEXT", nullable: false, description: "实际索引文字哈希。" },
     { name: "data", sqlType: "TEXT", nullable: false, description: "版本化结构化记录。" }
   ], relations: [], indexes: [] },
+  { name: "visual_plan_writes", description: "正式视觉计划操作与不可变版本的写入回执。", columns: [
+    { name: "project_id", sqlType: "TEXT", nullable: false, description: "项目 ID。" },
+    { name: "operation_id", sqlType: "TEXT", nullable: false, description: "原票交件操作号。" },
+    { name: "input_hash", sqlType: "TEXT", nullable: false, description: "实际写入输入摘要。" },
+    { name: "revision_number", sqlType: "INTEGER", nullable: false, description: "写入的真实 Revision。" }
+  ], relations: [], indexes: [] },
+  { name: "library_index_builds", description: "跨进程的文档向量构建租约。", columns: [
+    { name: "build_key", sqlType: "TEXT", nullable: false, description: "完整索引身份。" },
+    { name: "owner_id", sqlType: "TEXT", nullable: false, description: "本次构建的所有者。" },
+    { name: "lease_until", sqlType: "INTEGER", nullable: false, description: "租约过期时间，单位毫秒。" },
+    { name: "updated_at", sqlType: "INTEGER", nullable: false, description: "最近续租时间，单位毫秒。" }
+  ], relations: [], indexes: [] },
   { name: "motion_library_cache", description: "独立机制向量、查询与原片理解派生缓存，不属于项目观察。", columns: [
     { name: "key", sqlType: "TEXT", nullable: false, description: "来源、文本、模型、模板、模式的版本键。" },
     { name: "data", sqlType: "TEXT", nullable: false, description: "可重建的派生结果。" }
@@ -261,6 +282,7 @@ export const PROJECT_DATABASE_PRAGMAS_SQL = `
 export const PROJECT_DATABASE_SCHEMA_SQL = `
   -- projects：每个项目一行，记录当前 Revision 指针和项目级摘要。
   CREATE TABLE IF NOT EXISTS workspace_settings (key TEXT PRIMARY KEY, value_json TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS project_creations (project_id TEXT PRIMARY KEY, input_hash TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS projects (
     id TEXT PRIMARY KEY, -- 项目唯一 ID。
     name TEXT NOT NULL, -- 当前项目名称。
@@ -358,6 +380,13 @@ export const PROJECT_DATABASE_SCHEMA_SQL = `
       CREATE INDEX IF NOT EXISTS media_observations_source ON media_observations(project_id,source_id,superseded_by);
       CREATE TABLE IF NOT EXISTS media_vectors (observation_id TEXT NOT NULL REFERENCES media_observations(id), modality TEXT NOT NULL, model TEXT NOT NULL, text_hash TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY(observation_id,modality,model));
       -- 机制派生缓存无观察外键，不制造素材或采用记录。
+      CREATE TABLE IF NOT EXISTS visual_plan_writes (
+        project_id TEXT NOT NULL, operation_id TEXT NOT NULL, input_hash TEXT NOT NULL, revision_number INTEGER NOT NULL,
+        PRIMARY KEY(project_id, operation_id)
+      );
+      CREATE TABLE IF NOT EXISTS library_index_builds (
+        build_key TEXT PRIMARY KEY, owner_id TEXT NOT NULL, lease_until INTEGER NOT NULL, updated_at INTEGER NOT NULL
+      );
       CREATE TABLE IF NOT EXISTS motion_library_cache (key TEXT PRIMARY KEY, data TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS media_analysis_records (id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, analysis_key TEXT NOT NULL, data TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS media_analysis_key ON media_analysis_records(project_id,analysis_key);

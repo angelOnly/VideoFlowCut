@@ -14,6 +14,7 @@ import { createServer } from "../apps/server/src/app.js";
 import { registerCreativeLibraryTools } from "../apps/server/src/creative-library-tools.js";
 import { registerMotionLibraryTools } from "../apps/server/src/motion-library-tools.js";
 import { loadCreativeIndex } from "../references/motion-cases/skillry/tools/creative-library.mjs";
+import { requireReferencePlayback } from "../packages/edit-application/src/reference-playback.js";
 
 test("独立案例库仍能复制实际库指纹并拖动视频", { timeout: 30_000 }, async () => {
   const script = `import functools,http.server,importlib.util,json,threading,urllib.request\n`+
@@ -117,6 +118,25 @@ test("两类读卡可重开选段，切片与原片共用源时间并返回连�
     assert.equal(whole.content.filter(part=>part.type==="image").length,wholeSummary.frame_count);
     assert.equal(wholeSummary.frame_count,33,"作者可核对完整源帧，不能误写成模型实际收到的帧数");
 
+    const scan = await call("inspect_motion_reference_frames", { id: "130-c01", source_sha256: creative.source_sha256,
+      range: { startMs: 0, endMs: 10500 }, sample_fps: 2 });
+    const overview = JSON.parse(scan.content[0]!.text!);
+    assert.equal(scan.content.filter(item => item.type === "image").length, 21);
+    assert.deepEqual(overview.frame_times.map((item: { source_frame: number }) => item.source_frame),
+      Array.from({ length: 21 }, (_, i) => 15 * i));
+    assert.equal(overview.next_offset, null);
+    const detail = { id: "130-c01", source_sha256: creative.source_sha256,
+      range: { startMs: 1901, endMs: 2100 }, sample_fps: 1000, limit: 4 };
+    const a = await call("inspect_motion_reference_frames", detail);
+    const firstPage = JSON.parse(a.content[0]!.text!);
+    const b = await call("inspect_motion_reference_frames", { ...detail, offset: firstPage.next_offset });
+    const secondPage = JSON.parse(b.content[0]!.text!);
+    assert.deepEqual([...firstPage.frame_times, ...secondPage.frame_times].map(item => item.source_frame), [57, 58, 59, 60, 61, 62]);
+    assert.equal(firstPage.first_source_ms, 1900);
+    assert.equal(secondPage.next_offset, null);
+    assert.equal(a.content.filter(part => part.type === "image")[3]!.data, scan.content.filter(part => part.type === "image")[4]!.data,
+      "同一原片 F60 经长段粗查和短段密查必须返回相同像素");
+
     browser=await puppeteer.launch({executablePath:await resolveRenderBrowser(),headless:true,pipe:true,args:["--autoplay-policy=no-user-gesture-required"]});
     const page=await browser.newPage();
     await page.goto(motion.preview_url);await page.waitForSelector("#segments video");
@@ -145,6 +165,8 @@ test("两类读卡可重开选段，切片与原片共用源时间并返回连�
     const wider=new URL(copied.preview_url);wider.searchParams.set("startMs","3500");wider.searchParams.set("endMs","5500");
     await second.goto(wider.href);await second.waitForSelector("#segments video");
     await second.waitForFunction(()=>document.querySelector<HTMLVideoElement>("#segments video")!.readyState>=1);
+    await second.waitForFunction(()=>[...document.querySelectorAll<HTMLButtonElement>("#segments button")]
+      .some(button=>button.textContent==="前一帧"&&!button.disabled));
     await second.evaluate(()=>{document.querySelector<HTMLInputElement>("#segments input[type=checkbox]")!.click();[...document.querySelectorAll<HTMLButtonElement>("#segments button")].find(button=>button.textContent==="切回切片")!.click();});
     await second.waitForFunction(()=>document.querySelector<HTMLVideoElement>("#segments video")!.src.endsWith("m03.mp4"));
     assert.equal(await second.$eval("#segments input[type=checkbox]",(input:HTMLInputElement)=>input.checked),false);
@@ -152,6 +174,29 @@ test("两类读卡可重开选段，切片与原片共用源时间并返回连�
     await second.goto(creative.preview_url);await second.waitForSelector(".creative-card video");
     assert.equal(await second.$eval(".creative-card .num",node=>node.textContent),"002-c01");
     assert.match(await second.$eval(".creative-card .mechanism-clip p",node=>node.textContent||""),/0\.100–0\.900/);
+    await second.waitForFunction(()=>[...document.querySelectorAll(".creative-card button")].some(button=>button.textContent==="复制观看记录"));
+    const playback = { referenceId: creative.id, sourceSha256: creative.source_sha256, range: { startMs: 100, endMs: 900 } };
+    assert.equal(await second.$$eval(".creative-card button", buttons =>
+      buttons.find(button => button.textContent === "复制观看记录")!.disabled), true);
+    await assert.rejects(requireReferencePlayback(directory, playback, [creative.preview_url]),
+      { code: "REFERENCE_PLAYBACK_REQUIRED", message: /覆盖采用段 \[100,900\)/u });
+    const observe = async () => {
+      const [response] = await Promise.all([
+        second.waitForResponse(res => res.url().endsWith("/reference-playbacks"), { timeout: 10000 }),
+        second.$$eval(".creative-card button", buttons => buttons.find(button => button.textContent === "原速播放选段")!.click())
+      ]);
+      assert.equal(response.status(), 200, await response.text());
+      return (await response.json() as { evidenceRef: string }).evidenceRef;
+    };
+    const firstWatch = await observe();
+    assert.equal(await requireReferencePlayback(directory, playback, [firstWatch]), firstWatch);
+    assert.equal(await requireReferencePlayback(directory, playback, [firstWatch], true), firstWatch);
+    await assert.rejects(requireReferencePlayback(directory, { ...playback, range: { startMs: 200, endMs: 400 } }, [firstWatch], true),
+      { code: "REFERENCE_PLAYBACK_REQUIRED", message: /短段 \[200,400\)/u });
+    await assert.rejects(requireReferencePlayback(directory, { ...playback, range: { startMs: 100, endMs: 901 } }, [firstWatch]), { code: "REFERENCE_PLAYBACK_REQUIRED" });
+    const reverseWatch = await observe();
+    assert.notEqual(firstWatch, reverseWatch);
+    assert.equal(await requireReferencePlayback(directory, playback, [reverseWatch]), reverseWatch);
     await second.goto(fractional.preview_url);await second.waitForSelector(".creative-card video");
     assert.match(await second.$eval(".creative-card .mechanism-clip p",node=>node.textContent||""),/100\.5–900\.25 毫秒/);
     await second.goto(`${origin}/library/creative.html?card=002-c01`);await second.waitForSelector(".creative-card video");

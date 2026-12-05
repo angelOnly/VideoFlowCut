@@ -1,3 +1,4 @@
+import { recordReferencePlayback } from "../packages/edit-application/src/reference-playback.js";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -13,15 +14,17 @@ import { runProcess } from "@videocut/speech";
 import { createScene } from "@videocut/domain";
 import { createServer as createVideoServer } from "../apps/server/src/app.js";
 import { coordinateProduction, postProductionAuthorReturn, runProduction, withProductionMcp } from "../scripts/run-explainer-production.js";
-import { HostDispatchLog, type HostTicket } from "../scripts/production-host-dispatch.js";
-import { submitAuthorDelivery } from "../scripts/production-author-deliveries.js";
+import { HostDispatchLog, type HostTicket } from "../apps/server/src/production/host-dispatch.js";
+import { submitAuthorDelivery } from "../apps/server/src/production/author-deliveries.js";
 import { driveProduction } from "../scripts/production-driver.js";
-import type { Call } from "../scripts/production-coordination.js";
+import { ProductionConnectionError } from "../scripts/production-source-mcp.js";
+import { advanceProduction, commandSchema, type Call } from "../apps/server/src/production/coordination.js";
 import { startProduction, withSourceMcp } from "../scripts/production-host.mjs";
 
 test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办理", async () => {
   const workspace = await mkdtemp(join(tmpdir(), "vfc-director-orders-"));
   const app = createApplication(workspace);
+  let reviewServer: Awaited<ReturnType<typeof createVideoServer>> | undefined;
   const runtime = createServer((_, res) => res.end(JSON.stringify({
     status: "ready", runtimeId: "isolated", releaseId: process.env.VIDEOFLOWCUT_RELEASE_ID ?? "manual",
     workers: { media: true, render: true }
@@ -109,25 +112,42 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
     assert.ok("ticket" in reviewDirector);
     await invoke({ action: "sent", ticket: reviewDirector.ticket, agentId: directorAgent });
     const reviewOrder = { kind: "director_order", data: { responsibility: "review", inputRevision: roughCut.revision.number,
-      scope: { kind: "frames", startFrame: 0, endFrame: 4 }, stageReview: { workbench: true },
+      scope: { kind: "frames", startFrame: 0, endFrame: 24 }, stageReview: { workbench: true, purpose: "playback" },
       body: "在隔离工作台核对首帧范围", expected: "阶段观察与问题编号" } };
-    await postProductionAuthorReturn(resume, { ticket: reviewDirector.ticket, agentId: directorAgent, reply: "签发阶段审片", deliveries: [reviewOrder] });
-    const reviewTicket = await invoke({ action: "issue", sourceTicket: reviewDirector.ticket, deliveryIndex: 0 });
+    await postProductionAuthorReturn(resume, { ticket: reviewDirector.ticket, agentId: directorAgent, reply: "签发阶段审片",
+      deliveries: [{ ...reviewOrder, data: { ...reviewOrder.data, stageReview: { workbench: true } } }, reviewOrder] });
+    await assert.rejects(invoke({ action: "issue", sourceTicket: reviewDirector.ticket, deliveryIndex: 0 }), /缺 purpose/u);
+    await invoke({ action: "reject_order", sourceTicket: reviewDirector.ticket, deliveryIndex: 0, reason: "缺 purpose" });
+    const reviewIssue = { action: "issue" as const, sourceTicket: reviewDirector.ticket, deliveryIndex: 1 };
+    const reviewTicket = await invoke(reviewIssue);
+    assert.deepEqual(await invoke(reviewIssue), reviewTicket);
     assert.ok("ticket" in reviewTicket && "runId" in reviewTicket);
     assert.equal(reviewTicket.runId, runId);
     const reviewer = "/root/quality";
     await invoke({ action: "sent", ticket: reviewTicket.ticket, agentId: reviewer });
+    const stageInput = await invoke({ action: "read", ticket: reviewTicket.ticket });
+    assert.ok("context" in stageInput);
+    assert.doesNotMatch(JSON.stringify(stageInput.context), /deliveryObservation/u);
+    const web = reviewServer = await createVideoServer({ workspaceRoot: workspace });
+    const observationRoute = `/api/projects/${projectId}/workbench-observations`;
+    const saveObservation = async (payload: Record<string, unknown>) => {
+      const response = await web.app.inject({ method: "POST", url: observationRoute, payload: { runId, observer: reviewer, pass: "mute_visual", ...payload } });
+      assert.equal(response.statusCode, 200, response.body);
+      return response.json<{ evidenceId: string; findingIds: string[] }>();
+    };
+    const initialObservation = await saveObservation({ operationId: "stage-observation", revision: roughCut.revision.number,
+      method: "continuous_video", startFrame: 0, endFrame: 1, playedRange: { startFrame: 0, endFrame: 2 },
+      observation: "测试位置", finding: { severity: "minor", category: "typography",
+        summary: "测试问题", impact: "测试读回", objectId: roughCut.snapshot.scenes[0]!.id } });
+    const frameOnly = await saveObservation({ operationId: "stage-frame-only", revision: roughCut.revision.number,
+      method: "frames", startFrame: 0, endFrame: 1, observation: "仅核对静态位置" });
     await postProductionAuthorReturn(resume, { ticket: reviewTicket.ticket, agentId: reviewer, reply: "登记隔离测试观察",
-      deliveries: [{ kind: "project_action", data: { action: "record_editorial_quality_review", params: {
-        passes: ["mute_visual"], observations: [{ pass: "mute_visual", start_frame: 0, end_frame: 1,
-          method: "frames", observation: "测试写入", observer: "/root/placeholder" }],
-        findings: [{ pass: "mute_visual", severity: "minor", category: "typography", summary: "测试问题",
-          evidence: "测试位置", impact: "测试读回", object_id: roughCut.snapshot.scenes[0]!.id,
-          frame_range: { start_frame: 0, end_frame: 1 } }]
-      } } }] });
+      deliveries: [frameOnly, initialObservation].map(({ evidenceId }) => ({ kind: "project_action",
+        data: { action: "record_editorial_quality_review", params: { evidence_ids: [evidenceId] } } })) });
     const stage = await invoke({ action: "reconcile", ticket: reviewTicket.ticket });
     assert.ok("deliveries" in stage && Array.isArray(stage.deliveries));
-    const delivery = stage.deliveries[0];
+    assert.match(JSON.stringify(stage.deliveries[0]), /实际播放所申报的范围/u);
+    const delivery = stage.deliveries[1];
     assert.ok(delivery && "status" in delivery);
     assert.equal(delivery.status, "registered", JSON.stringify(stage.deliveries));
     const report = await app.readSkillExecutionReport({ projectId, runId });
@@ -136,7 +156,9 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
     assert.ok(finding);
     assert.ok(delivery.result?.objectIds.includes(finding.id));
     const repeatedStage = await invoke({ action: "reconcile", ticket: reviewTicket.ticket });
-    assert.deepEqual(repeatedStage, stage);
+    assert.ok("deliveries" in repeatedStage && Array.isArray(repeatedStage.deliveries));
+    assert.deepEqual(repeatedStage.deliveries[1], delivery);
+    assert.match(JSON.stringify(repeatedStage.deliveries[0]), /实际播放所申报的范围/u);
     const reviewNotice = await invoke({ action: "notify", sourceTicket: reviewTicket.ticket });
     assert.ok("ticket" in reviewNotice && "agentId" in reviewNotice);
     assert.equal(reviewNotice.agentId, directorAgent);
@@ -147,20 +169,22 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
     assert.ok("assignmentId" in reviewTicket);
     await postProductionAuthorReturn(resume, { ticket: reviewNotice.ticket, agentId: directorAgent, reply: "续接原质量作者复查",
       deliveries: [{ ...reviewOrder, data: { ...reviewOrder.data, assignmentId: reviewTicket.assignmentId,
-        inputRevision: repaired.revision.number, stageReview: { workbench: true, findingIds: [finding.id] } } }] });
+        inputRevision: repaired.revision.number, stageReview: { ...reviewOrder.data.stageReview, findingIds: [finding.id] } } }] });
     const recheck = await invoke({ action: "issue", sourceTicket: reviewNotice.ticket, deliveryIndex: 0 });
     assert.ok("ticket" in recheck && "agentId" in recheck);
     assert.equal(recheck.agentId, reviewer);
     await invoke({ action: "sent", ticket: recheck.ticket, agentId: reviewer });
-    const observation = await app.recordEditorialQualityReview({ projectId, runId, revision: repaired.revision.number,
-      operationId: "stage-recheck-evidence", passes: ["mute_visual"], previewEvidence: [], findings: [],
-      observations: [{ source: "workbench", observer: reviewer, pass: "mute_visual", method: "continuous_video",
-        startFrame: 0, endFrame: 2, observation: "隔离数据模拟新版复查" }] });
-    const evidenceIds = observation.editorialReview?.evidenceRecords?.map(record => record.id);
-    assert.ok(evidenceIds?.length);
+    const observation = await saveObservation({ operationId: "stage-recheck-evidence", revision: repaired.revision.number,
+      method: "continuous_video", startFrame: 0, endFrame: 2, playedRange: { startFrame: 0, endFrame: 2 }, observation: "隔离数据模拟新版复查" });
+    const resolved = await web.app.inject({ method: "POST", url: `/api/projects/${projectId}/editorial-resolutions`, payload: {
+      runId, operationId: "stage-close", revision: repaired.revision.number, pass: "mute_visual",
+      findingId: finding.id, evidenceIds: [observation.evidenceId], note: "复查确认" } });
+    assert.equal(resolved.statusCode, 200, resolved.body);
+    await web.app.close(); web.application.close();
+    reviewServer = undefined;
     await postProductionAuthorReturn(resume, { ticket: recheck.ticket, agentId: reviewer, reply: "完成隔离回归复查",
       deliveries: [{ kind: "project_action", data: { action: "record_editorial_quality_review",
-        params: { passes: ["mute_visual"], resolutions: [{ finding_id: finding.id, evidence_ids: evidenceIds, note: "复查确认" }] } } }] });
+        params: { evidence_ids: [observation.evidenceId] } } }] });
     const checked = await invoke({ action: "reconcile", ticket: recheck.ticket });
     assert.ok("deliveries" in checked && checked.deliveries?.[0] && "status" in checked.deliveries[0]);
     assert.equal(checked.deliveries[0].status, "registered", JSON.stringify(checked.deliveries));
@@ -177,9 +201,13 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
     const replacementDirector = await invoke({ action: "resume_director", operationId: "replace-stage-review" });
     assert.ok("ticket" in replacementDirector);
     await invoke({ action: "sent", ticket: replacementDirector.ticket, agentId: directorAgent });
+    const previewJob = app.submitPreview({ projectId, revision: repaired.revision.number, fromFrame: 0, toFrame: 24,
+      idempotencyKey: "stage-review-preview" });
+    app.updateJob(previewJob.id, { status: "succeeded", result: { revision: repaired.revision.number, fromFrame: 0, toFrame: 24 } });
     await postProductionAuthorReturn(resume, { ticket: replacementDirector.ticket, agentId: directorAgent, reply: "以新版接替旧票",
       deliveries: [{ ...reviewOrder, data: { ...reviewOrder.data, assignmentId: reviewTicket.assignmentId,
-        inputRevision: repaired.revision.number, replacesReviewTicketId: oldReview.ticket } }] });
+        inputRevision: repaired.revision.number, replacesReviewTicketId: oldReview.ticket,
+        stageReview: { previewJobId: previewJob.id, purpose: "playback" } } }] });
     const replacementCommand = { action: "issue" as const, sourceTicket: replacementDirector.ticket, deliveryIndex: 0 };
     const replacementReview = await invoke(replacementCommand);
     assert.ok("ticket" in replacementReview && "agentId" in replacementReview);
@@ -192,6 +220,9 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
     await postProductionAuthorReturn(resume, { ticket: oldReview.ticket, agentId: reviewer, reply: "迟回旧版" });
     await assert.rejects(invoke({ action: "reconcile", ticket: oldReview.ticket }), /已由新版接替/);
     await invoke({ action: "sent", ticket: replacementReview.ticket, agentId: reviewer });
+    const previewInput = await invoke({ action: "read", ticket: replacementReview.ticket });
+    assert.ok("context" in previewInput);
+    assert.equal((previewInput.context as { inputs: { previewJobId: string } }).inputs.previewJobId, previewJob.id);
     await postProductionAuthorReturn(resume, { ticket: replacementReview.ticket, agentId: reviewer, reply: "新版已收到" });
     const sourcePath = join(app.getProjectRoot(projectId), "assets", "source", "trial.png");
     await mkdir(dirname(sourcePath), { recursive: true });
@@ -223,11 +254,14 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       { sceneId, unitId: "first", startFrame: 0, endFrame: 12, assetIds: [asset.id] },
       { sceneId, unitId: "second", startFrame: 12, endFrame: 24, assetIds: [asset.id] }
     ];
-    await postProductionAuthorReturn(resume, { ticket: draftDirector.ticket, agentId: directorAgent, reply: "要两段正式照排",
-      deliveries: [{ kind: "director_order", data: { responsibility: "creative_research", inputRevision: draftRevision,
+    const draftOrder = { kind: "director_order", data: { responsibility: "creative_research", inputRevision: draftRevision,
         scope: { kind: "objects", objectIds: [sceneId] }, assignmentId: researchTicket.assignmentId, body: "用本片素材试演", expected: "两份正式稿",
-        expectedHandoff: "submit_draft", draftUnits: units } }] });
-    const draftTicket = await invoke({ action: "issue", sourceTicket: draftDirector.ticket, deliveryIndex: 0 });
+        expectedHandoff: "submit_draft", draftUnits: units } };
+    await postProductionAuthorReturn(resume, { ticket: draftDirector.ticket, agentId: directorAgent, reply: "要两段正式照排",
+      deliveries: [draftOrder, { ...draftOrder, data: { ...draftOrder.data, referenceRequirement: "visual" } }] });
+    await assert.rejects(invoke({ action: "issue", sourceTicket: draftDirector.ticket, deliveryIndex: 0 }), /缺 referenceRequirement/u);
+    await invoke({ action: "reject_order", sourceTicket: draftDirector.ticket, deliveryIndex: 0, reason: "缺 referenceRequirement" });
+    const draftTicket = await invoke({ action: "issue", sourceTicket: draftDirector.ticket, deliveryIndex: 1 });
     assert.ok("ticket" in draftTicket);
     await invoke({ action: "sent", ticket: draftTicket.ticket, agentId: creative });
     await postProductionAuthorReturn(resume, { ticket: draftTicket.ticket, agentId: creative, reply: "交研究，正式稿待补",
@@ -257,7 +291,7 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       await post({ ticket: approvalOrder.ticket, agentId: directorAgent, reply: "续派原作者",
         deliveries: [{ kind: "director_order", data: { responsibility: "creative_research", inputRevision: draftRevision,
           scope: { kind: "objects", objectIds: [sceneId] }, assignmentId: researchTicket.assignmentId,
-          body: "交两段完整照排", expected: "两份正式稿", expectedHandoff: "submit_draft", draftUnits: units } }] });
+          body: "交两段完整照排", expected: "两份正式稿", expectedHandoff: "submit_draft", referenceRequirement: "original_speed", draftUnits: units } }] });
       const approvalDraft = await coordinate({ action: "issue", sourceTicket: approvalOrder.ticket, deliveryIndex: 0 });
       assert.ok("ticket" in approvalDraft);
       await coordinate({ action: "sent", ticket: approvalDraft.ticket, agentId: creative });
@@ -285,11 +319,13 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       await runProcess("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=s=64x64:r=25:d=1", "-c:v", "libx264", trialPath]);
       const trialSha = createHash("sha256").update(await readFile(trialPath)).digest("hex");
       const sourceRange = { startMs: 0, endMs: 480 };
+      const playback = { referenceId: reference.id, sourceSha256: reference.sourceSha256, range: sourceRange };
+      const [firstWatch, reverseWatch] = await Promise.all([recordReferencePlayback(workspace, playback), recordReferencePlayback(workspace, playback)]);
       const template = { schemaVersion: 2 as const, relations: [],
         research: { referenceId: reference.id, sourceSha256: reference.sourceSha256, sourceRange,
           watchEvidence: { mode: "original_speed" as const, watchedRanges: [sourceRange],
-            observations: [{ sourceMs: 120, observation: "全幅暗色面" }], evidenceRefs: ["原片 120 ms", "原片 0–480 ms"],
-            reverseAudit: { watchedRanges: [sourceRange], evidenceRefs: ["原片 0–480 ms"], reconciled: true,
+            observations: [{ sourceMs: 120, observation: "全幅暗色面" }], evidenceRefs: [firstWatch, reverseWatch, "原片 120 ms"],
+            reverseAudit: { watchedRanges: [sourceRange], evidenceRefs: [reverseWatch], reconciled: true,
               observations: [{ sourceMs: 320, observation: "测试作者复看暗色面的持续范围", finding: "no_change" as const }] } }, researchConclusion: "暗色面全程保持" },
         migrationReview: { authorConclusion: "ready" as const, conclusion: "批准后试用通过", preservedElementIds: [request.elementId],
           unresolvedElements: [], trialEvidence: { path: trialPath, sha256: trialSha, coveredRange: targetRange } },
@@ -311,7 +347,15 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
           trialEvidence: { ...template.migrationReview.trialEvidence, sha256: "f".repeat(64),
             coveredRange: { startFrame: second.startFrame, endFrame: second.endFrame } } } };
       const manuscript = { research, units: [{ ...original, template }, { ...original, unitId: second.unitId, template: failedTemplate }] };
-      await post({ ...authorReturn, manuscript });
+      const partial = { ...authorReturn, unitReturn: { sceneId, unitId: unit.unitId, operationId: "first-unit" },
+        manuscript: { research, units: [manuscript.units[0]] } };
+      const received = await post(partial);
+      assert.deepEqual(await post(partial), received);
+      const ongoing = await coordinate<{ targetResults: Array<{ status: string }> }>({ action: "reconcile", ticket: approvalDraft.ticket });
+      assert.deepEqual(ongoing.targetResults.map(row => row.status), ["fulfilled", "in_progress"]);
+      const secondReturn = { ...authorReturn, unitReturn: { sceneId, unitId: second.unitId, operationId: "second-unit" },
+        manuscript: { research: [], units: [{ ...manuscript.units[1], research: { decisionId: "not-needed-for-failing-proof" } }] } };
+      await post(secondReturn);
       const approved = await coordinate<{ targetResults: Array<{ status: string }> }>({ action: "reconcile", ticket: approvalDraft.ticket });
       assert.ok("targetResults" in approved);
       assert.deepEqual(approved.targetResults.map(row => row.status), ["fulfilled", "registration_failed"], JSON.stringify(approved));
@@ -334,9 +378,10 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
         dispatchLog.commit();
       } finally { dispatchLog.close(); }
       await rm(trialPath);
-      await post({ ...authorReturn, manuscript });
+      await post(partial);
       const recovered = await coordinate<typeof approved>({ action: "reconcile", ticket: approvalDraft.ticket });
       assert.deepEqual(recovered, approved);
+      await post(authorReturn);
       const reconciledReport = await app.readSkillExecutionReport({ projectId, runId });
       assert.equal(reconciledReport.unitHandoffs?.filter(event => event.operationId === frozen.operationId).length, 1);
 
@@ -345,18 +390,30 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       await coordinate({ action: "sent", ticket: trialDirector.ticket, agentId: directorAgent });
       await post({ ticket: trialDirector.ticket, agentId: directorAgent, reply: "按审批后的原稿试剪",
         deliveries: [{ kind: "director_order", data: { responsibility: "visual_design", inputRevision: draftRevision,
-          scope: { kind: "frames", ...targetRange }, assignmentId: visual.assignmentId, body: "按本票冻结原稿试剪", expected: "动态对照",
-          expectedHandoff: "submit_comparison", draftId: frozen.draft.id } }] });
+          scope: { kind: "objects", objectIds: [sceneId] }, assignmentId: visual.assignmentId, body: "按本票冻结原稿试剪", expected: "动态对照",
+          expectedHandoff: "submit_comparison", handoffUnits: [
+            { sceneId, unitId: unit.unitId, draftId: frozen.draft.id, ...targetRange },
+            { sceneId, unitId: second.unitId, draftId: "unavailable-unit", startFrame: second.startFrame, endFrame: second.endFrame }
+          ] } }] });
       const trial = await coordinate({ action: "issue", sourceTicket: trialDirector.ticket, deliveryIndex: 0 });
       await coordinate({ action: "sent", ticket: trial.ticket, agentId: visual.agentId });
-      const view = await coordinate<{ context: { inputs: { draft: ProductionUnitDraft } } }>({ action: "read", ticket: trial.ticket });
+      const originalOnly = await coordinate<{ context: { referenceRequirement: string; inputs: { draft: { path?: string } } } }>(
+        { action: "read", ticket: trial.ticket, draftId: frozen.draft.id });
+      assert.equal(originalOnly.context.referenceRequirement, "original_speed");
+      assert.equal(originalOnly.context.inputs.draft.path, undefined);
+      const visualWatch = await recordReferencePlayback(workspace, playback);
+      await coordinate({ action: "progress", ticket: trial.ticket, agentId: visual.agentId, revision: draftRevision,
+        operationId: "visual-observed", body: "独立看过原片暗色面", refs: [visualWatch],
+        referenceCheck: { draftId: frozen.draft.id, mode: "original_speed", outcome: "observed" } });
+      const view = await coordinate<{ context: { inputs: { draft: ProductionUnitDraft } } }>({ action: "read", ticket: trial.ticket, draftId: frozen.draft.id });
       assert.equal(view.context.inputs.draft.id, frozen.draft.id);
       assert.equal(view.context.inputs.draft.path, frozen.draft.path);
       assert.equal(view.context.inputs.draft.sha256, frozen.draft.sha256);
       assert.deepEqual(view.context.inputs.draft.reference, frozen.draft.reference);
       assert.deepEqual(view.context.inputs.draft.template, frozen.draft.template);
       assert.deepEqual(view.context.inputs.draft.deviationApprovals, frozen.draft.deviationApprovals);
-      await post({ ticket: trial.ticket, agentId: visual.agentId, reply: "独立核验发现原稿没有明确暗色面的持续范围",
+      await assert.rejects(coordinate({ action: "read", ticket: trial.ticket, draftId: "unavailable-unit" }), /尚未就绪/u);
+      await post({ ticket: trial.ticket, agentId: visual.agentId, unitReturn: { sceneId, unitId: unit.unitId, operationId: "visual-return" }, reply: "独立核验发现原稿没有明确暗色面的持续范围",
         deliveries: [{ kind: "handoff", data: { action: "return_draft", draftId: frozen.draft.id, assignmentId: visual.assignmentId,
           inputRevision: draftRevision, sourceMs: 120, projectFrame: targetRange.startFrame,
           gap: "A3 未注明从入口保持到出口", impact: "无法核对背景持续范围" } }] });
@@ -366,6 +423,7 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       assert.ok(returnedEvent?.action === "return_draft");
       assert.equal(returnedEvent.draftId, frozen.draft.id);
       assert.equal(returnedEvent.assignmentId, visual.assignmentId);
+      await post({ ticket: trial.ticket, agentId: visual.agentId, reply: "本票已办，另一单元待补原稿。" });
       const amendedBody = body.replace(originalObservation, originalObservation.replace("暗色面持续保持", "暗色面从入口到出口保持全幅"));
       const amendedResearch = { ...template.research, watchEvidence: { ...template.research.watchEvidence,
         observations: [{ sourceMs: 120, observation: "暗色面持续覆盖整个画幅" }] } };
@@ -396,13 +454,20 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       await assert.rejects(coordinate({ action: "issue", sourceTicket: resumedDirector.ticket, deliveryIndex: 0 }), /尚未就绪/u);
       const amendedTrial = await coordinate({ action: "issue", sourceTicket: resumedDirector.ticket, deliveryIndex: 1 });
       await coordinate({ action: "sent", ticket: amendedTrial.ticket, agentId: visual.agentId });
-      const amendedView = await coordinate<typeof view>({ action: "read", ticket: amendedTrial.ticket });
+      // 模拟旧在办稿没有记录原票方式，仍可定位原件和交普通进展。
+      const amendedView = await coordinate<{ context: { instruction: string; referenceRequirement?: string;
+        inputs: { draft: { id: string; path?: string } } } }>({ action: "read", ticket: amendedTrial.ticket });
       assert.equal(amendedView.context.inputs.draft.id, next.draft.id);
-      assert.equal(amendedView.context.inputs.draft.path, next.draft.path);
-      assert.equal(amendedView.context.inputs.draft.sha256, next.draft.sha256);
-      const amendedTemplate = amendedView.context.inputs.draft.template;
-      assert.ok(amendedTemplate && isReferenceTemplateV2(amendedTemplate));
-      assert.deepEqual(amendedTemplate.research, amendedResearch);
+      assert.equal(amendedView.context.inputs.draft.path, undefined);
+      assert.equal(amendedView.context.referenceRequirement, undefined);
+      assert.match(amendedView.context.instruction, /原单元续签/u);
+      const legacyProgress = { action: "progress", ticket: amendedTrial.ticket, agentId: visual.agentId,
+        revision: draftRevision, operationId: "legacy-progress", body: "已定位原片，等待导演续签" };
+      await coordinate(legacyProgress);
+      await assert.rejects(coordinate({ ...legacyProgress, operationId: "legacy-observed",
+        referenceCheck: { draftId: next.draft.id, mode: "original_speed", outcome: "observed" }, refs: [visualWatch] }), /原单元续签/u);
+      await assert.rejects(coordinate({ action: "prepare_unit_trial", ticket: amendedTrial.ticket, agentId: visual.agentId,
+        operationId: "legacy-trial", rootStartFrame: 0, work: {} }), /原单元续签/u);
 
       const conflicts = await coordinate({ action: "resume_director", operationId: "changed-trial-inputs" });
       await coordinate({ action: "sent", ticket: conflicts.ticket, agentId: directorAgent });
@@ -431,6 +496,10 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       assert.deepEqual(delivery.json(), { status: "active" });
     } finally { await http.app.close(); http.application.close(); }
   } finally {
+    if (reviewServer) {
+      await reviewServer.app.close();
+      reviewServer.application.close();
+    }
     await new Promise<void>(done => runtime.close(() => done()));
     app.close();
     await rm(workspace, { recursive: true, force: true });
@@ -580,7 +649,7 @@ test("正式预检先按票面版本读结构对账，缺项可定位且不产�
     runId: "run", key: "director", code: "DIRECTOR_RESUME", ticket: "review", revision: 8,
     scope: { kind: "project" }, responsibility: "director", skills: [], needsAssignment: false,
     prompt: "正式预检", assignmentId: "assignment", sentTo: "/root/director",
-    deliveries: [{ kind: "project_action", data: { action: "run_render_preflight" } }]
+    deliveries: [{ kind: "project_action", data: { action: "run_render_preflight", jobRequired: true } }]
   };
   const calls: Array<{ tool: string; args: Record<string, unknown> }> = [];
   let hasGap = true;
@@ -622,4 +691,131 @@ test("一张多场票被原作者未交回的票暂缓，其他作者照常领�
   assert.deepEqual(result.dispatchDiagnostics, { deferredCount: 1, deferredDispatches: [
     { ticket: batch.ticket, responsibility: batch.responsibility, scope, inputRevision: 9, blockingTicket: running.ticket }
   ] });
+});
+
+test("可选作业从原票回件登记到 Run，旧交件保持必需", async () => {
+  const workspace = await mkdtemp(join(tmpdir(), "vfc-optional-job-"));
+  const app = createApplication(workspace);
+  const server = createServer((_, res) => res.end(JSON.stringify({ status: "ready", runtimeId: "isolated",
+    releaseId: process.env.VIDEOFLOWCUT_RELEASE_ID ?? "manual", workers: { media: true, render: true } })));
+  try {
+    await new Promise<void>(done => server.listen(0, "127.0.0.1", done));
+    const address = server.address();
+    assert.ok(address && typeof address !== "string");
+    const task = { workspace, operationId: "optional-wait", name: "作业等待语义", authorInput: "隔离验证", runtimeOrigin: `http://127.0.0.1:${address.port}` };
+    await withProductionMcp(task, async call => {
+      const runCommand = <T>(command: Record<string, unknown>) => call<T>("coordinate_production", { task, command });
+      const { projectId, runId, dispatches: [director] } = await runCommand<{
+        projectId: string; runId: string; dispatches: Array<{ ticket: string }>
+      }>({ action: "open" });
+      const agentId = "/test/director";
+      await runCommand({ action: "sent", ticket: director!.ticket, agentId });
+      const jobs = [false, true].map(required => app.repository.createJob({
+        projectId, kind: "render_preflight", idempotencyKey: String(required), payload: {}
+      }));
+      await call("post_production_author_return", { ticket: director!.ticket, agentId, reply: "登记两个隔离作业",
+        deliveries: [{ kind: "project_action", data: { action: "run_render_preflight", jobRequired: false } },
+          { kind: "project_action", data: { action: "run_render_preflight" } }] });
+      // 用实际排队 Job 的 ID 模拟工程工具回执，后续登记完整走源码 MCP。
+      const log = new HostDispatchLog(join(workspace, "production-dispatch"));
+      try {
+        const item = log.read(director!.ticket)!;
+        item.deliveryResults = jobs.map(job => ({ jobId: job.id, objectIds: [job.id] }));
+        log.save(item);
+        log.commit();
+      } finally { log.close(); }
+      for (const job of jobs) await runCommand({ action: "watch_returned_job", ticket: director!.ticket, jobId: job.id });
+      const report = await app.readSkillExecutionReport({ projectId, runId });
+      assert.deepEqual(report.watchedJobs?.map(job => [job.jobId, job.required]), jobs.map((job, index) => [job.id, index === 1]));
+      const queue = await runCommand<{ waiting: Array<{ jobId: string; required: boolean }> }>({ action: "next" });
+      assert.deepEqual(queue.waiting.filter(job => jobs.some(entry => entry.id === job.jobId)).map(job => job.required), [false, true]);
+      // 同一条 stdio 连接中同时排队，验证实际协调队列指标能区分等候与执行。
+      await Promise.all([runCommand({ action: "next" }), runCommand({ action: "next" })]);
+    });
+  } finally {
+    app.close();
+    await new Promise<void>(done => server.close(() => done()));
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
+
+test("局部视觉计划批次按真实 Revision 接续，固定版本照原票校验并重放已提交回执", async () => {
+  const workspace = await mkdtemp(join(tmpdir(), "vfc-local-revisions-"));
+  const app = createApplication(workspace);
+  try {
+    const created = app.createProject({ name: "隔离批次", profile: "visual_explainer" });
+    const projectId = created.snapshot.project.id;
+    const addScene = (title: string, startFrame: number) => app.createScene({ projectId, baseRevision: app.readProject(projectId).revision.number,
+      type: "ExplainerScene", title, purpose: "检查独立写入", startFrame, endFrame: startFrame + 10 }).snapshot.scenes.at(-1)!.id;
+    const sceneIds = [addScene("甲", 0), addScene("乙", 10), addScene("丙", 20)];
+    const signed = app.readProject(projectId).revision.number;
+    const directory = join(workspace, "production-dispatch");
+    await mkdir(directory);
+    const runId = "local-run", assignmentId = "local-assignment", author = "/test/visual";
+    const log = new HostDispatchLog(directory);
+    let ticket: string;
+    try {
+      const item = log.issue(JSON.stringify([projectId, runId]), { runId, assignmentId, code: "DIRECTOR_ORDER",
+        key: "local-batch", revision: signed, scope: { kind: "objects", objectIds: sceneIds },
+        responsibility: "visual_design", skills: [], needsAssignment: false, prompt: "逐场保存计划",
+        context: { visualTask: { kind: "arrange", step: "save_plan" } } });
+      ticket = item.ticket;
+      item.sentTo = author;
+      item.reply = "三项回件";
+      item.deliveryInputs = sceneIds.map((sceneId, index) => ({ kind: "project_action", data: { action: "save_plan", jobRequired: true,
+        params: { scene_id: sceneId, mode: "b_roll", intensity: "medium" }, ...(index === 2 ? { revision: signed } : {}) } }));
+      item.deliveryInputs.push({ kind: "scene", path: join(directory, "missing-a.json") },
+        { kind: "scene", path: join(directory, "missing-b.json") });
+      log.save(item);
+      log.commit();
+    } finally { log.close(); }
+    let disconnect = true;
+    const bases: number[] = [];
+    const written: Parameters<typeof app.manageVisualTreatment>[0][] = [];
+    const call: Call = async <T>(tool: string, args: Record<string, unknown> = {}) => {
+      if (tool === "read_project") return { ...app.readProject(projectId), projectRoot: app.getProjectRoot(projectId) } as T;
+      if (tool === "list_revisions") return app.readRevisions(projectId) as T;
+      if (tool === "read_skill_execution_report") return { id: runId, projectId, status: "active", intent: "full_creation",
+        completionScope: { kind: "project" }, assignments: [{ assignmentId, agentId: author, responsibilities: ["visual_design"] }] } as T;
+      if (tool === "read_production_status") return { sceneHandoffs: sceneIds.map(sceneId => ({ sceneId, units: [], missingAcceptanceRanges: [] })) } as T;
+      if (tool === "manage_visual_treatment") {
+        const baseRevision = Number(args.base_revision_id);
+        bases.push(baseRevision);
+        const input = { projectId, baseRevision, action: "upsert" as const, operationId: String(args.operation_id),
+          sceneId: String(args.scene_id), primaryAttention: "主体", narrativePurpose: "说明", mode: "b_roll" as const, intensity: "medium" as const };
+        written.push(input);
+        if (bases.length === 1) {
+          const saved = new HostDispatchLog(directory, true);
+          try {
+            assert.match(saved.read(ticket)!.deliveryErrors?.[3] ?? "", /missing-a/);
+            assert.match(saved.read(ticket)!.deliveryErrors?.[4] ?? "", /missing-b/);
+          } finally { saved.close(); }
+        }
+        const result = app.manageVisualTreatment(input);
+        if (baseRevision === signed + 1 && disconnect) {
+          disconnect = false;
+          throw new ProductionConnectionError("隔离回执断线");
+        }
+        return result as T;
+      }
+      assert.fail(`意外工具 ${tool}`);
+    };
+    const task = { workspace, projectId, runId, skillsRoot: resolve(".agents/skills") };
+    const reconcile = () => advanceProduction(task, commandSchema.parse({ action: "reconcile", ticket }), call);
+    await assert.rejects(reconcile(), /隔离回执断线/u);
+    assert.equal(app.readProject(projectId).revision.number, signed + 2);
+    const result = await reconcile();
+    assert.ok("deliveries" in result && result.deliveries);
+    assert.deepEqual(result.deliveries.map(entry => "status" in entry ? entry.status : undefined),
+      ["registered", "registered", "needs_attention", "needs_attention", "needs_attention"]);
+    assert.deepEqual(bases, [signed, signed + 1, signed + 1, signed]);
+    assert.equal(app.readProject(projectId).revision.number, signed + 2);
+    await reconcile();
+    assert.equal(bases.length, 4);
+    assert.equal(app.manageVisualTreatment(written[0]!).revision.number, signed + 1);
+    assert.equal(app.readProject(projectId).revision.number, signed + 2);
+  } finally {
+    app.close();
+    await rm(workspace, { recursive: true, force: true });
+  }
 });

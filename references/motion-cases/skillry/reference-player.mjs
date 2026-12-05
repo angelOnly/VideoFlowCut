@@ -11,7 +11,7 @@ export function appendReferencePlayer(parent,{id,kind,clip,video:source,offset,s
   const section=el('section');section.className='mechanism-clip';
   const video=el('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.muted=true;video.poster=poster||'';
   video.setAttribute('aria-label',id+' 参考视频');
-  let pendingPosition,sourceFps,sourceFrameCount;
+  let pendingPosition,sourceFps,sourceFrameCount,playbackReceiptAvailable;
   const sourceSeconds=()=>pendingPosition===undefined?video.currentTime+(full?0:offset/1000):pendingPosition/1000;
   const currentMs=()=>Math.max(0,Math.round(sourceSeconds()*1000));
   const status=el('p'),notice=el('p');notice.setAttribute('role','status');
@@ -53,8 +53,11 @@ export function appendReferencePlayer(parent,{id,kind,clip,video:source,offset,s
   };
   const sourceFrame=()=>Math.min(sourceFrameCount-1,Math.floor(sourceSeconds()*sourceFps+1e-6));
   sourceButton.addEventListener('click',()=>{
-    const at=sourceSeconds()*1000;
-    if(full&&(at<offset||at>=endMs)){notice.textContent='当前位置超出切片范围。';return;}
+    let at=sourceSeconds()*1000;
+    if(full&&(at<offset||at>=endMs)){
+      if(!playbackReceiptAvailable){notice.textContent='当前位置超出切片范围。';return;}
+      at=offset;notice.textContent='当前位置超出切片范围，已回到切片起点。';
+    }
     if(full&&loop.checked&&(selection.startMs<offset||selection.endMs>endMs)){loop.checked=false;notice.textContent='选段超出切片，已关闭循环。';}
     setSource(!full,at);
   });
@@ -95,6 +98,10 @@ export function appendReferencePlayer(parent,{id,kind,clip,video:source,offset,s
   for(const control of frameControls)control.disabled=true;
   const enableFrameControls=()=>void referenceInfo().then(info=>{
     if(selectedFingerprint&&info?.source_sha256!==selectedFingerprint)return;
+    if(info?.playbackReceiptAvailable && !playbackReceiptAvailable){
+      playbackReceiptAvailable=true;
+      if(kind==='creative')addPlaybackReceiptControls();
+    }
     if(sourceFps||!Number.isFinite(info?.source_fps)||info.source_fps<=0||!Number.isSafeInteger(info.source_frame_count)||info.source_frame_count<1)return;
     sourceFps=info.source_fps;sourceFrameCount=info.source_frame_count;
     for(const control of frameControls)control.disabled=false;
@@ -118,6 +125,66 @@ export function appendReferencePlayer(parent,{id,kind,clip,video:source,offset,s
     try{await navigator.clipboard.writeText(JSON.stringify(value));notice.textContent=actualFingerprint?'选段和复看链接已复制。':'选段已复制；当前页面无法核对库版本，请重新读卡确认。';}
     catch{notice.textContent=`复制失败，请手动复制链接：${url.href}`;}
   });
+  // 正式运行时与独立浏览均可读同一资料库；观看记录控制由当前服务能力启用。
+  function addPlaybackReceiptControls(){
+    let watching, record;
+    const playSelection=el('button','原速播放选段');
+    const copyPlayback=el('button','复制观看记录');
+    playSelection.type=copyPlayback.type='button';
+    copyPlayback.disabled=true;
+    const finish=async()=>{
+      // 文件时长与毫秒选段仅在自然结束时允许一毫秒舍入。
+      const endToleranceMs=video.ended?1:0;
+      if(!watching?.started || video.seeking || video.playbackRate!==1 || sourceSeconds()*1000+endToleranceMs<watching.range.endMs)return;
+      const attempt=watching;
+      watching=undefined;
+      video.pause();
+      const sourceSha256=await fingerprint();
+      if(!sourceSha256 || selectedFingerprint&&sourceSha256!==selectedFingerprint){
+        notice.textContent='请重新读卡确认库版本后原速复看。';
+        return;
+      }
+      try{
+        const response=await fetch(new URL('../api/library/reference-playbacks',import.meta.url),{
+          method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({referenceId:id,sourceSha256,...attempt.range})
+        });
+        if(!response.ok)throw new Error(`HTTP ${response.status}`);
+        record={...(await response.json()),sourceSha256,range:attempt.range};
+        copyPlayback.disabled=false;
+        notice.textContent=`已完成原速选段播放。观看记录：${record.evidenceRef}`;
+      }catch(error){notice.textContent=`观看记录保存失败，请检查工作台连接后重新播放。${error.message}`;}
+    };
+    playSelection.addEventListener('click',()=>{
+      watching=undefined;
+      record=undefined;
+      copyPlayback.disabled=true;
+      loop.checked=false;
+      speed.value='1';
+      video.playbackRate=1;
+      if(!full&&(selection.startMs<offset||selection.endMs>endMs))setSource(true,selection.startMs);
+      else seek(selection.startMs);
+      watching={range:selection,started:false};
+      void video.play().catch(error=>{watching=undefined;reportFailure(error.message);});
+    });
+    video.addEventListener('playing',()=>{
+      if(watching && !watching.started && Math.abs(sourceSeconds()*1000-watching.range.startMs)<=30)watching.started=true;
+    });
+    // 跳转和变速中断本遍连续观看。选段和原片坐标继续由播放器管理。
+    const interrupt=()=>{if(watching?.started)watching=undefined;};
+    video.addEventListener('seeking',interrupt);
+    video.addEventListener('emptied',interrupt);
+    video.addEventListener('ratechange',()=>{if(video.playbackRate!==1)interrupt();});
+    video.addEventListener('pause',()=>{if(video.paused)interrupt();});
+    video.addEventListener('timeupdate',()=>void finish());
+    video.addEventListener('ended',()=>void finish());
+    copyPlayback.addEventListener('click',async()=>{
+      if(!record)return;
+      try{await navigator.clipboard.writeText(JSON.stringify(record));notice.textContent=`已复制观看记录：${record.evidenceRef}`;}
+      catch{notice.textContent=`请手动复制观看记录编号：${record.evidenceRef}`;}
+    });
+    controls.append(playSelection,copyPlayback);
+  }
   video.addEventListener('timeupdate',()=>{
     if(loop.checked && !video.paused && currentMs()>=selection.endMs){video.currentTime=Math.max(0,(selection.startMs-(full?0:offset))/1000);}
     update();

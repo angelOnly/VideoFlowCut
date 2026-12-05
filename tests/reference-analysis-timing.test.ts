@@ -41,7 +41,7 @@ test("真实参考的分数边界和完整声画窗口进入派生文件并映�
     for (const item of [
       { id: "026-m07", startMs: 10083, endMs: 22017, source_sha256: motion.source_sha256 },
       { id: "026-m07", startMs: 10083.5, endMs: 12017.25, source_sha256: motion.source_sha256 },
-      { id: "032-m09", startMs: 3875, endMs: 11750, source_sha256: motion.source_sha256 },
+      { id: "041-m01", startMs: 3875, endMs: 11750, source_sha256: motion.source_sha256 },
       { id: "130-c01", startMs: 0, endMs: 10500, source_sha256: creative.source_sha256 },
       { id: "016-c01", startMs: 0, endMs: 15000, source_sha256: creative.source_sha256 }
     ]) {

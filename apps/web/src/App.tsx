@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Player, type PlayerRef } from "@remotion/player";
 import { usePreviewInput } from "./use-preview-input";
 import { EFFECT_TYPES, type AgentWorkOrder, type Asset, type AudioCue, type CaptionCard, type DialogueProcessingIssue, type DialogueProcessingProfile, type EffectCue, type ExportArtifact, type ProductionProfile, type ProjectSnapshot, type Scene, type SpeechAsset, type TimelineItem } from "@videocut/contracts";
-import { ProjectComposition, mediaUrl } from "@videocut/remotion";
+import { UnitProofComposition, mediaUrl, resolveCompositionReachability } from "@videocut/remotion";
 import { API_BASE, api, type ProjectState } from "./api";
 import { AdvancedWorkflowsPanel } from "./AdvancedWorkflowsPanel";
 import { SourceReviewPanel } from "./SourceReviewPanel";
@@ -18,6 +18,58 @@ import { FontLibraryPanel } from "./FontLibraryPanel";
 import { CaptionFormatEditor } from "./CaptionFormatEditor";
 import { captionCardUpdate } from "./caption-editor-state";
 import { WorkbenchReviewPanel } from "./WorkbenchReviewPanel";
+import { WorkbenchFrameSampler } from "./WorkbenchFrameSampler";
+import { WorkbenchPreview } from "./WorkbenchPreview";
+
+function hasSourceScene(snapshot: ProjectSnapshot, from: number, to: number) {
+  const cues = snapshot.effectCues.filter(cue => cue.type === "ManagedMotion" && cue.status === "ready" && cue.startFrame < to && cue.endFrame > from);
+  if (!cues.length) return false;
+  const { effectCueIds } = resolveCompositionReachability(snapshot);
+  return cues.some(cue => effectCueIds.has(cue.id) && motionWorkForCue(snapshot, cue));
+}
+
+function WorkbenchUnitProof({ snapshot, revision, runId, rangeStart, rangeEnd, stageCapture, onPage }: {
+  snapshot: ProjectSnapshot; revision: number; runId?: string; rangeStart: number; rangeEnd: number;
+  stageCapture?: { ticket: string; agentId: string }; onPage?: (page: import("./api").WorkbenchFramePage) => void;
+}) {
+  const proofPlayer = useRef<PlayerRef>(null);
+  const params = new URLSearchParams(window.location.search);
+  const jobId = params.get("unitProofJobId");
+  const ticket = params.get("unitProofTicket");
+  const [proof, setProof] = useState<{ path: string; startFrame: number; endFrame: number }>();
+  const [error, setError] = useState("");
+  const projectId = snapshot.project.id;
+  useEffect(() => {
+    if (!jobId || !ticket || !runId) return;
+    const abort = new AbortController();
+    const query = new URLSearchParams({ revision: String(revision), runId, ticket });
+    setProof(undefined);
+    setError("");
+    void fetch(`${API_BASE}/api/projects/${encodeURIComponent(projectId)}/unit-proofs/${encodeURIComponent(jobId)}?${query}`,
+      { signal: abort.signal }).then(response => {
+        if (!response.ok) throw new Error("校样尚未就绪或与固定版本不符。请先读回校样任务，成功后重新打开链接。");
+        return response.json();
+      }).then(value => { if (!abort.signal.aborted) setProof(value); })
+      .catch(error => { if (!abort.signal.aborted) setError(String(error.message)); });
+    return () => abort.abort();
+  }, [jobId, ticket, runId, revision, projectId]);
+  if (!jobId || !ticket || !runId) return null;
+  return <section aria-label="单场范围校样">
+    <h3>单场范围校样 · R{revision}</h3>
+    {proof ? <>
+      <p>F{proof.startFrame}–{proof.endFrame} · {snapshot.timeline.captions.length ? "同版字幕" : "本版暂无字幕"} · 无声</p>
+      <Player ref={proofPlayer} component={UnitProofComposition} inputProps={{ snapshot, mediaBaseUrl: API_BASE,
+        src: mediaUrl(snapshot, API_BASE, proof.path), startFrame: proof.startFrame }}
+        durationInFrames={proof.endFrame - proof.startFrame} compositionWidth={snapshot.timeline.width}
+        compositionHeight={snapshot.timeline.height} fps={snapshot.timeline.fps} controls acknowledgeRemotionLicense
+        style={{ width: "100%" }} />
+      <WorkbenchFrameSampler key={JSON.stringify([jobId, revision])} snapshot={snapshot} revision={revision}
+        startFrame={Math.max(rangeStart, proof.startFrame)} endFrame={Math.min(rangeEnd, proof.endFrame)}
+        artifacts={[]} unitProof={{ jobId, ticket, runId, revision }} stageCapture={stageCapture} onPage={onPage}
+        onSeek={frame => { proofPlayer.current?.pause(); proofPlayer.current?.seekTo(frame - proof.startFrame); }} />
+    </> : <p>{error || "读取固定校样…"}</p>}
+  </section>;
+}
 
 type Panel = "assets" | "agent_work_orders" | "script" | "audio" | "actors" | "scenes" | "captions" | "fonts" | "advanced" | "jobs";
 type Selection = { kind: "asset" | "scene" | "item" | "cue"; id: string } | undefined;
@@ -153,8 +205,23 @@ export function App() {
   const [message, setMessage] = useState("准备就绪");
   const [busy, setBusy] = useState(false);
   const playerRef = useRef<PlayerRef>(null);
+  const [playing, setPlaying] = useState(false);
+  const playedRange = useRef<{ revisionId?: string; startFrame: number; endFrame: number } | undefined>(undefined);
   const previewPlaybackControl = useRef<{ playing: boolean; range?: { from: number; to: number }; loop: boolean }>({ playing: false, loop: false });
   const initialFocus = useRef<EditorFocusQuery>(readEditorFocus());
+  const stageParams = new URLSearchParams(window.location.search);
+  const stageTicket = stageParams.get("stageTicket");
+  const stageAuthor = stageParams.get("stageAuthor") ?? "";
+  const stageCapture = stageTicket ? { ticket: stageTicket, agentId: stageAuthor } : undefined;
+  const [stagePages, setStagePages] = useState<Array<{ pageRef: string; revision: number; sourceId: string; sourceHash: string;
+    unitProof?: import("./api").WorkbenchFramePage["unitProof"] }>>([]);
+  const recordStagePage = (page: import("./api").WorkbenchFramePage) => {
+    const { pageRef, sourceId, sourceHash, revision, unitProof } = page;
+    if (pageRef && sourceId && sourceHash) setStagePages(previous => [
+      ...previous.filter(item => item.sourceId === sourceId && item.sourceHash === sourceHash && item.revision === revision && item.pageRef !== pageRef),
+      { pageRef, sourceId, sourceHash, revision, unitProof }
+    ]);
+  };
   const [productionRunId, setProductionRunId] = useState(initialFocus.current.productionRunId);
   useEffect(() => { setProductionRunId(new URLSearchParams(window.location.search).get("productionRunId") ?? undefined); }, [projectId]);
   const initialFocusApplied = useRef(false);
@@ -301,14 +368,61 @@ export function App() {
   useEffect(() => {
     const player = playerRef.current;
     if (!player) return;
-    const onFrame = (event: { detail: { frame: number } }) => {
-      if (pendingSeek.current === undefined && player.getCurrentFrame() === event.detail.frame) setPlayhead(event.detail.frame);
+    const revisionId = state?.revision.id;
+    let activePlayback: typeof playedRange.current;
+    const interrupted = () => Boolean(player.getContainerNode()?.querySelector("[data-visible-motion-error]"));
+    const preparing = () => Boolean(player.getContainerNode()?.querySelector("[data-review-playback-pending]"));
+    const rememberPlayback = (endFrame: number) => {
+      if (!activePlayback) return;
+      activePlayback.endFrame = Math.max(activePlayback.endFrame, endFrame);
+      if (!playedRange.current || playedRange.current.revisionId !== revisionId
+        || activePlayback.endFrame - activePlayback.startFrame >= playedRange.current.endFrame - playedRange.current.startFrame) {
+        playedRange.current = activePlayback;
+      }
     };
-    const onPlay = () => { previewPlaybackControl.current.playing = true; };
-    const onPause = () => { previewPlaybackControl.current.playing = false; };
+    const onFrame = (event: { detail: { frame: number } }) => {
+      const { frame } = event.detail;
+      if (pendingSeek.current !== undefined || player.getCurrentFrame() !== frame) return;
+      setPlayhead(frame);
+      if (!previewPlaybackControl.current.playing) return;
+      if (interrupted()) { activePlayback = undefined; return; }
+      if (preparing()) return;
+      if (!activePlayback || frame < activePlayback.endFrame - 1) {
+        const { range, loop } = previewPlaybackControl.current;
+        if (loop && range && frame === range.from) rememberPlayback(range.to);
+        activePlayback = { revisionId, startFrame: frame, endFrame: frame + 1 };
+      }
+      // 刷新可能跳过个别帧。用户跳转由 seeked 事件另开一段，不能接成连续播放。
+      rememberPlayback(frame + 1);
+    };
+    const onPlay = () => {
+      previewPlaybackControl.current.playing = true;
+      setPlaying(true);
+      const frame = player.getCurrentFrame();
+      activePlayback = { revisionId, startFrame: frame, endFrame: frame + 1 };
+      playedRange.current = undefined;
+    };
+    const onSeek = () => { activePlayback = undefined; };
+    const onPause = () => { previewPlaybackControl.current.playing = false; setPlaying(false); };
+    const onEnded = () => {
+      const range = previewPlaybackControl.current.range;
+      const duration = state?.snapshot.timeline.durationInFrames ?? 0;
+      if (!interrupted() && !preparing()) rememberPlayback(range && range.to - range.from > 1 ? range.to : duration);
+      onPause();
+      onSeek();
+    };
     player.addEventListener("frameupdate", onFrame);
-    player.addEventListener("play", onPlay); player.addEventListener("pause", onPause); player.addEventListener("ended", onPause);
-    return () => { player.removeEventListener("frameupdate", onFrame); player.removeEventListener("play", onPlay); player.removeEventListener("pause", onPause); player.removeEventListener("ended", onPause); };
+    player.addEventListener("play", onPlay);
+    player.addEventListener("pause", onPause);
+    player.addEventListener("seeked", onSeek);
+    player.addEventListener("ended", onEnded);
+    return () => {
+      player.removeEventListener("frameupdate", onFrame);
+      player.removeEventListener("play", onPlay);
+      player.removeEventListener("pause", onPause);
+      player.removeEventListener("seeked", onSeek);
+      player.removeEventListener("ended", onEnded);
+    };
   }, [state?.revision.id]);
 
   const act = async (label: string, operation: () => Promise<unknown>, options?: { allowHistorical?: boolean }) => {
@@ -355,6 +469,14 @@ export function App() {
   const snapshot = state?.snapshot;
   const currentRevision = state?.revision.number ?? 0;
   const previewInput = usePreviewInput(snapshot, API_BASE, currentRevision, previewPlaybackControl.current);
+  const reviewPlayback = useMemo(() => {
+    if (!snapshot || reviewRevision !== currentRevision) return;
+    const range = activeRange ?? { from: 0, to: snapshot.timeline.durationInFrames };
+    return hasSourceScene(snapshot, range.from, range.to) ? range : undefined;
+  }, [snapshot, reviewRevision, currentRevision, activeRange]);
+  const playingFile = Boolean(reviewPlayback) && playing;
+  const workbenchInput = useMemo(() => previewInput && ({ ...previewInput, review: reviewPlayback, playing: playingFile }),
+    [previewInput, reviewPlayback, playingFile]);
   const selectedAsset = selection?.kind === "asset" ? snapshot?.assets.find((asset) => asset.id === selection.id) : undefined;
   const selectedScene = selection?.kind === "scene" ? snapshot?.scenes.find((scene) => scene.id === selection.id) : undefined;
   const selectedItem = selection?.kind === "item" ? snapshot?.timeline.items.find((item) => item.id === selection.id) : undefined;
@@ -365,9 +487,13 @@ export function App() {
     if (!snapshot) return;
     const from = initialFocus.current.fromFrame;
     const to = initialFocus.current.toFrame;
-    setRangeStart(from !== undefined && from < snapshot.timeline.durationInFrames ? from : 0);
-    setRangeEnd(to !== undefined && to <= snapshot.timeline.durationInFrames && to > (from ?? 0) ? to : snapshot.timeline.durationInFrames);
-    setActiveRange(undefined);
+    const start = from !== undefined && from < snapshot.timeline.durationInFrames ? from : 0;
+    const end = to !== undefined && to <= snapshot.timeline.durationInFrames && to > start ? to : snapshot.timeline.durationInFrames;
+    setRangeStart(start);
+    setRangeEnd(end);
+    // 从固定版选段链接按播放，只准备链接指向的场面。
+    setActiveRange(reviewRevision !== undefined && (from !== undefined || to !== undefined) && hasSourceScene(snapshot, start, end)
+      ? { from: start, to: end } : undefined);
   }, [snapshot?.project.id]);
 
   useEffect(() => {
@@ -599,6 +725,8 @@ export function App() {
         </aside>
 
         <section className="preview-panel">
+          <WorkbenchUnitProof snapshot={snapshot} revision={currentRevision} runId={productionRunId} rangeStart={rangeStart} rangeEnd={rangeEnd}
+            stageCapture={stageCapture} onPage={recordStagePage} />
           <div className="preview-toolbar">
             <span>真实合成预览</span>
             <span className="preview-status">{activeScene?.title ?? "未定位场景"}</span>
@@ -607,8 +735,8 @@ export function App() {
           <div className="preview-stage" data-testid="preview-stage">
             <Player
               ref={playerRef}
-              component={ProjectComposition}
-              inputProps={previewInput!}
+              component={WorkbenchPreview}
+              inputProps={workbenchInput!}
               durationInFrames={Math.max(1, snapshot.timeline.durationInFrames)}
               compositionWidth={snapshot.timeline.width}
               compositionHeight={snapshot.timeline.height}
@@ -642,13 +770,22 @@ export function App() {
             {activeRange && <button onClick={() => { playerRef.current?.pause(); setActiveRange(undefined); }}>恢复全片</button>}
             <span className="message" aria-live="polite">{message}</span>
           </div>
+          <WorkbenchFrameSampler key={JSON.stringify([snapshot.project.id, currentRevision])}
+            snapshot={snapshot} revision={currentRevision} startFrame={rangeStart} endFrame={rangeEnd}
+            artifacts={exportArtifacts} onSeek={seekTo} stageCapture={stageCapture} onPage={recordStagePage} />
           {productionRunId && snapshot.project.profile === "visual_explainer" &&
             <ProductionDelivery key={JSON.stringify([snapshot.project.id, productionRunId])}
               snapshot={snapshot} runId={productionRunId} />}
-          <WorkbenchReviewPanel key={snapshot.project.id} projectId={snapshot.project.id} productionRunId={productionRunId} onRunChange={runId => {
+          <WorkbenchReviewPanel key={snapshot.project.id} projectId={snapshot.project.id} productionRunId={productionRunId} stageTicket={stageTicket ?? undefined} stageAuthor={stageAuthor}
+            stagePages={stagePages.filter(page => page.revision === currentRevision)} onRunChange={runId => {
             setProductionRunId(runId);
             const url = new URL(window.location.href); url.searchParams.set("productionRunId", runId); window.history.replaceState({}, "", url);
           }} revision={currentRevision} startFrame={rangeStart} endFrame={rangeEnd} objectId={selection?.id}
+            readPlayedRange={() => {
+              const played = playedRange.current;
+              if (played?.revisionId !== state?.revision.id || !played || played.startFrame > rangeStart || played.endFrame < rangeEnd) return;
+              return { startFrame: played.startFrame, endFrame: played.endFrame };
+            }}
             onPlayRange={({ startFrame, endFrame }) => {
               setRangeStart(startFrame); setRangeEnd(endFrame);
               pendingSeek.current = undefined;
@@ -673,6 +810,8 @@ export function App() {
             }}
             onRecheck={async finding => {
               const range = await api.editorialResolutionRange(snapshot.project.id, finding.id, currentRevision);
+              playerRef.current?.pause();
+              playedRange.current = undefined;
               setRangeStart(range.startFrame); setRangeEnd(range.endFrame); seekTo(range.startFrame);
             }}
             onRepair={finding => {

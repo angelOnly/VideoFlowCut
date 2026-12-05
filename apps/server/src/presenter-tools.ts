@@ -5,7 +5,7 @@ import { basename, join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { pipeline } from "node:stream/promises";
 import type { FastifyInstance } from "fastify";
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { ToolRegistrar } from "./mcp/tool-groups.js";
 import type { EditingApplication } from "@videocut/application";
 import { DomainError } from "@videocut/domain";
 import { presenterMediaKindSchema, presenterSelectionSchema } from "@videocut/contracts";
@@ -46,7 +46,7 @@ export function registerPresenterRoutes(server: FastifyInstance, application: Ed
   });
 }
 
-export function registerPresenterTools(server: McpServer, application: EditingApplication, projectIdFrom: (id?: string) => string) {
+export function registerPresenterTools(server: ToolRegistrar, application: EditingApplication, projectIdFrom: (id?: string) => string) {
   server.registerTool("abandon_unknown_avatar_job", {
     title: "放弃结果未知的数字人任务",
     description: "原 Run 和产物对账后，经用户授权结清指定 Job。保留诊断及历史，记录放弃原因。不向 Provider 发送取消或重提请求。",

@@ -10,50 +10,88 @@ export function MotionSourceLayer({ work, projectId, revision, mediaBaseUrl, fra
 }) {
   const iframe = useRef<HTMLIFrameElement>(null);
   const buffer = useBufferState();
-  const desired = useRef(frame), sequence = useRef(0), active = useRef<number | undefined>(undefined);
+  const desired = useRef(frame), sequence = useRef(0);
+  const active = useRef<{ sequence: number; frame: number } | undefined>(undefined);
+  const retried = useRef<number | undefined>(undefined);
+  const stopped = useRef<{ frame: number; terminal: boolean } | undefined>(undefined);
+  const drawn = useRef<number | undefined>(undefined);
+  const previousPlaying = useRef(false);
+  const playing = useRef(false);
   const ready = useRef(false), handle = useRef<ReturnType<typeof buffer.delayPlayback> | undefined>(undefined);
   const [displayed, setDisplayed] = useState<number>();
   const [failure, setFailure] = useState<string>();
   const requestTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const send = useRef<() => void>(() => undefined);
+  const retry = useRef<(frame: number, error: string) => void>(() => undefined);
+  if (desired.current !== frame) retried.current = undefined;
   desired.current = frame;
+  playing.current = Boolean(playbackControl?.playing);
+  retry.current = (target, error) => {
+    if (target !== desired.current) { send.current(); return; }
+    if (retried.current !== target) {
+      retried.current = target;
+      send.current();
+      return;
+    }
+    stopped.current = { frame: target, terminal: false };
+    setFailure(error);
+  };
   send.current = () => {
-    if (!ready.current || active.current !== undefined || failure) return;
-    active.current = ++sequence.current;
-    clearTimeout(requestTimer.current);
-    requestTimer.current = setTimeout(() => setFailure(seekTimeoutMessage), 15_000);
-    iframe.current?.contentWindow?.postMessage({ type: "vfc-motion-seek", workId: work.id, sequence: active.current, frame: desired.current }, "*");
+    const target = desired.current;
+    if (!ready.current || active.current || stopped.current?.terminal || stopped.current?.frame === target || drawn.current === target) return;
+    if (stopped.current) { stopped.current = undefined; setFailure(undefined); }
+    const request = { sequence: ++sequence.current, frame: target };
+    active.current = request;
+    requestTimer.current = setTimeout(() => {
+      if (active.current !== request) return;
+      active.current = undefined;
+      retry.current(target, seekTimeoutMessage);
+    }, 15_000);
+    iframe.current?.contentWindow?.postMessage({ type: "vfc-motion-seek", workId: work.id, ...request }, "*");
   };
   useLayoutEffect(() => {
+    const resumed = playing.current && !previousPlaying.current;
+    previousPlaying.current = playing.current;
+    if (resumed && stopped.current && !stopped.current.terminal) {
+      stopped.current = undefined;
+      retried.current = undefined;
+      setFailure(undefined);
+    }
     if (!visible || failure) {
       // 隐藏的预备作品和已失败作品都不能让整条合成一直等待。
       handle.current?.unblock(); handle.current = undefined;
-      if (!failure) send.current();
+      send.current();
       return;
     }
     // 暂停定位等待准确帧；连续播放只在未就绪或落后一帧以上时统一缓冲。
-    if (!playbackControl?.playing || !ready.current || displayed === undefined || Math.abs(frame - displayed) > Math.ceil(work.fps / projectFps)) handle.current ??= buffer.delayPlayback();
+    if (drawn.current !== frame && (!playing.current || !ready.current || drawn.current === undefined || Math.abs(frame - drawn.current) > Math.ceil(work.fps / projectFps))) handle.current ??= buffer.delayPlayback();
     send.current();
-  }, [frame, buffer, playbackControl, projectFps, work.fps, visible, failure]);
+  }, [frame, buffer, playbackControl, playbackControl?.playing, projectFps, work.fps, visible, failure]);
   useEffect(() => {
     const listener = (event: MessageEvent) => {
       const message = event.data;
       if (event.source !== iframe.current?.contentWindow || message?.workId !== work.id) return;
-      if (message.type === "vfc-motion-ready") { ready.current = true; send.current(); }
+      if (message.type === "vfc-motion-ready" && !stopped.current?.terminal) {
+        ready.current = true;
+        setFailure(undefined);
+        send.current();
+      }
       if (message.type === "vfc-motion-error") {
-        if (message.sequence !== undefined && message.sequence !== active.current) return;
+        if (message.sequence !== undefined && (message.sequence !== active.current?.sequence || message.frame !== active.current?.frame)) return;
         clearTimeout(requestTimer.current);
         active.current = undefined;
-        if (message.sequence !== undefined && message.frame !== desired.current) { send.current(); return; }
-        setFailure(String(message.error)); return;
+        const error = String(message.error);
+        if (message.sequence !== undefined && message.retryable === true) { retry.current(message.frame, error); return; }
+        stopped.current = { frame: desired.current, terminal: true };
+        setFailure(error);
+        return;
       }
-      if (message.type !== "vfc-motion-frame" || message.sequence !== active.current) return;
+      if (message.type !== "vfc-motion-frame" || !active.current || message.sequence !== active.current.sequence || message.frame !== active.current.frame) return;
       clearTimeout(requestTimer.current);
       active.current = undefined;
-      // 迟到的实际画面可以解除寻帧超时；其他作品错误仍须保留。
-      setFailure(current => current === seekTimeoutMessage ? undefined : current);
+      drawn.current = message.frame;
       // 连续播放保留已绘制帧的进度，暂停拖动只确认最后一个目标。
-      if (message.frame === desired.current || playbackControl?.playing) setDisplayed(message.frame);
+      if (message.frame === desired.current || playing.current) setDisplayed(message.frame);
       if (message.frame !== desired.current) { send.current(); return; }
       handle.current?.unblock(); handle.current = undefined;
     };
@@ -63,7 +101,7 @@ export function MotionSourceLayer({ work, projectId, revision, mediaBaseUrl, fra
   }, [work.id, work.definitionHash]);
   const url = `${mediaBaseUrl.replace(/\/$/u, "")}/motion-work/${encodeURIComponent(projectId)}/${encodeURIComponent(work.id)}/${revision}/${work.definitionHash}/document`;
   // 预备层不能使用 display:none：隐藏 iframe 的绘制回调会被浏览器暂停，导致预取帧超时。
-  return <div data-motion-work={work.id} data-requested-frame={frame} data-displayed-frame={displayed} data-motion-error={failure} style={{ position: "absolute", inset: 0, overflow: "hidden", visibility: visible ? undefined : "hidden" }}>
+  return <div data-motion-work={work.id} data-requested-frame={frame} data-displayed-frame={displayed} data-motion-error={failure} data-visible-motion-error={visible ? failure : undefined} style={{ position: "absolute", inset: 0, overflow: "hidden", visibility: visible ? undefined : "hidden" }}>
     <iframe ref={iframe} title={work.name} src={url} sandbox="allow-scripts" style={{ width: work.width, height: work.height, border: 0, background: "transparent", pointerEvents: "none" }} />
     {failure && <div role="alert" style={{ position: "absolute", inset: 0, background: "#200e19", color: "white", padding: 32 }}>{failure}</div>}
   </div>;

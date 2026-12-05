@@ -46,6 +46,15 @@ test("真实 MCP Schema 支持阶段审片并把结构化证据和对账返回�
     const responsibilityReviews = await assignVisualResponsibilities(f.app, f.projectId, f.run.id, { kind: "project" }, [f.projectId]);
     await client.connect(transport);
     const tools = (await client.listTools()).tools;
+    assert.match(tools.find(tool => tool.name === "search_creative_cases")!.description!, /采用前由作者看原段并试用实料/u);
+    const coordination = tools.find(tool => tool.name === "coordinate_production")!;
+    assert.match(coordination.description!, /按本稿的 referenceRequirement 独立观察/u);
+    const authorReturn = tools.find(tool => tool.name === "post_production_author_return")!;
+    assert.match(authorReturn.description!, /原速连续看过本单元的实料试演/u);
+    for (const tool of [coordination, authorReturn]) {
+      assert.match(JSON.stringify(tool.inputSchema), /"enum":\["visual_only","playback"\]/u);
+    }
+    assert.match(tools.find(tool => tool.name === "update_production_run")!.description!, /连续核看同版对照的采用段/u);
     const schema = tools.find((tool) => tool.name === "record_editorial_quality_review")!.inputSchema;
     const editor = await client.callTool({ name: "get_editor_url", arguments: { project_id: f.projectId, production_run_id: f.run.id, revision: f.base.revision, from_frame: 5, to_frame: 12 } });
     assert.notEqual(editor.isError, true);
@@ -294,8 +303,17 @@ test("工作台观察、返修工作单和结果版复查沿同一审计闭环",
     assert.equal(order.statusCode, 201, order.body);
     assert.deepEqual(order.json().workOrder.reviewContext.findingIds, [finding.id]);
     const revision = order.json().state.revision.number;
+    const skippedWorkbench = await application.recordEditorialQualityReview({
+      projectId: f.projectId, runId: recorded.runId, revision, operationId: "claimed-workbench", passes: ["mute_visual"], previewEvidence: [], findings: [],
+      observations: [{ source: "workbench", pass: "mute_visual", observer: "审片者", method: "continuous_video",
+        observation: "在工作台外提交的复查声明", startFrame: 4, endFrame: 13 }]
+    });
+    await assert.rejects(application.recordEditorialQualityReview({
+      projectId: f.projectId, runId: recorded.runId, revision, operationId: "close-outside-workbench", passes: ["mute_visual"], previewEvidence: [], findings: [],
+      resolutions: [{ findingId: finding.id, evidenceIds: [skippedWorkbench.editorialReview!.evidenceRecords!.at(-1)!.id], note: "试图关闭原问题" }]
+    }), { code: "WORKBENCH_RECHECK_REQUIRED" });
     const checked = await server.inject({ method: "POST", url: `/api/projects/${f.projectId}/workbench-observations`, payload: {
-      operationId: "observation-two", runId: recorded.runId, revision, pass: "mute_visual", method: "continuous_video", observer: "审片者", observation: "复查运动及两端接点", startFrame: 4, endFrame: 13
+      operationId: "observation-two", runId: recorded.runId, revision, pass: "mute_visual", method: "continuous_video", observer: "审片者", observation: "复查运动及两端接点", startFrame: 4, endFrame: 13, playedRange: { startFrame: 4, endFrame: 13 }
     } });
     assert.equal(checked.statusCode, 200, checked.body);
     const evidence = checked.json().review.evidenceRecords.at(-1);

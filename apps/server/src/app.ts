@@ -1,3 +1,4 @@
+import { registerWorkbenchReviewRoutes } from "./workbench-review-routes.js";
 import { runProcess } from "@videocut/speech";
 import { motionJobReceipt } from "./command-receipt.js";
 import { productionCoordinationView, productionSkillsRoot } from "./production-briefs.js";
@@ -23,12 +24,13 @@ import { registerSourceResearchRoutes } from "./source-research-tools.js";
 import { registerSoundRoutes } from "./sound-tools.js";
 import { listMotionFonts } from "../../../packages/motion-work/src/fonts.js";
 import { readCreativeCase } from "../../../references/motion-cases/skillry/tools/creative-library.mjs";
+import { recordReferencePlayback } from "../../../packages/edit-application/src/reference-playback.js";
 import { readLibraryMechanism } from "../../../references/motion-cases/skillry/tools/library-store.mjs";
 import { registerFontLibraryRoutes } from "./font-library.js";
 import { MOTION_ENGINE_VERSION } from "../../../packages/motion-work/src/compiler.js";
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream, createWriteStream, existsSync } from "node:fs";
-import { copyFile, mkdir, rm, stat } from "node:fs/promises";
+import { copyFile, mkdir, readFile, rm, stat } from "node:fs/promises";
 import { basename, extname, join, relative, resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
 import cors from "@fastify/cors";
@@ -261,6 +263,25 @@ export async function createServer(options: ServerOptions = {}): Promise<{ app: 
   // 复用仓库案例库，和工作台静态目录分开挂载，媒体拖动沿用 Range 支持。
   const libraryRoot = resolve(process.cwd(), "references/motion-cases/skillry");
   if (existsSync(libraryRoot)) await app.register(staticPlugin, { root: libraryRoot, prefix: "/library/", decorateReply: false });
+  // 发行播放器和观察接口使用同一 Release，案例视频仍由资料库提供。
+  const referencePlayerPath = runtimeConfig.runtime.distributionDirectory
+    ? join(runtimeConfig.runtime.distributionDirectory, "library", "reference-player.mjs")
+    : join(libraryRoot, "reference-player.mjs");
+  app.get("/library/reference-player.mjs", async (_request, reply) =>
+    reply.type("text/javascript; charset=utf-8").send(await readFile(referencePlayerPath, "utf8")));
+  app.post("/api/library/reference-playbacks", async request => {
+    const { referenceId, sourceSha256, startMs, endMs } = z.object({
+      referenceId: z.string().regex(/^\d{3}-c\d{2}$/u), sourceSha256: z.string().regex(/^[a-f0-9]{64}$/u),
+      startMs: z.number().finite().nonnegative(), endMs: z.number().finite().positive()
+    }).strict().parse(request.body);
+    if (endMs <= startMs) throw new DomainError("原片观看记录需要有效区间", "REFERENCE_PLAYBACK_RANGE_INVALID");
+    const range = { startMs, endMs };
+    const { result } = readCreativeCase(libraryRoot, { id: referenceId, source_sha256: sourceSha256, include_storyboard: false, range });
+    const resources = z.object({ video: z.object({ available: z.boolean() }) }).parse(result.resources);
+    if (!resources.video.available) throw new DomainError("创意参考原片当前无法读取", "REFERENCE_PLAYBACK_SOURCE_UNAVAILABLE");
+    const evidenceRef = await recordReferencePlayback(workspaceRoot, { referenceId, sourceSha256, range });
+    return { evidenceRef };
+  });
   // 发行版始终使用同一插件的教学媒体，开发版使用仓库维护源。
   const skillsRoot = productionSkillsRoot(runtimeConfig.runtime.distributionDirectory);
   for (const [prefix, directory] of [
@@ -315,7 +336,7 @@ export async function createServer(options: ServerOptions = {}): Promise<{ app: 
         sourceClock = await entry.clock;
       }
     }
-    return { id: query.id, kind: query.kind, source_sha256: result.source_sha256, ...sourceClock };
+    return { id: query.id, kind: query.kind, source_sha256: result.source_sha256, playbackReceiptAvailable: true, ...sourceClock };
   });
   registerMediaIntelligenceRoutes(app, application);
 
@@ -496,44 +517,7 @@ export async function createServer(options: ServerOptions = {}): Promise<{ app: 
     return editorialResolutionRange(finding, before, target);
   });
 
-  app.post("/api/projects/:projectId/workbench-observations", async (request) => {
-    const { projectId } = z.object({ projectId: idSchema }).parse(request.params);
-    const body = z.object({
-      runId: idSchema.optional(), operationId: productionOperationIdSchema, revision: z.number().int().positive(),
-      pass: z.enum(["audio_only", "mute_visual", "audiovisual", "first_viewer", "mode_specific"]),
-      method: z.enum(["frames", "continuous_video", "audio", "audiovisual"]),
-      observer: z.string().trim().min(1).max(160), observation: z.string().trim().min(1).max(2000),
-      startFrame: z.number().int().nonnegative(), endFrame: z.number().int().positive(),
-      adoptionRefs: z.array(z.object({ productionRunId: idSchema, decisionId: idSchema }).strict()).optional(),
-      referenceReviews: z.array(referenceReviewInputSchema).optional(),
-      responsibilityReviews: z.array(responsibilityReviewInputSchema).optional(),
-      finding: z.object({ category: z.enum(["semantic", "pacing", "attention", "motion", "typography", "audio", "mode_specific"]), severity: z.enum(["blocking", "warning", "major", "minor", "suggestion", "inconclusive"]), summary: z.string().trim().min(1).max(2000), impact: z.string().trim().min(1).max(2000), objectId: idSchema.optional() }).strict().optional()
-    }).strict().parse(request.body);
-    const snapshot = application.readProject(projectId, body.revision).snapshot;
-    if (body.endFrame <= body.startFrame || body.endFrame > snapshot.timeline.durationInFrames) throw new DomainError("观察范围超出目标版本", "EDITORIAL_EVIDENCE_RANGE_INVALID");
-    if (body.referenceReviews?.some(item => item.outcome === "issue" && !item.impact?.trim())) {
-      throw new DomainError("参考需要修复时请说明影响", "REFERENCE_REVIEW_DETAILS_REQUIRED");
-    }
-    const runOperationId = `workbench_run_${createHash("sha256").update(body.operationId).digest("hex")}`;
-    const runId = body.runId ?? (await application.startProductionRun({ projectId, baseRevision: body.revision, intent: "review_only", completionScope: { kind: "frames", startFrame: body.startFrame, endFrame: body.endFrame }, operationId: runOperationId, loadedSkills: [] })).id;
-    const report = await application.recordEditorialQualityReview({
-      projectId, runId, operationId: body.operationId, revision: body.revision, passes: [body.pass], previewEvidence: [],
-      observations: [{ source: "workbench", observer: body.observer, clientEnvironment: request.headers["user-agent"], pass: body.pass, method: body.method, startFrame: body.startFrame, endFrame: body.endFrame, observation: body.observation, adoptionRefs: body.adoptionRefs, referenceReviews: body.referenceReviews, responsibilityReviews: body.responsibilityReviews }],
-      findings: body.finding ? [{ ...body.finding, pass: body.pass, evidence: body.observation, frameRange: { startFrame: body.startFrame, endFrame: body.endFrame } }] : []
-    });
-    const evidence = [...(report.editorialReviewHistory ?? []), ...(report.editorialReview ? [report.editorialReview] : [])]
-      .flatMap(review => review.evidenceRecords ?? []).find(entry => entry.operationId === body.operationId);
-    const findingIds = evidence ? [...new Set([...(report.editorialReview?.findings ?? []).filter(item => item.referenceEvidenceId === evidence.id || item.responsibilityEvidenceId === evidence.id).map(item => item.id),
-      ...(body.referenceReviews ?? []).flatMap(item => item.outcome === "issue" && item.findingId ? [item.findingId] : [])])] : [];
-    return { runId, review: report.editorialReview, evidenceId: evidence?.id, findingIds };
-  });
-
-  app.post("/api/projects/:projectId/editorial-resolutions", async (request) => {
-    const { projectId } = z.object({ projectId: idSchema }).parse(request.params);
-    const body = z.object({ runId: idSchema, operationId: productionOperationIdSchema, revision: z.number().int().positive(), pass: z.enum(["audio_only", "mute_visual", "audiovisual", "first_viewer", "mode_specific"]), findingId: idSchema, evidenceIds: z.array(idSchema).min(1).max(40), note: z.string().trim().min(1).max(2000), scope: z.literal("caption_text").optional() }).strict().parse(request.body);
-    const report = await application.recordEditorialQualityReview({ projectId, runId: body.runId, operationId: body.operationId, revision: body.revision, passes: [body.pass], previewEvidence: [], observations: [], findings: [], resolutions: [{ findingId: body.findingId, evidenceIds: body.evidenceIds, note: body.note, scope: body.scope }] });
-    return { runId: body.runId, review: report.editorialReview };
-  });
+  registerWorkbenchReviewRoutes(app, application, workspaceRoot);
 
   app.get("/api/projects/:projectId/editor-url", async (request) => {
     const { projectId } = z.object({ projectId: idSchema }).parse(request.params);

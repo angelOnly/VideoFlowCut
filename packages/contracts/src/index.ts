@@ -1659,6 +1659,8 @@ export interface EditorialReviewFinding {
   /** 三项职责复核发现的问题沿原职责和范围复查。 */
   responsibilityReview?: ResponsibilityReview;
   responsibilityEvidenceId?: Id;
+  /** 工作台直接登记的问题沿原观察接回。 */
+  workbenchEvidenceId?: Id;
 }
 
 export type VisualResponsibility = "creative_research" | "motion_research" | "visual_design";
@@ -1681,6 +1683,8 @@ export interface EditorialReviewObservation {
   observer?: string;
   /** 观察端自报环境，仅用于复现；不据此授予审阅资格。 */
   clientEnvironment?: string;
+  /** 由工作台观察入口登记；连续观察同时保留本版实际播放范围。 */
+  workbenchCapture?: { playedRange?: { startFrame: number; endFrame: number }; stageVisual?: { ticket: string; pageRefs: string[]; outcome: "confirmed" | "issue" | "inconclusive" } };
   startFrame: number;
   endFrame: number;
   method: "frames" | "continuous_video" | "audio" | "audiovisual";
@@ -1723,7 +1727,7 @@ export interface EditorialFindingResolution {
   resolvedAt: string;
   frameRange: { startFrame: number; endFrame: number };
   /** 只确认字幕卡的文字显示，不代表声音、阅读节奏或连续画面通过。 */
-  scope?: "caption_text";
+  scope?: "caption_text" | "stage_visual";
 }
 
 /**
@@ -1924,6 +1928,7 @@ export interface CreativeDecision {
 }
 
 export interface ProductionUnitDraft {
+  referenceRequirement?: "visual" | "original_speed";
   id: Id;
   sceneId: Id;
   unitId: Id;
@@ -1961,6 +1966,7 @@ export type ProductionUnitHandoffEvent = { operationId?: Id } & (
  * 用于回答“这次为什么这样剪”。
  */
 export interface SkillExecutionReport {
+  releaseEvidence?: { mcpReleaseId: string; runtimeReleaseId?: string; source: "runtime-status" | "mcp-config" };
   unitHandoffs?: ProductionUnitHandoffEvent[];
   /** 明确登记本次制作等待的原任务及范围；任务状态始终从 Job 读取。 */
   watchedJobs?: Array<{ jobId: Id; scope: ProductionCompletionScope; required: boolean; nextAction: string; assignmentId?: Id }>;

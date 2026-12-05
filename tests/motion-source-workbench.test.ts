@@ -123,6 +123,9 @@ test("固定源码直接进入工作台，真实图片字体视频按根帧预�
     await page.$$eval('.preview-controls button', buttons => buttons.find(button => button.textContent === "场景起点")!.click());
     await page.waitForFunction(() => document.querySelector('[data-motion-work]')?.getAttribute("data-displayed-frame") === "7");
     assert.equal(await child.$eval("#later", el => getComputedStyle(el).visibility), "hidden", "回到前段后不能保留后段状态");
+    // 可编辑工作台继续直接演算源码，检查实际逐帧显示和回执。
+    await page.goto(`http://127.0.0.1:${port}/?projectId=${id}&frame=0`, { waitUntil: "networkidle2" });
+    await page.waitForFunction(() => document.querySelector('[data-motion-work]')?.getAttribute("data-displayed-frame") === "7");
     const playback = await page.evaluate(() => new Promise<{ frames: number[]; maxLag: number; maxAudioOffset: number }>(resolve => {
       const layer = document.querySelector('[data-motion-work]')!, frames: number[] = [];
       let maxLag = 0, maxAudioOffset = 0;
@@ -157,6 +160,8 @@ test("固定源码直接进入工作台，真实图片字体视频按根帧预�
     assert.ok(playback.maxAudioOffset < 0.25, "声音必须随合成缓冲，不能独自跑完整段");
     await page.waitForFunction(() => { const el = document.querySelector('[data-motion-work]'); return el?.getAttribute("data-displayed-frame") === el?.getAttribute("data-requested-frame"); });
     const expectedRoot = await page.$eval('[data-motion-work]', el => el.getAttribute("data-requested-frame"));
+    const pinnedFrame = await page.$eval(".preview-toolbar span:last-child", el => Number(/F(\d+)/u.exec(el.textContent ?? "")![1]));
+    await page.goto(`http://127.0.0.1:${port}/?projectId=${id}&revision=${rev()}&frame=${pinnedFrame}`, { waitUntil: "networkidle2" });
     assert.equal(app.listJobs(id).filter(job => job.kind === "preview" || job.kind === "export").length, 0);
     const changed = app.registerMotionWork({ projectId: id, baseRevision: rev(), idempotencyKey: "prepare-two", work: { ...work, name: "源码版本二", props: { label: "版本二" } }, onSuccess: { action: "replace_cue", cueId, audioPolicy: "rebind_unchanged_events" } });
     const replacement = await runMotionJob(app, changed);
@@ -185,7 +190,7 @@ test("固定源码直接进入工作台，真实图片字体视频按根帧预�
     page.on("request", request => {
       if (/\/motion-work\/.*\/document$/u.test(request.url())) splitDocumentRequests.push(request.url());
     });
-    await page.goto(`http://127.0.0.1:${port}/?projectId=${id}&revision=${rev()}&frame=8&fromFrame=8&toFrame=16`, { waitUntil: "networkidle2" });
+    await page.goto(`http://127.0.0.1:${port}/?projectId=${id}&frame=8&fromFrame=8&toFrame=16`, { waitUntil: "networkidle2" });
     await page.waitForFunction(expected => {
       const layer = document.querySelector('[data-motion-work]');
       return layer?.getAttribute("data-motion-work") === expected && layer.getAttribute("data-displayed-frame") !== null;
@@ -213,7 +218,7 @@ test("固定源码直接进入工作台，真实图片字体视频按根帧预�
       assert.equal(splitDocumentRequests.filter(url => url.includes(`/${id}/`)).length, 1, "跨镜循环应复用已加载的作品文档");
     }
 
-    // 延迟下一场的首帧回执，验证预加载超时后能接住迟到画面并继续定位。
+    // 扣住下一场的首帧回执，验证超时会补发且过期回执不会覆盖新定位。
     const delayedFrame = await page.evaluateOnNewDocument(`(() => {
       if (window !== window.top) return;
       let held;
@@ -235,7 +240,9 @@ test("固定源码直接进入工作台，真实图片字体视频按根帧预�
     assert.equal(await page.evaluate(() => typeof (window as typeof window & { releaseDelayedFrame?: () => void }).releaseDelayedFrame), "function", `未安装延迟回执：${errors.join("；")}`);
     await page.waitForFunction(target => {
       const layer = document.querySelector(`[data-motion-work="${target}"]`);
-      return layer && getComputedStyle(layer).visibility === "hidden" && layer.getAttribute("data-motion-error")?.includes("目标画面未按时就绪");
+      return Boolean(layer && getComputedStyle(layer).visibility === "hidden"
+        && (window as typeof window & { delayedFrameHeld?: boolean }).delayedFrameHeld
+        && layer.getAttribute("data-displayed-frame") === layer.getAttribute("data-requested-frame"));
     }, { timeout: 25_000 }, workId).catch(async error => {
       const layers = await page.$$eval('[data-motion-work]', elements => elements.map(element => ({
         work: element.getAttribute("data-motion-work"), visibility: getComputedStyle(element).visibility,
@@ -245,14 +252,10 @@ test("固定源码直接进入工作台，真实图片字体视频按根帧预�
         held: (window as typeof window & { delayedFrameHeld?: boolean }).delayedFrameHeld,
         release: typeof (window as typeof window & { releaseDelayedFrame?: () => void }).releaseDelayedFrame
       }));
-      throw new Error(`未观察到预加载超时：target=${workId}，injected=${JSON.stringify(injected)}，errors=${JSON.stringify(errors)}，layers=${JSON.stringify(layers)}；${String(error)}`);
+      throw new Error(`预加载超时后未自动恢复：target=${workId}，injected=${JSON.stringify(injected)}，errors=${JSON.stringify(errors)}，layers=${JSON.stringify(layers)}；${String(error)}`);
     });
     const heldFrame = await page.$eval(`[data-motion-work="${workId}"]`, layer => layer.getAttribute("data-requested-frame"));
     await page.$$eval(".preview-controls button", buttons => buttons.find(button => button.textContent === "帧 ›")!.click());
-    await page.waitForFunction(target => {
-      const layer = document.querySelector(`[data-motion-work="${target}"]`);
-      return layer && getComputedStyle(layer).visibility !== "hidden" && layer.getAttribute("data-motion-error");
-    }, {}, workId);
     await page.$$eval(".preview-controls button", buttons => buttons.find(button => button.textContent === "帧 ›")!.click());
     await page.waitForFunction((target, previous) => {
       const layer = document.querySelector(`[data-motion-work="${target}"]`);
@@ -280,7 +283,7 @@ test("固定源码直接进入工作台，真实图片字体视频按根帧预�
       } else void request.continue();
     };
     page.on("request", failDocument);
-    await page.goto(`http://127.0.0.1:${port}/?projectId=${id}&revision=${rev()}&frame=6`, { waitUntil: "networkidle2" });
+    await page.goto(`http://127.0.0.1:${port}/?projectId=${id}&frame=6`, { waitUntil: "networkidle2" });
     await page.waitForFunction(() => document.querySelector('[data-motion-error="隔离测试错误"]'), { timeout: 10_000 }).catch(async error => {
       const layers = await page.$$eval('[data-motion-work]', elements => elements.map(element => ({ work: element.getAttribute("data-motion-work"), error: element.getAttribute("data-motion-error") })));
       throw new Error(`未收到模拟作品错误：拦截${failedDocuments}次，画面层${JSON.stringify(layers)}；${error}`);
@@ -305,9 +308,33 @@ test("固定源码直接进入工作台，真实图片字体视频按根帧预�
     const output = PNG.sync.read(await readOutputFrame(join(projectRoot, asset.managedPath), 15));
     const marker = (y: number, x: number) => [...output.data.subarray((y * 320 + x) * 4, (y * 320 + x) * 4 + 4)];
     assert.deepEqual(marker(100, 30), [255, 0, 0, 255]);
-    const preview = app.submitPreview({ projectId: id, revision: rev(), fromFrame: 0, toFrame: 24, idempotencyKey: "same-work-output" });
+    // 固定审片从播放按钮准备有声文件；覆盖预览可以从较小的审阅范围再次打开。
+    const pinned = rev();
+    await page.goto(`http://127.0.0.1:${port}/?projectId=${id}&revision=${pinned}&fromFrame=2&toFrame=24`, { waitUntil: "networkidle2" });
+    await page.waitForSelector("[data-motion-work][data-displayed-frame]");
+    await page.click(".preview-controls > button:nth-child(2)");
+    await page.waitForSelector("[data-review-playback-pending]");
+    await page.waitForFunction(() => /等待区间渲染|正在渲染审片预览/u.test(document.querySelector("[data-review-playback-pending]")?.textContent ?? ""));
+    const preview = app.listJobs(id).find(job => job.kind === "preview" && job.payload.revision === pinned)!;
+    assert.deepEqual([preview.payload.fromFrame, preview.payload.toFrame], [2, 24]);
     const composed = await runPreviewJob(app, preview);
-    assert.ok(composed.path);
+    assert.equal(composed.hasAudio, true);
+    app.updateJob(preview.id, { status: "succeeded", result: composed });
+    await page.waitForFunction(job => {
+      const v = document.querySelector<HTMLVideoElement>("video[data-workbench-playback]");
+      return v?.dataset.workbenchPlayback === job && !v.paused && v.currentTime > 0.1;
+    }, {}, preview.id);
+    await page.goto(`http://127.0.0.1:${port}/?projectId=${id}&revision=${pinned}&fromFrame=8&toFrame=17`, { waitUntil: "networkidle2" });
+    await page.waitForSelector("[data-motion-work][data-displayed-frame]");
+    await page.$$eval(".preview-controls button", buttons => buttons.find(b => b.textContent === "播放范围")!.click());
+    await page.waitForFunction(job => {
+      const v = document.querySelector<HTMLVideoElement>("video[data-workbench-playback]");
+      const f = Number(/F(\d+)/u.exec(document.querySelector(".preview-toolbar")?.textContent ?? "")?.[1]);
+      return v?.dataset.workbenchPlayback === job && f >= 9 && f < 17 && Math.abs(v.currentTime - (f - 2) / 24) < 0.10;
+    }, {}, preview.id);
+    assert.equal(app.listJobs(id).filter(job => job.kind === "preview" && job.payload.revision === pinned).length, 1);
+    await page.$$eval(".preview-controls button", buttons => buttons.find(b => b.textContent === "暂停")!.click());
+    await page.waitForSelector("[data-motion-work][data-displayed-frame]");
     const exported = app.submitExport({ projectId: id, revision: rev(), purpose: "draft", idempotencyKey: "same-work-delivery" });
     const delivery = await runExportJob(app, exported);
     assert.equal(delivery.revision, rev());

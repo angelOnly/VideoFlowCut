@@ -1,3 +1,4 @@
+import { isPublishedSkillEntry } from "../plugins/videoflowcut/scripts/skill-publication.mjs";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { readdir, readFile, stat } from "node:fs/promises";
@@ -50,7 +51,8 @@ async function listFiles(root: string, base = root): Promise<string[]> {
 }
 
 test("插件发行副本只由根目录 Skills 源同步，并声明唯一 MCP 入口", async () => {
-  const [sourceFiles, rawPluginFiles] = await Promise.all([listFiles(sourceSkillsRoot), listFiles(pluginSkillsRoot)]);
+  const [repositoryFiles, rawPluginFiles] = await Promise.all([listFiles(sourceSkillsRoot), listFiles(pluginSkillsRoot)]);
+  const sourceFiles = repositoryFiles.filter(file => isPublishedSkillEntry(file.split("/")[0]));
   const pluginFiles = rawPluginFiles.filter((file) => !generatedSharedFiles.has(file));
   assert.deepEqual(pluginFiles.sort(), sourceFiles.sort(), "插件 Skills 不能手工漂移；请执行 npm run plugin:sync-skills");
   for (const file of sourceFiles) {

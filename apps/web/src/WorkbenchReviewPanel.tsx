@@ -19,17 +19,24 @@ const sameReference = (first: ReferenceReviewRef, second: ReferenceReviewRef) =>
   && first.targetRole === second.targetRole && first.startMs === second.startMs && first.endMs === second.endMs;
 
 /** 审阅只记录明确声明的观察；播放和定位本身不产生结论。 */
-export function WorkbenchReviewPanel({ projectId, productionRunId, onRunChange, revision, startFrame, endFrame, objectId, adoptionRefs, onLocate, onRecheck, onRepair, onPlayRange }: {
+export function WorkbenchReviewPanel({ projectId, productionRunId, onRunChange, revision, startFrame, endFrame, objectId, adoptionRefs, onLocate, onRecheck, onRepair, onPlayRange, readPlayedRange, stageTicket, stageAuthor, stagePages = [] }: {
+  stageTicket?: string; stageAuthor?: string;
+  stagePages?: Array<{ pageRef: string; sourceId: string; sourceHash: string; unitProof?: import("./api").WorkbenchFramePage["unitProof"] }>;
   projectId: string; revision: number; startFrame: number; endFrame: number; objectId?: string;
   productionRunId?: string; onRunChange: (runId: string) => void;
   adoptionRefs: import("@videocut/contracts").CreativeAdoptionRef[];
   onLocate: (finding: EditorialReviewFinding) => void;
   onRecheck: (finding: EditorialReviewFinding) => Promise<void>;
   onRepair: (finding: EditorialReviewFinding) => void;
+  readPlayedRange: () => { startFrame: number; endFrame: number } | undefined;
   onPlayRange: (range: { startFrame: number; endFrame: number }) => void;
 }) {
   const [review, setReview] = useState<EditorialQualityReview | null>(null);
-  const [observer, setObserver] = useState("");
+  const [observer, setObserver] = useState(stageAuthor ?? "");
+  const [manualStageSource, setManualStageSource] = useState("");
+  const [manualStageHash, setManualStageHash] = useState("");
+  const [manualStageRefs, setManualStageRefs] = useState("");
+  const [stageOutcome, setStageOutcome] = useState<"confirmed" | "inconclusive">("inconclusive");
   const [observation, setObservation] = useState("");
   const [impact, setImpact] = useState("");
   const [method, setMethod] = useState<Method>("frames");
@@ -128,10 +135,24 @@ export function WorkbenchReviewPanel({ projectId, productionRunId, onRunChange, 
       option.responsibility === responsibility && option.decisions.some(decision => JSON.stringify([option.assignmentId, decision.id]) === details.selection)))) {
       setMessage("职责判断已变化，请重新选择本次复核依据。"); return;
     }
+    const playedRange = method === "frames" ? undefined : readPlayedRange();
+    if (method !== "frames" && !playedRange) { setMessage("请在当前版本播放完整观察范围，再保存实际观察。"); return; }
     setBusy(true); setMessage("");
     try {
+      const manualRefs = manualStageRefs.split(/\s+/u).filter(Boolean);
+      const manual = manualStageSource.trim() && manualStageHash.trim() && manualRefs.length
+        ? { sourceId: manualStageSource.trim(), sourceHash: manualStageHash.trim(), pageRefs: manualRefs, unitProof: undefined } : undefined;
+      const page = stagePages.at(-1);
+      const pageSource = manual || (page && { ...page, pageRefs: stagePages.map(item => item.pageRef) });
+      const stageVisual = stageTicket && method === "frames" && pass === "mute_visual" && pageSource ? {
+        ticket: stageTicket, sourceId: pageSource.sourceId, sourceHash: pageSource.sourceHash, pageRefs: pageSource.pageRefs, unitProof: pageSource.unitProof,
+        outcome: mode === "finding" || selected.some(ref => referenceDetails[referenceKey(ref)]?.outcome === "issue")
+          || Object.values(responsibilityDetails).some(detail => detail?.outcome === "issue") ? "issue" as const : mode === "resolution" ? "confirmed" as const : stageOutcome
+      } : undefined;
+      if (stageTicket && method === "frames" && !stageVisual) throw new Error("请先抽取本人本票的同版帧页。");
       const fields = {
-        revision, pass, method, observer, observation, startFrame, endFrame,
+        stageVisual,
+        revision, pass, method, observer, observation, startFrame, endFrame, playedRange,
         ...(comparedReferences && !visibleReferences.length ? { adoptionRefs } : {}),
         ...(selected.length ? { referenceReviews: selected
           .map(ref => { const details = referenceDetails[referenceKey(ref)];
@@ -165,7 +186,7 @@ export function WorkbenchReviewPanel({ projectId, productionRunId, onRunChange, 
       if (mode === "resolution") {
         if (!result.evidenceId) throw new Error("观察已保存，但未取得可复查的证据标识。");
         try {
-          await api.resolveEditorialFinding(projectId, { runId: result.runId, operationId: submission.resolutionOperationId, revision, pass, findingId, evidenceIds: [result.evidenceId], note: observation, ...(captionOnly ? { scope: "caption_text" } : {}) });
+          await api.resolveEditorialFinding(projectId, { runId: result.runId, operationId: submission.resolutionOperationId, revision, pass, findingId, evidenceIds: [result.evidenceId], note: observation, ...(captionOnly ? { scope: "caption_text" } : stageVisual ? { scope: "stage_visual" } : {}) });
         } catch (error) {
           await refresh(result.runId);
           throw new Error(`观察已保存，问题尚未关闭：${error instanceof Error ? error.message : String(error)}`);
@@ -173,7 +194,10 @@ export function WorkbenchReviewPanel({ projectId, productionRunId, onRunChange, 
       }
       await refresh(result.runId);
       pending.current = undefined;
-      setMessage(mode === "resolution" ? "已保存观察并复查该问题。" : result.findingIds.length ? "已保存参考审阅并登记必修问题。" : mode === "finding" ? "已记录问题，可交原负责人处理。" : "已保存实际观察。");
+      const outcome = mode === "resolution" ? "已保存观察并复查该问题。"
+        : mode === "finding" ? "已记录问题，可交原负责人处理。"
+        : result.findingIds.length ? "已保存参考审阅并登记必修问题。" : "已保存实际观察。";
+      setMessage(`${outcome}${result.evidenceId ? `观察编号 ${result.evidenceId}。` : ""}`);
       setObservation(""); setImpact(""); setSelectedReferences([]); setReferenceDetails({}); setResponsibilityDetails({});
     } catch (error) { setMessage(error instanceof Error ? error.message : String(error)); }
     finally { setBusy(false); }
@@ -183,9 +207,17 @@ export function WorkbenchReviewPanel({ projectId, productionRunId, onRunChange, 
     <summary>审阅与返修 · R{revision} · F{startFrame}–{endFrame}（结束帧不含）</summary>
     <p>只记录实际看见或听见的内容；播放与抽帧不会自动表示审阅通过。</p>
     <div className="workbench-review-fields">
+      {stageTicket && method === "frames" && <label>画面结论 <select value={stageOutcome} onChange={event => setStageOutcome(event.target.value as typeof stageOutcome)}>
+        <option value="inconclusive">仍待核对</option><option value="confirmed">本范围已确认</option>
+      </select></label>}
+      {stageTicket && method === "frames" && <details><summary>引用本人 MCP 帧页</summary>
+        <label>同版来源编号 <input value={manualStageSource} onChange={event => setManualStageSource(event.target.value)} /></label>
+        <label>文件哈希 <input value={manualStageHash} onChange={event => setManualStageHash(event.target.value)} /></label>
+        <label>帧页编号 <textarea value={manualStageRefs} onChange={event => setManualStageRefs(event.target.value)} /></label>
+      </details>}
       <label>观察者 <input aria-label="观察者" value={observer} onChange={event => setObserver(event.target.value)} /></label>
       <label>观察方式 <select aria-label="观察方式" value={method} onChange={event => setMethod(event.target.value as Method)}>
-        <option value="frames">静帧</option><option value="continuous_video">连续画面</option><option value="audio">声音</option><option value="audiovisual">连续声画</option>
+        <option value="frames">{stageTicket ? "批量抽帧" : "静帧"}</option><option value="continuous_video">连续画面</option><option value="audio">声音</option><option value="audiovisual">连续声画</option>
       </select></label>
       <label>审阅类型 <select aria-label="审阅类型" value={pass} onChange={event => setPass(event.target.value as EditorialReviewPass)}>
         <option value="mute_visual">画面</option><option value="audio_only">声音</option><option value="audiovisual">声画</option><option value="first_viewer">首次观看</option><option value="mode_specific">专项</option>
@@ -227,6 +259,10 @@ export function WorkbenchReviewPanel({ projectId, productionRunId, onRunChange, 
       const originalRelation = basisText(key);
       const selected = selectedReferences.includes(key);
       const details = referenceDetails[key] ?? emptyReferenceDetails();
+      const libraryPlayer = ref.referenceKind === "creative" && /^\d{3}-c\d{2}$/u.test(ref.referenceId)
+        ? `${API_BASE}/library/creative.html?${new URLSearchParams({ card: ref.referenceId, source_sha256: ref.sourceSha256,
+          startMs: String(ref.startMs), endMs: String(ref.endMs) })}`
+        : undefined;
       const update = (field: keyof ReferenceDetails, value: string) => setReferenceDetails(current => ({
         ...current, [key]: { ...details, [field]: value }
       }));
@@ -239,7 +275,8 @@ export function WorkbenchReviewPanel({ projectId, productionRunId, onRunChange, 
             {item.startMs ?? "?"}–{item.endMs ?? "?"} 毫秒 · {item.observedRelation}
             {item.decisionId !== basis.selection?.decisionId && <p>{item.decision} · {item.rationale}</p>}
           </li>)}</ul>
-          {basis.mediaUrl && <p><a href={`${API_BASE}${basis.mediaUrl}#t=${ref.startMs / 1000},${ref.endMs / 1000}`} target="_blank" rel="noreferrer">原片原速</a></p>}
+          {libraryPlayer && <p><a href={libraryPlayer} target="_blank" rel="noreferrer">在创意参考库播放器打开原片</a></p>}
+          {basis.mediaUrl && <p><a href={`${API_BASE}${basis.mediaUrl}#t=${ref.startMs / 1000},${ref.endMs / 1000}`} target="_blank" rel="noreferrer">{libraryPlayer ? "已冻结的原片文件" : "原片原速"}</a></p>}
           {[
             [basis.manuscriptUrl, "冻结创意原稿"],
             [basis.materialTrialUrl, "创意换料试用（文件时间）"],
@@ -287,7 +324,7 @@ export function WorkbenchReviewPanel({ projectId, productionRunId, onRunChange, 
         await onRecheck(finding);
         setFindingId(finding.id); setPass(finding.pass);
         prepareReferenceRecheck(finding);
-        setMethod(finding.pass === "audio_only" ? "audio" : finding.pass === "mute_visual" ? "continuous_video" : "audiovisual");
+        setMethod(finding.pass === "audio_only" ? "audio" : finding.pass === "mute_visual" ? (stageTicket ? "frames" : "continuous_video") : "audiovisual");
         setCaptionOnly(false); setMessage("已定位本版复查范围；请实际检查后填写观察。");
       } catch (error) { setMessage(error instanceof Error ? error.message : String(error)); }
     })()}>在本版复查</button><button onClick={() => onRepair(finding)}>准备返修</button></div></article>)}

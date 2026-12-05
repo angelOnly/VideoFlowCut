@@ -6,7 +6,6 @@ import test from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import {
-  MCP_CAPABILITY_GROUPS,
   PLUGIN_LAUNCHER_CONFIGURATION_CATALOG,
   RUNTIME_CONFIGURATION_CATALOG,
   WEB_CONFIGURATION_CATALOG,
@@ -15,14 +14,9 @@ import {
 } from "../packages/project-overview/src/index.js";
 
 const repositoryRoot = process.cwd();
-const mcpSourcePath = join(repositoryRoot, "apps", "server", "src", "mcp.ts");
 const webApiSourcePath = join(repositoryRoot, "apps", "web", "src", "api.ts");
 const viteConfigPath = join(repositoryRoot, "apps", "web", "vite.config.ts");
 const launcherSourcePath = join(repositoryRoot, "plugins", "videoflowcut", "scripts", "runtime-launcher.mjs");
-
-function registeredToolNames(source: string): string[] {
-  return [...source.matchAll(/server\.registerTool\("([^"]+)"/gu)].map((match) => match[1]!);
-}
 
 async function sourceFiles(directory: string): Promise<string[]> {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -51,20 +45,6 @@ function textFromToolResult(result: unknown): string {
   }
   return first.text;
 }
-
-test("MCP 注册工具全部归入项目总览能力目录", async () => {
-  const source = (await Promise.all([mcpSourcePath, ...["motion-tools", "object-resource-tools", "motion-library-tools", "creative-library-tools", "media-intelligence-tools", "sound-tools", "source-research-tools", "media-search-tool"].map((name) => join(repositoryRoot, `apps/server/src/${name}.ts`))].map((path) => readFile(path, "utf8")))).join("\n");
-  const registered = registeredToolNames(source);
-  const catalogued = MCP_CAPABILITY_GROUPS.flatMap((group) => group.tools);
-  const missing = registered.filter((name) => !catalogued.includes(name));
-  const obsolete = catalogued.filter((name) => !registered.includes(name));
-  const duplicate = catalogued.filter((name, index) => catalogued.indexOf(name) !== index);
-
-  assert.ok(registered.length > 0, "MCP 源码中应存在 registerTool 调用");
-  assert.deepEqual(missing, [], `新增 MCP 工具必须同时写入项目总览：${missing.join("、")}`);
-  assert.deepEqual(obsolete, [], `项目总览包含未注册的 MCP 工具：${obsolete.join("、")}`);
-  assert.deepEqual(duplicate, [], `同一 MCP 工具不能重复归入多个分组：${duplicate.join("、")}`);
-});
 
 test("项目总览集中读取 Node 配置且不泄漏敏感值", () => {
   const environment = {
@@ -106,7 +86,7 @@ test("Web 与插件启动器配置也在项目总览中可见", async () => {
   assert.match(webApiSource, /import\.meta\.env\.VITE_API_BASE/u);
   assert.match(viteSource, /host:\s*"127\.0\.0\.1"/u);
   assert.match(viteSource, /port:\s*5173/u);
-  assert.deepEqual(launcherKeys, ["VIDEOFLOWCUT_REPO_ROOT", "VIDEOFLOWCUT_PORT", "NODE_PATH", "OD_DATA_DIR", "VIDEOFLOWCUT_OD_NAMESPACE"]);
+  assert.deepEqual(launcherKeys, ["CODEX_HOME", "VIDEOFLOWCUT_REPO_ROOT", "VIDEOFLOWCUT_PORT", "NODE_PATH", "OD_DATA_DIR", "VIDEOFLOWCUT_OD_NAMESPACE"]);
   assert.match(launcherSource, /VIDEOFLOWCUT_REPO_ROOT/u);
   assert.match(launcherSource, /VIDEOFLOWCUT_PORT/u);
 });
@@ -136,7 +116,7 @@ test("显式环境变量与总览配置目录严格一致", async () => {
   assert.deepEqual([...actual].sort(), [...catalogued].sort());
 });
 
-test("项目总览 MCP 可发现并返回创作与素材操作表结构，且不泄漏密钥", async () => {
+test("项目总览从实际 MCP 注册生成完整分组和数据库结构", async () => {
   const workspaceRoot = await mkdtemp(join(tmpdir(), "videocut-overview-mcp-"));
   const inheritedEnvironment = Object.fromEntries(
     Object.entries(process.env).filter((entry): entry is [string, string] => typeof entry[1] === "string")
@@ -160,9 +140,14 @@ test("项目总览 MCP 可发现并返回创作与素材操作表结构，且不
     assert.ok(tools.tools.some((tool) => tool.name === "read_project_overview"));
     const overview = JSON.parse(textFromToolResult(await client.callTool({ name: "read_project_overview", arguments: {} }))) as {
       database: { engine: string; tables: Array<{ name: string }> };
+      mcpCapabilityGroups: Array<{ id: string; tools: string[] }>;
     };
+    const catalog = overview.mcpCapabilityGroups.flatMap(group => group.tools);
+    assert.deepEqual(catalog.sort(), tools.tools.map(tool => tool.name).sort());
+    assert.equal(new Set(catalog).size, catalog.length);
+    assert.ok(overview.mcpCapabilityGroups.find(group => group.id === "production_quality")?.tools.includes("coordinate_production"));
     assert.equal(overview.database.engine, "SQLite");
-    assert.deepEqual(overview.database.tables.map((table) => table.name).sort(), ["projects", "revisions", "jobs", "export_artifacts", "repair_tickets", "media_sources", "media_analysis_records", "media_observations", "media_vectors", "media_search_sessions", "motion_library_cache", "project_reviews", "workspace_settings"].sort());
+    assert.deepEqual(overview.database.tables.map((table) => table.name).sort(), ["projects", "revisions", "jobs", "export_artifacts", "repair_tickets", "media_sources", "media_analysis_records", "media_observations", "media_vectors", "media_search_sessions", "motion_library_cache", "project_reviews", "workspace_settings", "library_index_builds", "visual_plan_writes", "project_creations"].sort());
     assert.doesNotMatch(JSON.stringify(overview), /overview-test-pexels-secret|overview-test-runtime-secret/u);
   } finally {
     await transport.close().catch(() => undefined);

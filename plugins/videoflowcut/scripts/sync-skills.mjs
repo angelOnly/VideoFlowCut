@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { syncTree } from "./sync-tree.mjs";
+import { isPublishedSkillEntry } from "./skill-publication.mjs";
 import { checkReferencePublication } from "./check-reference-publication.mjs";
 import { join } from "node:path";
 import { pluginRootFromModule, resolveRepoRoot } from "./repo-root.mjs";
@@ -10,7 +11,7 @@ const sourceRoot = join(repoRoot, ".agents", "skills");
 const targetRoot = join(pluginRoot, "skills");
 
 await checkReferencePublication(sourceRoot);
-await syncTree(sourceRoot, targetRoot);
+await syncTree(sourceRoot, targetRoot, isPublishedSkillEntry);
 await checkReferencePublication(targetRoot);
 
 /**

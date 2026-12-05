@@ -1,3 +1,4 @@
+import { isPublishedSkillEntry } from "../plugins/videoflowcut/scripts/skill-publication.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { access, readdir, readFile } from "node:fs/promises";
@@ -10,7 +11,13 @@ const pluginRoot = join(repositoryRoot, "plugins", "videoflowcut");
 const pluginSkillsRoot = join(pluginRoot, "skills");
 const pluginManifestPath = join(pluginRoot, ".codex-plugin", "plugin.json");
 const pluginMcpPath = join(pluginRoot, ".mcp.json");
-const mcpSourcePath = join(repositoryRoot, "apps", "server", "src", "mcp.ts");
+const serverSource = join(repositoryRoot, "apps", "server", "src");
+
+async function mcpToolSources() {
+  const paths = (await readdir(serverSource, { recursive: true })).filter(name =>
+    /(?:^|[\\/])[^\\/]+-tools?\.ts$/u.test(name));
+  return (await Promise.all(paths.map(path => readFile(join(serverSource, path), "utf8")))).join("\n");
+}
 
 test("制作入口保留工作台观察、修改、结果版复查与收口职责", async () => {
   const [shared, coordinator, routing, operator, visual] = await Promise.all([
@@ -242,13 +249,13 @@ function localMarkdownLinks(markdown: string): string[] {
 }
 
 function registeredToolNames(mcpSource: string): Set<string> {
-  return new Set([...mcpSource.matchAll(/server\.registerTool\("([^"]+)"/gu)].map((match) => match[1]!));
+  return new Set([...mcpSource.matchAll(/\.registerTool\("([^"]+)"/gu)].map((match) => match[1]!));
 }
 
 function toolSourceBlock(mcpSource: string, name: string): string {
-  const start = mcpSource.indexOf(`server.registerTool("${name}"`);
+  const start = mcpSource.indexOf(`.registerTool("${name}"`);
   assert.notEqual(start, -1, `MCP 未注册工具：${name}`);
-  const next = mcpSource.indexOf("server.registerTool(", start + 1);
+  const next = mcpSource.indexOf(".registerTool(", start + 1);
   return mcpSource.slice(start, next === -1 ? undefined : next);
 }
 
@@ -317,7 +324,7 @@ test("方法与案例可达，但案例不再注册独立工作能力", async ()
 
 test("Skills V5 源唯一、插件发行副本完整且可被 Codex 发现", async () => {
   const onDiskNames = (await readdir(skillsRoot, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory() && entry.name !== "_shared")
+    .filter((entry) => entry.isDirectory() && entry.name !== "_shared" && isPublishedSkillEntry(entry.name))
     .map((entry) => entry.name)
     .sort();
   const releasedNames = (await readdir(pluginSkillsRoot, { withFileTypes: true }))
@@ -361,6 +368,7 @@ test("Skills V5 源唯一、插件发行副本完整且可被 Codex 发现", asy
       const resolved = resolve(dirname(markdownPath), reference);
       assert.equal(await exists(resolved), true, `${markdownPath} 引用了不存在的资料：${reference}`);
     }
+    if (!isPublishedSkillEntry(relative(skillsRoot, markdownPath).split(/[\\/]/u)[0])) continue;
     const releasedPath = join(pluginSkillsRoot, relative(skillsRoot, markdownPath));
     assert.equal(await exists(releasedPath), true, `插件发行副本缺少共享资料：${relative(skillsRoot, markdownPath)}`);
     assert.equal(await readFile(releasedPath, "utf8"), markdown, `插件发行副本与根 Skills 源漂移：${relative(skillsRoot, markdownPath)}`);
@@ -465,7 +473,7 @@ test("人物专业参考保留 Scene 登记约束，完整制作引用共同主�
 });
 
 test("Skill 中的 MCP 名称、输入字段和工具状态与代码一致", async () => {
-  const mcpSource = (await Promise.all([mcpSourcePath, ...["presenter-tools", "motion-tools", "object-resource-tools", "motion-library-tools", "creative-library-tools", "media-intelligence-tools", "sound-tools", "source-research-tools", "media-search-tool"].map((name) => join(repositoryRoot, `apps/server/src/${name}.ts`))].map((path) => readFile(path, "utf8")))).join("\n");
+  const mcpSource = await mcpToolSources();
   const currentTools = registeredToolNames(mcpSource);
   const contract = await operationKnowledge();
 
@@ -557,7 +565,7 @@ test("Skill 中的 MCP 名称、输入字段和工具状态与代码一致", asy
 });
 
 test("声音待审与合成帧批量上限在剪辑工具和 Skill 中可发现", async () => {
-  const mcpSource = await readFile(mcpSourcePath, "utf8");
+  const mcpSource = await mcpToolSources();
   const audioTool = toolSourceBlock(mcpSource, "manage_audio");
   assert.match(audioTool, /待听结论作为质量待办记录，不自动阻挡导出/u);
   assert.doesNotMatch(audioTool, /允许草稿混合但阻挡交付/u);
@@ -583,7 +591,7 @@ test("重复帧诊断的 Skill 交接保留证据与剪辑报障边界", async (
 });
 
 test("当前 Scene Registry 与 Skill 的可创建类型说明一致", async () => {
-  const mcpSource = await readFile(mcpSourcePath, "utf8");
+  const mcpSource = await mcpToolSources();
   const expected = [...currentSceneTypes].sort();
 
   // 读取入口和写入入口必须列出同一组 Scene，避免 Skill 基于过期类型生成请求。

@@ -185,7 +185,7 @@ function v2StructureIssues(mapping, elements, substitutions, deviations) {
   if (research.sourceRange.startMs !== source.startMs || research.sourceRange.endMs !== source.endMs
     || !coversSource(watched, source) || watched.some(range => range.startMs >= range.endMs)
     || research.watchEvidence.observations.some(point => point.sourceMs < source.startMs || point.sourceMs >= source.endMs)) {
-    errors.push('A 的采用范围、原速观看覆盖或观察点不符');
+    errors.push('A 的采用范围、本遍观察范围或观察点不符');
   }
   if (research.watchEvidence.reverseAudit !== undefined) errors.push(...reverseAuditIssues(mapping, source));
   for (const element of elements) {

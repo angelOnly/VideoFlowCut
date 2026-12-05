@@ -5,13 +5,16 @@ import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import { motionWorkForCue } from "@videocut/contracts";
 import type { ExportArtifact, JobRecord, ProjectSnapshot, QualityReport, SkillExecutionReport } from "@videocut/contracts";
-import { productionUnitHandoffSchema } from "../packages/contracts/src/production-unit-handoff.js";
-import { wholeFilmProductionScenes } from "../packages/edit-application/src/production-coordination.js";
-import type { productionCoordinationView } from "../apps/server/src/production-briefs.js";
-import type { HostTicket } from "./production-host-dispatch.js";
-import { ProductionConnectionError } from "./production-source-mcp.js";
+import { fullReferenceDraftSections, legacyFullReferenceObservationSections, productionUnitHandoffSchema, referenceRequirementSchema } from "../../../../packages/contracts/src/production-unit-handoff.js";
+import { wholeFilmProductionScenes } from "../../../../packages/edit-application/src/production-coordination.js";
+import { missingMarkdownSections } from "../../../../packages/edit-application/src/production-unit-handoff.js";
+import type { productionCoordinationView } from "../production-briefs.js";
+import type { HostTicket } from "./host-dispatch.js";
+import { ProductionConnectionError } from "./connection-error.js";
 
 const text = z.string().trim().min(1);
+const stageReviewPurpose = z.enum(["visual_only", "playback"]);
+export const missingDraftObservation = "本稿未记录原票观看方式，请导演在原单元续签正式照排票并引用当前稿号";
 const inspectionAssets = z.array(text);
 const inspectionChecks = z.array(z.enum(["framing", "readability", "source_action", "adjacent_material"]));
 const inspectionTask = z.object({
@@ -51,9 +54,14 @@ export const directorOrderSchema = z.object({
     body: z.string().refine(value => value.trim().length > 0).optional(),
     expected: text.optional(),
     expectedHandoff: z.enum(["submit_draft", "submit_comparison", "review_comparison", "accept_draft"]).optional(),
+    referenceRequirement: referenceRequirementSchema.optional(),
     draftUnits: z.array(z.object({
       sceneId: text, unitId: text, startFrame: z.number().int().nonnegative(),
       endFrame: z.number().int().positive(), assetIds: z.array(text).min(1)
+    }).strict()).min(1).optional(),
+    handoffUnits: z.array(z.object({
+      sceneId: text, unitId: text, draftId: text, startFrame: z.number().int().nonnegative(),
+      endFrame: z.number().int().positive(), comparisonId: text.optional(), reviewId: text.optional()
     }).strict()).min(1).optional(),
     visualTask: z.discriminatedUnion("kind", [
       inspectionTask,
@@ -65,8 +73,8 @@ export const directorOrderSchema = z.object({
     artifactId: text.optional(), inputRefs: z.array(text).optional(),
     shareWithAssignmentIds: z.array(text).optional(),
     shareWithOrderIndexes: z.array(z.number().int().nonnegative()).optional(),
-    stageReview: z.object({ workbench: z.literal(true), findingIds: z.array(text).optional() }).strict()
-      .or(z.object({ previewJobId: text, findingIds: z.array(text).optional() }).strict()).optional()
+    stageReview: z.object({ workbench: z.literal(true), purpose: stageReviewPurpose.optional(), findingIds: z.array(text).optional() }).strict()
+      .or(z.object({ previewJobId: text, purpose: stageReviewPurpose.optional(), findingIds: z.array(text).optional() }).strict()).optional()
   }).strict()
 }).strict();
 
@@ -112,10 +120,15 @@ export const deliverySchema = z.discriminatedUnion("kind", [
   }).strict() }).strict(),
   z.object({ kind: z.literal("project_action"), data: z.object({
     action: z.enum(Object.keys(actionRoles) as [keyof typeof actionRoles, ...Array<keyof typeof actionRoles>]),
-    params: payload.optional(), artifactId: text.optional(), revision: z.number().int().positive().optional()
+    params: payload.optional(), jobRequired: z.boolean().default(true), artifactId: text.optional(), revision: z.number().int().positive().optional()
   }).strict() }).strict()
 ]);
 export type DirectorOrder = z.infer<typeof directorOrderSchema>["data"];
+export function handoffOrder(order: DirectorOrder | undefined, draftId?: unknown, comparisonId?: unknown) {
+  if (!order?.handoffUnits) return order;
+  const target = order.handoffUnits.find(unit => draftId ? unit.draftId === draftId : comparisonId && unit.comparisonId === comparisonId);
+  return target && { ...order, ...target, scope: { kind: "frames" as const, startFrame: target.startFrame, endFrame: target.endFrame } };
+}
 export type AuthorDelivery = z.infer<typeof deliverySchema> | z.infer<typeof directorOrderSchema>;
 export type DeliveryResult = { revision?: number; objectIds: string[]; auditVersion?: number; readback?: unknown; jobId?: string };
 type Call = <T>(name: string, args: Record<string, unknown>) => Promise<T>;
@@ -127,7 +140,7 @@ export async function recoverUnitDelivery(call: Call, projectId: string, item: H
   const report = await call<SkillExecutionReport>("read_skill_execution_report", { project_id: projectId, run_id: item.runId });
   const saved = report.unitHandoffs?.find(value => value.operationId === `delivery-${item.ticket}-${index}`);
   if (!saved) return undefined;
-  const order = item.context as DirectorOrder | undefined;
+  const order = handoffOrder(item.context as DirectorOrder | undefined, "draftId" in saved ? saved.draftId : undefined, "comparisonId" in saved ? saved.comparisonId : undefined);
   const assignment = saved.action === "submit_draft" ? saved.draft : saved;
   const expected = order?.expectedHandoff;
   const expectedAction = saved.action === expected
@@ -143,7 +156,74 @@ export async function recoverUnitDelivery(call: Call, projectId: string, item: H
     ? saved.draft.id : saved.action === "return_draft" ? saved.draftId : saved.id] };
 }
 
-export async function submitAuthorDelivery(call: Call, projectId: string, item: HostTicket, index: number): Promise<DeliveryResult> {
+const comparisonReceiptIdSchema = z.string().regex(/^[a-f0-9]{64}$/u);
+const manuscriptPrimarySchema = z.object({ referenceIndex: z.number().int().nonnegative(), startMs: z.number(), endMs: z.number() });
+
+async function comparisonDelivery(item: HostTicket, draftId: unknown, receiptId: unknown, projectRoot: string) {
+  const id = comparisonReceiptIdSchema.parse(receiptId);
+  const receipt = JSON.parse(await readFile(join(projectRoot, "reports", "unit-drafts", item.runId,
+    "comparisons", id, "receipt.json"), "utf8"));
+  if (receipt.ticket !== item.ticket || receipt.draftId !== draftId || !item.trialProofs?.[receipt.proofJobId])
+    throw new Error("对照回执须来自本票的同稿范围校样");
+  const { comparisonPath, stillRange, timeMapping, trialSource } = receipt;
+  return { action: "submit_comparison", draftId, comparisonPath, stillRange, timeMapping, trialSource };
+}
+
+export async function preflightUnitDelivery(item: HostTicket, entry: Extract<AuthorDelivery, { kind: "handoff" }>, index: number, projectRoot?: string) {
+  const { data, researchIndex } = entry;
+  if (typeof data.manuscriptError === "string") throw new Error(data.manuscriptError);
+  if (researchIndex !== undefined && (researchIndex >= index || item.deliveryInputs?.[researchIndex]?.kind !== "research"
+    || data.action !== "submit_draft")) throw new Error("原稿须引用本回件中位于此前的研究决定");
+  const author = { assignmentId: item.assignmentId, inputRevision: item.revision };
+  if (data.action === "submit_comparison") {
+    comparisonReceiptIdSchema.parse(data.comparisonReceiptId);
+    if (projectRoot) {
+      const comparison = await comparisonDelivery(item, data.draftId, data.comparisonReceiptId, projectRoot);
+      productionUnitHandoffSchema.parse({ ...comparison, ...author });
+    }
+    return;
+  }
+  if (data.action === "submit_draft") {
+    const order = item.context as DirectorOrder | undefined;
+    if (!order?.draftUnits?.some(unit => unit.sceneId === data.sceneId && unit.unitId === data.unitId
+      && unit.startFrame === data.startFrame && unit.endFrame === data.endFrame && unit.startFrame < unit.endFrame))
+      throw new Error("正式原稿的场面、单元或帧段与导演票不符");
+    if (data.mode === "full_reference" && typeof data.body === "string") {
+      const missing = missingMarkdownSections(data.body, fullReferenceDraftSections);
+      if (missing.length) throw new Error(`完整参考原稿缺少 Markdown 小节或正文：${missing.join("、")}`);
+    }
+    // 正式登记时从研究回执补齐原片身份和指纹。
+    if (data.manuscriptPrimary) {
+      manuscriptPrimarySchema.parse(data.manuscriptPrimary);
+      return;
+    }
+    if (researchIndex !== undefined) return;
+  }
+  const parsed = productionUnitHandoffSchema.parse({ ...data, ...author });
+  if (parsed.action === "accept_draft" && parsed.comparisonId && parsed.reviewId) {
+    const missing = missingMarkdownSections(parsed.observation, legacyFullReferenceObservationSections);
+    if (missing.length) throw new Error(`完整参考接件缺少 Markdown 小节或观察：${missing.join("、")}`);
+  }
+}
+
+export function projectActionInput(entry: Extract<AuthorDelivery, { kind: "project_action" }>, projectId: string,
+  item: HostTicket, index: number, effectiveRevision = item.revision) {
+  const { action, params = {}, revision = effectiveRevision } = entry.data;
+  const operationId = `delivery-${item.ticket}-${index}`;
+  const tool = toolByAction[action as keyof typeof toolByAction] ?? action;
+  return { tool, args: {
+      ...params, project_id: projectId,
+      ...(!["submit_voice_synthesis", "export_delivery", "run_render_preflight"].includes(action) ? { base_revision_id: revision } : {}),
+      ...(!["asset_request", "apply_authored_script", "save_plan", "adopt_visual", "prepare_handoff"].includes(action) ? { idempotency_key: operationId } : {}),
+      ...(["prepare_handoff", "register_visual_work", "start_visual_authoring"].includes(action) ? { production_run_id: item.runId } : {}),
+      ...(["save_plan", "prepare_handoff"].includes(action) ? { operation_id: operationId } : {}),
+      ...(action === "register_visual_work" ? { visual_author_assignment_id: item.assignmentId } : {}),
+      ...(action === "save_plan" ? { action: "upsert" } : action === "adopt_visual" ? { action: "adopt" } : {}),
+      ...(action === "export_delivery" || action === "run_render_preflight" ? { revision, purpose: "delivery" } : {})
+    } };
+}
+
+export async function submitAuthorDelivery(call: Call, projectId: string, item: HostTicket, index: number, effectiveRevision = item.revision): Promise<DeliveryResult> {
   const entry = item.deliveries![index]!;
   if (entry.kind === "director_order") throw new Error("导演委托应通过 issue 出票");
   const target = { project_id: projectId };
@@ -196,7 +276,7 @@ export async function submitAuthorDelivery(call: Call, projectId: string, item: 
     }
   }
   if (entry.kind === "project_action") {
-    const { action, params = {}, artifactId, revision = item.revision } = entry.data;
+    const { action, params = {}, artifactId, revision = effectiveRevision } = entry.data;
     if (item.responsibility !== actionRoles[action] && !(action === "apply_authored_script" && item.responsibility === "director"))
       throw new Error("工程交件与实际分派职责不符");
     if (item.responsibility === "visual_design") {
@@ -278,32 +358,47 @@ export async function submitAuthorDelivery(call: Call, projectId: string, item: 
             || params.narrative_beat_id && (!beat || !beat.sceneIds.includes(params.scene_id))
             || ["adopted_decision_ref", "adopted_material_asset_ids", "adoptions"].some(key => key in params))
             throw new Error("候选计划作用对象超出正式编排票");
-        } else if (!sameScenes(params.selected_scene_ids, ids) || !Array.isArray(params.scenes)
-          || !sameScenes(params.scenes.map(scene => scene.sceneId), ids)) throw new Error("组包场面与导演票不符");
+        } else if (!Array.isArray(params.selected_scene_ids) || !params.selected_scene_ids.length
+          || !params.selected_scene_ids.every(id => typeof id === "string" && ids.includes(id)) || !Array.isArray(params.scenes)
+          || !sameScenes(params.scenes.map(scene => scene.sceneId), params.selected_scene_ids)) throw new Error("组包场面与导演票不符");
       }
     }
     if (action === "record_editorial_quality_review") {
-      const stage = (item.context as { stageReview?: z.infer<typeof directorOrderSchema>["data"]["stageReview"] })?.stageReview;
+      const stage = order?.stageReview;
       if (!stage || item.scope.kind !== "frames" || revision !== item.revision) throw new Error("阶段审片须使用导演指定的版本与帧段");
       const { startFrame, endFrame } = item.scope;
-      const inScope = (start: number, end: number) => start >= startFrame && end <= endFrame && end > start;
-      const observations = z.array(z.object({ start_frame: z.number(), end_frame: z.number() }).passthrough()).parse(params.observations ?? []);
-      const findings = z.array(z.object({ frame_range: z.object({ start_frame: z.number(), end_frame: z.number() }) }).passthrough()).parse(params.findings ?? []);
-      const resolutions = z.array(z.object({ finding_id: text, evidence_ids: z.array(text).min(1) }).passthrough()).parse(params.resolutions ?? []);
-      const evidence = report.editorialReview?.evidenceRecords ?? [];
-      if ((!observations.length && (!resolutions.length || findings.length)) || resolutions.some(resolution =>
-        resolution.evidence_ids.some(id => !evidence.some(record => record.id === id && record.revision === revision
-          && record.observer === item.sentTo && inScope(record.startFrame, record.endFrame)))))
-        throw new Error("阶段审片需要本票作者的实际观察，复查须引用新版证据");
-      if (![...observations, ...findings.map(finding => finding.frame_range)].every(range => inScope(range.start_frame, range.end_frame))
-        || resolutions.some(resolution => !stage.findingIds?.includes(resolution.finding_id))) throw new Error("观察、问题或复查超出本票授权");
-      const readback = await call<{ reviewReceipt: { evidenceIds: string[]; findingIds: string[] } }>(action, {
-        ...params, ...context, operation_id: operationId, revision, findings, resolutions,
-        observations: observations.map(observation => ({ ...observation, observer: item.sentTo,
-          source: "previewJobId" in stage ? "preview" : "workbench",
-          preview_job_id: "previewJobId" in stage ? stage.previewJobId : undefined }))
+      const receiptInput = z.object({ evidence_ids: z.array(text).min(1) }).strict().safeParse(params);
+      if (!receiptInput.success) throw new Error("请在固定版本工作台保存观察，并用 evidence_ids 交回观察编号");
+      const evidenceIds = receiptInput.data.evidence_ids;
+      const chosen = new Set(evidenceIds);
+      const reviews = [...(report.editorialReviewHistory ?? []), ...(report.editorialReview ? [report.editorialReview] : [])];
+      const records = reviews.flatMap(review => review.evidenceRecords ?? []);
+      const valid = records.filter(record => {
+        const capture = record.workbenchCapture;
+        if (!chosen.has(record.id) || !capture || record.revision !== revision
+          || record.observer !== item.sentTo || record.startFrame < startFrame || record.endFrame > endFrame) return false;
+        if (stage.purpose === "visual_only") return capture.stageVisual?.ticket === item.ticket;
+        if (stage.purpose === "playback") {
+          const played = capture.playedRange;
+          return (record.method === "continuous_video" || record.method === "audio" || record.method === "audiovisual")
+            && !!played && played.startFrame <= record.startFrame && played.endFrame >= record.endFrame;
+        }
+        return true;
       });
-      const receipt = { ...readback.reviewReceipt, resolvedFindingIds: resolutions.map(resolution => resolution.finding_id) };
+      if (new Set(valid.map(record => record.id)).size !== chosen.size)
+        throw new Error(stage.purpose === "playback"
+          ? "请在指定版本工作台实际播放所申报的范围并保存，引用本票作者的播放观察编号"
+          : "请使用指定版本工作台实际审阅并保存，引用本票作者的观察编号");
+      const findings = reviews.flatMap(review => review.findings).filter(finding => {
+        const linked = finding.workbenchEvidenceId ?? finding.referenceEvidenceId ?? finding.responsibilityEvidenceId;
+        return linked && chosen.has(linked);
+      });
+      const resolutions = reviews.flatMap(review => review.resolutions ?? []).filter(resolution => resolution.revision === revision
+        && resolution.evidenceIds.every(id => chosen.has(id)) && stage.findingIds?.includes(resolution.findingId));
+      const receipt = { evidenceIds: [...chosen], findingIds: [...new Set(findings.map(finding => finding.id))],
+        resolvedFindingIds: [...new Set(resolutions.map(resolution => resolution.findingId))],
+        ...(stage.purpose === "visual_only" ? { stageOutcomes: valid.map(record => ({ evidenceId: record.id,
+          startFrame: record.startFrame, endFrame: record.endFrame, outcome: record.workbenchCapture?.stageVisual?.outcome })) } : {}) };
       return { revision, objectIds: [...receipt.evidenceIds, ...receipt.findingIds, ...receipt.resolvedFindingIds], readback: receipt };
     }
     if (action === "deliver" || action === "select_artifact") {
@@ -328,22 +423,18 @@ export async function submitAuthorDelivery(call: Call, projectId: string, item: 
         structuralGaps.map(gap => ({ beatId, sceneIds, frameRanges, ...gap }))) ?? [];
       if (gaps.length) throw new Error(`R${revision} 的全长渲染存在结构缺口，请原视觉作者补齐：${JSON.stringify(gaps)}`);
     }
-    const tool = toolByAction[action as keyof typeof toolByAction] ?? action;
-    const readback = await call<Record<string, unknown>>(tool, {
-      ...params, ...target,
-      ...(!["submit_voice_synthesis", "export_delivery", "run_render_preflight"].includes(action) ? { base_revision_id: revision } : {}),
-      ...(!["asset_request", "apply_authored_script", "save_plan", "adopt_visual", "prepare_handoff"].includes(action) ? { idempotency_key: operationId } : {}),
-      ...(["prepare_handoff", "register_visual_work", "start_visual_authoring"].includes(action) ? { production_run_id: item.runId } : {}),
-      ...(action === "prepare_handoff" ? { operation_id: operationId } : {}),
-      ...(action === "register_visual_work" ? { visual_author_assignment_id: item.assignmentId } : {}),
-      ...(action === "save_plan" ? { action: "upsert" } : action === "adopt_visual" ? { action: "adopt" } : {}),
-      ...(action === "export_delivery" || action === "run_render_preflight" ? { revision, purpose: "delivery" } : {})
-    });
+    const { tool, args } = projectActionInput(entry, projectId, item, index, effectiveRevision);
+    const readback = await call<Record<string, unknown>>(tool, args);
     const asynchronous = ["acquire_asset", "submit_voice_synthesis", "submit_speech_placement", "generate_speech_captions",
       "register_visual_work", "start_visual_authoring", "run_render_preflight", "export_delivery"].includes(action);
     const id = readback.jobId ?? readback.id;
     if (asynchronous && typeof id !== "string") throw new Error("业务工具未返回原 Job ID");
-    return { objectIds: typeof id === "string" ? [id] : [], readback, jobId: asynchronous ? String(id) : undefined };
+    if (asynchronous) return { objectIds: [String(id)], readback, jobId: String(id) };
+    const receiptRevision = action === "prepare_handoff" && typeof readback.inputRevision === "number" ? readback.inputRevision
+      : typeof readback.revision === "number" ? readback.revision
+      : (readback.revision as { number?: number } | undefined)?.number;
+    const actualRevision = receiptRevision ?? (await call<{ revision: { number: number } }>("read_project", target)).revision.number;
+    return { revision: actualRevision, objectIds: typeof id === "string" ? [id] : [], readback };
   }
   if (entry.kind === "story") {
     if (item.responsibility !== "director") throw new Error("叙事分段须由主导演交回");
@@ -434,7 +525,7 @@ export async function submitAuthorDelivery(call: Call, projectId: string, item: 
   if (typeof input.manuscriptError === "string") throw new Error(input.manuscriptError);
   if (input.action === "submit_draft" && input.manuscriptPrimary) {
     const { manuscriptPrimary, ...draft } = input;
-    const selection = z.object({ referenceIndex: z.number().int().nonnegative(), startMs: z.number(), endMs: z.number() }).parse(manuscriptPrimary);
+    const selection = manuscriptPrimarySchema.parse(manuscriptPrimary);
     const decisionId = researchId ?? draft.creativeDecisionId;
     const decision = report.creativeDecisions.find(item => item.id === decisionId);
     const source = decision?.researchReferences?.[selection.referenceIndex];
@@ -443,21 +534,19 @@ export async function submitAuthorDelivery(call: Call, projectId: string, item: 
       id: source.id, sourceSha256: source.sourceSha256, startMs: selection.startMs, endMs: selection.endMs } };
   }
   if (input.action === "submit_comparison") {
-    const id = z.string().regex(/^[a-f0-9]{64}$/u).parse(input.comparisonReceiptId);
     const { projectRoot } = await call<{ projectRoot: string }>("read_project", { project_id: projectId });
-    const receipt = JSON.parse(await readFile(join(projectRoot, "reports", "unit-drafts", item.runId,
-      "comparisons", id, "receipt.json"), "utf8"));
-    if (receipt.ticket !== item.ticket || receipt.draftId !== input.draftId || !item.trialProofs?.[receipt.proofJobId])
-      throw new Error("对照回执须来自本票的同稿范围校样");
-    const { comparisonPath, stillRange, timeMapping, trialSource } = receipt;
-    input = { action: "submit_comparison", draftId: input.draftId, comparisonPath, stillRange, timeMapping, trialSource };
+    input = await comparisonDelivery(item, input.draftId, input.comparisonReceiptId, projectRoot);
   }
-  const handoff = productionUnitHandoffSchema.parse({ ...input, assignmentId: item.assignmentId, inputRevision: item.revision,
+  const handoff = productionUnitHandoffSchema.parse({ ...input,
+    ...(input.action === "submit_draft" ? { sourceTicket: item.ticket } : {}), assignmentId: item.assignmentId, inputRevision: item.revision,
     ...(researchId ? { creativeDecisionId: researchId, reference: { ...z.object({}).passthrough().parse(input.reference),
       researchDecisionId: researchId } } : {}) });
   const role = handoff.action === "submit_draft" || handoff.action === "review_comparison" ? "creative_research" : "visual_design";
   if (item.responsibility !== role) throw new Error("交件动作与实际分派职责不符");
-  const requested = item.context as DirectorOrder | undefined;
+  const requested = handoffOrder(item.context as DirectorOrder | undefined, "draftId" in handoff ? handoff.draftId : undefined, "comparisonId" in handoff ? handoff.comparisonId : undefined);
+  const signed = item.context as { inputs?: { units?: Array<{ draftId: string; error?: string }> } } | undefined;
+  if (signed?.inputs?.units?.some(unit => unit.draftId === requested?.draftId && unit.error))
+    throw new Error("该单元签发时未就绪，请由导演续派");
   if (handoff.action === "submit_draft" && !requested?.draftUnits?.some(unit => unit.sceneId === handoff.sceneId
     && unit.unitId === handoff.unitId && unit.startFrame === handoff.startFrame && unit.endFrame === handoff.endFrame)) {
     throw new Error("正式原稿的场面、单元或帧段与导演票不符");

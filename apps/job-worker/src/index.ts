@@ -303,6 +303,9 @@ export function createMediaJobProcessor(
   };
 }
 
+const LIBRARY_JOB_KINDS: JobKind[] = ["creative_library_search", "motion_library_search"];
+const GENERAL_MEDIA_JOB_KINDS = MEDIA_JOB_KINDS.filter(kind => !LIBRARY_JOB_KINDS.includes(kind));
+
 export async function runOneJob(
   app: EditingApplication = getDefaultApplication(),
   processor: JobProcessor = createMediaJobProcessor(app)
@@ -318,14 +321,17 @@ export async function runWorkerForever(app: EditingApplication = getDefaultAppli
   signal?.addEventListener("abort", stop, { once: true });
   try {
     // 两条有界消费循环允许长时间外部分析等待时，另一条继续领取配音与素材任务。
-    const consume = async () => {
+    const consume = async (preferLibrary: boolean) => {
       while (!stopping) {
-        const worked = await runOneJob(app, processor);
+        const worked = (preferLibrary && await runOneQueuedJob(app, LIBRARY_JOB_KINDS, processor))
+          || (!stopping && await runOneQueuedJob(app, GENERAL_MEDIA_JOB_KINDS, processor));
         if (!worked) await new Promise((resolve) => setTimeout(resolve, 750));
       }
     };
-    await Promise.all([consume(), consume()]);
+    await Promise.all([consume(true), consume(false)]);
   } finally {
+    process.removeListener("SIGINT", stop);
+    process.removeListener("SIGTERM", stop);
     signal?.removeEventListener("abort", stop);
   }
 }

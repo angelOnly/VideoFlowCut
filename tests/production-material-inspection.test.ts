@@ -7,8 +7,8 @@ import test from "node:test";
 import type { Asset } from "@videocut/contracts";
 import { createMediaAsset, createProjectSnapshot } from "@videocut/domain";
 import { hashMediaFile } from "../packages/edit-application/src/media-intelligence.js";
-import type { MaterialOrder } from "../scripts/production-author-deliveries.js";
-import { confirmMaterialInspection, prepareMaterialInspection } from "../scripts/production-material-inspection.js";
+import type { MaterialOrder } from "../apps/server/src/production/author-deliveries.js";
+import { confirmMaterialInspection, prepareMaterialInspection } from "../apps/server/src/production/material-inspection.js";
 
 test("具名看料逐项检查两版登记和受管原件，根外文件不进入摘要流", async t => {
   const dir = await mkdtemp(join(tmpdir(), "vfc-look-files-"));

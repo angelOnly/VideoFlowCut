@@ -12,7 +12,7 @@
 
 ### 局部真实合成
 
-工作台可直接观察固定 Revision 上已有的真实媒体；明确记录观察者、实际方式和半开帧范围。它不自动创建预览文件，播放不等于已观看或通过；已登记源码通过同源执行内核直接预览，等待实际显示帧就绪。需要文件时，`render_preview_range` 固定 Revision 与项目全局范围，`inspect_composed_frames` 只证明实际抽取帧；每次最多 12 帧。`submit_motion_work(frame_range)` 固定完整作品输入与根时钟，只产生局部校样，不创建完整 Asset，也不证明全片或声音。
+工作台可直接播放固定 Revision 上的合成。要批量检查画面，在“批量抽帧”中选择来源与帧率，沿用当前项目帧段。MCP 使用 `inspect_composed_frames`，传成功的 `preview_job_id` 或指定的 `export_artifact_id`。显式帧号每次最多 12 帧。区间取样传 `range: { startFrame, endFrame }` 与 `sample_fps`，用返回的 `next_offset` 续页。记录观察者、实际检查的帧和所见。需要新的区间文件时使用 `render_preview_range`。单场作品校样通过 `submit_motion_work(frame_range)` 取得，并按其作品根时钟定位。
 
 Motion/Sound 审阅独立于创作快照，保存后不产生新 Revision。作品审阅绑定 workId/version 和实际证据来源；混音审阅支持固定版工作台范围或真实 Preview 哈希，二者都不能冒称新导出文件已经听审。旧观察保留原始身份，不因修订升级为新版观看。局部问题按可验证的对象时钟映射和必要接点复查；无法定位时扩大范围。
 
@@ -30,7 +30,7 @@ Motion/Sound 审阅独立于创作快照，保存后不产生新 Revision。作�
 
 ## 无法判断时
 
-证据不足使用 inconclusive，并写需要的最小补充：哪一段连续播放、哪一个源素材范围、是否要听声音、是否要查看横/竖版或最终文件。主任务读取该 Run 的 nextActions，将具体范围交回原审阅者与相关作者，接回结果后再评估；确认平台能力阻断时沿已有修复流程处理，并在能力恢复后重审原片段。不要为了“完整”重复分析整片，也不要在未看时写通过。
+证据不足使用 inconclusive，并写需要的最小补充，需加密哪组帧、要连续播放哪段动作、听哪段声音，或核对哪个源段、画幅及最终文件。主任务读取该 Run 的 nextActions，将具体范围交回原审阅者与相关作者，接回结果后再评估；确认平台能力阻断时沿已有修复流程处理，并在能力恢复后重审原片段。不要为了“完整”重复分析整片，也不要在未看时写通过。
 
 最终文件的实际观察通过 `record_export_artifact_review` 一次登记，填写操作编号、观察者、范围、方式、结论与媒体观察引用；模型抽样使用 sampled_av，局部硬切与声音测量使用 event_measurement。对确需核验的硬切和单次起音，可对同一文件的局部范围调用 `analyze_media`，传入 `modalities: ["visual", "audio"]` 和 `timingCheck: {kind: "hard_cut_audio"}`，读取实际测量结果并确认事件身份。抽样和局部测量不代表整片连续声画观察。
 

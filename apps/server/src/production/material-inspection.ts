@@ -1,9 +1,9 @@
 import type { BigIntStats } from "node:fs";
 import { open, stat, type FileHandle } from "node:fs/promises";
 import type { Asset, ProjectSnapshot } from "@videocut/contracts";
-import { hashMediaFile, managedSourcePath } from "../packages/edit-application/src/media-intelligence.js";
-import { isSourceMaterialScope } from "../packages/edit-application/src/production-coordination.js";
-import type { MaterialOrder } from "./production-author-deliveries.js";
+import { hashMediaFile, managedSourcePath } from "../../../../packages/edit-application/src/media-intelligence.js";
+import { isSourceMaterialScope } from "../../../../packages/edit-application/src/production-coordination.js";
+import type { MaterialOrder } from "./author-deliveries.js";
 
 export type InspectionSnapshot = { revision: { number: number }; snapshot: ProjectSnapshot };
 export type HashOpenedMedia = (file: FileHandle) => Promise<string>;

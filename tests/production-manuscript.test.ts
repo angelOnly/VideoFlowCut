@@ -1,3 +1,4 @@
+import { fullReferenceDraftSections } from "../packages/contracts/src/production-unit-handoff.js";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdtemp, rm, stat, writeFile, readFile } from "node:fs/promises";
@@ -5,13 +6,14 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 import { runProcess } from "@videocut/speech";
-import { freezeManuscript, manuscriptSchema } from "../scripts/production-manuscript.js";
+import { freezeManuscript, manuscriptSchema } from "../apps/server/src/production/manuscript.js";
 import { readFrozenAuthorRequest, templateReplicationIssues } from "../packages/edit-application/src/opendesign-reference-package.mjs";
 
 test("创意原文及试用交一次，制作请求读同一份冻结原文", async () => {
   const root = await mkdtemp(join(tmpdir(), "vfc-manuscript-"));
   try {
-    const body = "## A. 原片研究记录\n\n以下为原片采用区间的连续观察。\n\n### A2. 原片独立对象清单\n\nwindow：右侧活动窗。\n\n### A3. 原片逐拍状态时间轴\n\n400 ms：右侧活动窗持续播放。\n";
+    const body = fullReferenceDraftSections.filter(section => section !== "A. 原片研究记录")
+      .map(section => `## ${section}\n\n本用例的正式记录。\n\n`).join("") + "## A. 原片研究记录\n\n以下为原片采用区间的连续观察。\n\n### A2. 原片独立对象清单\n\nwindow：右侧活动窗。\n\n### A3. 原片逐拍状态时间轴\n\n400 ms：右侧活动窗持续播放。\n";
     const bodyPath = join(root, "unit.md");
     const trialPath = join(root, "trial.mp4");
     await writeFile(bodyPath, body);
@@ -129,7 +131,10 @@ test("134-c02 原件回归保留三张独立照片，缺图时不能冻结或丢
   }
   const root = await mkdtemp(join(tmpdir(), "vfc-134-c02-"));
   try {
-    const bodyPath = join(archive, "02_创意冻结稿", "作者原稿-2.md");
+    const archivedBody = await readFile(join(archive, "02_创意冻结稿", "作者原稿-2.md"), "utf8");
+    const bodyPath = join(root, "unit.md");
+    await writeFile(bodyPath, archivedBody + fullReferenceDraftSections.filter(section => !archivedBody.includes(`## ${section}\n`))
+      .map(section => `\n\n## ${section}\n\n参见上面的原始档案正文。\n`).join(""));
     const trialPath = join(archive, "04_媒体", "创意试剪", "trial-2.mp4");
     const research = JSON.parse(await readFile(join(archive, "02_创意冻结稿", "research-summary.json"), "utf8"));
     const reference = research.find((entry: { k: { id: string } }) => entry.k.id === "134-c02");

@@ -44,6 +44,8 @@ try {
         env: {
           ...process.env, NODE_PATH: releaseNodePath(repoRoot),
           VIDEOFLOWCUT_NODE_MODULES: join(repoRoot, "node_modules"), VIDEOCUT_WORKSPACE: workspaceRoot,
+          // 单场校样批量合成使用这个 Runtime 就绪时已经验证的浏览器与组合入口。
+          VIDEOFLOWCUT_BROWSER_EXECUTABLE: release.browserExecutable, VIDEOFLOWCUT_REMOTION_ENTRY: release.remotionEntry,
           WEB_ORIGIN: `${release.apiUrl}/`, VIDEOFLOWCUT_RUNTIME_ORIGIN: release.apiUrl,
           VIDEOFLOWCUT_RUNTIME_DIST: release.root, VIDEOFLOWCUT_RELEASE_ID: release.releaseId
         }

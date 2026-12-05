@@ -1,5 +1,14 @@
 import type { ProjectSnapshot, RevisionRecord } from "@videocut/contracts";
 
+/** 已解码合成帧登记在预览任务上，可跨页读回。 */
+export interface PreviewInspectionEvidence {
+  revision: number;
+  sourcePreviewJobId: string;
+  sourceHash?: string;
+  inspectedAt: string;
+  frames: Array<{ frame: number; relativePath: string }>;
+}
+
 /** 当前 Revision 与其可编辑快照是仓储对应用层暴露的最小读取合同。 */
 export interface ProjectState {
   revision: Omit<RevisionRecord, "snapshot">;
