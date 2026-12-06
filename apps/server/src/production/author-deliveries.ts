@@ -6,7 +6,7 @@ import { z } from "zod";
 import { motionWorkForCue } from "@videocut/contracts";
 import type { ExportArtifact, JobRecord, ProjectSnapshot, QualityReport, SkillExecutionReport } from "@videocut/contracts";
 import { fullReferenceDraftSections, legacyFullReferenceObservationSections, productionUnitHandoffSchema, referenceRequirementSchema } from "../../../../packages/contracts/src/production-unit-handoff.js";
-import { wholeFilmProductionScenes } from "../../../../packages/edit-application/src/production-coordination.js";
+import { activeProductionAssignments, resolveAssignmentOwnership, wholeFilmProductionScenes } from "../../../../packages/edit-application/src/production-coordination.js";
 import { missingMarkdownSections } from "../../../../packages/edit-application/src/production-unit-handoff.js";
 import type { productionCoordinationView } from "../production-briefs.js";
 import type { HostTicket } from "./host-dispatch.js";
@@ -230,9 +230,16 @@ export async function submitAuthorDelivery(call: Call, projectId: string, item: 
   const context = { ...target, run_id: item.runId };
   const operationId = `delivery-${item.ticket}-${index}`;
   const report = await call<SkillExecutionReport>("read_skill_execution_report", context);
-  const assignment = report.assignments.find(value => value.assignmentId === item.assignmentId);
-  if (!assignment || assignment.agentId !== item.sentTo || report.status === "abandoned" || report.status === "completed"
-    || report.assignments.some(value => value.supersedesAssignmentId === assignment.assignmentId)) {
+  const responsibility = item.responsibility;
+  if (!responsibility) throw new Error("回件缺少原票职责");
+  const { snapshot: current } = await call<{ snapshot: ProjectSnapshot }>("read_project", target);
+  const owner = resolveAssignmentOwnership(current, report.assignments, responsibility, item.scope);
+  const assignment = owner.status === "resolved" ? owner.assignment
+    : owner.status === "unassigned" && (item.context as DirectorOrder | undefined)?.stageReview?.findingIds?.length
+      ? activeProductionAssignments(current, report.assignments).find(value => value.assignmentId === item.assignmentId
+        && value.responsibilities.includes(responsibility)) : undefined;
+  if (assignment?.assignmentId !== item.assignmentId || assignment?.agentId !== item.sentTo
+    || report.status === "abandoned" || report.status === "completed") {
     throw new Error("交件需要当前有效作者和进行中的制作任务");
   }
   if (entry.kind === "receipt") {

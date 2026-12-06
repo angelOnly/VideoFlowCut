@@ -4,7 +4,7 @@ import { readProductionStatus, type ProductionStatusContext } from "./production
 import { referenceComparisonsForRevision } from "./reference-comparison.js";
 import { readCreativeCase } from "../../../references/motion-cases/skillry/tools/creative-library.mjs";
 import { readLibraryMechanism } from "../../../references/motion-cases/skillry/tools/library-store.mjs";
-import { assignmentCoversObjects, assignmentCoversScope, assignmentScopesOverlap, evaluateProductionCoordination, productionMotionIssues, isCaptionTextOnlyChange, isSourceMaterialScope, normalizeProductionScope, referenceResearchIssues, referenceResearchOwnerAccepted, researchComplete, missingResearchLayers, requiresFullVisualCoordination, requiresWholeFilmReferenceAdoption, responsibilityAssignmentRanges, responsibilityDecisionRanges, visualReferenceUnitCoverage, wholeFilmProductionScenes, wholeFilmVisualReviewIssue } from "./production-coordination.js";
+import { resolveAssignmentOwnership, assignmentCoversObjects, assignmentCoversScope, assignmentScopesOverlap, evaluateProductionCoordination, productionMotionIssues, isCaptionTextOnlyChange, isSourceMaterialScope, normalizeProductionScope, referenceResearchIssues, referenceResearchOwnerAccepted, researchComplete, missingResearchLayers, requiresFullVisualCoordination, requiresWholeFilmReferenceAdoption, responsibilityAssignmentRanges, responsibilityDecisionRanges, visualReferenceUnitCoverage, wholeFilmProductionScenes, wholeFilmVisualReviewIssue } from "./production-coordination.js";
 import { responsibilityReviewFindings, validateResponsibilityReviews } from "./responsibility-review.js";
 import { MotionAuthoringCoordinationError, ProductionReferenceResearchError } from "./motion-coordination-error.js";
 import { assertVisualDesign, probe, readFrozenAuthorRequest, scopeReferenceManifest } from "./opendesign-reference-package.mjs";
@@ -505,11 +505,9 @@ function assertReferenceResearch(report: SkillExecutionReport, snapshot: Project
           : referenceResearchOwnerAccepted(report, snapshot, scene, undefined, research, phase, adoptionOperationId);
       } })) {
       const responsibility = issue.code === "REFERENCE_MAPPING_MISSING" ? "visual_design" : issue.phase;
-      const owner = report.assignments.find(item => item.responsibilities.includes(responsibility)
-        && assignmentScopesOverlap(snapshot, item.scope, { kind: "objects", objectIds: [sceneId] })
-        && !report.assignments.some(other => other.supersedesAssignmentId === item.assignmentId && other.responsibilities.includes(responsibility)
-          && assignmentScopesOverlap(snapshot, other.scope, { kind: "objects", objectIds: [sceneId] })));
-      issues.push({ code: issue.code, scope: { kind: "objects", objectIds: [sceneId] }, state: "missing", assignmentId: owner?.assignmentId,
+      const scope: ProductionCompletionScope = { kind: "objects", objectIds: [treatment?.id ?? sceneId] };
+      const owner = resolveAssignmentOwnership(snapshot, report.assignments, responsibility, scope);
+      issues.push({ code: issue.code, scope, state: "missing", assignmentId: owner.status === "resolved" ? owner.assignment.assignmentId : undefined,
         relatedDecisionIds: issue.researchDecisionId ? [issue.researchDecisionId] : [], relatedObjectIds: [sceneId, issue.referenceId],
         message: issue.message, nextAction: issue.nextAction });
     }
@@ -3213,12 +3211,10 @@ export class EditingApplication {
     }
     const completionBlockers = [...new Set(blockers)];
     // 各类待办共用接替判断，避免把声音问题派回已离开的负责人。
-    const isCurrentAssignment = (entry: ProductionAssignment, responsibility: ProductionAssignment["responsibilities"][number], requested: ProductionCompletionScope) =>
-      !report.assignments.some(other => other.supersedesAssignmentId === entry.assignmentId
-        && other.responsibilities.includes(responsibility) && assignmentScopesOverlap(target.snapshot, other.scope, requested));
-    const assignmentForScope = (responsibility: ProductionAssignment["responsibilities"][number], requested: ProductionCompletionScope) =>
-      [...report.assignments].reverse().find(entry => entry.responsibilities.includes(responsibility)
-        && assignmentScopesOverlap(target.snapshot, entry.scope, requested) && isCurrentAssignment(entry, responsibility, requested));
+    const assignmentForScope = (responsibility: ProductionAssignment["responsibilities"][number], requested: ProductionCompletionScope) => {
+      const owner = resolveAssignmentOwnership(target.snapshot, report.assignments, responsibility, requested);
+      return owner.status === "resolved" ? owner.assignment : undefined;
+    };
     const nextGaps = [...new Map([...observationGaps, ...(independentRequired || reviewProduction ? [] : artifactGaps)]
       .map(gap => [`${gap.startFrame}:${gap.endFrame}:${gap.method}`, gap])).values()];
     const nextActions: NonNullable<ProductionCompletionEvaluation["nextActions"]> = [
@@ -3256,7 +3252,7 @@ export class EditingApplication {
         assignmentId: (finding.responsibilityReview ? assignmentForScope(finding.responsibilityReview.responsibility, findingScope)
           : reference ? (orderedReferenceRepair ? visual : assignmentForScope(reference.referenceKind === "creative" ? "creative_research" : "visual_design", findingScope)) : finding.category === "audio"
           ? [...report.assignments].reverse().find(entry => entry.skillIds.some(id => /(?:audio-finishing|voice-production)$/u.test(id)) && assignmentScopesOverlap(target.snapshot, entry.scope, scope)
-            && entry.responsibilities.some(role => isCurrentAssignment(entry, role, scope)))
+            && entry.responsibilities.some(role => assignmentForScope(role, findingScope)?.assignmentId === entry.assignmentId))
           : assignmentForScope(["motion", "typography", "attention"].includes(finding.category) ? "visual_design" : "director", findingScope))?.assignmentId,
         relatedRefs: [finding.id, ...(finding.responsibilityReview?.decisionIds ?? []), ...(finding.referenceReview ? [finding.referenceReview.referenceId, finding.referenceReview.decisionId] : [])],
         referenceReview: finding.referenceReview, question: finding.summary,

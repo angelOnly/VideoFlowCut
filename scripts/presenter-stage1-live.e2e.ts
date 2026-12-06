@@ -17,7 +17,7 @@ const liveSkills = [
   "presenter-motion-director",
   "visual-treatment-planning",
   "effect-timing",
-  "remotion-production",
+  "opendesign-video-production",
   "depth-composition",
   "quality-verification"
 ];
@@ -122,7 +122,6 @@ async function main(): Promise<void> {
       intent: "full_creation", completion_scope: { kind: "project" }, operation_id: "stage1-run",
       loaded_skills: liveSkills,
       loaded_references: [
-        "docs/asr接入.md",
         ".agents/skills/_shared/EDITORIAL_FOUNDATIONS.md",
         ".agents/skills/_shared/PROJECT_REVISION_AND_HANDOFF.md"
       ]

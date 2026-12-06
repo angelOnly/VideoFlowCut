@@ -11,6 +11,7 @@ import { z } from "zod";
 import { DomainError } from "@videocut/domain";
 import { sha256File } from "../media-hash.js";
 import { productionCoordinationView } from "../production-briefs.js";
+import { resolveAssignmentOwnership } from "../../../../packages/edit-application/src/production-coordination.js";
 import type { McpContext } from "./context.js";
 import type { McpToolGroups } from "./tool-groups.js";
 import { asText, asError } from "./results.js";
@@ -122,9 +123,9 @@ export function registerCoordinationTools(groups: McpToolGroups, context: McpCon
         const view = await productionCoordinationView(status, report, skillsRoot, application);
         const ids = input.handling?.flatMap(entry => entry.resolution.kind === "job" ? [entry.resolution.jobId] : []) ?? [];
         const jobs = ids.map(id => application.trackJob(id)).filter(job => job.projectId === projectId);
-        const director = report.assignments.find(owner => owner.scope.kind === "project" && owner.responsibilities.includes("director")
-          && !report.assignments.some(next => next.supersedesAssignmentId === owner.assignmentId));
-        return { scenes: view.sceneHandoffs, jobs, director };
+        const ownership = resolveAssignmentOwnership(application.readProject(projectId).snapshot, report.assignments,
+          "director", { kind: "project" });
+        return { scenes: view.sceneHandoffs, jobs, director: ownership.status === "resolved" ? ownership.assignment : undefined };
       }, async (projectId, revision) => readFps(projectId, revision),
       (projectId, runId) => Object.assign(context, { projectId, runId }), prepared, loadReport));
     try { return asText(await work); } catch (error) { return asError(error); }

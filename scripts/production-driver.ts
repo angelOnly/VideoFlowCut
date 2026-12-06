@@ -3,6 +3,7 @@ import type { Call, DispatchTicket } from "../apps/server/src/production/coordin
 import { ProductionConnectionError } from "../apps/server/src/production/connection-error.js";
 
 type Queue = {
+  cursor?: string; revision?: number;
   projectId: string; runId: string; runStatus: string; finalRevision?: number; deliveryArtifactId?: string;
   dispatches: DispatchTicket[]; outstanding: DispatchTicket[]; unavailable: DispatchTicket[];
   progressDispatches?: Array<{ progressId: string; agentId: string; message: string; needsDecision: boolean }>;
@@ -18,13 +19,56 @@ type Queue = {
   actions: unknown[]; blocked: unknown[];
 };
 
-export async function driveProduction(call: Call, task: Record<string, unknown>, signal?: AbortSignal) {
+export type DriverCheckpoint = {
+  schemaVersion: 1; runId: string; cursor: string; revision: number;
+  lastSuccessfulSyncAt: string; lastFullSnapshotAt: string;
+};
+
+export type DriverSync = {
+  snapshot?: { queue: Queue; fullSnapshotAt: string };
+  checkpoint?: DriverCheckpoint;
+  save: (checkpoint: DriverCheckpoint) => void;
+};
+
+type Unchanged = { unchanged: true; projectId: string; runId: string; revision: number; cursor: string };
+
+export async function driveProduction(call: Call, task: Record<string, unknown>, signal?: AbortSignal, sync?: DriverSync) {
   const coordinate = <T>(command: Record<string, unknown>) => call<T>("coordinate_production", { task, command });
   const resume = (result: unknown) => coordinate<DispatchTicket>({ action: "resume_director",
     operationId: createHash("sha256").update(JSON.stringify(result)).digest("hex"), result });
   for (;;) {
     signal?.throwIfAborted();
-    const queue = await coordinate<Queue>({ action: "next" });
+    let cached = sync?.snapshot;
+    const after = cached?.queue.cursor;
+    let response = await coordinate<Queue | Unchanged>({ action: "next", ...(after ? { after } : {}) });
+    if ("unchanged" in response && (!cached || response.cursor !== after || response.runId !== cached.queue.runId
+      || response.projectId !== cached.queue.projectId || response.revision !== cached.queue.revision)) {
+      if (sync) sync.snapshot = undefined;
+      cached = undefined;
+      response = await coordinate<Queue>({ action: "next" });
+    }
+    const queue = "unchanged" in response ? cached?.queue : response;
+    if (!queue || (task.runId && queue.runId !== task.runId) || (task.projectId && queue.projectId !== task.projectId)
+      || !Array.isArray(queue.dispatches) || !Array.isArray(queue.pendingReconciliations) || !Array.isArray(queue.jobReceipts)) {
+      if (sync) sync.snapshot = undefined;
+      throw new Error("制作摘要缺失或与当前任务不符");
+    }
+    const fullSnapshotAt = "unchanged" in response && cached ? cached.fullSnapshotAt : new Date().toISOString();
+    // 本轮写入及读回均成功后才推进游标。进程重启时先读完整摘要。
+    const consumed = <T>(result: T): T => {
+      if (sync && queue.cursor && typeof queue.revision === "number") {
+        const previous = sync.checkpoint;
+        if (previous?.runId !== queue.runId || previous.cursor !== queue.cursor || previous.revision !== queue.revision) {
+          const checkpoint: DriverCheckpoint = { schemaVersion: 1, runId: queue.runId, cursor: queue.cursor, revision: queue.revision,
+            lastSuccessfulSyncAt: new Date().toISOString(), lastFullSnapshotAt: fullSnapshotAt };
+          sync.save(checkpoint);
+          sync.checkpoint = checkpoint;
+        }
+        // 即使游标相同也办理完整摘要中的原票，检查点不等于宿主已送达。
+        sync.snapshot = { queue, fullSnapshotAt };
+      }
+      return result;
+    };
     const target = { project_id: queue.projectId };
     if (queue.runStatus === "completed") {
       const delivery = await call<{ status: string; artifactId: string; finalRevision: number; filePath: string; fileHash: string }>(
@@ -32,10 +76,10 @@ export async function driveProduction(call: Call, task: Record<string, unknown>,
       if (delivery.status !== "completed") throw new Error("制作成片状态已变化");
       const { editorUrl } = await call<{ editorUrl: string }>("get_editor_url",
         { ...target, production_run_id: queue.runId, revision: delivery.finalRevision });
-      return { ...delivery, status: "completed" as const, projectId: queue.projectId, runId: queue.runId,
-        editorUrl: editorUrl + "#production-delivery" };
+      return consumed({ ...delivery, status: "completed" as const, projectId: queue.projectId, runId: queue.runId,
+        editorUrl: editorUrl + "#production-delivery" });
     }
-    if (queue.runStatus === "abandoned") return { status: "abandoned" as const, projectId: queue.projectId, runId: queue.runId };
+    if (queue.runStatus === "abandoned") return consumed({ status: "abandoned" as const, projectId: queue.projectId, runId: queue.runId });
     const jobs = new Map(queue.waiting.map(job => [job.jobId, job]));
     const jobResults = [];
     const receipts = new Map(queue.jobReceipts.map(entry => [entry.jobId, entry]));
@@ -72,6 +116,7 @@ export async function driveProduction(call: Call, task: Record<string, unknown>,
     const targetRun = { projectId: queue.projectId, runId: queue.runId };
     if (queue.pendingReconciliations.length) {
       for (const ticket of queue.pendingReconciliations) await coordinate({ action: "reconcile", ticket });
+      consumed(undefined);
       continue;
     }
     for (const unit of queue.pendingUnitNotifications ?? []) await coordinate({ action: "notify", ...unit });
@@ -83,7 +128,10 @@ export async function driveProduction(call: Call, task: Record<string, unknown>,
         await coordinate({ action: "reject_order", ...order, reason: error instanceof Error ? error.message : String(error) });
       }
     }
-    if (queue.pendingOrders.length || queue.pendingNotifications.length || queue.pendingUnitNotifications?.length) continue;
+    if (queue.pendingOrders.length || queue.pendingNotifications.length || queue.pendingUnitNotifications?.length) {
+      consumed(undefined);
+      continue;
+    }
     // 同一作者一次只领一张票。不同作者的可投递委托在同一批返回给原制作聊天。
     const busy = new Map(queue.outstanding.map(t => [t.agentId, t.ticket]));
     const deferredDispatches: Array<Pick<DispatchTicket, "ticket" | "responsibility" | "scope" | "inputRevision"> & { blockingTicket: string }> = [];
@@ -105,8 +153,8 @@ export async function driveProduction(call: Call, task: Record<string, unknown>,
     if (directorFailure) {
       // 宿主已办理导演接替时，先送新导演票，再由其接回项目中的原件。
       const replacement = dispatches.find(t => t.responsibility === "director" && t.assignmentId !== directorFailure.assignmentId);
-      if (replacement) return { status: "awaiting_host" as const, ...hostWork, dispatches: [replacement] };
-      return { status: "blocked" as const, ...hostWork, reason: directorFailure.unavailableReason, ticket: directorFailure.ticket };
+      if (replacement) return consumed({ status: "awaiting_host" as const, ...hostWork, dispatches: [replacement] });
+      return consumed({ status: "blocked" as const, ...hostWork, reason: directorFailure.unavailableReason, ticket: directorFailure.ticket });
     }
     const activeJobs = [...jobs.values()].filter(job => ["queued", "running", "pending"].includes(job.status));
     const pendingJob = activeJobs.some(job => job.required !== false && (!job.scope || job.scope.kind === "project"));
@@ -131,10 +179,13 @@ export async function driveProduction(call: Call, task: Record<string, unknown>,
         const ticket = await resume(result);
         if (!ticket.sent && !ticket.unavailableReason) { scheduled = true; break; }
       }
-      if (scheduled) continue;
-      if (results.includes(gaps) && !progressDispatches.length) return { status: "blocked" as const, ...hostWork, ...gaps };
+      if (scheduled) {
+        consumed(undefined);
+        continue;
+      }
+      if (results.includes(gaps) && !progressDispatches.length) return consumed({ status: "blocked" as const, ...hostWork, ...gaps });
     }
-    return { status: dispatches.length || progressDispatches.length ? "awaiting_host" as const : "waiting" as const, ...hostWork };
+    return consumed({ status: dispatches.length || progressDispatches.length ? "awaiting_host" as const : "waiting" as const, ...hostWork });
   }
 }
 export type ProductionState = Awaited<ReturnType<typeof driveProduction>>;

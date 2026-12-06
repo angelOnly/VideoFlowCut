@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, rmdir, writeFile } from "node:fs/promises";
+import { lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename as renameFile, rmdir, writeFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { parseArgs, promisify } from "node:util";
@@ -22,6 +23,17 @@ const manifestPath = join(plugin, ".codex-plugin", "plugin.json");
 const configPath = join(process.env.CODEX_HOME || join(homedir(), ".codex"), "config.toml");
 const archivedRuntimeDirs = ["candidates", ".candidate", "archive-dist-before-0.1.107",
   "dist-interrupted-20261013", "dist-interrupted-20261019-ltx", "dist-interrupted-20261019-object-performance"];
+
+async function rename(source, destination) {
+  for (let attempt = 0; ; attempt++) {
+    try { return await renameFile(source, destination); }
+    catch (error) {
+      if (process.platform !== "win32" || !["EPERM", "EBUSY"].includes(error.code) || attempt >= 40) throw error;
+      // Windows 释放候选目录句柄后续接原部署步骤。
+      await delay(500);
+    }
+  }
+}
 
 async function writeAtomic(path, body) {
   const temporary = `${path}.${randomUUID()}.tmp`;

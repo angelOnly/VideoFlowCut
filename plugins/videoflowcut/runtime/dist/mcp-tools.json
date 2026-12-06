@@ -13643,7 +13643,7 @@
     {
       "name": "start_production_run",
       "title": "开始 ProductionRun",
-      "description": "建立本次制作审计。完整纯解说新片同时返回制作进度和工程缺项。",
+      "description": "建立本次制作审计。loaded_skills 和 loaded_references 声明当前加载的已发布文件，工具核对文件存在并登记运行版本。",
       "inputSchema": {
         "type": "object",
         "properties": {

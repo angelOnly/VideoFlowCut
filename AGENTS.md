@@ -57,6 +57,17 @@
 
 视频制作由发起任务的 Codex 聊天按项目基础和片型入口建立或恢复制作。宿主用 `spawn_agent` 启动独立主导演。主导演加载整片导演、制作协调和片型技能，决定本轮作者、范围、采用及返修。宿主按导演签发的票用 `spawn_agent` 启动独立作者，用 `followup_task` 续接原子代理。源码程序登记实际收件人、办理项目操作、接回原件并将结果交回原导演。完整纯解说新制的宿主按 `.agents/skills/production-coordinator/references/source-dispatch.md` 持续办理。
 
+### VideoFlowCut 制作代理模型
+
+VideoFlowCut 制作派工首次调用 `spawn_agent` 时，宿主按实际委托职责同时传入 `model` 和 `reasoning_effort`。完整纯解说源码派工以票据的 `responsibility` 为准。
+
+| 制作职责 | `model` | `reasoning_effort` |
+| --- | --- | --- |
+| 主导演 `director` | `gpt-6.2-sol` | `high` |
+| 文案 `narration`、素材 `asset_sourcing`、创意参考研究 `creative_research`、视觉设计 `visual_design`、运动机制研究 `motion_research`、独立审片 `review` | `gpt-6.1-terra` | `xhigh` |
+
+其他片型以实际派工职责匹配上表。未列出的职责省略两个参数，沿用父代理设置。同一作者兼任相容职责，以及返修、补交和复核，按原票用 `followup_task` 续接原子代理。本节只适用于 VideoFlowCut 制作子代理，主聊天和平台开发沿用各自的 Codex 会话设置。
+
 ## 视频任务的后台执行
 
 - Windows 下制作、审核和素材处理默认不打开终端窗口。优先使用现有 VideoFlowCut 工具完成素材探测、抽帧和审阅。

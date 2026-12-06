@@ -11,7 +11,7 @@ import { requireReferencePlayback } from "../../../../packages/edit-application/
 import { deviationDecisionSchema, deviationRequestSchema, referenceWatchModeSchema, playbackExcerptsSchema } from "../../../../packages/contracts/src/production-unit-handoff.js";
 import { freezeManuscript, manuscriptSchema } from "./manuscript.js";
 import type { ExportArtifact, JobRecord, RevisionRecord, ProductionResponsibility, ProjectSnapshot, SkillExecutionReport } from "@videocut/contracts";
-import { assignmentCoversScope, assignmentScopesOverlap } from "../../../../packages/edit-application/src/production-coordination.js";
+import { activeProductionAssignments, assignmentCoversScope, assignmentScopesOverlap, resolveAssignmentOwnership } from "../../../../packages/edit-application/src/production-coordination.js";
 import { missingReviewRanges } from "../../../../packages/quality-system/src/editorial-review.js";
 import { unitDraftMatchesSnapshot } from "../../../../packages/edit-application/src/production-unit-handoff.js";
 import type { productionCoordinationSummary, productionCoordinationView } from "../production-briefs.js";
@@ -730,10 +730,10 @@ function progressEntries(tickets: HostTicket[]) {
   return tickets.flatMap(item => (item.progress ?? []).map(progress => ({ item, progress })));
 }
 
-const currentAssignments = (report: SkillExecutionReport) => report.assignments.filter(item =>
-  !report.assignments.some(next => next.supersedesAssignmentId === item.assignmentId));
-const projectDirector = (active: SkillExecutionReport["assignments"]) => active.find(item =>
-  item.responsibilities.includes("director") && item.scope.kind === "project");
+const projectDirector = (snapshot: ProjectSnapshot, report: SkillExecutionReport) => {
+  const owner = resolveAssignmentOwnership(snapshot, report.assignments, "director", wholeProject);
+  return owner.status === "resolved" ? owner.assignment : undefined;
+};
 
 function signedOrder(source: HostTicket, index: number, director: ReturnType<typeof projectDirector>) {
   const order = source.deliveries?.[index];
@@ -759,7 +759,7 @@ async function inspectBeforeIssue(task: Task, cmd: Extract<Command, { action: "i
   const { run, project: latest } = await productionRun(task, directory, call, false);
   if (runKey !== JSON.stringify([run.projectId, run.id])) throw new Error("当前制作没有这张派工回执");
   if (run.status === "completed" || run.status === "abandoned") throw new Error("该制作已结束");
-  const data = signedOrder(source, cmd.deliveryIndex, projectDirector(currentAssignments(run)));
+  const data = signedOrder(source, cmd.deliveryIndex, projectDirector(latest.snapshot, run));
   if (source.orderErrors?.[cmd.deliveryIndex]) throw new Error(source.orderErrors[cmd.deliveryIndex]);
   const order = materialOrder(data)!;
   const label = `导演票 ${source.ticket} 第 ${cmd.deliveryIndex + 1} 项（签发 R${order.inputRevision}，核对 R${latest.revision.number}）`;
@@ -807,8 +807,21 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
   const managed = tickets.filter(item => !item.replacedByReviewTicketId
     && ["DIRECTOR_START", "DIRECTOR_ORDER", "AUTHOR_RETURN", "DIRECTOR_RESUME"].includes(item.code));
   const send = (item: HostTicket) => envelope(item, run.projectId, run.id, task);
-  const active = currentAssignments(run);
-  const director = projectDirector(active);
+  const active = activeProductionAssignments(productionProject.snapshot, run.assignments);
+  const director = projectDirector(productionProject.snapshot, run);
+  const ticketOwner = async (item: HostTicket, agentId: string) => {
+    const responsibility = item.responsibility;
+    if (!responsibility) return false;
+    const report = item.runId === run.id ? run : await call<SkillExecutionReport>("read_skill_execution_report", {
+      ...context, run_id: item.runId
+    });
+    const owner = resolveAssignmentOwnership(productionProject.snapshot, report.assignments, responsibility, item.scope);
+    const eligible = owner.status === "resolved" ? [owner.assignment]
+      : owner.status === "unassigned" && (item.context as DirectorOrder | undefined)?.stageReview?.findingIds?.length
+        ? activeProductionAssignments(productionProject.snapshot, report.assignments) : [];
+    return eligible.some(entry => entry.assignmentId === item.assignmentId && entry.agentId === agentId
+      && entry.responsibilities.includes(responsibility));
+  };
   const lookup = (id: string) => {
     const item = tickets.find(entry => entry.ticket === id);
     if (!item) throw new Error("当前制作没有这张派工回执");
@@ -858,7 +871,7 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
           message: entry.item.responsibility === "creative_research" && active.some(owner =>
             owner.agentId === agentId && owner.responsibilities.includes("visual_design"))
             ? `创意进展 ${entry.progress.id}（原票 ${entry.item.ticket}）。本人先观察原片，再读对应冻结稿。`
-            : `制作阶段进展 ${JSON.stringify(describe(entry))}。这是原委托内的共享原件或回复。请按原委托范围查阅。`
+            : `制作阶段进展 ${entry.progress.id}（原票 ${entry.item.ticket}）。请从当前制作票的 sharedProgress 查阅共享原件或回复。`
         }))),
       dispatches: managed.filter(item => !item.sentTo && !item.unavailableReason).map(send),
       outstanding: managed.filter(item => item.sentTo && !item.reply && !item.unavailableReason).map(send),
@@ -874,7 +887,7 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
         && !deliveryStatus(item)?.some(d => d.status === "pending")
         && !tickets.some(t => t.key === notificationKey(item, director.assignmentId))).map(item => item.ticket),
       directorResults: managed.filter(item => item.sentTo && item.reply && item.responsibility === "director")
-        .flatMap(item => (deliveryStatus(item) ?? []).filter(d => d.status === "registered" || d.status === "needs_attention")
+        .flatMap(item => (deliverySummary(item) ?? []).filter(d => d.status === "registered" || d.status === "needs_attention")
           .map(result => ({ ticket: item.ticket, result }))),
       jobReceipts: managed.flatMap(item => (item.deliveryResults ?? []).flatMap((result, index) =>
         result?.jobId ? [{ jobId: result.jobId, ticket: item.ticket, scope: item.scope,
@@ -894,7 +907,7 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
         inputRevision: item.revision, scope: item.scope, dispatchWaitMs: dispatchWaitMs(item),
         returnedBy: item.returnedBy, completion: item.completion, deliveries: deliverySummary(item),
         targetResults: targetResults(item) })) };
-    // 调用方保存最后一次已消费的游标，重启后可用同一游标比较持久状态。
+    // 游标只比较摘要；客户端持有完整快照时才可直接使用 unchanged。
     const cursor = digest(summary);
     if (cmd.after === cursor) return { projectId: run.projectId, runId: run.id, revision: view.revision, cursor, unchanged: true as const };
     return { ...summary, cursor };
@@ -1138,7 +1151,7 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
         base_revision_id: data.inputRevision, intent: "review_only", completion_scope: wholeProject,
         operation_id: `review-${digest([run.id, data.artifactId])}`, loaded_skills: roleSkills.review, delivery_production_run_id: run.id });
     } else if (data.artifactId) throw new Error("交付文件仅用于独立审片委托");
-    const candidates = targetRun === run ? active : currentAssignments(targetRun);
+    const candidates = targetRun === run ? active : activeProductionAssignments(snapshot, targetRun.assignments);
     if (data.shareWithAssignmentIds?.some(id => !active.some(author => author.assignmentId === id)))
       throw new Error("阶段原件只能送给导演指定的现任制作作者");
     if (data.shareWithOrderIndexes?.some(index => index === cmd.deliveryIndex || source.deliveries?.[index]?.kind !== "director_order"))
@@ -1146,10 +1159,13 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
     const recipient = candidates.find(item => item.assignmentId === data.assignmentId);
     // 问题复查的帧段可随新版接点移动，导演仍可把明确的新范围交给原质量作者。
     const stageRecheck = data.stageReview?.findingIds?.length;
+    const ownership = resolveAssignmentOwnership(snapshot, targetRun.assignments, data.responsibility, data.scope);
+    if (ownership.status === "mixed") throw new Error("委托涉及多个负责人或未分派范围，请导演按实际负责人拆分");
     if (data.assignmentId && (!recipient?.responsibilities.includes(data.responsibility)
-      || (!stageRecheck && !assignmentCoversScope(snapshot, recipient.scope, data.scope)))) throw new Error("指定负责人或范围无效");
-    if (!data.assignmentId && candidates.some(item => item.responsibilities.includes(data.responsibility)
-      && assignmentScopesOverlap(snapshot, item.scope, data.scope))) throw new Error("该范围已有负责人，请指定原分派");
+      || (ownership.status === "resolved" ? ownership.assignment.assignmentId !== recipient.assignmentId : !stageRecheck))) {
+      throw new Error("指定负责人或范围无效");
+    }
+    if (!data.assignmentId && ownership.status === "resolved") throw new Error("该范围已有负责人，请指定原分派");
     const namedAgent = data.recipientAgentId;
     if (namedAgent && (data.replacementReason || recipient && recipient.agentId !== namedAgent
       || ![...active, ...candidates].some(entry => entry.agentId === namedAgent))) throw new Error("指定会话须为当前制作的现任作者");
@@ -1347,7 +1363,7 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
       throw new Error("该单元领取失败，请按当前稿续派");
     if (item.sentTo !== cmd.agentId || item.reply || item.unavailableReason || scope.kind !== "frames"
       || order?.expectedHandoff !== "submit_comparison"
-      || !active.some(owner => owner.assignmentId === item.assignmentId && owner.agentId === cmd.agentId))
+      || !await ticketOwner(item, cmd.agentId))
       throw new Error("范围校样须由在办试剪票的原视觉作者提交");
     const { view, action } = await currentTrialAction(item, order);
     const { startFrame, endFrame } = cmd.proofRange ?? scope;
@@ -1410,10 +1426,7 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
       if (!isDeepStrictEqual(record, { ...input, id })) throw new Error("同一阶段编号已有不同原件");
     } else {
       if (item.reply || !managed.includes(item)) throw new Error("阶段进展需要正在办理的原票");
-      const owners = item.runId === run.id ? active : currentAssignments(await call<SkillExecutionReport>("read_skill_execution_report", {
-        ...context, run_id: item.runId
-      }));
-      if (!owners.some(owner => owner.assignmentId === item.assignmentId && owner.agentId === agentId))
+      if (!await ticketOwner(item, agentId))
         throw new Error("阶段进展须由现任作者提交");
       if (input.referenceCheck) {
         const check = input.referenceCheck;
@@ -1530,10 +1543,7 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
     project_id: run.projectId, revision: item.revision
   })).snapshot.timeline.fps);
   if (cmd.action === "sent" && !item.needsAssignment && !item.sentTo) {
-    const owner = item.runId === run.id ? active : currentAssignments(await call<SkillExecutionReport>("read_skill_execution_report", {
-      ...context, run_id: item.runId
-    }));
-    if (!owner.some(entry => entry.assignmentId === item.assignmentId && entry.agentId === cmd.agentId)) throw new Error("委托收件人已接替");
+    if (!await ticketOwner(item, cmd.agentId)) throw new Error("委托收件人已接替或委托范围已变化");
   }
   return recordReceipt(cmd, item, log, run, call);
 }

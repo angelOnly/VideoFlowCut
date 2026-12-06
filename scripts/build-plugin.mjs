@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, rename } from "node:fs/promises";
+import { mkdir, rename as renameFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -13,6 +14,16 @@ const id = randomUUID();
 const candidate = resolve(candidateRoot, `integrated-${id}`);
 const previous = resolve(candidateRoot, `previous-${id}`);
 const dist = join(runtimeRoot, "dist");
+async function rename(source, destination) {
+  for (let attempt = 0; ; attempt++) {
+    try { return await renameFile(source, destination); }
+    catch (error) {
+      if (process.platform !== "win32" || !["EPERM", "EBUSY"].includes(error.code) || attempt >= 40) throw error;
+      // Windows 释放刚退出的验证进程持有的目录句柄可能有短暂延迟。
+      await delay(500);
+    }
+  }
+}
 for (const target of [candidate, previous, dist]) {
   const part = relative(runtimeRoot, target);
   if (!part || part.startsWith("..") || isAbsolute(part)) throw new Error("发行路径不在插件 Runtime 内。");

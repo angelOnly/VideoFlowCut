@@ -178,9 +178,20 @@ export function assignmentCoversObjects(snapshot: ProjectSnapshot, scope: Produc
       return ranges.length > 0 && ranges.every(range => range.startFrame >= scope.startFrame && range.endFrame <= scope.endFrame);
     }
     const treatment = snapshot.visualTreatments.find(item => item.id === id);
-    const scene = snapshot.scenes.find(item => item.id === id || item.id === treatment?.sceneId
-      || !!treatment?.narrativeBeatId && item.narrativeBeatIds.includes(treatment.narrativeBeatId));
-    return !!scene && coversScene(snapshot, scope, scene, treatment);
+    const cue = snapshot.effectCues.find(item => item.id === id);
+    const cutaway = snapshot.cutaways.find(item => item.id === id);
+    const audio = snapshot.audioCues.find(item => item.id === id);
+    const timelineItem = snapshot.timeline.items.find(item => item.id === (audio?.timelineItemId ?? id));
+    const scenes = snapshot.scenes.filter(scene => scene.id === id || scene.id === treatment?.sceneId
+      || scene.id === timelineItem?.sceneId || scene.id === cue?.sceneId || scene.id === cutaway?.hostSceneId
+      || scene.id === cutaway?.cutawaySceneId || !!treatment?.narrativeBeatId && scene.narrativeBeatIds.includes(treatment.narrativeBeatId));
+    if (scope.kind === "beats") return treatment?.narrativeBeatId ? scope.beatIds.includes(treatment.narrativeBeatId)
+      : scenes.some(scene => !!scene.narrativeBeatIds.length && scene.narrativeBeatIds.every(beatId => scope.beatIds.includes(beatId)));
+    return scope.objectIds.some(ownerId => scenes.some(scene => scene.id === ownerId)
+      || ownerId === timelineItem?.assetId || ownerId === audio?.timelineItemId || ownerId === cutaway?.assetId
+      || ownerId === cutaway?.timelineItemId || ownerId === cutaway?.visualTreatmentId
+      || treatment?.adoptedMaterialAssetIds?.includes(ownerId)
+      || cue?.authoringInputs?.some(input => input.visualTreatmentId === ownerId));
   });
 }
 
@@ -212,12 +223,84 @@ export function assignmentScopesOverlap(snapshot: ProjectSnapshot, first: Produc
     const other = first.kind === "frames" ? second : first;
     return productionObservationRanges(snapshot, other).some(range => rangesOverlap(range, frameScope));
   }
-  const firstIds = first.kind === "beats" ? first.beatIds : first.objectIds;
-  const secondIds = second.kind === "beats" ? second.beatIds : second.objectIds;
-  return firstIds.some(id => secondIds.includes(id)) || snapshot.scenes.some(scene => coversScene(snapshot, first, scene) && coversScene(snapshot, second, scene));
+  if (first.kind === "objects" && second.kind === "objects") {
+    // 对象身份和显式从属关系决定相交，共用一个场景的两个剪辑仍各自独立。
+    return first.objectIds.some(id => assignmentCoversObjects(snapshot, second, [id]))
+      || second.objectIds.some(id => assignmentCoversObjects(snapshot, first, [id]));
+  }
+  const beats = first.kind === "beats" ? first : second as Extract<ProductionCompletionScope, { kind: "beats" }>;
+  const objects = first.kind === "objects" ? first : second as Extract<ProductionCompletionScope, { kind: "objects" }>;
+  return objects.objectIds.some(id => assignmentCoversObjects(snapshot, beats, [id])
+    || snapshot.scenes.some(scene => scene.id === id && scene.narrativeBeatIds.some(beatId => beats.beatIds.includes(beatId))));
 }
 
 type FrameRange = { startFrame: number; endFrame: number };
+
+type Responsibility = ProductionAssignment["responsibilities"][number];
+
+function scopeParts(scope: ProductionCompletionScope): ProductionCompletionScope[] {
+  if (scope.kind === "objects") return scope.objectIds.map(id => ({ kind: "objects", objectIds: [id] }));
+  if (scope.kind === "beats") return scope.beatIds.map(id => ({ kind: "beats", beatIds: [id] }));
+  return [scope];
+}
+
+function hasUnreplacedScope(snapshot: ProjectSnapshot, assigned: ProductionCompletionScope,
+  requested: ProductionCompletionScope, replacements: ProductionCompletionScope[]): boolean {
+  const replaced = replacements.flatMap(scopeParts);
+  return scopeParts(assigned).some(source => scopeParts(requested).some(target => {
+    if (!assignmentScopesOverlap(snapshot, source, target)) return false;
+    if (replacements.some(part => assignmentCoversScope(snapshot, part, source) || assignmentCoversScope(snapshot, part, target))) return false;
+    const overlaps = replaced.filter(part => assignmentScopesOverlap(snapshot, part, source)
+      && assignmentScopesOverlap(snapshot, part, target));
+    // 全项目职责也涵盖尚未编排的内容；对象和 Beat 还可以在时间线建立前派工。
+    if (!overlaps.length || source.kind === "project" && target.kind === "project") return true;
+    const sourceRanges = productionScopeRanges(snapshot, source.kind === "project" ? target : source);
+    const targetRanges = productionScopeRanges(snapshot, target.kind === "project" ? source : target);
+    if (!sourceRanges.length || !targetRanges.length) return true;
+    const taken = overlaps.flatMap(part => productionScopeRanges(snapshot, part));
+    return intersectRanges(sourceRanges, targetRanges).some(range => missingReviewRanges(taken, range.startFrame, range.endFrame).length > 0);
+  }));
+}
+
+function currentRoleScopes(assignments: ProductionAssignment[], responsibility: Responsibility) {
+  const relevant = assignments.filter(assignment => assignment.responsibilities.includes(responsibility));
+  const byId = new Map(relevant.map(assignment => [assignment.assignmentId, assignment]));
+  return relevant.map(assignment => {
+    const ancestors: ProductionCompletionScope[] = [];
+    let parent = byId.get(assignment.supersedesAssignmentId ?? "");
+    while (parent) {
+      ancestors.push(parent.scope);
+      parent = byId.get(parent.supersedesAssignmentId ?? "");
+    }
+    return { assignment, ancestors, replaced: relevant.filter(next => next.supersedesAssignmentId === assignment.assignmentId).map(next => next.scope) };
+  });
+}
+
+export function resolveAssignmentOwnership(snapshot: ProjectSnapshot, assignments: ProductionAssignment[],
+  responsibility: Responsibility, scope: ProductionCompletionScope) {
+  // 后继沿用原分派的对象边界，避免帧段接替扩展到同一时刻的其他对象。
+  const owners = currentRoleScopes(assignments, responsibility).filter(({ assignment, ancestors, replaced }) =>
+    scopeParts(scope).some(target => ancestors.every(parent => assignmentScopesOverlap(snapshot, parent, target))
+      && hasUnreplacedScope(snapshot, assignment.scope, target, replaced)));
+  if (!owners.length) return { status: "unassigned" as const };
+  const [owner] = owners;
+  if (owners.length === 1 && owner && assignmentCoversScope(snapshot, owner.assignment.scope, scope)
+    && owner.ancestors.every(parent => assignmentCoversScope(snapshot, parent, scope))
+    && !owner.replaced.some(part => hasUnreplacedScope(snapshot, part, scope, []))) {
+    return { status: "resolved" as const, assignment: owner.assignment };
+  }
+  return { status: "mixed" as const, assignments: owners.map(({ assignment }) => assignment) };
+}
+
+export function activeProductionAssignments(snapshot: ProjectSnapshot, assignments: ProductionAssignment[]) {
+  const active = new Set<ProductionAssignment>();
+  for (const role of new Set(assignments.flatMap(assignment => assignment.responsibilities))) {
+    for (const { assignment, replaced } of currentRoleScopes(assignments, role)) {
+      if (hasUnreplacedScope(snapshot, assignment.scope, assignment.scope, replaced)) active.add(assignment);
+    }
+  }
+  return assignments.filter(assignment => active.has(assignment));
+}
 
 /** 以实际时间线范围计算职责覆盖，字幕等对象不必伪装成场景。 */
 export function productionScopeRanges(snapshot: ProjectSnapshot, scope: ProductionCompletionScope): FrameRange[] {
@@ -403,12 +486,13 @@ function decisionCovers(decision: CreativeDecision, projectId: string, scene: Sc
 
 export function referenceResearchOwnerAccepted(report: SkillExecutionReport, snapshot: ProjectSnapshot, scene: Scene,
   treatment: VisualTreatment | undefined, research: CreativeDecision, phase: "creative_research" | "motion_research", adoptionOperationId?: string): boolean {
-  const applies = (assignment: ProductionAssignment) => assignment.responsibilities.includes(phase)
-    && coversScene(snapshot, assignment.scope, scene, treatment);
-  const owners = report.assignments.filter(assignment => applies(assignment)
-    && !report.assignments.some(other => other.supersedesAssignmentId === assignment.assignmentId && applies(other)));
+  const beats = scene.narrativeBeatIds.filter(id => research.objectIds.includes(id));
+  const scope: ProductionCompletionScope = treatment ? { kind: "objects", objectIds: [treatment.id] }
+    : beats.length ? { kind: "beats", beatIds: beats } : { kind: "objects", objectIds: [scene.id] };
+  const owner = resolveAssignmentOwnership(snapshot, report.assignments, phase, scope);
+  const owners = owner.status === "resolved" ? [owner.assignment] : owner.status === "mixed" ? owner.assignments : [];
   const adoptionOrder = report.operations.findIndex(operation => operation.id === adoptionOperationId);
-  return owners.some(current => {
+  return owners.length > 0 && owners.every(current => {
     let owner: ProductionAssignment | undefined = current;
     while (owner) {
       if (owner.assignmentId === research.assignmentId) return true;
@@ -452,13 +536,11 @@ export function visualReferenceUnitCoverage(input: {
     primary?: { referenceId: string; kind: "creative" | "motion" }; creativeDraftPath?: string;
     mode?: NonNullable<NonNullable<ReferenceScene["visualPlan"]>["units"]>[number]["mode"];
     restage?: { deliveredPath: string; sourceMs?: number; projectFrame: number }; issues: ProductionCoordinationIssue[] };
-  const ownerFor = (phase: "creative_research" | "visual_design") => report.assignments.find(assignment =>
-    assignment.responsibilities.includes(phase) && coversScene(snapshot, assignment.scope, scene)
-    && !report.assignments.some(other => other.supersedesAssignmentId === assignment.assignmentId
-      && other.responsibilities.includes(phase) && coversScene(snapshot, other.scope, scene)));
   const issue = (entry: Entry, code: string, phase: "creative_research" | "visual_design", reason: string, nextAction: string) => {
-    entry.issues.push({ code, state: "missing", scope: { kind: "frames", ...entry.targetRange },
-      assignmentId: ownerFor(phase)?.assignmentId, relatedDecisionIds: [], relatedObjectIds: [scene.id],
+    const scope = { kind: "frames", ...entry.targetRange } as const;
+    const owner = resolveAssignmentOwnership(snapshot, report.assignments, phase, scope);
+    entry.issues.push({ code, state: "missing", scope,
+      assignmentId: owner.status === "resolved" ? owner.assignment.assignmentId : undefined, relatedDecisionIds: [], relatedObjectIds: [scene.id],
       message: `「${entry.title}」${reason}`, nextAction });
   };
   const sceneEntry: Entry = { sceneId: scene.id, title: scene.title,
@@ -631,9 +713,9 @@ export async function evaluateProductionCoordination(input: {
   const composition = compileVisualComposition(snapshot, active);
   const primaryIds = new Set(composition.primaryCues.map(cue => cue.id));
   const labels = { director: "导演", narration: "文案", asset_sourcing: "素材", creative_research: "创意研究", visual_design: "视觉设计", motion_research: "动效机制研究", review: "审阅" } as const;
-  const add = (code: string, scene: Scene | undefined, state: ProductionCoordinationIssue["state"], message: string, nextAction: string, assignment?: ProductionAssignment, decisions: string[] = [], responsibility?: ProductionCoordinationIssue["responsibility"]) => {
+  const scopeForScene = (scene?: Scene, treatment?: VisualTreatment) => {
     let target: ProductionCompletionScope = scope;
-    if (scene && scope.kind === "project") target = { kind: "objects", objectIds: [scene.id] };
+    if (scene && scope.kind === "project") target = { kind: "objects", objectIds: [treatment?.id ?? scene.id] };
     if (scene && scope.kind === "frames") target = { kind: "frames", startFrame: Math.max(scope.startFrame, scene.startFrame), endFrame: Math.min(scope.endFrame, scene.endFrame) };
     if (scene && scope.kind === "beats") {
       const beatIds = scope.beatIds.filter(id => scene.narrativeBeatIds.includes(id)
@@ -645,7 +727,10 @@ export async function evaluateProductionCoordination(input: {
         || snapshot.visualTreatments.some(treatment => treatment.sceneId === scene.id && coversScene(snapshot, { kind: "objects", objectIds: [id] }, scene, treatment)));
       if (objectIds.length) target = { kind: "objects", objectIds };
     }
-    issues.push({ code, scope: target, responsibility, assignmentId: assignment?.assignmentId, relatedDecisionIds: decisions,
+    return target;
+  };
+  const add = (code: string, scene: Scene | undefined, state: ProductionCoordinationIssue["state"], message: string, nextAction: string, assignment?: ProductionAssignment, decisions: string[] = [], responsibility?: ProductionCoordinationIssue["responsibility"]) => {
+    issues.push({ code, scope: scopeForScene(scene), responsibility, assignmentId: assignment?.assignmentId, relatedDecisionIds: decisions,
       relatedObjectIds: scene ? [scene.id] : [], state, message, nextAction });
   };
   const productionScenes = requiresWholeFilmReferenceAdoption(report, snapshot) ? wholeFilmProductionScenes(snapshot) : snapshot.scenes;
@@ -662,13 +747,10 @@ export async function evaluateProductionCoordination(input: {
     for (const beat of snapshot.story.beats) {
       if (beat.sceneIds.some(id => mainScenes.some(scene => scene.id === id))) continue;
       const beatScope: ProductionCompletionScope = { kind: "beats", beatIds: [beat.id] };
-      const director = [...report.assignments].reverse().find(assignment => assignment.responsibilities.includes("director")
-        && assignmentScopesOverlap(snapshot, assignment.scope, beatScope)
-        && !report.assignments.some(other => other.supersedesAssignmentId === assignment.assignmentId
-          && other.responsibilities.includes("director") && assignmentScopesOverlap(snapshot, other.scope, beatScope)));
+      const director = resolveAssignmentOwnership(snapshot, report.assignments, "director", beatScope);
       issues.push({ code: "STORY_BEAT_SCENE_MISSING", scope: beatScope,
         relatedDecisionIds: [], relatedObjectIds: [beat.id], state: "missing",
-        assignmentId: director?.assignmentId,
+        assignmentId: director.status === "resolved" ? director.assignment.assignmentId : undefined,
         message: `叙事段「${beat.title}」尚未关联主场`, nextAction: "由导演确认对应场面并更新 Story" });
     }
   }
@@ -678,14 +760,12 @@ export async function evaluateProductionCoordination(input: {
     const treatments = scene ? snapshot.visualTreatments.filter(treatment => treatment.sceneId === scene.id
       || !!treatment.narrativeBeatId && scene.narrativeBeatIds.includes(treatment.narrativeBeatId)).filter(treatment => coversScene(snapshot, scope, scene, treatment)
         && (!input.targetTreatmentIds || input.targetTreatmentIds.includes(treatment.id))) : [];
-    const applies = (assignment: ProductionAssignment, treatment?: VisualTreatment) => assignmentScopesOverlap(snapshot, scope, assignment.scope)
-      && (!scene || coversScene(snapshot, assignment.scope, scene, treatment)
-        || !treatment && treatments.some(item => coversScene(snapshot, assignment.scope, scene, item)));
-    const assignmentsFor = (responsibility: ProductionAssignment["responsibilities"][number], treatment?: VisualTreatment) => report.assignments.filter(assignment => assignment.responsibilities.includes(responsibility)
-      && applies(assignment, treatment)
-      && !report.assignments.some(other => other.supersedesAssignmentId === assignment.assignmentId && other.responsibilities.includes(responsibility)
-        && (!scene ? other.scope.kind === "project" : applies(other, treatment))));
-    const assignmentFor = (responsibility: ProductionAssignment["responsibilities"][number], treatment?: VisualTreatment) => assignmentsFor(responsibility, treatment)[0];
+    const ownershipFor = (responsibility: Responsibility, treatment?: VisualTreatment) =>
+      resolveAssignmentOwnership(snapshot, report.assignments, responsibility, scopeForScene(scene, treatment));
+    const assignmentFor = (responsibility: Responsibility, treatment?: VisualTreatment) => {
+      const owner = ownershipFor(responsibility, treatment);
+      return owner.status === "resolved" ? owner.assignment : undefined;
+    };
     const acceptedFor = (decision: CreativeDecision, assignment?: ProductionAssignment, adoption?: CreativeDecision) => {
       if (!assignment) return false;
       if (decision.assignmentId === assignment.assignmentId) return true;
@@ -699,14 +779,15 @@ export async function evaluateProductionCoordination(input: {
       }
       return false;
     };
-    for (const responsibility of ["director", "creative_research", "visual_design", "motion_research"] as const) {
-      if (!assignmentFor(responsibility)) add("ASSIGNMENT_MISSING", scene, "missing", `缺少${labels[responsibility]}职责的承接记录`, "分派或续接对应负责人", undefined, [], responsibility);
-    }
-    // 分派记录只校验职责和技能路由，不能代替宿主实际启动作者或转交结果。
-    if (report.intent === "full_creation") {
-      const writer = assignmentFor("narration");
-      if (!writer) add("NARRATION_ASSIGNMENT_MISSING", scene, "missing", "缺少文案作者的分派记录", "分派或续接文案作者", undefined, [], "narration");
-      if (!assignmentFor("asset_sourcing")) add("ASSET_ASSIGNMENT_MISSING", scene, "missing", "缺少素材作者的分派记录", "分派或续接素材作者", undefined, [], "asset_sourcing");
+    const requiredRoles: Responsibility[] = ["director", "creative_research", "visual_design", "motion_research"];
+    if (report.intent === "full_creation") requiredRoles.push("narration", "asset_sourcing");
+    for (const responsibility of requiredRoles) {
+      const owner = ownershipFor(responsibility);
+      if (owner.status === "unassigned") {
+        const code = responsibility === "narration" ? "NARRATION_ASSIGNMENT_MISSING"
+          : responsibility === "asset_sourcing" ? "ASSET_ASSIGNMENT_MISSING" : "ASSIGNMENT_MISSING";
+        add(code, scene, "missing", `缺少${labels[responsibility]}职责的承接记录`, "分派或续接对应负责人", undefined, [], responsibility);
+      }
     }
     const requiredSkills = {
       director: ["production-director"], narration: ["narration-writing"], asset_sourcing: ["visual-asset-sourcing"],
@@ -714,7 +795,9 @@ export async function evaluateProductionCoordination(input: {
       motion_research: ["motion-case-library"]
     } as const;
     for (const responsibility of Object.keys(requiredSkills) as Array<keyof typeof requiredSkills>) {
-      for (const assignment of assignmentsFor(responsibility)) {
+      const owner = ownershipFor(responsibility);
+      const assignments = owner.status === "resolved" ? [owner.assignment] : owner.status === "mixed" ? owner.assignments : [];
+      for (const assignment of assignments) {
         const missing = requiredSkills[responsibility].filter(skill => !assignment.skillIds.some(id => id === skill || id.endsWith(`:${skill}`)));
         if (missing.length) add("SKILL_ROUTING_MISSING", scene, "missing", `${labels[responsibility]}分派缺少技能：${missing.join("、")}`,
           "续接对应负责人并登记实际使用的技能", assignment, [], responsibility);

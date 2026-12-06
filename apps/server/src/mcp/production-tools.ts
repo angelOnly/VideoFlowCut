@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { HostDispatchLog, readDeviationApprovals } from "../production/host-dispatch.js";
 import { missingDraftObservation } from "../production/author-deliveries.js";
 import { referenceReviewToolInputSchema, responsibilityReviewToolInputSchema } from "../../../../packages/contracts/src/editorial-inputs.js";
-import { access, readFile } from "node:fs/promises";
+import { access, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
 import { DomainError } from "@videocut/domain";
@@ -14,11 +14,11 @@ import { asText, asError } from "./results.js";
 import { applicationCompletionScope, productionCompletionScopeSchema, productionOperationIdSchema, referenceReviewFromTool, responsibilityReviewFromTool, hostAssignmentReceipt } from "./production-input.js";
 
 export function registerProductionTools(groups: McpToolGroups, context: McpContext) {
-  const { application, workspaceRoot, projectIdFrom } = context;
+  const { application, workspaceRoot, projectIdFrom, skillsRoot } = context;
 
   const production_start_production_run = groups.production_quality.registerTool("start_production_run", {
     title: "开始 ProductionRun",
-    description: "建立本次制作审计。完整纯解说新片同时返回制作进度和工程缺项。",
+    description: "建立本次制作审计。loaded_skills 和 loaded_references 声明当前加载的已发布文件，工具核对文件存在并登记运行版本。",
     inputSchema: {
       project_id: z.string().optional(),
       base_revision_id: z.number().int().positive(),
@@ -31,6 +31,21 @@ export function registerProductionTools(groups: McpToolGroups, context: McpConte
     }
   }, async ({ project_id, base_revision_id, intent, completion_scope, operation_id, loaded_skills, loaded_references, delivery_review_required, delivery_production_run_id }) => {
     try {
+      const skillFiles = loaded_skills.map(value => {
+        const id = value.replace(/^videoflowcut:/u, "");
+        if (!/^[a-z0-9][a-z0-9-]*$/u.test(id)) throw new Error(`未知制作技能：${value}`);
+        return `${id}/SKILL.md`;
+      });
+      const references = (loaded_references ?? []).map(value => {
+        const file = value.replaceAll("\\", "/").replace(/^(?:\.agents\/skills\/|plugins\/videoflowcut\/skills\/)/u, "").split("#", 1)[0]!;
+        if (!/^[a-z0-9_-]+\/(?:[a-z0-9_-]+\/)*[^/:]+\.md$/iu.test(file)
+          || file.split("/").some(part => part === "." || part === "..")) throw new Error(`未知制作参考：${value}`);
+        return file;
+      });
+      for (const file of new Set([...skillFiles, ...references])) {
+        const entry = await stat(join(skillsRoot, file)).catch(() => undefined);
+        if (!entry?.isFile()) throw new Error(`当前发行目录缺少制作技能文件：${file}`);
+      }
       const runtime = await context.readRuntimeReleaseStatus().catch(() => undefined);
       const run = await application.startProductionRun({
         releaseEvidence: { mcpReleaseId: context.runtimeConfig.runtime.releaseId, runtimeReleaseId: runtime?.releaseId,

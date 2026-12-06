@@ -15,7 +15,6 @@ export function productionSkillsRoot(distributionDirectory?: string) {
 }
 
 type ProductionStatus = Awaited<ReturnType<ReturnType<typeof createApplication>["readProductionStatus"]>>;
-
 /** 待办摘要不打开原片、展开稿件或加载全片参考对照；出票时仍读取完整协调视图。 */
 export function productionCoordinationSummary(status: ProductionStatus, run: SkillExecutionReport,
   app: ReturnType<typeof createApplication>) {
@@ -24,9 +23,9 @@ export function productionCoordinationSummary(status: ProductionStatus, run: Ski
     const unit = status.unitHandoffs?.find(item => item.sceneId === action.sceneId && item.unitId === action.unitId);
     const scene = project.scenes.find(item => item.id === action.sceneId);
     const ids = unit?.draft?.assets.map(binding => binding.assetId) ?? scene?.assetIds ?? [];
-    const assigned = run.assignments.find(assignment => assignment.assignmentId === action.assignmentId);
-    return { ...action, assignmentId: assigned?.assignmentId, agentId: assigned?.agentId,
-      recipient: { agentId: assigned?.agentId, assignmentId: assigned?.assignmentId,
+    const assigned = run.assignments.find(item => item.assignmentId === action.assignmentId);
+    return { ...action,
+      recipient: { agentId: action.agentId, assignmentId: action.assignmentId,
         responsibility: action.responsibility ?? assigned?.responsibilities[0] },
       hasAvailableAssets: ids.some(id => project.assets.some(asset => asset.id === id)) };
   });
@@ -99,7 +98,7 @@ export async function productionCoordinationView(status: ProductionStatus, run: 
         inputError = error instanceof Error ? error.message : String(error);
       }
     }
-    const assigned = run.assignments.find(assignment => assignment.assignmentId === action.assignmentId);
+    const assigned = run.assignments.find(item => item.assignmentId === action.assignmentId);
     const scene = project.scenes.find(scene => scene.id === action.sceneId);
     const assets = (draft?.assets ?? scene?.assetIds.map(assetId => ({ assetId })))?.map(binding => {
       const asset = project.assets.find(item => item.id === binding.assetId);
@@ -147,8 +146,7 @@ export async function productionCoordinationView(status: ProductionStatus, run: 
     const exportFile = action.artifactId && status.files.exports.find(file => file.artifactId === action.artifactId);
     return {
       ...action,
-      assignmentId: assigned?.assignmentId, agentId: assigned?.agentId,
-      recipient: { agentId: assigned?.agentId, assignmentId: assigned?.assignmentId,
+      recipient: { agentId: action.agentId, assignmentId: action.assignmentId,
         responsibility: action.responsibility ?? assigned?.responsibilities[0] },
       inputError,
       inputs: { draft, reference, original, assets, scene, ...sceneInputs, comparison: unit?.comparison, review: unit?.review, proof,

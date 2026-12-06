@@ -12,6 +12,7 @@ import type { ReferenceManifest, ReferenceScene } from "./opendesign-reference-p
 import { performanceErrors, probe, templateReplicationIssues } from "./opendesign-reference-package.mjs";
 import { visualScopeSceneIds } from "./visual-design-revisions.js";
 import { requireReferencePlayback } from "./reference-playback.js";
+import { resolveAssignmentOwnership } from "./production-coordination.js";
 
 type Scene = ProjectSnapshot["scenes"][number];
 type Responsibility = "creative_research" | "visual_design" | "motion_research";
@@ -51,8 +52,8 @@ function assignmentCoversUnit(assignment: ProductionAssignment, snapshot: Projec
 
 export function unitHandoffOwners(report: SkillExecutionReport, snapshot: ProjectSnapshot, scene: Scene,
   range: { startFrame: number; endFrame: number }, role: Responsibility) {
-  const covering = report.assignments.filter(item => item.responsibilities.includes(role) && assignmentCoversUnit(item, snapshot, scene, range));
-  return covering.filter(item => !covering.some(next => next.supersedesAssignmentId === item.assignmentId));
+  const owner = resolveAssignmentOwnership(snapshot, report.assignments, role, { kind: "frames", ...range });
+  return owner.status === "resolved" && assignmentCoversUnit(owner.assignment, snapshot, scene, range) ? [owner.assignment] : [];
 }
 
 export function unitDraftMatchesSnapshot(draft: ProductionUnitDraft, snapshot: ProjectSnapshot): boolean {

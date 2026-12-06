@@ -6,7 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import { on } from "node:events";
 import { fileURLToPath } from "node:url";
 import { authorReturnSchema, commandSchema, taskSchema, type Call, type advanceProduction } from "../apps/server/src/production/coordination.js";
-import { driveProduction, type ProductionState } from "./production-driver.js";
+import { driveProduction, type DriverCheckpoint, type DriverSync, type ProductionState } from "./production-driver.js";
 import { CallToolResultSchema, type CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { withMcpClient, ProductionConnectionError } from "./production-source-mcp.js";
 
@@ -43,6 +43,18 @@ export async function withProductionMcp<T>(task: ReturnType<typeof taskSchema.pa
 
 type Advance = (receipt?: unknown) => Promise<ProductionState>;
 
+function readDriverCheckpoint(database: DatabaseSync, runId: string): DriverCheckpoint | undefined {
+  const row = database.prepare("SELECT state_value FROM driver_state WHERE state_key = 'next'").get();
+  if (typeof row?.state_value !== "string") return undefined;
+  try {
+    const saved = JSON.parse(row.state_value) as Partial<DriverCheckpoint> | null;
+    if (saved?.schemaVersion === 1 && saved.runId === runId && typeof saved.cursor === "string"
+      && /^[a-f0-9]{32}$/u.test(saved.cursor) && typeof saved.revision === "number" && Number.isSafeInteger(saved.revision)
+      && typeof saved.lastSuccessfulSyncAt === "string" && typeof saved.lastFullSnapshotAt === "string") return saved as DriverCheckpoint;
+  } catch { /* 检查点内容损坏时，从 Run 和正式票据重建快照。 */ }
+  return undefined;
+}
+
 export async function runProduction(input: unknown, signal?: AbortSignal, serveHost?: (advance: Advance) => Promise<ProductionState>) {
   const parsed = taskSchema.parse(input);
   const task = { ...parsed, workspace: resolve(parsed.workspace) };
@@ -54,8 +66,18 @@ export async function runProduction(input: unknown, signal?: AbortSignal, serveH
     const start = await call<{ projectId: string; runId: string }>("coordinate_production", { task, command: { action: "open" } });
     const key = createHash("sha256").update(JSON.stringify([start.projectId, start.runId])).digest("hex");
     const lock = new DatabaseSync(join(directory, `driver-${key}.sqlite`));
+    let stateDatabase: DatabaseSync | undefined;
     try {
       lock.exec("BEGIN IMMEDIATE");
+      // 长事务保持驱动独占，独立的检查点文件允许每轮提交后立即持久化。
+      stateDatabase = new DatabaseSync(join(directory, `driver-state-${key}.sqlite`));
+      stateDatabase.exec(`CREATE TABLE IF NOT EXISTS driver_state (
+        state_key TEXT PRIMARY KEY, state_value TEXT NOT NULL, updated_at TEXT NOT NULL
+      )`);
+      const save = stateDatabase.prepare(`INSERT INTO driver_state VALUES ('next', ?, ?)
+        ON CONFLICT(state_key) DO UPDATE SET state_value = excluded.state_value, updated_at = excluded.updated_at`);
+      const sync: DriverSync = { checkpoint: readDriverCheckpoint(stateDatabase, start.runId),
+        save: checkpoint => { save.run(JSON.stringify(checkpoint), checkpoint.lastSuccessfulSyncAt); } };
       const current = { workspace: task.workspace, runtimeOrigin: task.runtimeOrigin, projectId: start.projectId, runId: start.runId };
       const advance: Advance = async (receipt = { action: "next" }) => {
         const command = commandSchema.parse(receipt);
@@ -64,7 +86,7 @@ export async function runProduction(input: unknown, signal?: AbortSignal, serveH
           throw new Error("制作宿主只领取待办、确认子代理送达或报告无法接续");
         async function processReceipt(connected: Call) {
           if (command.action !== "next") await connected("coordinate_production", { task: current, command });
-          return driveProduction(connected, current, signal);
+          return driveProduction(connected, current, signal, sync);
         }
         try { return await processReceipt(call); }
         catch (error) {
@@ -77,7 +99,10 @@ export async function runProduction(input: unknown, signal?: AbortSignal, serveH
         }
       };
       return await (serveHost ? serveHost(advance) : advance());
-    } finally { lock.close(); }
+    } finally {
+      stateDatabase?.close();
+      lock.close();
+    }
   });
 }
 

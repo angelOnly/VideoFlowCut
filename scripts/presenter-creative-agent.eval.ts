@@ -11,7 +11,7 @@ const requiredSkills = [
   "semantic-continuity",
   "visual-treatment-planning",
   "effect-timing",
-  "remotion-production",
+  "opendesign-video-production",
   "quality-verification"
 ];
 
