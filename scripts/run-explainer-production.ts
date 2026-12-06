@@ -56,10 +56,11 @@ export async function runProduction(input: unknown, signal?: AbortSignal, serveH
     const lock = new DatabaseSync(join(directory, `driver-${key}.sqlite`));
     try {
       lock.exec("BEGIN IMMEDIATE");
-      const current = { ...task, projectId: start.projectId, runId: start.runId };
+      const current = { workspace: task.workspace, runtimeOrigin: task.runtimeOrigin, projectId: start.projectId, runId: start.runId };
       const advance: Advance = async (receipt = { action: "next" }) => {
         const command = commandSchema.parse(receipt);
-        if (command.action !== "next" && command.action !== "sent" && command.action !== "progress_sent" && command.action !== "unavailable")
+        if (command.action !== "next" && command.action !== "sent" && command.action !== "progress_sent"
+          && command.action !== "unavailable" && command.action !== "agent_completed")
           throw new Error("制作宿主只领取待办、确认子代理送达或报告无法接续");
         async function processReceipt(connected: Call) {
           if (command.action !== "next") await connected("coordinate_production", { task: current, command });

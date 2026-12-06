@@ -8,7 +8,7 @@ import { evaluateQuality, evaluateQualityWithBrowser } from "@videocut/quality";
 import { readFile } from "node:fs/promises";
 import { inspectRenderedPage } from "../preview-inspection.js";
 import { unitProofSchema } from "../workbench-unit-proof.js";
-import { productionCoordinationView } from "../production-briefs.js";
+import { productionCoordinationSummary, productionCoordinationView } from "../production-briefs.js";
 import type { McpContext } from "./context.js";
 import type { McpToolGroups } from "./tool-groups.js";
 import { asText, asError } from "./results.js";
@@ -195,21 +195,25 @@ export function registerReviewTools(groups: McpToolGroups, context: McpContext) 
   } catch (error) { return asError(error); } });
 
   const production_read_production_status = groups.delivery.registerTool("read_production_status", {
-    title: "读取实际制作状态", description: "读取项目制作状态和审阅覆盖。完整解说新片的 progress 列出可推进事项和已登记的等待任务，preparation.directWholeFilm 给出整片直接制作缺口和当前采用清单；cutawayOverlaps 标出与受管主视觉重叠、需视觉作者判断的辅助镜头。work.direct 可按原幂等键查回直接制作任务。audio.intentCoverage 按当前声音意图列出已明确留白、未上轨、需重绑和已上轨。用 run_id 与 reference_decision_id 读取视觉设计候选或导演采用的参考对照；用 reference_artifact_id 读取成片导出修订的参考对照。",
+    title: "读取实际制作状态", description: "读取项目制作状态和审阅覆盖。coordination_summary 按 Run 返回状态和原件编号，coordination 可用 draft_id 仅展开指定冻结稿的待办原件。完整解说新片的 progress 列出可推进事项和已登记的等待任务，preparation.directWholeFilm 给出整片直接制作缺口和当前采用清单；cutawayOverlaps 标出与受管主视觉重叠、需视觉作者判断的辅助镜头。work.direct 可按原幂等键查回直接制作任务。audio.intentCoverage 按当前声音意图列出已明确留白、未上轨、需重绑和已上轨。用 run_id 与 reference_decision_id 读取视觉设计候选或导演采用的参考对照；用 reference_artifact_id 读取成片导出修订的参考对照。",
     inputSchema: { project_id: z.string().optional(), run_id: z.string().min(1).optional(), completion_scope: productionCompletionScopeSchema.optional(),
       reference_decision_id: z.string().min(1).optional(), reference_artifact_id: z.string().min(1).optional(),
-      view: z.literal("coordination").optional() }, annotations: { readOnlyHint: true }
-  }, async ({ project_id, run_id, completion_scope, reference_decision_id, reference_artifact_id, view }) => {
+      view: z.enum(["coordination", "coordination_summary"]).optional(), draft_id: z.string().min(1).optional() }, annotations: { readOnlyHint: true }
+  }, async ({ project_id, run_id, completion_scope, reference_decision_id, reference_artifact_id, view, draft_id }) => {
     try {
       if ((completion_scope || reference_decision_id) && !run_id) throw new DomainError("completion_scope 和 reference_decision_id 需要 run_id", "PRODUCTION_STATUS_CONTEXT_REQUIRED");
       if (reference_decision_id && reference_artifact_id) throw new DomainError("请指定一个参考对照目标", "PRODUCTION_STATUS_CONTEXT_REQUIRED");
       const context = { runId: run_id, completionScope: completion_scope ? applicationCompletionScope(completion_scope) : undefined,
         referenceDecisionId: reference_decision_id, referenceArtifactId: reference_artifact_id };
       if (view && (!project_id || !run_id)) throw new DomainError("协调视图需要 project_id 和 run_id", "PRODUCTION_STATUS_CONTEXT_REQUIRED");
+      if (draft_id && view !== "coordination") throw new DomainError("draft_id 需要 coordination 视图", "PRODUCTION_STATUS_CONTEXT_REQUIRED");
       const projectId = projectIdFrom(project_id);
       const status = await application.readProductionStatus(projectId, context);
-      if (view && run_id) return asText(await productionCoordinationView(status,
-        await application.readSkillExecutionReport({ projectId, runId: run_id }), skillsRoot, application));
+      if (view && run_id) {
+        const report = await application.readSkillExecutionReport({ projectId, runId: run_id });
+        return asText(view === "coordination_summary" ? productionCoordinationSummary(status, report, application)
+          : await productionCoordinationView(status, report, skillsRoot, application, draft_id));
+      }
       return asText(status);
     } catch (error) { return asError(error); }
   });

@@ -570,6 +570,17 @@ test("默认制作入口给原生子代理出票，中断后补登真实收件�
     const working = await host.sent(visual.ticket, visualId);
     assert.equal(working.status, "waiting");
     assert.deepEqual(working.outstanding.map(t => t.agentId), [creativeId, visualId]);
+    const waiting = await host.waitForWork({ timeoutMs: 0 });
+    assert.equal(waiting.status, "waiting");
+    assert.deepEqual(waiting.outstanding.map(t => t.agentId), [creativeId, visualId]);
+    const commandForCompletion = { action: "agent_completed", ticket: creative.ticket, agentId: creativeId, eventId: "creative-completed" };
+    const completed = await coordinateProduction(task, commandForCompletion);
+    assert.ok("awaitingAuthorReturn" in completed && completed.awaitingAuthorReturn);
+    assert.deepEqual(await coordinateProduction(task, commandForCompletion), completed);
+    await assert.rejects(coordinateProduction(task, { ...commandForCompletion, agentId: visualId }), /原票收件人/);
+    const received = await coordinateProduction(task, { ...commandForCompletion, finalMessageReceived: true });
+    assert.ok("completion" in received && received.completion?.finalMessageReceivedAt);
+    assert.ok("awaitingAuthorReturn" in received && received.awaitingAuthorReturn);
     await withProductionMcp(task, async call => {
       await call("post_production_author_return", { ticket: creative.ticket, agentId: creativeId, reply: "已交观看动作" });
     });
@@ -594,6 +605,11 @@ test("默认制作入口给原生子代理出票，中断后补登真实收件�
       operationId: "first-trial", revision: 1, body: "  已完成首批试摆，仍在找出口。  ", refs: ["首批校样，源段 0–400ms"] };
     const posted = await coordinateProduction(task, command);
     assert.ok("progressId" in posted);
+    const summary = await coordinateProduction(task, { action: "next" });
+    assert.ok("progress" in summary && summary.progress?.some(entry => entry.id === posted.progressId));
+    assert.doesNotMatch(JSON.stringify(summary.progress), /已完成首批试摆/);
+    const same = await coordinateProduction(task, { action: "next", after: summary.cursor });
+    assert.ok("unchanged" in same && same.unchanged);
     const queued = await host.next();
     assert.equal(queued.status, "awaiting_host");
     assert.deepEqual(queued.outstanding.map(t => t.agentId), [visualId, creativeId]);

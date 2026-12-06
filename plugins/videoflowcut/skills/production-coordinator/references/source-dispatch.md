@@ -15,6 +15,14 @@
 5. 在每次返回的 `progressDispatches` 中，用原生 `send_message` 将阶段消息交实际子代理，调用 `run.progressSent(progressId, agentId)` 登记送达。阶段消息可以送进在办票。已结束且需要做新工作时，继续领取由导演签发的委托。带待决事项的进展在导演空闲时会续接原导演。投递中断时核对原聊天已经发送的进展编号，再补登送达。
 6. 每次 `next()` 或 `sent()` 返回后，继续办理待对账、待通知和待送达的原票，按第 1–5 条登记实际送达。作者附的 MP4、试剪和工程可供看片。正式成片使用 `completed` 返回的 `editorUrl、artifactId、finalRevision、filePath、fileHash`。在工作台打开“本次正式成片”。导演认可了聊天附件而 Run 仍在办时，把实际欠件及原作者通知继续交导演。某段尚欠指定的原速观察时，宿主把作者已见范围和仍待判断的内容交导演，继续办理其他已签的就绪单元。原创意作者可继续本票内的实料试演。`blocked` 交代本次无法续办的具体原因，`abandoned` 按已终止处理。用户暂停时可用 `run.cancel()`，再用原任务文件续办。欠稿通知回件可用 `handling` 指定每个 `sceneId、unitId` 的办理方式。其 `resolution` 可引用本次新委托 `{kind:"order",index}`、在办同范围原票 `{kind:"ticket",ticket}`、其实际在办任务 `{kind:"job",jobId}`，或记录确需外部输入的事项与已尝试办法 `{kind:"external",need,attempted}`。
 
+等待超时不代表作者任务结束，也不代表本轮制作完成。每次超时先检查未完成作者和 Job 状态，优先办理已完成作者的最终交件；仍在工作的作者继续等待或登记下一次等待。恢复时核对完成状态、最终消息、票据回执及未办理事项，避免重复派工和登记。不得因超时无故结束仍有已签发、未处理任务的协作。宿主若不支持自动唤醒，必须如实说明其限制，不能将完成状态当成已收到最终消息。
+
+在当前制作回合使用原生 `wait_agent` 有界等待，收到更新或超时后读 `list_agents` 并调用 `run.next()`。实际收到完成通知时用 `run.onAgentCompleted(ticket, agentId, eventId)` 登记；后续收到最终消息，用同一事件 ID 再调用并将第四个参数设为 `true`。没有宿主事件 ID 时，可对本票使用固定的 `completed:<ticket>`。消息送达与作者通过 MCP 提交的原件分别认定。脚本会继续原票对账并通知导演。此入口不提供 Codex 空闲回合或重启后的自动唤醒。
+
+只有 Job 在办时，可调用 `run.waitForWork({timeoutMs: 30000})` 在同一次宿主调用内有界等待。返回仍为 `waiting` 时继续跟踪原任务；有作者在办时该方法立即交回宿主，使用原生协作等待。
+
+直接调用 `coordinate_production(next)` 时可保存返回的 `cursor`，下次传 `after`。状态未变返回 `unchanged`，变化后返回最新待办。决定和原件按票读回。
+
 ## 导演和作者怎样交件
 
 子代理从本票 `message` 取得 `task` 与 `ticket`。在 Node REPL 中从同一模块导入 `withSourceMcp`，用 `withSourceMcp(task, async client => { ... })` 访问本票的源码 MCP。可以用 `client.listTools()` 查实际 Schema，用 `client.callTool({name, arguments})` 取得完整工具回执和图片。用 `coordinate_production({task,command:{action:"read",ticket}})` 领原文、版本和输入，打开仓库 `.agents/skills/` 中票列技能和参考。交件身份取票上宿主确认的 `sentTo`；首读时该字段尚为空，可在交件前重读原票。
@@ -161,6 +169,8 @@ A 写在正式正文中，`template.research` 保存结构化观察索引。
 创意作者不得只提交原片分析或总体照排描述。
 
 正式回件的每个单元必须提交 ABCDE：
+
+Markdown 正文还须包含制作小节，完整标题和提交要求见[完整参考正文合同](../../creative-sequence-design/references/draft-delivery.md)。
 
 - A：原片研究与观看证据。
 - B：原片独立视觉元素。

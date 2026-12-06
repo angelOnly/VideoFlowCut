@@ -283,17 +283,16 @@ export const productionUnitModeSchema = z.enum(["full_reference", "local_mechani
 export type ProductionUnitMode = z.infer<typeof productionUnitModeSchema>;
 
 // 交接工具与作者使用同一组 Markdown 小节，正文仍按原文冻结。
-export const legacyFullReferenceDraftSections = [
+export const fullReferenceDraftSections = [
   "整片视觉研究", "原片完整表现", "本片素材与源范围", "本片完整演出",
-  "必须保留的视觉特征", "替换与补偿", "场间接续"
+  "必须保留的视觉特征", "替换与补偿", "场间接续",
+  "A. 原片研究记录", "B. 原片视觉元素清单", "C. 本片替换映射", "D. 连续演出关系", "E. 创意作者迁移结论"
 ] as const;
 export const legacyFullReferenceObservationSections = [
   "完整模板覆盖", "同状态对照", "连续过程对照", "原片时间", "本片帧段",
   "视频窗口替换", "构图与排版保留", "运动与节奏保留", "实际差异", "删减判断"
 ] as const;
 
-export const fullReferenceDraftSections = [...legacyFullReferenceDraftSections,
-  "A. 原片研究记录", "B. 原片视觉元素清单", "C. 本片替换映射", "D. 连续演出关系", "E. 创意作者迁移结论"] as const;
 export const fullReferenceObservationSections = [...legacyFullReferenceObservationSections,
   "逐元素与逐关系复核", "未通过项与修正要求"] as const;
 

@@ -185,7 +185,11 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
         project_id: projectId, run_id: runId, expected_audit_version: current.auditVersion, operation_id: operationId,
         action: "record_unit_handoff", handoff: input
       }) : await app.updateProductionRun({ projectId, runId, expectedAuditVersion: current.auditVersion,
-        operationId, action: "record_unit_handoff", handoff: input, deviationApprovals });
+        operationId, action: "record_unit_handoff", handoff: input, deviationApprovals,
+        referenceTicket: scenario === "whole_film" && input.action === "submit_draft" ? {
+          requirement: "original_speed", owner: { ticket: "fixture-creative", projectId, runId, revision: input.inputRevision,
+            assignmentId: "creative", agentId: "/fixture/creative", sceneId: input.sceneId, unitId: input.unitId }
+        } : undefined });
       return updated.unitHandoffs!.at(-1)!;
     };
     type Submission = Extract<ProductionUnitHandoffInput, { action: "submit_draft" }>;
@@ -327,11 +331,21 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
           const coordinate = (action: string, parameters: Record<string, unknown>) => call("coordinate_production", {
             task, command: { action, agentId, ticket: ticket.ticket, ...parameters }
           });
+          const originalOnly = await coordinate("read", {});
+          assert.equal(originalOnly.context.inputs.draft.template, undefined);
+          const reference = draft.reference;
+          const proof = await recordReferencePlayback(root, { referenceId: reference.id, sourceSha256: reference.sourceSha256,
+            range: { startMs: reference.startMs, endMs: reference.endMs } });
+          const check = { draftId: draft.id, mode: "original_speed" };
+          await coordinate("progress", { operationId: "fixture-observed", revision: ticket.revision, body: "本人已看采用原段",
+            refs: [proof], referenceCheck: { ...check, outcome: "observed" } });
           const claimed = await coordinate("read", {});
           assert.equal(claimed.context.inputs.draft.id, draft.id);
           assert.equal(claimed.context.inputs.draft.sha256, draft.sha256);
           assert.deepEqual(claimed.context.inputs.draft.template, draft.template);
           assert.ok(claimed.context.inputs.original.path);
+          await coordinate("progress", { operationId: "fixture-confirmed", revision: ticket.revision, body: "核对同版冻结稿及真实素材",
+            refs: [proof], referenceCheck: { ...check, outcome: "confirmed" } });
           const unbound = await client.callTool({ name: "update_production_run", arguments: {
             project_id: projectId, run_id: run.id,
             expected_audit_version: (await app.readSkillExecutionReport({ projectId, runId: run.id })).auditVersion,
@@ -374,7 +388,8 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
               comparisonReceiptId: receipt.comparisonReceiptId } }] });
           const reconciled = await coordinate("reconcile", { agentId: undefined });
           assert.equal(reconciled.targetResults[0].status, "fulfilled", JSON.stringify(reconciled));
-          return reconciled.deliveries[0].result.readback as Extract<ProductionUnitHandoffEvent, { action: "submit_comparison" }>;
+          const original = await coordinate("read", {});
+          return original.deliveryResults[0].readback as Extract<ProductionUnitHandoffEvent, { action: "submit_comparison" }>;
         });
       } finally {
         await new Promise<void>(done => runtime.close(() => done()));

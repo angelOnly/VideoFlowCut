@@ -44,7 +44,7 @@ export function registerCoordinationTools(groups: McpToolGroups, context: McpCon
 
   groups.production_quality.registerTool("coordinate_production", {
     title: "推进整片解说制作",
-    description: "open 建立或恢复制作，next 查询派工及阶段消息待办，issue 按主导演原件出票，read 领取原票和共享进展。视觉试剪首读使用 original_only，按本稿的 referenceRequirement 独立观察指定原段。普通正式研究签 visual，顺序帧覆盖采用段，疑点局部加密或短播。original_speed 用于明确的整段原速票。用 progress.referenceCheck 的 observed 保存本人所见，再读冻结稿 A–D。创意复核票从 context.inputs.draft 打开同份正文及 A 节。progress 在原票记录在办原件与回复；视觉作者独立观看原片并核对 A、B、C、D 后，用原视觉票的 referenceCheck 记录 confirmed 及本人依据，再用 prepare_unit_trial 固定当前稿的试剪源码。发现原稿缺口时在当前视觉票提交 return_draft。progress_sent 登记阶段送达，sent 登记实际收件人，unavailable 记录无法接续的原因。render_unit_proof 输出指定范围校样。reconcile 办理正式回件登记，包括将 manuscript 交 submit_draft 冻结，notify 生成交回主导演的通知票。批次试剪用 draftId 领取和定位本次单元，校样返回固定版本工作台链接。",
+    description: "open 建立或恢复制作，next 查询派工及阶段消息待办摘要，使用 after 传上次 cursor 可检测无变化，原话和原件通过 read 领取；issue 按主导演原件出票。视觉试剪首读使用 original_only，按本稿的 referenceRequirement 独立观察指定原段。普通正式研究签 visual，顺序帧覆盖采用段，疑点局部加密或短播。original_speed 用于明确的整段原速票。用 progress.referenceCheck 的 observed 保存本人所见，再读冻结稿 A–D。创意复核票从 context.inputs.draft 打开同份正文及 A 节。progress 在原票记录在办原件与回复；视觉作者独立观看原片并核对 A、B、C、D 后，用原视觉票的 referenceCheck 记录 confirmed 及本人依据，再用 prepare_unit_trial 固定当前稿的试剪源码。发现原稿缺口时在当前视觉票提交 return_draft。progress_sent 登记阶段送达，sent 登记实际收件人，unavailable 记录无法接续的原因。agent_completed 按原票及事件 ID 登记作者完成和最终消息送达。render_unit_proof 输出指定范围校样。reconcile 办理正式回件登记，包括将 manuscript 交 submit_draft 冻结，返回对象编号和处理状态，完整回件从原票读取。notify 生成交回主导演的通知票。批次试剪用 draftId 领取和定位本次单元，校样返回固定版本工作台链接。",
     inputSchema: { task: taskSchema, command: commandSchema.default({ action: "next" }) }
   }, async ({ task, command }, extra) => {
     const context = { projectId: task.projectId, runId: task.runId, ticket: "ticket" in command ? command.ticket : undefined,
@@ -164,7 +164,7 @@ export function registerCoordinationTools(groups: McpToolGroups, context: McpCon
       const refresh = async () => {
         const status = await application.readProductionStatus(proof.projectId, { runId: order.runId });
         const report = await application.readSkillExecutionReport({ projectId: proof.projectId, runId: order.runId });
-        const view = await productionCoordinationView(status, report, skillsRoot, application);
+        const view = await productionCoordinationView(status, report, skillsRoot, application, context.draftId);
         const action = view.actions.find(entry => entry.code === "UNIT_WAITING_FOR_COMPARISON"
           && entry.draftId === context.draftId && entry.assignmentId === order.assignmentId);
         if (!action?.inputs.original || !action.inputs.draft || readTicket()?.reply) throw new Error("试剪票或原稿已失效");

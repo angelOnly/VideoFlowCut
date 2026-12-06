@@ -75,6 +75,9 @@ export async function freezeManuscript(manuscript: z.infer<typeof manuscriptSche
       const { authorConclusion, preservedElementIds, unresolvedElements, trialEvidence } = unit.template.migrationReview;
       if (authorConclusion !== "ready" || unresolvedElements.length || !preservedElementIds.length || !trialEvidence)
         throw new Error("E 尚未就绪，请在原票提交阶段进展");
+      const study = researchIndex === undefined ? undefined : manuscript.research[researchIndex]?.study;
+      if (study && (study.outcome !== "researched" || (study.blockingQuestions?.length ?? 0) > 0))
+        throw new Error("E 为 ready 时，本单元关联的研究须为 researched 且不能有 blockingQuestions；请由作者处理阻断问题");
       const auditIssues = reverseAuditIssues(unit.template, unit.primary);
       if (auditIssues.length) throw new Error(auditIssues.join("。"));
       if (unit.assets.some(asset => !target.assetIds.includes(asset.assetId))) throw new Error("原稿引用了本票未授权的素材");

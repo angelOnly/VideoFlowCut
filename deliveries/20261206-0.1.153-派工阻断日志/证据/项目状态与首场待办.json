@@ -1,0 +1,204 @@
+{
+  "revision": 115,
+  "state": "actionable",
+  "sceneHandoffs": [
+    {
+      "sceneId": "scene_17d6fab76ce269dd7b92b6b941cd3d14",
+      "startFrame": 0,
+      "endFrame": 280,
+      "units": [
+        {
+          "sceneId": "scene_17d6fab76ce269dd7b92b6b941cd3d14",
+          "status": "waiting_for_draft"
+        }
+      ],
+      "acceptanceOverlaps": false,
+      "missingDraftRanges": [
+        {
+          "startFrame": 0,
+          "endFrame": 280
+        }
+      ],
+      "missingAcceptanceRanges": [
+        {
+          "startFrame": 0,
+          "endFrame": 280
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "code": "UNIT_WAITING_FOR_DRAFT",
+      "scope": {
+        "kind": "objects",
+        "objectIds": [
+          "scene_17d6fab76ce269dd7b92b6b941cd3d14"
+        ]
+      },
+      "responsibility": "creative_research",
+      "sceneId": "scene_17d6fab76ce269dd7b92b6b941cd3d14",
+      "assignmentId": "author-f6ac7e70398287896812c0f65e73b999",
+      "nextAction": "续接创意作者提交本单元的本片正文与素材绑定",
+      "revision": 115,
+      "agentId": "/root/creative_research_f6ac7e703982",
+      "recipient": {
+        "agentId": "/root/creative_research_f6ac7e703982",
+        "assignmentId": "author-f6ac7e70398287896812c0f65e73b999",
+        "responsibility": "creative_research"
+      },
+      "hasAvailableAssets": true
+    },
+    {
+      "code": "STORY_BEAT_SCENE_MISSING",
+      "scope": {
+        "kind": "beats",
+        "beatIds": [
+          "story_beat_68648265-11a7-4903-8880-36b4c4a04323"
+        ]
+      },
+      "assignmentId": "author-baba36e79cc70a0942428818393799bd",
+      "detail": "叙事段「能力提升与人类验证」尚未关联主场",
+      "relatedDecisionIds": [],
+      "nextAction": "由导演确认对应场面并更新 Story",
+      "revision": 115,
+      "agentId": "/root/director_baba36e79cc7",
+      "recipient": {
+        "agentId": "/root/director_baba36e79cc7",
+        "assignmentId": "author-baba36e79cc70a0942428818393799bd",
+        "responsibility": "director"
+      },
+      "hasAvailableAssets": false
+    },
+    {
+      "code": "STORY_BEAT_SCENE_MISSING",
+      "scope": {
+        "kind": "beats",
+        "beatIds": [
+          "story_beat_9769a236-40e9-4fe0-906b-7e65b03258b8"
+        ]
+      },
+      "assignmentId": "author-baba36e79cc70a0942428818393799bd",
+      "detail": "叙事段「控制的追问」尚未关联主场",
+      "relatedDecisionIds": [],
+      "nextAction": "由导演确认对应场面并更新 Story",
+      "revision": 115,
+      "agentId": "/root/director_baba36e79cc7",
+      "recipient": {
+        "agentId": "/root/director_baba36e79cc7",
+        "assignmentId": "author-baba36e79cc70a0942428818393799bd",
+        "responsibility": "director"
+      },
+      "hasAvailableAssets": false
+    },
+    {
+      "code": "STORY_BEAT_SCENE_MISSING",
+      "scope": {
+        "kind": "beats",
+        "beatIds": [
+          "story_beat_0aadbdc7-c273-4216-82bb-3896d61dcc30"
+        ]
+      },
+      "assignmentId": "author-baba36e79cc70a0942428818393799bd",
+      "detail": "叙事段「行动与边界」尚未关联主场",
+      "relatedDecisionIds": [],
+      "nextAction": "由导演确认对应场面并更新 Story",
+      "revision": 115,
+      "agentId": "/root/director_baba36e79cc7",
+      "recipient": {
+        "agentId": "/root/director_baba36e79cc7",
+        "assignmentId": "author-baba36e79cc70a0942428818393799bd",
+        "responsibility": "director"
+      },
+      "hasAvailableAssets": false
+    },
+    {
+      "code": "STORY_BEAT_SCENE_MISSING",
+      "scope": {
+        "kind": "beats",
+        "beatIds": [
+          "story_beat_374427a2-6430-47ac-9ed8-66158313ab23"
+        ]
+      },
+      "assignmentId": "author-baba36e79cc70a0942428818393799bd",
+      "detail": "叙事段「竞争与治理」尚未关联主场",
+      "relatedDecisionIds": [],
+      "nextAction": "由导演确认对应场面并更新 Story",
+      "revision": 115,
+      "agentId": "/root/director_baba36e79cc7",
+      "recipient": {
+        "agentId": "/root/director_baba36e79cc7",
+        "assignmentId": "author-baba36e79cc70a0942428818393799bd",
+        "responsibility": "director"
+      },
+      "hasAvailableAssets": false
+    },
+    {
+      "code": "STORY_BEAT_SCENE_MISSING",
+      "scope": {
+        "kind": "beats",
+        "beatIds": [
+          "story_beat_3cf550b0-f2d7-48b7-b0cd-8c1f8bf7842f"
+        ]
+      },
+      "assignmentId": "author-baba36e79cc70a0942428818393799bd",
+      "detail": "叙事段「决定权」尚未关联主场",
+      "relatedDecisionIds": [],
+      "nextAction": "由导演确认对应场面并更新 Story",
+      "revision": 115,
+      "agentId": "/root/director_baba36e79cc7",
+      "recipient": {
+        "agentId": "/root/director_baba36e79cc7",
+        "assignmentId": "author-baba36e79cc70a0942428818393799bd",
+        "responsibility": "director"
+      },
+      "hasAvailableAssets": false
+    },
+    {
+      "code": "RESEARCH_PENDING",
+      "scope": {
+        "kind": "objects",
+        "objectIds": [
+          "scene_17d6fab76ce269dd7b92b6b941cd3d14"
+        ]
+      },
+      "responsibility": "creative_research",
+      "assignmentId": "author-f6ac7e70398287896812c0f65e73b999",
+      "sceneId": "scene_17d6fab76ce269dd7b92b6b941cd3d14",
+      "detail": "创意研究尚未完成",
+      "relatedDecisionIds": [],
+      "nextAction": "续接创意作者补充已覆盖层次的研究正文",
+      "revision": 115,
+      "agentId": "/root/creative_research_f6ac7e703982",
+      "recipient": {
+        "agentId": "/root/creative_research_f6ac7e703982",
+        "assignmentId": "author-f6ac7e70398287896812c0f65e73b999",
+        "responsibility": "creative_research"
+      },
+      "hasAvailableAssets": true
+    },
+    {
+      "code": "RESEARCH_PENDING",
+      "scope": {
+        "kind": "objects",
+        "objectIds": [
+          "scene_17d6fab76ce269dd7b92b6b941cd3d14"
+        ]
+      },
+      "responsibility": "motion_research",
+      "assignmentId": "author-d6425ae6ac576b8492d31c0f54e176da",
+      "sceneId": "scene_17d6fab76ce269dd7b92b6b941cd3d14",
+      "detail": "动效机制研究尚未完成",
+      "relatedDecisionIds": [],
+      "nextAction": "续接研究负责人",
+      "revision": 115,
+      "agentId": "/root/visual_design_1e8425004678",
+      "recipient": {
+        "agentId": "/root/visual_design_1e8425004678",
+        "assignmentId": "author-d6425ae6ac576b8492d31c0f54e176da",
+        "responsibility": "motion_research"
+      },
+      "hasAvailableAssets": true
+    }
+  ]
+}

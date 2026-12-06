@@ -61,6 +61,15 @@ test("创意原文及试用交一次，制作请求读同一份冻结原文", as
     assert.match(tooShort.data.manuscriptError ?? "", /时长不足/u);
     // 夹具的观察和 E 都是显式作者输入；拒收或冻结时均不应代填质量判断。
     const unitTemplate = form.units[0]!.template;
+    const blockedResearch = structuredClone(form);
+    blockedResearch.research.push({ key: "study", study: { choice: "参考", why: "用途", sceneIds: ["A"], outcome: "researched",
+      sources: [], layers: { overallVisual: { state: "pending" }, sceneComposition: { state: "pending" }, motionMechanisms: { state: "pending" } },
+      blockingQuestions: ["关键动作待核"] } });
+    blockedResearch.units[0]!.research = { key: "study" };
+    const blockedResults = await refreeze(blockedResearch, 25);
+    const blockedUnit = blockedResults.find(entry => entry.kind === "handoff");
+    assert.ok(blockedUnit?.kind === "handoff" && blockedUnit.data.manuscriptError?.includes("blockingQuestions"));
+    assert.deepEqual(blockedResearch.research[0]?.study.blockingQuestions, ["关键动作待核"]);
     for (const field of ["authorConclusion", "conclusion", "preservedElementIds", "unresolvedElements"]) {
       const incomplete = structuredClone(form);
       Reflect.deleteProperty(incomplete.units[0]!.template.migrationReview, field);

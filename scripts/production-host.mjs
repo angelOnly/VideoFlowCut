@@ -2,6 +2,7 @@ import "../plugins/videoflowcut/scripts/background-processes.mjs";
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { setTimeout as delay } from "node:timers/promises";
 
 const repository = fileURLToPath(new URL("../", import.meta.url));
 
@@ -51,9 +52,25 @@ function startProgram(args) {
 
 export function startProduction(taskFile) {
   const { request, stdout, stderr, finished, cancel } = startProgram(["scripts/run-explainer-production.ts", resolve(taskFile)]);
-  return { next: () => request({ action: "next" }),
+  const next = () => request({ action: "next" });
+  async function waitForWork({ timeoutMs = 30_000, signal } = {}) {
+    if (!Number.isInteger(timeoutMs) || timeoutMs < 0 || timeoutMs > 60_000) throw new Error("制作等待须在 0–60000 毫秒内");
+    const deadline = Date.now() + timeoutMs;
+    for (;;) {
+      signal?.throwIfAborted();
+      const state = await next();
+      if (state.status !== "waiting" || state.outstanding.length) return state;
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) return state;
+      // 只有工程 Job 在办时由脚本有界等候，作者状态仍由原生协作工具接收。
+      await delay(Math.min(5000, remaining), undefined, { signal });
+    }
+  }
+  return { next, waitForWork,
     sent: (ticket, agentId) => request({ action: "sent", ticket, agentId }),
     progressSent: (progressId, agentId) => request({ action: "progress_sent", progressId, agentId }),
+    onAgentCompleted: (ticket, agentId, eventId, finalMessageReceived = false) =>
+      request({ action: "agent_completed", ticket, agentId, eventId, finalMessageReceived }),
     unavailable: (ticket, reason) => request({ action: "unavailable", ticket, reason }),
     stdout, stderr, finished, cancel };
 }

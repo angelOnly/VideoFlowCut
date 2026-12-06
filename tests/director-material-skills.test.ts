@@ -53,7 +53,8 @@ test("主题路由把材料探索接入首轮，并保留导演采用与实际�
   assert.ok(director.includes("../_shared/TOPIC_TO_FILM.md"));
   assert.ok(director.includes("references/asset-briefing.md"));
   assert.ok(coordinator.includes("../_shared/TOPIC_TO_FILM.md"));
-  assert.match(coordinator, /宿主负责实际投递和送达登记/);
+  assert.match(coordinator, /references\/stage-loading\.md/);
+  assert.match(read(".agents/skills/production-coordinator/references/task-routing.md"), /宿主负责实际投递和送达登记/);
   assert.match(read(".agents/skills/production-coordinator/references/source-dispatch.md"), /spawn_agent[\s\S]*followup_task[\s\S]*sent\(/);
   assert.doesNotMatch(coordinator, /导演提出专项范围后再派发/);
   assert.match(source, /网页线索不冒称已看过视频/);
@@ -88,20 +89,23 @@ test("默认前期资料不直连历史案例，动画交接仍可到达机制�
 test("创意从实料和原片获得观看关系，视觉按同一本片稿交 OD", () => {
   const director = read(".agents/skills/production-director/SKILL.md");
   const creative = read(".agents/skills/creative-sequence-design/SKILL.md");
+  const creativeResearch = read(".agents/skills/creative-sequence-design/references/creative-research.md");
+  const art = read(".agents/skills/visual-treatment-planning/references/art-direction.md");
   const visual = read(".agents/skills/visual-treatment-planning/SKILL.md");
   const brief = read(".agents/skills/opendesign-shot-brief/SKILL.md");
   const production = read(".agents/skills/opendesign-video-production/SKILL.md");
   const library = read(".agents/skills/creative-case-library/SKILL.md");
   assert.match(library, /整片视觉研究先于逐场查询[\s\S]*根据当前内容和材料写查询[\s\S]*read_creative_case[\s\S]*原速连续看原片/u);
-  assert.match(creative, /creative-case-library\/SKILL\.md#根据当前内容和材料写查询/u);
+  assert.match(creative, /references\/creative-research\.md/u);
+  assert.match(creativeResearch, /creative-case-library\/SKILL\.md#根据当前内容和材料写查询/u);
   assert.match(creative, /先阅读完整文案、主导演内容基准和本片真实素材[\s\S]*找到原片完整的视觉编排[\s\S]*创意原稿交付/u);
   assert.doesNotMatch(creative + library, /完整照排指令|原样取出.*各拍/u);
   assert.match(director, /准确文案及当前锁定状态、整片主线与场面作用[\s\S]*同版时间计划[\s\S]*真实旁白/u);
   assert.match(visual, /整片。[\s\S]*场间。[\s\S]*场内。[\s\S]*同一份冻结视觉设计、参考映射、素材绑定、时钟和审核标准/u);
   assert.match(visual, /explanation-design\.md#素材主导与图形规则/u);
-  assert.match(visual, /「示例」「说明」「来源」「示意」等字样禁止出现在任何画面中/u);
-  assert.match(visual, /换词后作用相同的标签/u);
-  assert.match(visual, /检查实际使用的全部源段[\s\S]*裁切或遮挡/u);
+  assert.match(art, /「示例」「说明」「来源」「示意」等字样禁止出现在任何画面中/u);
+  assert.match(art, /换词后作用相同的标签/u);
+  assert.match(art, /检查实际使用的全部源段[\s\S]*裁切或遮挡/u);
   assert.match(brief, /首个可播放的动态作品/u);
   assert.match(production, /冻结导演稿、时间计划、采用参考和本片实际素材/u);
   assert.match(production, /opendesign_request\.continue_from_run_id/u);
@@ -115,7 +119,7 @@ test("完整原段的证据、实料试摆和出首版分别由原作者承接",
   const versions = read(".agents/skills/_shared/PROJECT_REVISION_AND_HANDOFF.md");
   assert.match(creative, /full-reference-transfer\.md[\s\S]*创意原稿交付/u);
   assert.match(transfer, /原速连续观看完整采用区间[\s\S]*独立反向查漏[\s\S]*干净原帧[\s\S]*按本片动作和旁白[\s\S]*同状态与连续过程双重对照/u);
-  assert.match(visual, /首轮看实料[\s\S]*本片素材放进完整采用段[\s\S]*按原速观看并保留前后场接点/u);
+  assert.match(visual, /首轮看实料[\s\S]*本片素材放进完整采用段[\s\S]*实际连续短播核对演出及前后场接点/u);
   assert.match(production, /OD 是第一版可播放画面的制作作者/u);
   assert.match(versions, /第一次登记时记录真实 Work、Run、冻结版和根时钟/u);
 });

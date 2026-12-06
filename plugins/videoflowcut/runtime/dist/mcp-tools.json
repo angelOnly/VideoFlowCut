@@ -17035,7 +17035,7 @@
     {
       "name": "read_production_status",
       "title": "读取实际制作状态",
-      "description": "读取项目制作状态和审阅覆盖。完整解说新片的 progress 列出可推进事项和已登记的等待任务，preparation.directWholeFilm 给出整片直接制作缺口和当前采用清单；cutawayOverlaps 标出与受管主视觉重叠、需视觉作者判断的辅助镜头。work.direct 可按原幂等键查回直接制作任务。audio.intentCoverage 按当前声音意图列出已明确留白、未上轨、需重绑和已上轨。用 run_id 与 reference_decision_id 读取视觉设计候选或导演采用的参考对照；用 reference_artifact_id 读取成片导出修订的参考对照。",
+      "description": "读取项目制作状态和审阅覆盖。coordination_summary 按 Run 返回状态和原件编号，coordination 可用 draft_id 仅展开指定冻结稿的待办原件。完整解说新片的 progress 列出可推进事项和已登记的等待任务，preparation.directWholeFilm 给出整片直接制作缺口和当前采用清单；cutawayOverlaps 标出与受管主视觉重叠、需视觉作者判断的辅助镜头。work.direct 可按原幂等键查回直接制作任务。audio.intentCoverage 按当前声音意图列出已明确留白、未上轨、需重绑和已上轨。用 run_id 与 reference_decision_id 读取视觉设计候选或导演采用的参考对照；用 reference_artifact_id 读取成片导出修订的参考对照。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -17140,7 +17140,14 @@
           },
           "view": {
             "type": "string",
-            "const": "coordination"
+            "enum": [
+              "coordination",
+              "coordination_summary"
+            ]
+          },
+          "draft_id": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "additionalProperties": false,
@@ -17185,7 +17192,7 @@
     {
       "name": "coordinate_production",
       "title": "推进整片解说制作",
-      "description": "open 建立或恢复制作，next 查询派工及阶段消息待办，issue 按主导演原件出票，read 领取原票和共享进展。视觉试剪首读使用 original_only，按本稿的 referenceRequirement 独立观察指定原段。普通正式研究签 visual，顺序帧覆盖采用段，疑点局部加密或短播。original_speed 用于明确的整段原速票。用 progress.referenceCheck 的 observed 保存本人所见，再读冻结稿 A–D。创意复核票从 context.inputs.draft 打开同份正文及 A 节。progress 在原票记录在办原件与回复；视觉作者独立观看原片并核对 A、B、C、D 后，用原视觉票的 referenceCheck 记录 confirmed 及本人依据，再用 prepare_unit_trial 固定当前稿的试剪源码。发现原稿缺口时在当前视觉票提交 return_draft。progress_sent 登记阶段送达，sent 登记实际收件人，unavailable 记录无法接续的原因。render_unit_proof 输出指定范围校样。reconcile 办理正式回件登记，包括将 manuscript 交 submit_draft 冻结，notify 生成交回主导演的通知票。批次试剪用 draftId 领取和定位本次单元，校样返回固定版本工作台链接。",
+      "description": "open 建立或恢复制作，next 查询派工及阶段消息待办摘要，使用 after 传上次 cursor 可检测无变化，原话和原件通过 read 领取；issue 按主导演原件出票。视觉试剪首读使用 original_only，按本稿的 referenceRequirement 独立观察指定原段。普通正式研究签 visual，顺序帧覆盖采用段，疑点局部加密或短播。original_speed 用于明确的整段原速票。用 progress.referenceCheck 的 observed 保存本人所见，再读冻结稿 A–D。创意复核票从 context.inputs.draft 打开同份正文及 A 节。progress 在原票记录在办原件与回复；视觉作者独立观看原片并核对 A、B、C、D 后，用原视觉票的 referenceCheck 记录 confirmed 及本人依据，再用 prepare_unit_trial 固定当前稿的试剪源码。发现原稿缺口时在当前视觉票提交 return_draft。progress_sent 登记阶段送达，sent 登记实际收件人，unavailable 记录无法接续的原因。agent_completed 按原票及事件 ID 登记作者完成和最终消息送达。render_unit_proof 输出指定范围校样。reconcile 办理正式回件登记，包括将 manuscript 交 submit_draft 冻结，返回对象编号和处理状态，完整回件从原票读取。notify 生成交回主导演的通知票。批次试剪用 draftId 领取和定位本次单元，校样返回固定版本工作台链接。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -17234,6 +17241,9 @@
                   "action": {
                     "type": "string",
                     "const": "next"
+                  },
+                  "after": {
+                    "$ref": "#/properties/task/properties/workspace"
                   }
                 },
                 "required": [
@@ -17392,6 +17402,35 @@
                 "properties": {
                   "action": {
                     "type": "string",
+                    "const": "agent_completed"
+                  },
+                  "ticket": {
+                    "$ref": "#/properties/task/properties/workspace"
+                  },
+                  "agentId": {
+                    "$ref": "#/properties/task/properties/workspace"
+                  },
+                  "eventId": {
+                    "$ref": "#/properties/task/properties/workspace"
+                  },
+                  "finalMessageReceived": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "action",
+                  "ticket",
+                  "agentId",
+                  "eventId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
                     "const": "resume_director"
                   },
                   "operationId": {
@@ -17511,7 +17550,7 @@
                                   "minimum": 0
                                 },
                                 "endMs": {
-                                  "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/range/properties/startMs"
+                                  "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/range/properties/startMs"
                                 }
                               },
                               "required": [
@@ -17525,7 +17564,7 @@
                               "minLength": 1
                             },
                             "observation": {
-                              "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                              "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                             }
                           },
                           "required": [
@@ -17560,19 +17599,19 @@
                     "type": "object",
                     "properties": {
                       "sceneId": {
-                        "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                        "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                       },
                       "unitId": {
-                        "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                        "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                       },
                       "reference": {
                         "type": "object",
                         "properties": {
                           "startMs": {
-                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/range/properties/startMs"
+                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/range/properties/startMs"
                           },
                           "endMs": {
-                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/range/properties/startMs"
+                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/range/properties/startMs"
                           },
                           "kind": {
                             "type": "string",
@@ -17582,7 +17621,7 @@
                             ]
                           },
                           "id": {
-                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                           },
                           "sourceSha256": {
                             "type": "string",
@@ -17599,13 +17638,13 @@
                         "additionalProperties": false
                       },
                       "elementId": {
-                        "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                        "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                       },
                       "original": {
-                        "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                        "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                       },
                       "replacement": {
-                        "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                        "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                       },
                       "targetRange": {
                         "type": "object",
@@ -17615,7 +17654,7 @@
                             "minimum": 0
                           },
                           "endFrame": {
-                            "$ref": "#/properties/command/anyOf/9/properties/deviationRequest/properties/targetRange/properties/startFrame"
+                            "$ref": "#/properties/command/anyOf/10/properties/deviationRequest/properties/targetRange/properties/startFrame"
                           }
                         },
                         "required": [
@@ -17819,15 +17858,15 @@
                               "type": "object",
                               "properties": {
                                 "choice": {
-                                  "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/key"
+                                  "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/key"
                                 },
                                 "why": {
-                                  "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/key"
+                                  "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/key"
                                 },
                                 "sceneIds": {
                                   "type": "array",
                                   "items": {
-                                    "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/key"
+                                    "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/key"
                                   },
                                   "minItems": 1
                                 },
@@ -17849,17 +17888,17 @@
                                         "minimum": 0
                                       },
                                       "endMs": {
-                                        "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/study/properties/sources/items/properties/startMs"
+                                        "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/study/properties/sources/items/properties/startMs"
                                       },
                                       "id": {
-                                        "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/key"
+                                        "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/key"
                                       },
                                       "sourceSha256": {
                                         "type": "string",
                                         "pattern": "^[a-f0-9]{64}$"
                                       },
                                       "observation": {
-                                        "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/key"
+                                        "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/key"
                                       }
                                     },
                                     "required": [
@@ -17887,7 +17926,7 @@
                                                   "const": "covered"
                                                 },
                                                 "note": {
-                                                  "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/key"
+                                                  "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/key"
                                                 }
                                               },
                                               "required": [
@@ -17904,7 +17943,7 @@
                                                   "const": "not_applicable"
                                                 },
                                                 "reason": {
-                                                  "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/key"
+                                                  "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/key"
                                                 }
                                               },
                                               "required": [
@@ -17953,10 +17992,10 @@
                                       ]
                                     },
                                     "sceneComposition": {
-                                      "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/study/properties/layers/properties/overallVisual"
+                                      "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/study/properties/layers/properties/overallVisual"
                                     },
                                     "motionMechanisms": {
-                                      "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/study/properties/layers/properties/overallVisual"
+                                      "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/study/properties/layers/properties/overallVisual"
                                     }
                                   },
                                   "required": [
@@ -17969,25 +18008,25 @@
                                 "alternatives": {
                                   "type": "array",
                                   "items": {
-                                    "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/key"
+                                    "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/key"
                                   }
                                 },
                                 "evidence": {
                                   "type": "array",
                                   "items": {
-                                    "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/key"
+                                    "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/key"
                                   }
                                 },
                                 "blockingQuestions": {
                                   "type": "array",
                                   "items": {
-                                    "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/key"
+                                    "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/key"
                                   }
                                 },
                                 "inputDecisionIds": {
                                   "type": "array",
                                   "items": {
-                                    "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/key"
+                                    "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/key"
                                   }
                                 }
                               },
@@ -18015,10 +18054,10 @@
                           "type": "object",
                           "properties": {
                             "sceneId": {
-                              "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/key"
+                              "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/key"
                             },
                             "unitId": {
-                              "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/key"
+                              "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/key"
                             },
                             "research": {
                               "anyOf": [
@@ -18026,7 +18065,7 @@
                                   "type": "object",
                                   "properties": {
                                     "decisionId": {
-                                      "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/key"
+                                      "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/key"
                                     }
                                   },
                                   "required": [
@@ -18038,7 +18077,7 @@
                                   "type": "object",
                                   "properties": {
                                     "key": {
-                                      "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/key"
+                                      "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/key"
                                     }
                                   },
                                   "required": [
@@ -18052,13 +18091,13 @@
                               "type": "object",
                               "properties": {
                                 "startMs": {
-                                  "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/study/properties/sources/items/properties/startMs"
+                                  "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/study/properties/sources/items/properties/startMs"
                                 },
                                 "endMs": {
-                                  "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/study/properties/sources/items/properties/startMs"
+                                  "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/study/properties/sources/items/properties/startMs"
                                 },
                                 "referenceIndex": {
-                                  "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/study/properties/layers/properties/overallVisual/anyOf/1/properties/sourceIndexes/items"
+                                  "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/study/properties/layers/properties/overallVisual/anyOf/1/properties/sourceIndexes/items"
                                 }
                               },
                               "required": [
@@ -18069,10 +18108,10 @@
                               "additionalProperties": false
                             },
                             "bodyPath": {
-                              "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/key"
+                              "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/key"
                             },
                             "trialPath": {
-                              "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/key"
+                              "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/key"
                             },
                             "template": {
                               "type": "object",
@@ -18085,28 +18124,28 @@
                                   "type": "object",
                                   "properties": {
                                     "referenceId": {
-                                      "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                      "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                     },
                                     "sourceSha256": {
                                       "type": "string",
                                       "pattern": "^[a-f0-9]{64}$"
                                     },
                                     "sourceRange": {
-                                      "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/range"
+                                      "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/range"
                                     },
                                     "watchEvidence": {
                                       "type": "object",
                                       "properties": {
                                         "mode": {
-                                          "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/mode"
+                                          "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/mode"
                                         },
                                         "playbackExcerpts": {
-                                          "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts"
+                                          "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts"
                                         },
                                         "watchedRanges": {
                                           "type": "array",
                                           "items": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/range"
+                                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/range"
                                           },
                                           "minItems": 1
                                         },
@@ -18116,10 +18155,10 @@
                                             "type": "object",
                                             "properties": {
                                               "sourceMs": {
-                                                "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/range/properties/startMs"
+                                                "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/range/properties/startMs"
                                               },
                                               "observation": {
-                                                "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                                "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                               }
                                             },
                                             "required": [
@@ -18133,7 +18172,7 @@
                                         "evidenceRefs": {
                                           "type": "array",
                                           "items": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                           },
                                           "minItems": 1
                                         },
@@ -18141,15 +18180,15 @@
                                           "type": "object",
                                           "properties": {
                                             "mode": {
-                                              "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/mode"
+                                              "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/mode"
                                             },
                                             "playbackExcerpts": {
-                                              "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts"
+                                              "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts"
                                             },
                                             "watchedRanges": {
                                               "type": "array",
                                               "items": {
-                                                "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/range"
+                                                "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/range"
                                               },
                                               "minItems": 1
                                             },
@@ -18159,21 +18198,21 @@
                                                 "type": "object",
                                                 "properties": {
                                                   "sourceMs": {
-                                                    "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/range/properties/startMs"
+                                                    "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/range/properties/startMs"
                                                   },
                                                   "observation": {
-                                                    "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                                    "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                                   },
                                                   "relatedElementIds": {
                                                     "type": "array",
                                                     "items": {
-                                                      "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                                      "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                                     }
                                                   },
                                                   "relatedRelationIds": {
                                                     "type": "array",
                                                     "items": {
-                                                      "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                                      "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                                     }
                                                   },
                                                   "finding": {
@@ -18200,7 +18239,7 @@
                                             "evidenceRefs": {
                                               "type": "array",
                                               "items": {
-                                                "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                                "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                               },
                                               "minItems": 1
                                             },
@@ -18219,7 +18258,7 @@
                                         "limitations": {
                                           "type": "array",
                                           "items": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                           }
                                         }
                                       },
@@ -18232,7 +18271,7 @@
                                       "additionalProperties": false
                                     },
                                     "researchConclusion": {
-                                      "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                      "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                     }
                                   },
                                   "required": [
@@ -18250,7 +18289,7 @@
                                     "type": "object",
                                     "properties": {
                                       "elementId": {
-                                        "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                        "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                       },
                                       "kind": {
                                         "type": "string",
@@ -18265,16 +18304,16 @@
                                         ]
                                       },
                                       "sourceRange": {
-                                        "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/range"
+                                        "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/range"
                                       },
                                       "visualRole": {
-                                        "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                        "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                       },
                                       "visualDescription": {
-                                        "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                        "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                       },
                                       "layout": {
-                                        "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                        "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                       },
                                       "style": {
                                         "type": "object",
@@ -18285,13 +18324,13 @@
                                               "type": "object",
                                               "properties": {
                                                 "role": {
-                                                  "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                                  "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                                 },
                                                 "value": {
-                                                  "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                                  "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                                 },
                                                 "usage": {
-                                                  "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                                  "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                                 }
                                               },
                                               "required": [
@@ -18305,31 +18344,31 @@
                                             "type": "object",
                                             "properties": {
                                               "familyStyle": {
-                                                "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                                "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                               },
                                               "weight": {
-                                                "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                                "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                               },
                                               "sizeHierarchy": {
-                                                "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                                "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                               },
                                               "alignment": {
-                                                "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                                "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                               },
                                               "behavior": {
-                                                "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                                "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                               }
                                             },
                                             "additionalProperties": false
                                           },
                                           "material": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                           },
                                           "hierarchy": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                           },
                                           "other": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                           }
                                         },
                                         "additionalProperties": false
@@ -18340,7 +18379,7 @@
                                           "type": "object",
                                           "properties": {
                                             "eventId": {
-                                              "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                              "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                             },
                                             "type": {
                                               "type": "string",
@@ -18356,19 +18395,19 @@
                                               ]
                                             },
                                             "sourceRange": {
-                                              "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/range"
+                                              "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/range"
                                             },
                                             "description": {
-                                              "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                              "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                             },
                                             "fromState": {
-                                              "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                              "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                             },
                                             "toState": {
-                                              "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                              "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                             },
                                             "relationNote": {
-                                              "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                              "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                             }
                                           },
                                           "required": [
@@ -18381,7 +18420,7 @@
                                         }
                                       },
                                       "motion": {
-                                        "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                        "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                       },
                                       "required": {
                                         "type": "boolean"
@@ -18408,16 +18447,16 @@
                                         "type": "object",
                                         "properties": {
                                           "elementId": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                           },
                                           "targetRange": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/deviationRequest/properties/targetRange"
+                                            "$ref": "#/properties/command/anyOf/10/properties/deviationRequest/properties/targetRange"
                                           },
                                           "adaptation": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                           },
                                           "preservedRole": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                           },
                                           "targetType": {
                                             "type": "string",
@@ -18426,7 +18465,7 @@
                                           "assetIds": {
                                             "type": "array",
                                             "items": {
-                                              "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                              "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                             },
                                             "minItems": 1
                                           },
@@ -18436,13 +18475,13 @@
                                               "type": "object",
                                               "properties": {
                                                 "startMs": {
-                                                  "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/range/properties/startMs"
+                                                  "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/range/properties/startMs"
                                                 },
                                                 "endMs": {
-                                                  "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/range/properties/startMs"
+                                                  "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/range/properties/startMs"
                                                 },
                                                 "assetId": {
-                                                  "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                                  "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                                 }
                                               },
                                               "required": [
@@ -18469,23 +18508,23 @@
                                         "type": "object",
                                         "properties": {
                                           "elementId": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                           },
                                           "targetRange": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/deviationRequest/properties/targetRange"
+                                            "$ref": "#/properties/command/anyOf/10/properties/deviationRequest/properties/targetRange"
                                           },
                                           "adaptation": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                           },
                                           "preservedRole": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                           },
                                           "targetType": {
                                             "type": "string",
                                             "const": "text"
                                           },
                                           "replacementText": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                           }
                                         },
                                         "required": [
@@ -18502,16 +18541,16 @@
                                         "type": "object",
                                         "properties": {
                                           "elementId": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                           },
                                           "targetRange": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/deviationRequest/properties/targetRange"
+                                            "$ref": "#/properties/command/anyOf/10/properties/deviationRequest/properties/targetRange"
                                           },
                                           "adaptation": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                           },
                                           "preservedRole": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                           },
                                           "targetType": {
                                             "type": "string",
@@ -18536,12 +18575,12 @@
                                     "type": "object",
                                     "properties": {
                                       "relationId": {
-                                        "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                        "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                       },
                                       "elementIds": {
                                         "type": "array",
                                         "items": {
-                                          "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                          "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                         },
                                         "minItems": 2
                                       },
@@ -18558,13 +18597,13 @@
                                         ]
                                       },
                                       "sourceRange": {
-                                        "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/range"
+                                        "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/range"
                                       },
                                       "targetRange": {
-                                        "$ref": "#/properties/command/anyOf/9/properties/deviationRequest/properties/targetRange"
+                                        "$ref": "#/properties/command/anyOf/10/properties/deviationRequest/properties/targetRange"
                                       },
                                       "description": {
-                                        "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                        "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                       },
                                       "sequence": {
                                         "type": "integer",
@@ -18588,7 +18627,7 @@
                                     "preservedElementIds": {
                                       "type": "array",
                                       "items": {
-                                        "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                        "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                       }
                                     },
                                     "unresolvedElements": {
@@ -18597,13 +18636,13 @@
                                         "type": "object",
                                         "properties": {
                                           "elementId": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                           },
                                           "reason": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                           },
                                           "impact": {
-                                            "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                            "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                           },
                                           "nextAction": {
                                             "type": "string",
@@ -18629,13 +18668,13 @@
                                       "type": "object",
                                       "properties": {
                                         "path": {
-                                          "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                          "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                         },
                                         "sha256": {
-                                          "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/units/items/properties/template/properties/research/properties/sourceSha256"
+                                          "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/units/items/properties/template/properties/research/properties/sourceSha256"
                                         },
                                         "coveredRange": {
-                                          "$ref": "#/properties/command/anyOf/9/properties/deviationRequest/properties/targetRange"
+                                          "$ref": "#/properties/command/anyOf/10/properties/deviationRequest/properties/targetRange"
                                         }
                                       },
                                       "required": [
@@ -18654,7 +18693,7 @@
                                       ]
                                     },
                                     "conclusion": {
-                                      "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                      "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                     }
                                   },
                                   "required": [
@@ -18671,25 +18710,25 @@
                                     "type": "object",
                                     "properties": {
                                       "elementId": {
-                                        "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                        "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                       },
                                       "original": {
-                                        "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                        "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                       },
                                       "reason": {
-                                        "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                        "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                       },
                                       "replacement": {
-                                        "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                        "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                       },
                                       "confirmed": {
                                         "type": "boolean"
                                       },
                                       "approvalProgressId": {
-                                        "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                                        "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                                       },
                                       "targetRange": {
-                                        "$ref": "#/properties/command/anyOf/9/properties/deviationRequest/properties/targetRange"
+                                        "$ref": "#/properties/command/anyOf/10/properties/deviationRequest/properties/targetRange"
                                       }
                                     },
                                     "required": [
@@ -18716,7 +18755,7 @@
                               "additionalProperties": false
                             },
                             "adoptedRelation": {
-                              "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/key"
+                              "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/key"
                             },
                             "assets": {
                               "type": "array",
@@ -18724,10 +18763,10 @@
                                 "type": "object",
                                 "properties": {
                                   "assetId": {
-                                    "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/key"
+                                    "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/key"
                                   },
                                   "role": {
-                                    "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/key"
+                                    "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/key"
                                   },
                                   "mediaUse": {
                                     "type": "string",
@@ -18740,10 +18779,10 @@
                                     "type": "object",
                                     "properties": {
                                       "startMs": {
-                                        "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/study/properties/sources/items/properties/startMs"
+                                        "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/study/properties/sources/items/properties/startMs"
                                       },
                                       "endMs": {
-                                        "$ref": "#/properties/command/anyOf/15/properties/manuscript/properties/research/items/properties/study/properties/sources/items/properties/startMs"
+                                        "$ref": "#/properties/command/anyOf/16/properties/manuscript/properties/research/items/properties/study/properties/sources/items/properties/startMs"
                                       }
                                     },
                                     "required": [
@@ -18835,13 +18874,13 @@
                                   "minLength": 1
                                 },
                                 "recipientAgentId": {
-                                  "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                  "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                 },
                                 "replacementReason": {
-                                  "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                  "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                 },
                                 "replacesReviewTicketId": {
-                                  "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                  "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                 },
                                 "inputRevision": {
                                   "type": "integer",
@@ -18872,7 +18911,7 @@
                                         "objectIds": {
                                           "type": "array",
                                           "items": {
-                                            "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                            "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                           },
                                           "minItems": 1
                                         }
@@ -18893,7 +18932,7 @@
                                         "beatIds": {
                                           "type": "array",
                                           "items": {
-                                            "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                            "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                           },
                                           "minItems": 1
                                         }
@@ -18932,7 +18971,7 @@
                                 "skillIds": {
                                   "type": "array",
                                   "items": {
-                                    "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                    "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                   },
                                   "minItems": 1
                                 },
@@ -18940,7 +18979,7 @@
                                   "type": "string"
                                 },
                                 "expected": {
-                                  "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                  "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                 },
                                 "expectedHandoff": {
                                   "type": "string",
@@ -18964,10 +19003,10 @@
                                     "type": "object",
                                     "properties": {
                                       "sceneId": {
-                                        "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                        "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                       },
                                       "unitId": {
-                                        "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                        "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                       },
                                       "startFrame": {
                                         "type": "integer",
@@ -18980,7 +19019,7 @@
                                       "assetIds": {
                                         "type": "array",
                                         "items": {
-                                          "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                          "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                         },
                                         "minItems": 1
                                       }
@@ -19002,13 +19041,13 @@
                                     "type": "object",
                                     "properties": {
                                       "sceneId": {
-                                        "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                        "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                       },
                                       "unitId": {
-                                        "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                        "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                       },
                                       "draftId": {
-                                        "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                        "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                       },
                                       "startFrame": {
                                         "type": "integer",
@@ -19019,10 +19058,10 @@
                                         "exclusiveMinimum": 0
                                       },
                                       "comparisonId": {
-                                        "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                        "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                       },
                                       "reviewId": {
-                                        "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                        "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                       }
                                     },
                                     "required": [
@@ -19048,7 +19087,7 @@
                                         "assetIds": {
                                           "type": "array",
                                           "items": {
-                                            "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                            "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                           }
                                         },
                                         "checks": {
@@ -19133,10 +19172,10 @@
                                           ]
                                         },
                                         "sourceJobId": {
-                                          "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                          "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                         },
                                         "findingId": {
-                                          "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                          "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                         }
                                       },
                                       "required": [
@@ -19148,27 +19187,27 @@
                                   ]
                                 },
                                 "draftId": {
-                                  "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                  "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                 },
                                 "comparisonId": {
-                                  "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                  "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                 },
                                 "reviewId": {
-                                  "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                  "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                 },
                                 "artifactId": {
-                                  "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                  "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                 },
                                 "inputRefs": {
                                   "type": "array",
                                   "items": {
-                                    "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                    "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                   }
                                 },
                                 "shareWithAssignmentIds": {
                                   "type": "array",
                                   "items": {
-                                    "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                    "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                   }
                                 },
                                 "shareWithOrderIndexes": {
@@ -19197,7 +19236,7 @@
                                         "findingIds": {
                                           "type": "array",
                                           "items": {
-                                            "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                            "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                           }
                                         }
                                       },
@@ -19210,15 +19249,15 @@
                                       "type": "object",
                                       "properties": {
                                         "previewJobId": {
-                                          "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                          "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                         },
                                         "purpose": {
-                                          "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/stageReview/anyOf/0/properties/purpose"
+                                          "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/stageReview/anyOf/0/properties/purpose"
                                         },
                                         "findingIds": {
                                           "type": "array",
                                           "items": {
-                                            "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                            "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                           }
                                         }
                                       },
@@ -19271,7 +19310,7 @@
                                         "type": "object",
                                         "properties": {
                                           "id": {
-                                            "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                            "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                           },
                                           "title": {
                                             "type": "string",
@@ -19286,13 +19325,13 @@
                                           "semantic_unit_ids": {
                                             "type": "array",
                                             "items": {
-                                              "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                              "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                             }
                                           },
                                           "scene_ids": {
                                             "type": "array",
                                             "items": {
-                                              "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                              "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                             }
                                           }
                                         },
@@ -19333,15 +19372,15 @@
                                         "beat_ids": {
                                           "type": "array",
                                           "items": {
-                                            "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                            "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                           },
                                           "minItems": 1
                                         },
                                         "title": {
-                                          "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                          "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                         },
                                         "purpose": {
-                                          "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                          "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                         },
                                         "start_frame": {
                                           "type": "integer",
@@ -19354,7 +19393,7 @@
                                         "asset_ids": {
                                           "type": "array",
                                           "items": {
-                                            "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                            "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                           }
                                         }
                                       },
@@ -19373,12 +19412,12 @@
                                         "beat_ids": {
                                           "type": "array",
                                           "items": {
-                                            "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                            "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                           },
                                           "minItems": 1
                                         },
                                         "scene_id": {
-                                          "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                          "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                         }
                                       },
                                       "required": [
@@ -19431,7 +19470,7 @@
                                   "const": "handoff"
                                 },
                                 "data": {
-                                  "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/1/anyOf/2/properties/data"
+                                  "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/1/anyOf/2/properties/data"
                                 },
                                 "researchIndex": {
                                   "type": "integer",
@@ -19464,10 +19503,10 @@
                                       ]
                                     },
                                     "id": {
-                                      "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                      "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                     },
                                     "artifactId": {
-                                      "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                      "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                     },
                                     "revision": {
                                       "type": "integer",
@@ -19519,14 +19558,14 @@
                                       ]
                                     },
                                     "params": {
-                                      "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/1/anyOf/2/properties/data"
+                                      "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/1/anyOf/2/properties/data"
                                     },
                                     "jobRequired": {
                                       "type": "boolean",
                                       "default": true
                                     },
                                     "artifactId": {
-                                      "$ref": "#/properties/command/anyOf/15/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
+                                      "$ref": "#/properties/command/anyOf/16/properties/deliveries/items/anyOf/0/properties/data/properties/assignmentId"
                                     },
                                     "revision": {
                                       "type": "integer",
@@ -19762,7 +19801,7 @@
                       "type": "object",
                       "properties": {
                         "progressId": {
-                          "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                          "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                         },
                         "outcome": {
                           "type": "string",
@@ -19772,7 +19811,7 @@
                           ]
                         },
                         "reason": {
-                          "$ref": "#/properties/command/anyOf/9/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
+                          "$ref": "#/properties/command/anyOf/10/properties/referenceCheck/properties/playbackExcerpts/items/properties/evidenceRef"
                         }
                       },
                       "required": [

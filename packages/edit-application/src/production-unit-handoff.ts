@@ -285,7 +285,7 @@ function observedReferenceGap(report: SkillExecutionReport, current: ProjectSnap
 export async function verifyReferenceObservation(workspaceRoot: string, watchEvidence: ReferenceTemplateV2["research"]["watchEvidence"],
   reference: Parameters<typeof requireReferencePlayback>[1],
   referenceTicket?: { requirement: "visual" | "original_speed"; owner: Omit<FramePageOwner, "pass"> },
-  previousDraft?: ProductionUnitDraft) {
+  previousDraft?: ProductionUnitDraft, previousAuthorId?: string) {
   const reverseRefs = watchEvidence.reverseAudit?.evidenceRefs;
   const passes = [
     { pass: "first" as const, evidence: watchEvidence, refs: watchEvidence.evidenceRefs.filter(id => !reverseRefs?.includes(id)) },
@@ -293,7 +293,7 @@ export async function verifyReferenceObservation(workspaceRoot: string, watchEvi
   ];
   const prior = previousDraft?.reference;
   const priorWatch = previousDraft?.template && "research" in previousDraft.template
-    && previousDraft.assignmentId === referenceTicket?.owner.assignmentId
+    && previousAuthorId === referenceTicket?.owner.agentId
     && prior?.id === reference.referenceId && prior.sourceSha256 === reference.sourceSha256
     && prior.startMs === reference.range.startMs && prior.endMs === reference.range.endMs
     ? previousDraft.template.research.watchEvidence : undefined;
@@ -305,7 +305,9 @@ export async function verifyReferenceObservation(workspaceRoot: string, watchEvi
         { sourceId: reference.referenceId, sourceVersion: reference.sourceSha256, sourceHash },
         { start: reference.range.startMs, end: reference.range.endMs },
         priorWatch ? {
-          owner: { ...referenceTicket.owner, ticket: undefined, revision: undefined, draftId: undefined, pass },
+          // 原分派可以变化，但帧页仍须属于同一项目、Run 和实际作者。
+          owner: { projectId: referenceTicket.owner.projectId, runId: referenceTicket.owner.runId,
+            agentId: referenceTicket.owner.agentId, assignmentId: previousDraft!.assignmentId, pass },
           refs: pass === "reverse" ? priorWatch.reverseAudit?.evidenceRefs ?? []
             : priorWatch.evidenceRefs.filter(ref => !priorWatch.reverseAudit?.evidenceRefs.includes(ref))
         } : undefined);
@@ -425,9 +427,11 @@ export async function buildUnitHandoffEvent(report: SkillExecutionReport, inputS
       const issues = draftTemplateIssues(template, { ...input, assets }, current);
       if (issues.length) invalid(issues.join("；"));
       if (source.kind === "creative") {
+        const previous = report.unitHandoffs?.flatMap(event => event.action === "submit_draft"
+          && event.draft.id === input.expectedBaseDraftId ? [event.draft] : [])[0];
         await verifyReferenceObservation(workspaceRoot, template.research.watchEvidence,
           { referenceId: source.id, sourceSha256: source.sourceSha256, range: { startMs: source.startMs, endMs: source.endMs } }, referenceTicket,
-          report.unitHandoffs?.flatMap(event => event.action === "submit_draft" && event.draft.id === input.expectedBaseDraftId ? [event.draft] : [])[0]);
+          previous, report.assignments.find(owner => owner.assignmentId === previous?.assignmentId)?.agentId);
       }
     }
     // 研究记录保存原片证据，固定稿原样保存作者在本片作出的演出决定。

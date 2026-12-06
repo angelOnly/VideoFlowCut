@@ -1,0 +1,21 @@
+{
+  "mcpReleaseId": "release-e17c3525e7adf86580ef1b26712972a9302aabeb52f61ac096ce98b22f059f6c",
+  "runtime": {
+    "status": "ready",
+    "runtimeId": "75e4ea5d-331a-4bd0-8614-7032ca26cb7e",
+    "releaseId": "release-e17c3525e7adf86580ef1b26712972a9302aabeb52f61ac096ce98b22f059f6c",
+    "workers": {
+      "media": true,
+      "render": true
+    }
+  },
+  "aligned": true,
+  "launcherReleaseId": "release-e17c3525e7adf86580ef1b26712972a9302aabeb52f61ac096ce98b22f059f6c",
+  "launcherCodeHash": "a5a062058a31ef249fa08ae1c8d24e5ad5068e21ff9306a8e0eea3ba0a16068f",
+  "launcherPid": 55212,
+  "openDesign": {
+    "status": "ready",
+    "releaseId": "release-e17c3525e7adf86580ef1b26712972a9302aabeb52f61ac096ce98b22f059f6c",
+    "expectedReleaseId": "release-e17c3525e7adf86580ef1b26712972a9302aabeb52f61ac096ce98b22f059f6c"
+  }
+}

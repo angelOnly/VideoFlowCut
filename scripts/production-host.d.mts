@@ -9,6 +9,8 @@ type SourceClient = {
 export function withSourceMcp<T>(task: { workspace: string; runtimeOrigin?: string }, work: (client: SourceClient) => Promise<T>): Promise<T>;
 export function startProduction(taskFile: string): {
   next(): Promise<ProductionState>;
+  waitForWork(options?: { timeoutMs?: number; signal?: AbortSignal }): Promise<ProductionState>;
+  onAgentCompleted(ticket: string, agentId: string, eventId: string, finalMessageReceived?: boolean): Promise<ProductionState>;
   sent(ticket: string, agentId: string): Promise<ProductionState>;
   progressSent(progressId: string, agentId: string): Promise<ProductionState>;
   unavailable(ticket: string, reason: string): Promise<ProductionState>;

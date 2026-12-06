@@ -1,0 +1,171 @@
+{
+  "id": "production_run_1f662cd003485346070949be6180449c",
+  "projectId": "project_1c5e110ed0ae2d7258c2125d0c1bb95c",
+  "status": "active",
+  "auditVersion": 9,
+  "releaseEvidence": {
+    "mcpReleaseId": "release-e17c3525e7adf86580ef1b26712972a9302aabeb52f61ac096ce98b22f059f6c",
+    "runtimeReleaseId": "release-e17c3525e7adf86580ef1b26712972a9302aabeb52f61ac096ce98b22f059f6c",
+    "source": "runtime-status"
+  },
+  "assignments": [
+    {
+      "assignmentId": "author-baba36e79cc70a0942428818393799bd",
+      "agentId": "/root/director_baba36e79cc7",
+      "responsibilities": [
+        "director"
+      ],
+      "skillIds": [
+        "project-basics",
+        "production-director",
+        "production-coordinator",
+        "visual-explainer-director"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 1,
+      "operationId": "author-baba36e79cc70a0942428818393799bd"
+    },
+    {
+      "assignmentId": "author-4df400971bb21d17a02c376f5de7d9b4",
+      "agentId": "/root/narration_4df400971bb2",
+      "responsibilities": [
+        "narration"
+      ],
+      "skillIds": [
+        "narration-writing",
+        "voice-production",
+        "captions"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 1,
+      "operationId": "author-4df400971bb21d17a02c376f5de7d9b4"
+    },
+    {
+      "assignmentId": "author-11de04c98552816d1456225df4e67235",
+      "agentId": "/root/asset_sourcing_11de04c98552",
+      "responsibilities": [
+        "asset_sourcing"
+      ],
+      "skillIds": [
+        "visual-asset-sourcing"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 1,
+      "operationId": "author-11de04c98552816d1456225df4e67235"
+    },
+    {
+      "assignmentId": "author-1e84250046788dd7db3451c0f942b5ed",
+      "agentId": "/root/visual_design_1e8425004678",
+      "responsibilities": [
+        "visual_design"
+      ],
+      "skillIds": [
+        "visual-treatment-planning",
+        "creative-reference-to-sequence",
+        "motion-case-library"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 1,
+      "operationId": "author-1e84250046788dd7db3451c0f942b5ed"
+    },
+    {
+      "assignmentId": "author-f6ac7e70398287896812c0f65e73b999",
+      "agentId": "/root/creative_research_f6ac7e703982",
+      "responsibilities": [
+        "creative_research"
+      ],
+      "skillIds": [
+        "creative-sequence-design",
+        "creative-case-library",
+        "creative-reference-to-sequence"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 40,
+      "operationId": "author-f6ac7e70398287896812c0f65e73b999"
+    },
+    {
+      "assignmentId": "author-d6425ae6ac576b8492d31c0f54e176da",
+      "agentId": "/root/visual_design_1e8425004678",
+      "responsibilities": [
+        "motion_research"
+      ],
+      "skillIds": [
+        "motion-case-library",
+        "visual-treatment-planning"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 40,
+      "operationId": "author-d6425ae6ac576b8492d31c0f54e176da"
+    },
+    {
+      "assignmentId": "author-8e6eb9783f04c9eb0fcd020fb2c3ae3f",
+      "agentId": "/root/creative_research_8e6eb9783f04",
+      "responsibilities": [
+        "creative_research"
+      ],
+      "skillIds": [
+        "creative-sequence-design",
+        "creative-case-library",
+        "creative-reference-to-sequence"
+      ],
+      "scope": {
+        "kind": "beats",
+        "beatIds": [
+          "story_beat_0aadbdc7-c273-4216-82bb-3896d61dcc30",
+          "story_beat_374427a2-6430-47ac-9ed8-66158313ab23",
+          "story_beat_3cf550b0-f2d7-48b7-b0cd-8c1f8bf7842f"
+        ]
+      },
+      "inputRevision": 60,
+      "supersedesAssignmentId": "author-f6ac7e70398287896812c0f65e73b999",
+      "operationId": "author-8e6eb9783f04c9eb0fcd020fb2c3ae3f"
+    }
+  ],
+  "mcpCommands": [
+    {
+      "name": "start_production_run",
+      "revision": 1,
+      "createdAt": "2026-12-06T03:57:51.464Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-12-06T03:58:09.270Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-12-06T03:59:43.822Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-12-06T03:59:43.854Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-12-06T03:59:43.885Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-12-06T04:12:13.959Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-12-06T04:12:13.995Z"
+    },
+    {
+      "name": "replace_assignment",
+      "createdAt": "2026-12-06T04:31:40.292Z"
+    }
+  ]
+}

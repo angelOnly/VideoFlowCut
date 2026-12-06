@@ -53,6 +53,7 @@ export type HostTicket = HostOrder & {
   createdAt?: string;
   sentAt?: string;
   sentTo?: string;
+  completion?: { eventId: string; completedAt: string; finalMessageReceivedAt?: string; reconciledAt?: string };
   orderErrors?: Record<number, string>;
   reply?: string;
   returnedBy?: string;

@@ -30,7 +30,7 @@ test("制作入口保留工作台观察、修改、结果版复查与收口职�
   assert.match(shared, /完整新制使用一部连续作品[\s\S]*原视觉作者直接制作[\s\S]*交 OpenDesign 实现/u);
   assert.match(shared, /工作台入口[\s\S]*冻结版本和根帧[\s\S]*交回原负责人/u);
   assert.match(coordinator, /回件交原视觉作者核看，采用参考交原创意作者复核/u);
-  assert.match(visual, /视觉作者都必须检查实际可播放作品[\s\S]*组织返修[\s\S]*同版实际作品的连续观看/u);
+  assert.match(visual, /视觉作者都必须检查实际可播放作品[\s\S]*组织返修[\s\S]*动态和声画同步核对受影响短段及接点/u);
   assert.match(operator, /已有控件[\s\S]*三项判断[\s\S]*保存[\s\S]*复核/u);
   assert.match(routing, /read_production_status[\s\S]*交原作者在对应版本检查声画[\s\S]*complete_production_run[\s\S]*final_revision/u);
   assert.doesNotMatch(operator, /正式剪辑只通过已发布 MCP 写入|子代理不操作 UI 修改正式项目/u);

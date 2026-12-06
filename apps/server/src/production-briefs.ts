@@ -16,24 +16,54 @@ export function productionSkillsRoot(distributionDirectory?: string) {
 
 type ProductionStatus = Awaited<ReturnType<ReturnType<typeof createApplication>["readProductionStatus"]>>;
 
+/** 待办摘要不打开原片、展开稿件或加载全片参考对照；出票时仍读取完整协调视图。 */
+export function productionCoordinationSummary(status: ProductionStatus, run: SkillExecutionReport,
+  app: ReturnType<typeof createApplication>) {
+  const project = app.readProject(status.projectId, status.revision).snapshot;
+  const actions = (status.progress?.actionable ?? []).map(action => {
+    const unit = status.unitHandoffs?.find(item => item.sceneId === action.sceneId && item.unitId === action.unitId);
+    const scene = project.scenes.find(item => item.id === action.sceneId);
+    const ids = unit?.draft?.assets.map(binding => binding.assetId) ?? scene?.assetIds ?? [];
+    const assigned = run.assignments.find(assignment => assignment.assignmentId === action.assignmentId);
+    return { ...action, assignmentId: assigned?.assignmentId, agentId: assigned?.agentId,
+      recipient: { agentId: assigned?.agentId, assignmentId: assigned?.assignmentId,
+        responsibility: action.responsibility ?? assigned?.responsibilities[0] },
+      hasAvailableAssets: ids.some(id => project.assets.some(asset => asset.id === id)) };
+  });
+  const sceneHandoffs = wholeFilmProductionScenes(project).map(({ id: sceneId, startFrame, endFrame }) => {
+    const units = (status.unitHandoffs ?? []).filter(unit => unit.sceneId === sceneId);
+    const drafts = units.flatMap(unit => unit.draft && !["returned", "waiting_for_draft"].includes(unit.status) ? [unit.draft] : []);
+    const accepted = units.flatMap(unit => unit.status === "accepted" && unit.draft ? [unit.draft] : [])
+      .sort((a, b) => a.startFrame - b.startFrame);
+    return { sceneId, startFrame, endFrame, units: units.map(unit => ({ sceneId: unit.sceneId, unitId: unit.unitId,
+      status: unit.status, draftId: unit.draft?.id })), acceptanceOverlaps: accepted.some((unit, index) =>
+      index > 0 && unit.startFrame < accepted[index - 1]!.endFrame), missingDraftRanges: missingReviewRanges(drafts, startFrame, endFrame),
+      missingAcceptanceRanges: missingReviewRanges(accepted, startFrame, endFrame) };
+  });
+  return { sceneHandoffs, projectId: status.projectId, runId: run.id, revision: status.revision, auditVersion: run.auditVersion,
+    state: status.progress?.state ?? "blocked", actions, waiting: status.progress?.waiting ?? [], blocked: status.progress?.blocked ?? [],
+    exports: status.progress?.state === "completed" ? status.files.exports.filter(file => file.artifactId === run.deliveryArtifactId) : [] };
+}
+
 /** 协调视图只投影项目事实与可读取原件。 */
 export async function productionCoordinationView(status: ProductionStatus, run: SkillExecutionReport, _skillsRoot: string,
-  app: ReturnType<typeof createApplication>) {
+  app: ReturnType<typeof createApplication>, draftId?: string) {
   const progress = status.progress;
+  const actionable = (progress?.actionable ?? []).filter(action => !draftId || action.draftId === draftId);
   const project = app.readProject(status.projectId, status.revision).snapshot;
   const projectRoot = app.getProjectRoot(status.projectId);
   const webOrigin = readRuntimeConfig().http.webOrigin;
   const needsReferences = (code: string) => ["COLLECT_WHOLE_FILM_WORK", "FINDING_PENDING", "OBSERVATION_PENDING", "DELIVERY_REVIEW_PENDING",
     "VISUAL_AUTHOR_REVIEW_PENDING", "VISUAL_AUTHOR_REVISION_REQUIRED", "REFERENCE_REVIEW_PENDING"].includes(code);
-  const editorial = progress?.actionable.some(action => action.code === "FINDING_PENDING")
+  const editorial = actionable.some(action => action.code === "FINDING_PENDING")
     ? await app.readEditorialQualityReview({ projectId: status.projectId, revision: status.revision }) : undefined;
-  const references = project.timeline.durationInFrames && progress?.actionable.some(action => needsReferences(action.code))
+  const references = project.timeline.durationInFrames && actionable.some(action => needsReferences(action.code))
     ? await app.readRevisionReferenceComparisons(status.projectId, status.revision,
       { startFrame: 0, endFrame: project.timeline.durationInFrames }) : [];
-  const deliveryAction = progress?.actionable.find(action => action.code === "DELIVERY_REVIEW_PENDING");
+  const deliveryAction = actionable.find(action => action.code === "DELIVERY_REVIEW_PENDING");
   const deliveryReferences = deliveryAction?.artifactId ? (await app.readProductionStatus(status.projectId,
     { referenceArtifactId: deliveryAction.artifactId })).referenceComparisons : undefined;
-  const actions = (progress?.actionable ?? []).map(action => {
+  const actions = actionable.map(action => {
     const unit = status.unitHandoffs?.find(item => item.sceneId === action.sceneId && item.unitId === action.unitId);
     const draft = unit?.draft;
     const reference = draft?.reference;
@@ -150,12 +180,15 @@ export async function productionCoordinationView(status: ProductionStatus, run: 
             .map(item => ({ draft: item.draft, comparison: item.comparison })) } : {}) }
     };
   });
-  const sceneHandoffs = wholeFilmProductionScenes(project).map(({ id: sceneId, startFrame, endFrame }) => {
+  const draftSceneId = draftId ? status.unitHandoffs?.find(unit => unit.draft?.id === draftId)?.sceneId : undefined;
+  const scenes = wholeFilmProductionScenes(project).filter(scene => !draftId || scene.id === draftSceneId);
+  const sceneHandoffs = scenes.map(({ id: sceneId, startFrame, endFrame }) => {
     const units = (status.unitHandoffs ?? []).filter(unit => unit.sceneId === sceneId);
     const drafts = units.flatMap(unit => unit.draft && !["returned", "waiting_for_draft"].includes(unit.status) ? [unit.draft] : []);
     const accepted = units.flatMap(unit => unit.status === "accepted" && unit.draft ? [unit.draft] : [])
       .sort((a, b) => a.startFrame - b.startFrame);
-    return { sceneId, startFrame, endFrame, units, acceptanceOverlaps: accepted.some((unit, index) =>
+    return { sceneId, startFrame, endFrame, units: draftId ? units.filter(unit => unit.draft?.id === draftId) : units,
+      acceptanceOverlaps: accepted.some((unit, index) =>
       index > 0 && unit.startFrame < accepted[index - 1]!.endFrame), missingDraftRanges: missingReviewRanges(drafts, startFrame, endFrame),
       missingAcceptanceRanges: missingReviewRanges(accepted, startFrame, endFrame) };
   });

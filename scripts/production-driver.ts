@@ -38,8 +38,17 @@ export async function driveProduction(call: Call, task: Record<string, unknown>,
     if (queue.runStatus === "abandoned") return { status: "abandoned" as const, projectId: queue.projectId, runId: queue.runId };
     const jobs = new Map(queue.waiting.map(job => [job.jobId, job]));
     const jobResults = [];
-    for (const receipt of new Map(queue.jobReceipts.map(entry => [entry.jobId, entry])).values()) {
-      const job = await call<{ status: string; kind: string; result?: unknown; error?: string }>("track_job", { job_id: receipt.jobId });
+    const receipts = new Map(queue.jobReceipts.map(entry => [entry.jobId, entry]));
+    const receiptIds = [...receipts.keys()];
+    const jobStates = new Map<string, { id: string; status?: string; kind?: string; error?: string }>();
+    for (let offset = 0; offset < receiptIds.length; offset += 100) {
+      const batch = await call<Array<{ id: string; status?: string; kind?: string; error?: string }>>(
+        "track_jobs", { job_ids: receiptIds.slice(offset, offset + 100) });
+      for (const job of batch) jobStates.set(job.id, job);
+    }
+    for (const receipt of receipts.values()) {
+      const job = jobStates.get(receipt.jobId);
+      if (!job?.status || !job.kind) throw new Error(`无法读取原任务 ${receipt.jobId}：${job?.error ?? "缺少回执"}`);
       const watch = jobs.get(receipt.jobId);
       jobs.set(receipt.jobId, { jobId: receipt.jobId, status: job.status,
         required: watch?.required ?? receipt.required ?? true, scope: watch?.scope ?? receipt.scope });
@@ -55,7 +64,8 @@ export async function driveProduction(call: Call, task: Record<string, unknown>,
       }
       if (!["queued", "running", "pending"].includes(job.status)) {
         const readback = job.kind === "export" ? await call("track_export", { ...target, job_id: receipt.jobId })
-          : { status: job.status, kind: job.kind, result: job.result, error: job.error };
+          : await call<{ status: string; kind: string; result?: unknown; error?: string }>("track_job", { job_id: receipt.jobId })
+            .then(({ status, kind, result, error }) => ({ status, kind, result, error }));
         jobResults.push({ ...receipt, readback });
       }
     }

@@ -1,0 +1,20 @@
+{
+  "revision": 115,
+  "repairTickets": [
+    {
+      "id": "repair_ticket_d80be998-0352-47ae-a108-7faa5d645ad2",
+      "projectId": "project_1c5e110ed0ae2d7258c2125d0c1bb95c",
+      "reportedRevision": 115,
+      "category": "workflow_blocker",
+      "summary": "部分接替后首场原作者无法续派",
+      "detail": "Run 中创意作者 author-f6ac7e 的全片分派被 author-8e6eb978 仅对后三个 Beat 接替；read_production_status 在首场 scene_17d6fab76ce269dd7b92b6b941cd3d14 仍指派原作者，但 coordinate_production issue 导演票 5575b213-c524-456e-8e9a-1338604df212 时返回“指定负责人或范围无效”。现任分派筛选对任意 supersedes 整体排除原分派，与状态接口按范围认定相矛盾；直接 update_production_run 被 PRODUCTION_HOST_RECEIPT_REQUIRED 拒绝，未写入。需保留原作者和原票，禁止伪造送达。插件 0.1.153，MCP/Runtime release 对齐。",
+      "toolName": "coordinate_production",
+      "reporterId": "/root",
+      "reportedReleaseId": "release-e17c3525e7adf86580ef1b26712972a9302aabeb52f61ac096ce98b22f059f6c",
+      "idempotencyKey": "partial_assignment_blocks_opening_20261206",
+      "status": "open",
+      "createdAt": "2026-12-06T05:10:41.983Z",
+      "updatedAt": "2026-12-06T05:10:41.983Z"
+    }
+  ]
+}
