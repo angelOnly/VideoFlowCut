@@ -1,0 +1,101 @@
+[
+  {
+    "id": "revision_cb75ab1d-c40f-4fe1-a72f-1ed3e9470b4a",
+    "projectId": "project_ca896b5df8a857b5ff367f17559b2421",
+    "number": 64,
+    "parentId": "revision_a4d4c5f4-a243-48d5-b88b-4271f7c29562",
+    "summary": "登记固定源码作品",
+    "impact": {
+      "changed": [
+        "motion_work_ffdb693a9b16f22bd5928bc5d26b8b7db16b6bdab76fe88efe41311660983b47"
+      ],
+      "moved": [],
+      "recomputed": [],
+      "stale": [],
+      "conflicts": [],
+      "dirtyRanges": [],
+      "warnings": []
+    },
+    "createdAt": "2026-12-06T09:58:39.972Z"
+  },
+  {
+    "id": "revision_3247fc09-9f0b-4d92-8c6e-64155db3f3d6",
+    "projectId": "project_ca896b5df8a857b5ff367f17559b2421",
+    "number": 65,
+    "parentId": "revision_cb75ab1d-c40f-4fe1-a72f-1ed3e9470b4a",
+    "summary": "导入素材：panel-timed.mp4",
+    "impact": {
+      "changed": [
+        "asset_a520f0bd-1f2b-40e9-8e7d-feb30261ac63"
+      ],
+      "moved": [],
+      "recomputed": [
+        "素材分析"
+      ],
+      "stale": [],
+      "conflicts": [],
+      "dirtyRanges": [],
+      "warnings": []
+    },
+    "createdAt": "2026-12-06T10:09:58.652Z"
+  },
+  {
+    "id": "revision_277c4fea-f418-4800-be2e-6e608c96043f",
+    "projectId": "project_ca896b5df8a857b5ff367f17559b2421",
+    "number": 66,
+    "parentId": "revision_3247fc09-9f0b-4d92-8c6e-64155db3f3d6",
+    "summary": "开始媒体分析",
+    "impact": {
+      "changed": [
+        "asset_a520f0bd-1f2b-40e9-8e7d-feb30261ac63"
+      ],
+      "moved": [],
+      "recomputed": [],
+      "stale": [],
+      "conflicts": [],
+      "dirtyRanges": [],
+      "warnings": []
+    },
+    "createdAt": "2026-12-06T10:09:59.282Z"
+  },
+  {
+    "id": "revision_0818a042-a90c-42c2-b43d-a784f1668b89",
+    "projectId": "project_ca896b5df8a857b5ff367f17559b2421",
+    "number": 67,
+    "parentId": "revision_277c4fea-f418-4800-be2e-6e608c96043f",
+    "summary": "完成媒体分析",
+    "impact": {
+      "changed": [
+        "asset_a520f0bd-1f2b-40e9-8e7d-feb30261ac63"
+      ],
+      "moved": [],
+      "recomputed": [
+        "素材元数据、缩略图与代理证据"
+      ],
+      "stale": [],
+      "conflicts": [],
+      "dirtyRanges": [],
+      "warnings": []
+    },
+    "createdAt": "2026-12-06T10:09:59.930Z"
+  },
+  {
+    "id": "revision_9d908e75-bc2c-4550-bae4-99f8933e14c1",
+    "projectId": "project_ca896b5df8a857b5ff367f17559b2421",
+    "number": 68,
+    "parentId": "revision_0818a042-a90c-42c2-b43d-a784f1668b89",
+    "summary": "登记固定源码作品",
+    "impact": {
+      "changed": [
+        "motion_work_69191b9ad27f0a85dc8649fee224036e45e7e91119b04d23c9d95e995b4d9a19"
+      ],
+      "moved": [],
+      "recomputed": [],
+      "stale": [],
+      "conflicts": [],
+      "dirtyRanges": [],
+      "warnings": []
+    },
+    "createdAt": "2026-12-06T10:11:54.758Z"
+  }
+]

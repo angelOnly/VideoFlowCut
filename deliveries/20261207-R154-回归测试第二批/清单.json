@@ -1,0 +1,436 @@
+{
+  "projectId": "project_ca896b5df8a857b5ff367f17559b2421",
+  "productionRunId": "production_run_9ad006ca4b90b10a8153d7e3181d150a",
+  "releaseEvidence": {
+    "historicalPluginVersion": "0.1.154",
+    "connectedReleaseId": "release-7897b563443ca56d7321e7b68249d75ffc7802f9f9d61b2367009689b3e6023e"
+  },
+  "videos": [
+    {
+      "unit": "ai_control_scene_1",
+      "draftId": "unit_draft_dbe23680-cbe0-47b4-a3fd-aa173419942a",
+      "reference": {
+        "file": "视频/第1场-原片-130-c01.mp4",
+        "sourceId": "130-c01",
+        "sourceStartMs": 0,
+        "sourceEndMs": 10500,
+        "sourceLibrarySha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+        "originalVideoSha256": "e5575f7f14cf1972b486e07d90ac1f00a5fd43cce36863e7831d98a1f5fdd4f4",
+        "historicalSourceVideoSha256": "e5575f7f14cf1972b486e07d90ac1f00a5fd43cce36863e7831d98a1f5fdd4f4",
+        "sourceProbe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "r_frame_rate": "30/1"
+            }
+          ],
+          "format": {
+            "duration": "10.500000"
+          }
+        },
+        "clipSha256": "63ac504c375d0b69544a6de524bd477e736b9fe814a484022ada45b54154b7c6",
+        "clipProbe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "r_frame_rate": "30/1"
+            }
+          ],
+          "format": {
+            "duration": "10.500000"
+          }
+        },
+        "generation": "按源时钟范围重新编码；源起点对应片段零点"
+      },
+      "trial": {
+        "file": "视频/第1场-首稿试演.mp4",
+        "sha256": "ea4af5836e08b1b47a7ec6366c4b8a83d210cc9d42808337686b5d795dc75846",
+        "recordedSha256": "ea4af5836e08b1b47a7ec6366c4b8a83d210cc9d42808337686b5d795dc75846",
+        "recordedDurationMs": 13792,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "r_frame_rate": "24/1"
+            }
+          ],
+          "format": {
+            "duration": "13.791667"
+          }
+        }
+      },
+      "assetMappings": [
+        {
+          "assetId": "asset_1eae7616-e609-46b4-8c57-a026549e8585",
+          "sourceRange": {
+            "startMs": 2350,
+            "endMs": 7550
+          },
+          "role": "键盘手部和代码屏同画，右侧蓝袖是优先辨认物。",
+          "mediaUse": "video_slot",
+          "sourceHash": "d8c5bfe376838848daf2fe0557d46979c192ec204a15254e72a0e72a6416e99a"
+        },
+        {
+          "assetId": "asset_f5db4f7c-fc4e-4168-b087-ef6f37752b04",
+          "sourceRange": {
+            "startMs": 800,
+            "endMs": 9000
+          },
+          "role": "让机架灯组入桥窗，灯和开槽由小到大可认回。",
+          "mediaUse": "video_slot",
+          "sourceHash": "868a229245f1350e4231ea016c8969918d5d784cde3d99577ed03a0807000c17"
+        },
+        {
+          "assetId": "asset_898f8211-90a3-4a45-a42f-ed0666204262",
+          "sourceRange": {
+            "startMs": 3700,
+            "endMs": 14400
+          },
+          "role": "高亮白纸、手及笔作强色调反差，先窄小后满幅可辨。",
+          "mediaUse": "video_slot",
+          "sourceHash": "e9686ba45ee9b8d87421ce8220b42e61bffb05d70a5e8fefd3a122916f053e87"
+        },
+        {
+          "assetId": "asset_52a63633-5dc3-4626-acf0-d4d171e58b9b",
+          "sourceRange": {
+            "startMs": 0,
+            "endMs": 8750
+          },
+          "role": "持续使用同一工业控制台素材，手及绿钮靠中心偏右，从满幅收进图标。大红钮只在旁，不指称按下。",
+          "mediaUse": "video_slot",
+          "sourceHash": "d324ee2c854c7a06b29b243a2c79ab8e8b24b08ee1c434d617cda0ff1db04737"
+        }
+      ]
+    },
+    {
+      "unit": "ai_control_scene_2",
+      "draftId": "unit_draft_420cfbf3-f380-41b4-bfc6-e6a2b4d29a6b",
+      "reference": {
+        "file": "视频/第2场-原片-125-c01.mp4",
+        "sourceId": "125-c01",
+        "sourceStartMs": 6600,
+        "sourceEndMs": 10800,
+        "sourceLibrarySha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+        "originalVideoSha256": "1cb4cabe201b9db4eb2628c4ddcc44448866821a29ef39d2def6d02bcc2811db",
+        "historicalSourceVideoSha256": "1cb4cabe201b9db4eb2628c4ddcc44448866821a29ef39d2def6d02bcc2811db",
+        "sourceProbe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "r_frame_rate": "30/1"
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio",
+              "r_frame_rate": "0/0"
+            }
+          ],
+          "format": {
+            "duration": "15.104000"
+          }
+        },
+        "clipSha256": "5a72c62a5bef18e17db52c82c4f00d32f9dbf61ec43d48921a60dfe70b5c3940",
+        "clipProbe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "r_frame_rate": "30/1"
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio",
+              "r_frame_rate": "0/0"
+            }
+          ],
+          "format": {
+            "duration": "4.200000"
+          }
+        },
+        "generation": "按源时钟范围重新编码；源起点对应片段零点"
+      },
+      "trial": {
+        "file": "视频/第2场-首稿试演.mp4",
+        "sha256": "1d1d24bf0cb9fda26a16956c0d86ff35278a685734a5ae068b66e4ecc7adc9a2",
+        "recordedSha256": "1d1d24bf0cb9fda26a16956c0d86ff35278a685734a5ae068b66e4ecc7adc9a2",
+        "recordedDurationMs": 15333,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "r_frame_rate": "24/1"
+            }
+          ],
+          "format": {
+            "duration": "15.333333"
+          }
+        }
+      },
+      "assetMappings": [
+        {
+          "assetId": "asset_1eae7616-e609-46b4-8c57-a026549e8585",
+          "sourceRange": {
+            "startMs": 3400,
+            "endMs": 11800
+          },
+          "role": "键盘与触控板，内容演示和人核验",
+          "mediaUse": "video_slot",
+          "sourceHash": "d8c5bfe376838848daf2fe0557d46979c192ec204a15254e72a0e72a6416e99a"
+        },
+        {
+          "assetId": "asset_f5db4f7c-fc4e-4168-b087-ef6f37752b04",
+          "sourceRange": {
+            "startMs": 850,
+            "endMs": 8800
+          },
+          "role": "机架，竖入横及算力结果",
+          "mediaUse": "video_slot",
+          "sourceHash": "868a229245f1350e4231ea016c8969918d5d784cde3d99577ed03a0807000c17"
+        }
+      ]
+    },
+    {
+      "unit": "ai_control_scene_4",
+      "draftId": "unit_draft_e4fa1f4c-cd08-45de-9828-c4bbe99a1ae5",
+      "reference": {
+        "file": "视频/第4场-原片-122-c01.mp4",
+        "sourceId": "122-c01",
+        "sourceStartMs": 10400,
+        "sourceEndMs": 17200,
+        "sourceLibrarySha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+        "originalVideoSha256": "09e9971b3d979979bd57b4e1d6e3d993acf4e5e5bf4d189f32b34495dad9abc0",
+        "historicalSourceVideoSha256": "09e9971b3d979979bd57b4e1d6e3d993acf4e5e5bf4d189f32b34495dad9abc0",
+        "sourceProbe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "r_frame_rate": "30/1"
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio",
+              "r_frame_rate": "0/0"
+            }
+          ],
+          "format": {
+            "duration": "54.400000"
+          }
+        },
+        "clipSha256": "598b144688583e874ffeffb5dd0a575a01fc2cb918f61edf0e33f984b7050b9b",
+        "clipProbe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "r_frame_rate": "30/1"
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio",
+              "r_frame_rate": "0/0"
+            }
+          ],
+          "format": {
+            "duration": "6.800000"
+          }
+        },
+        "generation": "按源时钟范围重新编码；源起点对应片段零点"
+      },
+      "trial": {
+        "file": "视频/第4场-首稿试演.mp4",
+        "sha256": "209f0fc9ef0be136ddb9a42d9088567649f2045f9e702c2ebe97ea7e0bb7df2d",
+        "recordedSha256": "209f0fc9ef0be136ddb9a42d9088567649f2045f9e702c2ebe97ea7e0bb7df2d",
+        "recordedDurationMs": 12500,
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "r_frame_rate": "24/1"
+            }
+          ],
+          "format": {
+            "duration": "12.500000"
+          }
+        }
+      },
+      "assetMappings": [
+        {
+          "assetId": "asset_e8fa562b-f3c4-43c6-8faa-731b75e01c6e",
+          "sourceRange": {
+            "startMs": 61400,
+            "endMs": 68000
+          },
+          "role": "pexels-31229042.mp4",
+          "mediaUse": "video_slot",
+          "sourceHash": "ed698cb23a8b9c801332bed94cd5bd03bf6ece9d315d7653fd64d9e0ca8e2cc3"
+        }
+      ]
+    }
+  ],
+  "videoVerification": [
+    {
+      "file": "视频/第1场-原片-130-c01.mp4",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "avg_frame_rate": "30/1",
+            "nb_read_frames": "315"
+          }
+        ],
+        "format": {
+          "duration": "10.500000"
+        }
+      },
+      "decode": "passed",
+      "bytes": 3828890
+    },
+    {
+      "file": "视频/第1场-首稿试演.mp4",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "avg_frame_rate": "24/1",
+            "nb_read_frames": "331"
+          }
+        ],
+        "format": {
+          "duration": "13.791667"
+        }
+      },
+      "decode": "passed",
+      "bytes": 2506906
+    },
+    {
+      "file": "视频/第2场-原片-125-c01.mp4",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "avg_frame_rate": "30/1",
+            "nb_read_frames": "126"
+          }
+        ],
+        "format": {
+          "duration": "4.200000"
+        }
+      },
+      "decode": "passed",
+      "bytes": 1092736
+    },
+    {
+      "file": "视频/第2场-首稿试演.mp4",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "avg_frame_rate": "24/1",
+            "nb_read_frames": "368"
+          }
+        ],
+        "format": {
+          "duration": "15.333333"
+        }
+      },
+      "decode": "passed",
+      "bytes": 1816170
+    },
+    {
+      "file": "视频/第4场-原片-122-c01.mp4",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "avg_frame_rate": "30/1",
+            "nb_read_frames": "204"
+          }
+        ],
+        "format": {
+          "duration": "6.800000"
+        }
+      },
+      "decode": "passed",
+      "bytes": 7916078
+    },
+    {
+      "file": "视频/第4场-首稿试演.mp4",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "avg_frame_rate": "24/1",
+            "nb_read_frames": "300"
+          }
+        ],
+        "format": {
+          "duration": "12.500000"
+        }
+      },
+      "decode": "passed",
+      "bytes": 3911470
+    }
+  ],
+  "revisionFiles": [
+    {
+      "number": 64,
+      "file": "Revision/R64.json",
+      "sha256": "ce28edab831c5e95c94008bc6311f4dbcd1cac9abeb5e9d6199be864ec1a8415"
+    },
+    {
+      "number": 67,
+      "file": "Revision/R67.json",
+      "sha256": "c78369e220635ab939c3706eb9e3ba9ce8f02e26f008310017e1b61c6890798e"
+    },
+    {
+      "number": 68,
+      "file": "Revision/R68.json",
+      "sha256": "b75527b5df2c7fd266d89e20b73b8b4065c9a95438fb2f17ecc87de2532b2ae2"
+    }
+  ],
+  "revisionHistory": {
+    "range": "R64–R68",
+    "file": "Revision/R64-R68变更历史.json",
+    "sha256": "9c63388d5845b6bd8e25b32664d1cd3647e2ab168c346f9d87573150abe13f06"
+  },
+  "visualAuthorLog": {
+    "file": "日志/视觉作者.jsonl",
+    "threadId": "01a24a4a-0acd-7262-aa9d-d31a9d0f9c63",
+    "size": 28221847,
+    "sourceSizeBefore": 28221847,
+    "sourceSizeAfter": 28221847,
+    "sha256": "44c2d43b4cb0cafc08df9f798936d9a3d006c20ef663d0000d6607b9ec3ac513",
+    "sourceSha256": "44c2d43b4cb0cafc08df9f798936d9a3d006c20ef663d0000d6607b9ec3ac513"
+  }
+}
