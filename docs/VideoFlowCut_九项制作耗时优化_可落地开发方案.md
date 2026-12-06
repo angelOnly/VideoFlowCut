@@ -177,179 +177,192 @@
 
 ## 2.1 当前状态
 
-`scripts/production-driver.ts` 已有：
+`scripts/production-driver.ts` 已有同一作者单张在办票限制：
 
 ```ts
 const busy = new Map(queue.outstanding.map(t => [t.agentId, t.ticket]));
 ```
 
-并用 `deferredDispatches` 暂缓同一作者的新票。
+并通过 `deferredDispatches` 暂缓同一作者的新票。这项保护不能直接删除。
 
-这是已有保护，不应直接删除。
+本轮票据显示同一作者存在多张未结束票交错的情况，但目前还不能确认是：
+- 部署插件没有始终经过当前 driver；
+- `queue.outstanding` 把已交完、只待对账的票仍算作在办；
+- 票据中的 `agentId`、`sentTo` 与实际子代理身份不一致；
+- 恢复流程重建作者占用时使用了不准确的状态。
 
-本轮多个同作者票据出现交错，说明需要核实：
-- 生产插件实际是否始终通过当前 driver 投递。
-- `queue.outstanding` 是否完整反映未结束作者工作。
-- 票据 `agentId`、`sentTo` 和实际子代理 ID 是否一致。
-- 部分单元回件后是否仍被错误地视为整票在办。
-- 宿主恢复时是否正确重建 busy 状态。
+因此先修正“作者是否仍有工作”的判断，再决定是否需要调整调度限制。
 
-不能只凭票据创建时间认定排队分钟数，也不能直接取消单票限制。
+## 2.2 优化目标
 
-## 2.2 目标调度规则
+保留同一作者不同时承接多个未完成创作任务的保护，但不能把“票据尚未正式对账”误当成“作者仍在工作”。
 
-作者占用应以“作者是否仍在执行需要本人继续工作的事项”为依据，而不是简单看票据是否尚未完成正式对账。
-
-规则：
-1. 作者尚未完成当前工作，且该票仍需要本人继续创作/修订：占用该作者。
-2. 作者已完成本票全部单元，后续只等待程序登记、导演采用或正式对账：不占用作者。
-3. 作者在一张批次票中已交部分单元，但仍有未交单元：该作者仍被占用，除非主导演明确允许把剩余范围拆给另一个作者并完成接替。
-4. 新任务与现有任务范围不同，不自动代表可以并行；仍须考虑作者上下文和当前回合是否真正结束。
-5. 同一作者的返修优先级由主导演决定；程序不自动判断返修比新任务重要。
+具体规则：
+1. 作者仍有未交单元或明确返修任务：继续占用作者，新任务暂缓。
+2. 作者已完成本票全部作者工作，只剩程序登记、导演采用或正式对账：释放作者。
+3. 批次只交了部分单元：仍占用作者，除非主导演已正式把剩余范围接替给其他作者。
+4. 新任务与旧任务范围不同，不自动代表可以并行；是否让同一作者切换任务由主导演决定。
+5. 程序只提供准确的在办、未交范围和待对账事实，不决定返修优先级。
 
 ## 2.3 具体文件和改法
 
-### A. `scripts/production-driver.ts`
+### A. `apps/server/src/production/coordination.ts`
 
-修改 `busy` 计算逻辑，不再仅以 `queue.outstanding` 作为作者占用唯一来源。
-
-新增一个明确的派工状态字段，建议由现有 Queue 摘要生成：
-
-- `authorWorkStatus: active | returned | awaiting_reconciliation | released`
-- `authorWorkPendingUnits`
-- `authorWorkTicket`
-
-注意：该字段是程序对票据/回件事实的确定性归纳，不是视觉质量判断。
-
-`busy` 只纳入 `authorWorkStatus === active` 的票据。
-
-如果现有状态字段足够表达上述语义，优先复用，不另建重复状态模型。
-
-### B. `apps/server/src/production/coordination.ts`
-
-检查 `next` 生成 `outstanding` 的逻辑。当前相关位置为：
-
-```ts
-managed.filter(item => item.sentTo && !item.reply && !item.unavailableReason)
-```
+检查 `next` 生成 `outstanding` 的逻辑，当前有按 `sentTo && !reply` 判断在办票的路径。
 
 修改：
-- 区分“作者未交完”和“作者已交完但正式回件尚未对账”。
-- 部分回件时，根据 `unitReturns` 与该票 `handoffUnits/draftUnits` 的确定性对应关系计算未交单元。
-- 仅当还有明确未交作者工作时，才标记 active。
-- 若所有单元都已回件，状态转为 awaiting_reconciliation；不再占作者工作席位。
-- 对非批次整票，仍依据明确的作者最终回件/完成事件判断。
-- 缺少足够字段无法判断时，保持保守占用并返回诊断原因，不猜测作者已完成。
+- 不再把 `reply === false` 单独作为作者仍在工作的充分条件。
+- 调用问题 3 定义的统一派生函数，取得作者工作状态。
+- 只有派生结果明确为仍有作者工作时，才进入作者占用集合。
+- 状态无法可靠判断时保守占用，并返回原因，不能猜测作者已完成。
+- 正式对账待办仍单独保留，不能因释放作者而丢掉票据。
+
+### B. `scripts/production-driver.ts`
+
+保留现有 `busy` 与 `deferredDispatches` 机制，只替换 busy 的数据来源：
+
+- busy 从统一派生函数的结果生成，不直接从 `queue.outstanding` 推断。
+- 同一作者仍有未交工作时，记录 `blockingTicket` 和未交单元，暂缓新票。
+- 作者工作已完成、仅待对账时，不再阻止该作者领取新票。
+- 恢复任务时使用同一套派生规则重建 busy，不能出现恢复前后占用结果不同。
+
+不增加另一套作者调度器，不取消单票保护。
 
 ### C. `apps/server/src/production/host-dispatch.ts`
 
-复用现有 `HostTicket`、`unitReturns`、`completion`、`reply`、`sentTo`。
+优先复用现有 `HostTicket` 字段：`unitReturns`、`completion`、`reply`、`deliveryResults`、`sentTo`。
 
-只有当现有字段无法区分作者完成与对账完成时，才增加最小字段；建议优先派生状态，不持久化重复数据。
-
-如果确需持久化，增加：
-- `authorWorkCompletedAt`
-- `authorWorkCompletionEventId`
-
-写入必须幂等，沿用当前票据的 operationId/eventId 规则。不得把程序的状态推断写成作者本人效果结论。
+本项不预先增加 `authorWorkStatus`、`authorWorkPendingUnits` 等持久化字段。只有测试证明现有原始事件不足以判断作者是否完成时，才补充缺失的原始事实；不能把可派生状态重复写入数据库。
 
 ## 2.4 主导演 Skill 修改
 
 文件：`.agents/skills/production-coordinator/references/task-routing.md`
 
-修改位置：作者续派和在办票说明之后，增加：
+在作者续派和在办票说明之后增加：
 
 > ### 同一作者的返修与新任务
 >
-> 给同一作者续派前，先确认原票还有没有需要本人完成的创作工作。若原票仍有未交单元或明确返修事项，先由主导演决定是让原作者继续，还是把互不相交的剩余范围正式接替给另一位作者。不能仅因新场景已经准备好，就把新票与原返修同时压给同一作者。
+> 给同一作者续派前，先确认原票是否仍有需要本人完成的创作工作。若原票仍有未交单元或明确返修事项，先决定由原作者继续，还是把互不相交的剩余范围正式接替给另一位作者。不能仅因新场景已经准备好，就把新票与原返修同时压给同一作者。
 >
-> 如果作者已经交完全部单元，当前只剩程序登记、导演采用或正式对账，不要把这类票误认为作者仍在制作。读取票据的单元回件状态和作者完成回执后，再安排新任务。
+> 如果作者已经交完全部单元，当前只剩程序登记、导演采用或正式对账，不要把这类票误认为作者仍在制作。查看单元回件和作者完成事实后，再安排新任务。
 >
-> 同一作者是否可以并行处理不同任务，由主导演结合任务依赖和作者当前工作决定。程序只提供准确的在办、已交件、待对账和未交范围，不替主导演判断任务优先级或创作安排。
+> 同一作者是否可以切换到不同任务，由主导演结合任务依赖和当前工作决定。程序只提供准确的在办、已交件、待对账和未交范围，不替主导演判断任务优先级或创作安排。
 
 ## 2.5 验收
 
-- 一个作者有未交返修时，新任务按规则暂缓。
-- 所有单元已回件、仅等待 reconcile 时，作者可以领取新任务。
-- 部分回件但仍有未交单元时，不错误释放作者。
-- 宿主重启后能从持久票据恢复同样的占用状态。
-- 同一票重复回件不会重复释放或重复派发。
+- 作者仍有未交返修时，新票暂缓，并能指出阻塞它的原票和未交范围。
+- 作者已交完全部工作、只剩 reconcile 时，可以领取新任务。
+- 批次只交部分单元时，不错误释放作者。
+- 宿主重启后，作者占用状态与重启前一致。
+- 重复回件不会重复释放作者或重复派发新票。
 
 ---
 
 # 三、问题 3：作者占用与部分交件状态不一致
 
-本项与问题 2 相关，但不合并：问题 2 是调度行为，本项是票据状态模型和数据来源正确性。
+本项与问题 2 共用同一套状态计算，不再设计第二套状态模型。问题 2 处理“调度如何使用状态”，本项定义“状态如何从现有票据事实计算”。
 
 ## 3.1 当前状态
 
-已有：
+已有原始数据：
 - `HostTicket.unitReturns`
-- `reply`
+- `handoffUnits` / `draftUnits`
 - `completion`
+- `reply`
 - `deliveryResults`
-- `deliveryStatus()`
 - `pendingReconciliations`
 - `pendingUnitNotifications`
 
-当前 `next` 对整票 `reply` 与单元回件分别处理，但作者占用与正式对账的状态语义不够清晰。
+本轮出现过：批次票的各单元已经有 `unitReturns`，但整票 `reply` 仍为 false。当前流程容易把“作者工作是否完成”和“程序是否完成正式登记”混在一起。
 
-## 3.2 目标状态
+## 3.2 统一设计：一套原始数据、一个派生函数、两个独立结果
 
-不新建票据系统，只在现有状态上建立明确的派生语义：
+只复用上述原始字段，不新增持久化状态字段，不增加第二套状态表。
 
-| 状态 | 含义 | 是否占作者工作席位 |
+在现有协调逻辑附近提供一个纯派生函数，例如：
+
+```ts
+deriveAuthorWorkState(ticket)
+```
+
+该函数只从原票的任务范围、单元回件和作者完成事实计算结果，返回一个运行时结果，至少区分：
+
+| 派生结果 | 含义 | 对作者调度的影响 |
 |---|---|---|
-| pending_dispatch | 已签票，尚未送达 | 否 |
-| active | 已送达，作者仍有未完成工作 | 是 |
-| partially_returned | 已交部分单元，仍有未交单元 | 是 |
-| author_completed | 作者确认所有本票工作已完成 | 否 |
-| awaiting_reconciliation | 作者已交完，等待正式登记 | 否 |
-| reconciled | 正式回件登记完成 | 否 |
-| unavailable | 作者明确无法继续 | 否，交主导演决定接替 |
+| `active` | 仍有明确的作者工作未完成 | 占用作者 |
+| `released` | 作者工作已完成，只剩程序/导演后续处理 | 释放作者 |
+| `unknown` | 原票范围或完成事实不足以可靠判断 | 保守占用，并说明原因 |
 
-这些状态优先作为 Queue 运行时派生字段，不要在多个地方重复持久化同一事实。
+同时在同一个结果中提供正式对账状态，区分：
+- `pending`：作者已交件，程序尚未完成登记。
+- `complete`：正式登记已完成。
+- `failed`：正式登记发生错误，等待程序或主导演处理。
 
-## 3.3 具体程序修改
+这两个结果不是两套持久化状态：它们都由同一个函数从现有票据事实派生。未交单元 ID 也只是派生结果中的诊断信息，不单独保存一份可与状态冲突的数据。
+
+## 3.3 派生规则
+
+### 批次单元票
+
+1. 以原票中的 `handoffUnits` 或 `draftUnits` 确定本票应交的单元集合。
+2. 读取 `unitReturns`，按 `unitId` 对应已正式收到的单元回件。
+3. 计算尚未收到有效回件的单元。
+4. 仍有未交单元：作者状态为 `active`。
+5. 所有约定单元均已回件，且没有其他明确要求作者继续办理的事项：作者状态为 `released`。
+6. 正式登记是否完成，另根据现有 `deliveryResults`、`reply` 和 reconcile 结果判断；登记未完成不重新占用作者。
+
+若原票没有可靠的预期单元集合、单元 ID 重复或回件无法对应，返回 `unknown`，不能因为当前已收到若干回件就推断作者完成。
+
+### 非批次票
+
+沿用现有作者最终回件和完成事件语义，以 `completion`、`reply` 及原票交件要求判断。不得把批次单元规则套到没有单元拆分的票上。
+
+### 幂等与错误处理
+
+- 同一 `unitReturn` 重放只算一次。
+- 某个单元登记失败，不回滚其他已成功单元。
+- 正式登记失败不把已完成作者工作重新变成 active。
+- 只有明确存在作者补交/返修工作时才重新占用作者。
+- 缺少必要事实时返回 unknown 并保守占用，不自动释放。
+
+## 3.4 具体文件和改法
 
 ### A. `apps/server/src/production/coordination.ts`
 
-定位：
-- `next` 分支中 `outstanding` 的生成。
-- `pendingReconciliations` 的生成。
-- `pendingUnitNotifications` 的生成。
-- `unitReturns` 与 `deliveryStatus` 的关联。
+在生成 `outstanding`、`pendingReconciliations` 和 `pendingUnitNotifications` 的现有逻辑附近实现或调用 `deriveAuthorWorkState(ticket)`。
 
-修改：
-1. 为批次票计算已交单元集合、待交单元集合。
-2. 只有明确完成本票全部作者工作时，才派生 author_completed。
-3. 正式交件登记失败仍保持 awaiting_reconciliation，不回退为作者 active。
-4. 单元回件缺失、重复、范围不一致时返回具体票据和单元 ID。
-5. 单元交件的程序校验只检查 ID、范围、签名、operationId、draftId、输入 Revision 和必要文件是否存在；不检查视觉效果。
+该函数集中计算：
+- 本票预期单元集合。
+- 已收到的有效单元回件。
+- 未交单元。
+- 作者是否还需继续工作。
+- 正式登记是否完成。
 
-### B. `apps/server/src/production/host-dispatch.ts`
+不要在 `next`、`reconcile`、`production-driver.ts` 各自复制一套判断。
 
-复用 SQLite dispatches 表，不新增表。
+### B. `scripts/production-driver.ts`
 
-若派生状态需要提高性能，可增加索引或缓存，但必须以票据原件为准，缓存失效后能重算。
+`busy` 只消费上述函数返回的作者工作结果：
+- `active`：占用。
+- `released`：不占用。
+- `unknown`：保守占用，并保留诊断原因。
 
-### C. `scripts/production-driver.ts`
+`pendingReconciliations` 仍由程序单独办理，不得因为作者释放而丢失。
 
-`busy` 只读 authorWorkStatus，不以“整票 reply=false”作为唯一条件。
+### C. `apps/server/src/production/host-dispatch.ts`
 
-`deferredDispatches` 保留，诊断中增加：
-- blockingTicket
-- blockingStatus
-- pendingUnitIds
-- releaseReason
+复用现有 SQLite dispatches 表和 HostTicket 原始字段。不新增 `authorWorkStatus`、`authorWorkPendingUnits`、`authorWorkTicket` 等重复持久化字段，也不新增状态表。
 
-## 3.4 验收
+只有在回归测试证明现有票据没有记录某项必要的原始事实时，才补充那一项事实；派生结果仍由统一函数计算。
 
-- 批次中 3/3 单元回件但尚未 reconcile：作者已释放，票据仍待对账。
-- 批次中 2/3 单元回件：作者仍占用，未交单元明确列出。
-- 同一单元重复回件：幂等，不重复计数。
-- 一个单元登记失败：只影响该单元，其他已成功单元不回滚。
-- 程序不能因状态齐全自动把稿件标记为视觉通过或创意 ready。
+## 3.5 验收
+
+- 3/3 单元均已回件、尚未 reconcile：作者释放，票据继续待对账。
+- 2/3 单元已回件：作者仍占用，并明确列出未交单元。
+- 非批次票沿用原有最终回件语义，不误套批次规则。
+- 同一单元回件重放不重复计数。
+- 一个单元登记失败不回滚其他已登记单元。
+- 程序只判断交件事实，不自动把稿件标记为创意 ready 或视觉通过。
 
 ---
 
@@ -464,16 +477,15 @@ managed.filter(item => item.sentTo && !item.reply && !item.unavailableReason)
 本轮可见慢调用包括：
 - `coordinate_production(reconcile)` 约 66.5 秒。
 - `coordinate_production(sent)` 约 45.8 秒。
-- `reject_order` 约 19.8–24 秒。
-- 其他读票、素材检查、校样调用有数十秒记录。
+- `inspect_asset` 最长约 60.8 秒。
+- `render_unit_proof` 约 30.7 秒。
+- 其他读票、素材检查和校样调用也出现数十秒记录。
 
-这些时间是工具调用墙钟时间，不能直接等同于 MCP 框架开销。业务操作可能包含项目读取、媒体检查、文件 IO、校样渲染或其他内部调用。
+这些是工具调用墙钟时间，不等于 MCP 框架本身耗时。一个工具可能包含项目读取、Run 读取、文件 IO、哈希、媒体探测、Job 等待和正式登记。
 
-## 5.2 目标
+## 5.2 第一阶段：补齐内部耗时证据
 
-先定位具体慢在哪个内部步骤，再优化该步骤。禁止在没有分阶段数据前重写 MCP 或删除必要校验。
-
-## 5.3 具体文件和改法
+先增加诊断，不先重写业务工具。
 
 ### A. `apps/server/src/mcp/coordination-tools.ts`
 
@@ -483,62 +495,68 @@ managed.filter(item => item.sentTo && !item.reply && !item.unavailableReason)
 - `operation`
 - projectId/runId/ticket/draftId
 
-保留现有计时，不新增第二套队列监控。
+保留并复用，不再新增一套外层队列计时。
 
 修改：
-- 确保结构化日志进入插件部署日志和本轮 deliveries。
-- 为每次调用增加稳定 `callId`。
-- 将 `queueWaitMs` 与 `executionMs` 分开上报。
-- 错误路径也必须输出结束时间、错误类别和 status。
+- 确保现有结构化日志进入插件部署日志和本轮 deliveries。
+- 为每次调用增加稳定 `callId`，用于关联外层调用和内部阶段。
+- 错误路径也记录结束时间、错误类别和状态。
+- 外层耗时继续区分队列等待与实际执行。
 
 ### B. `apps/server/src/production/coordination.ts`
 
-对慢操作增加阶段计时：
-- productionRun.projectRead
-- productionRun.runRead
-- read_production_status
-- ticketLog.read/list/save
-- Revision/history read
-- material inspection
-- manuscript freeze/validation
-- submitPendingDeliveries
-- file read/hash
-- job tracking
+在慢操作的真实调用链上记录阶段耗时，至少区分：
+- `productionRun` 的 project read。
+- `productionRun` 的 Run report read。
+- `read_production_status`。
+- Revision/history read。
+- HostDispatchLog 读取和写入。
+- manuscript freeze/validation。
+- `submitPendingDeliveries`。
+- 其他外部工具调用。
 
-每个阶段记录：
-`callId, operation, phase, durationMs, status, projectId, runId, ticket, revision`。
+每条记录包含：
+`callId、operation、phase、durationMs、status、projectId、runId、ticket、revision`。
 
-不得记录密码、token、完整正文或敏感媒体内容。
+### C. 素材检查和校样调用
 
-### C. `apps/server/src/production/author-deliveries.ts`
+先沿实际工具注册和调用链定位实现文件，再拆分计时，不凭工具名称猜测内部步骤。
 
-针对 `inspect_asset`、素材读取和交件预检，拆分：
-- 输入解析
-- 项目/素材元数据读取
-- 受管路径 realpath
-- 文件 stat
-- 文件哈希
-- 媒体探测/解码
-- 结果组装
+素材检查至少区分：
+- 输入解析。
+- 项目/素材元数据读取。
+- 受管路径解析和文件身份检查。
+- 文件哈希。
+- 媒体探测/解码。
+- 结果组装。
 
-只对计时证明占用明显的步骤优化。已有哈希、文件身份和路径安全校验不能删除。
+校样至少区分：
+- Job 创建/排队。
+- 实际渲染。
+- 文件写入。
+- 回执读取。
 
-### D. `render_unit_proof` 与校样路径
+复用现有 Job、track_job、文件身份和路径安全校验，不新建渲染任务系统。
 
-先区分：
-- Job 排队时间
-- 实际渲染时间
-- 文件写入时间
-- 回执读取时间
+## 5.3 第二阶段：按计时结果优化
 
-复用现有 Job/track_job，不新建渲染任务系统。
+拿到阶段数据后再决定改什么：
+
+- 项目/Run 读取占比高：与问题 7 合并优化，按 command 懒读取。
+- 同一文件被重复哈希：确认文件身份和失效条件后复用结果。
+- 媒体探测/解码慢：针对实际媒体处理步骤优化。
+- Job 排队慢：检查现有 Job worker 的并发和等待方式。
+- 文件写入或回执慢：针对对应存储操作优化。
+
+每次优化前后使用同一类任务、同一统计口径对比。没有计时证据的步骤不重写，不删除必要校验，不通过降低媒体检查或交件标准换速度。
 
 ## 5.4 验收
 
-- 每次慢调用能定位到内部阶段。
-- 计时总和与外层 executionMs 可对账，未归类时间明确标记。
-- 计时日志在插件部署版本中可收集。
-- 没有证据前不删除必要校验、不降低素材检查或正式交件标准。
+- 慢调用可以定位到内部阶段。
+- 阶段耗时与外层 `executionMs` 可以对账，未归类时间明确标记。
+- 插件部署环境实际采集到日志。
+- 每项性能改动都有同口径前后对比。
+- 不因追求速度跳过 Revision、文件身份、素材可读性或正式交件校验。
 
 ---
 
@@ -546,71 +564,58 @@ managed.filter(item => item.sentTo && !item.reply && !item.unavailableReason)
 
 ## 6.1 当前状态
 
-文件：`apps/server/src/mcp/coordination-tools.ts`
+文件：`apps/server/src/mcp/coordination-tools.ts`。
 
-当前有：
+当前有一个 MCP 注册实例级的 `productionQueue`，所有 `coordinate_production` 操作都进入同一条串行链。不同项目、不同票据以及只读和写操作可能互相等待。
 
-```ts
-let productionQueue: Promise<unknown> = Promise.resolve();
+已有 `queueWaitMs`、`executionMs` 计时，不需要重新开发队列观测。
 
-function enqueueProduction(...) {
-  const work = productionQueue.then(async () => run());
-  productionQueue = work.catch(() => undefined);
-  return work;
-}
-```
+## 6.2 第一版只采用项目级写入队列
 
-这使同一个 MCP 注册实例中的 `coordinate_production` 调用进入单一串行队列。不同项目、不同票、只读和写操作也可能互相等待。
+不设计项目锁、票据锁、全局锁多层嵌套。第一版规则只有三条：
 
-已有 queueWaitMs/executionMs，当前不需要重新开发计时。
+1. **同一项目的状态写操作串行。** 修改项目、Run、Revision、HostTicket 或正式交件状态的操作，按 projectId 进入同一条写入队列。
+2. **不同项目互不因应用层队列而阻塞。** 项目 A 的慢操作不应让项目 B 的操作只能等 A 完成。
+3. **确认安全的只读操作可以绕过写入队列。** 只有经过实际调用链审计，确认不会修改项目、Run、票据、cursor 或其他共享状态，并且能读取一致快照时，才允许绕过。无法证明安全的操作继续排队。
 
-## 6.2 目标并发边界
-
-不能把所有操作简单改成并发。按数据影响范围划分：
-
-| 操作类型 | 并发策略 |
-|---|---|
-| 不同项目的只读状态查询 | 可以并行 |
-| 同一项目的只读 read/next | 先确认快照一致性和 cursor 语义，再允许并行 |
-| 同一项目的项目写入/Revision 变更 | 保持串行或使用项目级互斥 |
-| 同一票据的状态更新 | 按 ticket 互斥，避免并发覆盖 |
-| reconcile 与同票回件写入 | 同票串行 |
-| 不同票的纯文件只读检查 | 可并行，但不得共享可变临时状态 |
-| 渲染/媒体探测 | 复用现有 Job worker 并发控制，不占用协调器全局写锁 |
+暂不增加票据级锁。因为同一项目的写操作已经串行，第一版没有必要再引入第二层互斥。
 
 ## 6.3 具体修改
 
 文件：`apps/server/src/mcp/coordination-tools.ts`
 
-将单一 `productionQueue` 拆成有明确边界的调度器：
-- 项目级写入队列：key = projectId。
-- 票据级互斥：key = projectId + runId + ticket。
-- 不同项目的操作互不阻塞。
-- 安全只读操作不排在项目写队列后面；但必须读取一致的快照。
-- 同一项目中会修改 Revision/Run/票据的操作仍串行。
+将当前单一 `productionQueue` 改成按 projectId 组织的写入队列：
 
-优先采用现有运行时的 Promise/队列工具，不引入 Redis、消息总线或新的队列服务。
+- 队列只保护同一项目的状态写操作。
+- 不同 projectId 使用不同队列。
+- 安全只读操作不进入写入队列。
+- 队列尾部必须吞掉前一操作的 rejection，保证一次失败不会永久阻断该项目后续操作。
+- 完成后清理不再使用的队列引用，避免项目数量增长导致队列 Map 无限保留。
 
-并发调度前必须明确每个 command 的读写集合。无法证明安全的操作保持原串行路径。
+不引入 Redis、消息总线或新的队列服务。
 
-文件：`apps/server/src/production/coordination.ts`
+### command 分类
 
-- command 分支明确声明 readSet/writeSet 或等价的内部操作分类。
-- `issue`、`sent`、`reconcile`、`returned`、`resume_director` 等写操作按实际写集合进入互斥。
-- `next` 和 `read` 只有在能使用一致快照时才允许并行。
-- 不允许仅根据 action 名称推断安全；必须检查其内部是否写 HostDispatchLog、创建 Run、登记交件或推进 Revision。
+逐个核对真实调用链后再分类，不能只根据 action 名称猜测。
 
-## 6.4 并发安全测试
+- `issue`、`sent`、`reconcile`、`returned`、`progress`、`progress_sent` 等只要会写入 Run/票据/项目状态，就进入项目级写入队列。
+- `read` 只有在确认不更新读取状态或共享记录时，才可作为只读操作绕过。
+- `next` 只有在确认状态摘要读取不写入共享状态、且能返回一致快照时，才可绕过。
+- `open`、创建/恢复 Run 或任何会改变项目状态的操作，进入项目级写入队列。
+- 未完成审计的操作一律保留在原串行路径，不为并发而冒险。
 
-新增测试：
-- 项目 A 的慢 read 不阻塞项目 B 的 issue。
-- 项目 A 的只读 next 不阻塞项目 B 的 read。
-- 同一项目两个 Revision 写入仍按序。
-- 同一 ticket 的 sent/reconcile 不会并发覆盖。
-- 不同 ticket 的只读素材检查可并行。
-- 同一 ticket 重复 reconcile 幂等。
-- 一个操作失败后，不阻断后续项目队列。
-- 并发请求的 cursor/Revision 结果一致，不漏事件。
+### SQLite 边界
+
+应用层不同项目队列只代表不同项目的业务处理可以并行，不代表同一个 SQLite 文件的写事务能够同时提交。HostDispatchLog 等共享 SQLite 存储仍须使用短事务、正确的 busy/锁错误处理；不得把文件 IO、媒体分析等长操作包在数据库写事务中。
+
+## 6.4 验收
+
+- 项目 A 的慢写操作不阻塞项目 B 的独立操作。
+- 同一项目两个状态写操作仍按顺序执行。
+- 经审计的安全只读操作不必等待项目写队列。
+- 未确认安全的 read/next 继续走保守路径。
+- 一个项目操作失败不阻断该项目后续操作，也不影响其他项目。
+- 不存在票据级锁或多层锁依赖。
 
 ---
 
@@ -618,189 +623,165 @@ function enqueueProduction(...) {
 
 ## 7.1 当前状态
 
-文件：`apps/server/src/production/coordination.ts`
+文件：`apps/server/src/production/coordination.ts`。
 
-当前调用链：
+当前调用链为：
 `advanceProduction → step → productionRun`。
 
-`productionRun()` 每次调用都会读取：
-- `read_project`
-- `read_skill_execution_report`
+`productionRun()` 在具体 command 分支执行前读取项目和 Run report。不同操作因此可能先读取完整项目快照和 Run，再读取自己真正需要的票据、状态或原件。
 
-随后才根据 command 执行 `next/read/sent/reconcile/issue` 等分支。
+客户端已有 cursor、Checkpoint 和缓存，不代表服务端已经避免这些前置读取。
 
-因此客户端已有 cursor、Checkpoint 和缓存，并不代表服务端已经避免前置项目/Run 读取。
+## 7.2 优化目标
 
-## 7.2 目标
-
-按 command 的真实依赖读取最小状态，不是所有操作都先读取完整项目和 Run。
+按 command 的真实依赖读取最小必要状态。不是所有操作都先读取完整项目和 Run，也不能为了减少读取而让正式写入使用过期快照。
 
 ## 7.3 具体改法
 
 ### A. `apps/server/src/production/coordination.ts`
 
-将当前 `productionRun()` 拆成最小读取函数，优先使用局部 helper，不要复制一套状态模型：
+把当前 `productionRun()` 中的目标解析和完整数据读取拆开，优先使用局部 helper，不复制一套状态模型：
 
-- `resolveProductionTarget()`：只解析 projectId/runId/operationId 指针。
-- `readRunReport()`：需要 Run 时读取 Run。
-- `readProjectSnapshot()`：需要项目快照时读取项目。
-- `readTicketContext()`：需要票据时读取指定票据及相关原件。
-- `readCoordinationSummary()`：调用现有 read_production_status 摘要。
+- `resolveProductionTarget()`：解析 workspace、projectId、runId 和 operationId。
+- `readRunReport()`：需要 Run 状态、assignment 或正式交件状态时读取。
+- `readProjectSnapshot()`：只有需要项目对象、Revision 或项目输入时读取。
+- `readTicketContext()`：只读取指定票据和当前操作需要的原件。
+- `readCoordinationSummary()`：复用现有协调摘要读取。
 
-按 command 分派读取：
+按 command 的实际依赖分配：
 
-| command | 最小读取 |
+| command | 目标读取范围 |
 |---|---|
-| next | projectId/runId 指针 + Run 状态 + 当前协调摘要；若摘要可提供所需数据，不额外读完整 project |
-| read | Run/票据身份 + 指定票据 + 所需 draft 原件 |
-| progress/progress_sent | 指定票据和作者/导演归属校验所需数据 |
-| sent | 指定票据、实际收件人、当前 assignment 归属；只读必要快照 |
-| issue | 最新项目快照、Run、Revision、assignment、素材和正式交件依赖 |
-| reconcile | 指定票据、待登记 delivery、当前正式登记所需状态 |
-| returned | 指定票据、作者回件、正式回件所需场景/帧率/Revision |
-| open | 创建/恢复时读取完整建项和运行基础 |
+| `next` | 优先读取轻量协调摘要和变化标记；需要核对 assignment/Run 状态时读取 Run 摘要，不默认展开完整项目 |
+| `read` | 读取票据身份、指定票据和所需 draft 原件 |
+| `progress` / `progress_sent` | 读取指定票据、收件人/作者归属和本次进展所需状态 |
+| `sent` | 读取指定票据、实际收件人和 assignment 归属所需状态 |
+| `issue` | 读取最新项目快照、Run、Revision、assignment、素材及本票依赖 |
+| `reconcile` | 读取指定票据、待登记 delivery 和正式登记所需的最新项目状态 |
+| `returned` | 读取指定票据、作者回件及正式回件所需场景/帧率/Revision |
+| `open` | 创建或恢复时读取完整建项和运行基础 |
 
-以上是目标读取策略；若某 command 的实际下游函数需要额外状态，必须在代码中明确列出原因，不能为减少读取而遗漏安全校验。
+表格是目标读取范围，不是跳过校验的许可。若某 command 的真实下游函数依赖额外状态，必须明确记录原因并读取它。
 
-### B. `productionRun()` 的调用路径
+### B. `next(after)` 的 unchanged 快速路径
 
-不要每次都先读取 project。先解析目标，再由 command handler 决定读取哪些状态。
+当前 cursor/unchanged 判断发生在 `productionRun()` 读取之后，因此无法避免前置读取。
 
-正式写入和交件必须重新验证当前 Revision；不允许用客户端旧缓存绕过版本检查。
+修改时先确认服务端是否有可廉价读取的权威变化标记，例如当前 Run/票据事件游标、项目 Revision 和 Job 状态标记。
 
-### C. `next(after)` 快速路径
+- 只有能够证明 Run、票据事件、项目 Revision 以及需要跟踪的外部 Job 状态均未变化时，才返回 `unchanged`。
+- 不能仅凭客户端 cursor 未变化就返回 unchanged。
+- 外部 Job 状态沿用现有 track_jobs/Job 状态检查。
+- 缓存失效、变化标记不可读或无法证明一致时，回退必要的状态读取。
+- 不新增事件数据库，优先复用 ProductionRun、HostDispatchLog、现有 cursor 和 DriverCheckpoint。
 
-当前 `next` 的 cursor/unchanged 检查在 `productionRun()` 之后，前置读取无法省略。
+### C. 写操作的版本边界
 
-修改：
-- 先从本地持久化指针、Run 状态版本或现有 checkpoint 找到当前快照标识。
-- 若能证明状态未变化，返回现有 `unchanged`。
-- 如果项目/Run Revision、票据事件或 Job 状态发生变化，再读取相应摘要。
-- 不能仅凭 cursor 未变化认定外部 Job 没变化；外部 Job 状态检查沿用现有 track_jobs 策略。
-- 缓存失效或版本无法确认时回退完整读取。
-
-不要新增事件数据库；优先复用 ProductionRun、HostDispatchLog、现有 cursor 和文件指针。
+`issue`、`reconcile`、正式回件等操作，必须在实际写入前重新验证所需的最新 Revision 和依赖。不得使用客户端缓存绕过版本校验。
 
 ### D. `apps/server/src/production/host-dispatch.ts`
 
-复用现有 SQLite dispatches 表和 `list/read`。
-
-如果需要高效获取指定票据/最新事件，增加必要索引或查询，不复制整张票据历史到新表。
+复用现有 SQLite dispatches 表和 list/read 能力。若指定票据或最新事件读取确实成为瓶颈，只增加必要索引或查询，不复制整张票据历史到新表。
 
 ## 7.4 验收
 
-- next 的 unchanged 路径不调用完整 read_project/read_skill_execution_report，前提是可验证状态版本未变化。
-- read 只读取指定票据及必需原件。
-- sent/progress 不再无条件读取完整项目快照。
-- issue/reconcile 仍执行必要的最新版本校验。
-- 旧缓存、无效 cursor、外部状态变化时能安全回退。
-- 每个 command 的内部读取次数可由计时日志验证。
+- `next` 的 unchanged 路径只有在权威变化标记可验证时才绕过完整 project/run 读取。
+- `read` 只读取指定票据和必需原件。
+- `progress`、`sent` 不再无条件读取完整项目快照。
+- `issue`、`reconcile` 仍执行必要的最新版本校验。
+- cursor 未变化但 Job/Run/票据事件变化时，不错误返回 unchanged。
+- 缓存或变化标记无法确认时安全回退。
+- 各 command 的读取次数可由问题 5 的阶段计时验证。
 
 ---
 
 # 八、问题 8：创意首稿仍有漏项，部分问题发现较晚
 
-## 8.1 当前状态：已有方法已经执行，不能重复开发
+## 8.1 当前状态：现有方法已存在，不能先假设 Skill 缺少要求
 
 当前已有：
-- `creative-sequence-design/SKILL.md` 阶段加载与完整创意职责。
-- `creative-reference-to-sequence/references/full-reference-transfer.md` 原片逐拍观察、对象身份追踪、独立反查和样例。
-- `creative-sequence-design/references/draft-delivery.md` ABCDE 合同及 E 的职责边界。
-- `creative-sequence-design/references/first-draft-review.md` 首版复核。
-- `visual-treatment-planning/references/reference-handoff-review.md` 视觉作者独立接件的双重对照。
+- `creative-sequence-design/SKILL.md`：创意职责、效果目标和阶段加载。
+- `creative-reference-to-sequence/references/full-reference-transfer.md`：原片逐拍观察、对象身份追踪、独立反查，以及反查结果回写 A 后进入 B/C/D 的方法。
+- `creative-sequence-design/references/draft-delivery.md`：ABCDE 交件、对象和关系映射、E 的作者判断。
+- `creative-sequence-design/references/first-draft-review.md`：首版复核。
+- `visual-treatment-planning/references/reference-handoff-review.md`：视觉作者独立接件的同状态与连续过程对照。
 - `reverseAudit` schema、证据引用和冻结稿字段检查。
 
-本轮五场均有 reverseAudit，约 4–5 条观察。第一、第二、第四场仍在视觉核验时发现关键遗漏。
+本轮五场均有 reverseAudit，约 4–5 条观察；第一、第二、第四场仍在视觉核验时发现关键遗漏。
 
-因此本项不增加第三次自检，不重新建设观察记录、ABCDE、reverseAudit 或视觉独立核验。
+因此不能把本项直接定为“再增加一段 Skill 流程要求”。特别是 `full-reference-transfer.md` 已经写有反查结果回写 A2/A3/A4、再进入 B/C/D 的要求，不能重复追加同义文案。
 
-## 8.2 真正要查明的原因
+## 8.2 先做逐项根因追踪
 
-按每场建立证据对照：
-1. 原片首遍观察的每个关键时刻。
-2. reverseAudit 的观察时刻、finding、relatedElementIds、relatedRelationIds。
-3. 反查是否将新增发现写回 A。
-4. B 的对象清单是否覆盖原片独立对象。
-5. C 是否为每个对象明确本片替换、源范围和目标范围。
-6. D 是否记录对象进入、保持、共存、遮挡、接管、退出。
-7. 试演是否覆盖这些关系。
-8. 视觉独立核验最终发现什么。
+以第一、第二、第四场的每个实际漏项为对象，建立一行一问题的证据链：
 
-重点检查：
-- 反查只新增文字，却没有更新 A/B/C/D。
-- 观察记录覆盖了某时刻，但没有追踪持续对象和运动中途。
-- 多个对象被概念化合并。
-- 同一对象的连续变化被拆成静态状态。
-- 结构字段齐全，但创意作者未把原片发现落实为本片演出。
-- 试演只覆盖首尾静帧，没有实际覆盖关系变化。
-- E 的 ready 是作者判断，但作者判断依据没有针对真实试演。
+`原片实际演出 → 首遍观察 → reverseAudit → A/B → C/D → 本片试演 → 视觉作者独立核验`
 
-## 8.3 Skill 修改一：创意作者首稿交付前核对
+每个漏项都回答：
+1. 原片中该对象/关系实际出现在哪个 sourceMs，关键中途是什么？
+2. 首遍观察是否记录？如果没有，是没看到，还是看到了但没写下来？
+3. reverseAudit 是否发现？finding、证据页和相关 element/relation ID 是什么？
+4. 发现是否真正回写到 A？如果回写，B 是否有对应独立对象？
+5. C 是否给出本片真实素材、源范围和目标范围？
+6. D 是否写出进入、保持、共存、遮挡、接管、退出及其先后关系？
+7. 试演是否真实呈现该关系？还是只有静态对象、首尾状态或概念说明？
+8. 视觉作者最终发现的是创意理解缺口，还是视觉实现偏差？
 
-文件：`.agents/skills/creative-sequence-design/references/first-draft-review.md`
+对每个问题标明证据来源和结论可信度。证据缺失就标“无法判断”，不能猜测作者没有执行。
 
-当前文件已有首版复核段。本次在该段之后增加以下完整文案：
+## 8.3 根据漏项发生位置决定改什么
 
-> ## 首稿提交前的证据回写核对
->
-> 首稿提交前，先打开本次原片首遍观察记录和独立反查记录，逐条核对反查是否真正改变了正式照排稿。反查记录本身不是完成证明；每条发现都必须明确落到 A 的对象/时序修正，并检查是否继续影响 B 的元素清单、C 的素材替换和 D 的连续关系。
->
-> 按原片播放顺序重新走一遍关键状态，不按观察记录条数验收。每个关键中途都问：
-> - 哪些对象此刻存在？
-> - 哪些对象刚进入或即将退出？
-> - 哪些旧对象仍然保持或继续运动？
-> - 哪些对象共同出现、遮挡或接管？
-> - 这个状态如何变化到下一状态？
-> - 本片由哪份真实素材、哪段源范围和哪个目标帧段承担？
->
-> 对多层共存、连续读数、短暂反馈、入口遮挡、结果组接管和结尾留读，必须明确写出对象身份和先后关系。不能把“出现过”当成“演出已经迁移”，不能把多个对象都列入 B 就当成关系成立。
->
-> 实料试演后，再逐项对照 D：原片要求的对象是否在本片同一关系区间共存，旧层是否保持到正确时刻，运动中途是否真实发生，结果是否有足够留读时间。没有实际试演证据的部分标为未验证，不得写成已经成立。
->
-> E 由创意作者本人根据原片、A–D 和实料试演作出判断。程序字段齐全、反查条数达到要求、元素 ID 全部存在，都不能替代本人的迁移判断。存在影响核心观看关系的缺口时，先补材、换参考或提交改编申请，不把缺口留给视觉作者自行补创意。
+| 根因证据 | 应采取的措施 | 可能涉及的文件 |
+|---|---|---|
+| 原片观察阶段没有发现关键对象/中途 | 针对具体视觉现象补充观察方法或案例，不重写整套观察流程 | `creative-reference-to-sequence/references/full-reference-transfer.md` |
+| 已观察/反查发现，但没有进入 A/B | 检查观察记录到正式对象清单的转化方法 | `creative-sequence-design/SKILL.md`、`references/draft-delivery.md` |
+| A/B 已有对象，但 C/D 没设计完整关系 | 针对对象共存、连续变化、遮挡、接管和结果留读补充创意演出方法 | `creative-sequence-design/SKILL.md`、`creative-reference-to-sequence/SKILL.md` 或其现有 references |
+| C/D 已明确，但实料试演没有体现 | 判断是素材角色选择、源范围、试演覆盖还是执行偏差；交由对应创意/视觉作者处理 | 对应创意方法或 `visual-treatment-planning` 现有制作方法 |
+| 创意稿和试演都成立，视觉正式实现才简化 | 修改视觉作者的实现方法，不回头重复强化创意观察 | `visual-treatment-planning/SKILL.md` 或对应 reference |
 
-## 8.4 Skill 修改二：完整参考迁移方法
+上述文件只是根因成立后的候选修改位置，不代表本次都要改。
 
-文件：`.agents/skills/creative-reference-to-sequence/references/full-reference-transfer.md`
+## 8.4 Skill 修改原则：诊断完成前不预写新增文案
 
-在“独立反向查漏”小节末尾增加：
+本项当前不预先指定必须新增或替换哪段 Skill 文案。
 
-> ### 反查结果必须回写正式演出
->
-> 反查结束后，不以新增 observation 数量作为完成标准。逐条把 finding 对应到正式对象 ID 和关系 ID：新增对象进入 A/B，身份拆分修正对象表，时序修正进入对象事件范围，关系修正进入 D。若某条反查发现没有改变正式稿，写明它为什么不改变，并确保原片时刻和证据引用可回看。
->
-> 回写后重新按播放顺序检查 A 的状态链，再从 B/C/D 逐项走到本片实料试演。重点核对“对象是否存在”与“对象是否按原片关系演出”是两个不同问题。对象都在但进入顺序、保持区间、共同运动、遮挡、接管或退出错误，仍属于迁移未完成。
->
-> 不用固定观察条数、截图数量或元素数量代替完整性判断。你对首稿的可执行性和迁移质量负责；程序只校验证据引用、结构字段和范围一致性。
+完成 8.2 的逐项追踪后：
+- 如果确认是方法缺口，才修改对应 Skill/reference。
+- 修改必须指出唯一维护文件、具体插入/替换位置，并提供完整可直接写入的技能文案。
+- 如果现有方法已经明确、问题来自加载或执行偏差，就修加载/派工/上下文，不重复加 Skill 要求。
+- 如果创意作者已经正确交付、问题发生在视觉实现，就只调整视觉作者对应方法。
+- 如果证据不足，保留问题和证据缺口，不做猜测性修改。
 
-## 8.5 视觉作者 Skill 是否修改
+不新增第三次自检，不重复建设 reverseAudit，不把创意作者变成只填写 A/B/C/D 表格的流程执行者。创意作者仍对参考选择、视觉演出吸引力、连续关系和迁移效果负责。
 
-文件：`.agents/skills/visual-treatment-planning/references/reference-handoff-review.md`
+## 8.5 程序边界
 
-当前已有同状态视觉对照、连续过程动态对照和接件结果规则，已经明确原片理解错误退创意、实现偏差由视觉作者返修。
+`packages/contracts/src/production-unit-handoff.ts` 和 `packages/edit-application/src/production-unit-handoff.ts` 继续只负责：
+- 字段、结构、身份、引用和范围校验。
+- 帧页覆盖和观察证据关联。
+- 正式交件所需的固定合同检查。
 
-本轮不再复制一套视觉核验流程。只在实施时根据第一、第二、第四场实际问题，检查作者是否按现有方法执行；若日志证明某个具体步骤未执行，再对该步骤补充文案，不先重写整个 Skill。
+禁止新增：
+- 自动识别遗漏对象。
+- 视觉关系自动评分。
+- 根据 observation 条数、element 数量或 preservedElementIds 数量推断创意完整。
+- 自动判定 E/ready 或替主导演决定采用、补材、换参考、改编。
 
-## 8.6 程序边界
+原片是否看完整、对象是否重要、关系是否成立、素材是否有吸引力、首稿是否达到创意质量，全部由相应大模型作者判断。
 
-`packages/contracts/src/production-unit-handoff.ts`：
-- 保留 reverseAudit、观察证据、ABCDE 字段结构。
-- 不增加“遗漏对象检测器”“视觉关系自动评分”“ready 自动判定”。
+## 8.6 验收
 
-`packages/edit-application/src/production-unit-handoff.ts`：
-- 只校验证据身份、引用有效性、帧页覆盖、字段和结构合同。
-- 不根据 observations 条数推断反查质量。
-- 不根据 templateElements 数量推断元素完整。
-- 不根据 preservedElementIds 数量推断迁移通过。
+以本轮第一、第二、第四场作为根因回归材料：
+- 第一场：追踪接管后蓝色读数的连续变化。
+- 第二场：追踪独立结果组、标签遮挡和结果留读。
+- 第四场：追踪斜楔、深色中带、细垂线的独立身份、共场和接管关系。
 
-## 8.7 验收
-
-使用本轮第一、第二、第四场作为回归案例：
-- 第一场连续蓝色读数变化是否由创意作者在首稿中写明，并在试演中落实。
-- 第二场独立结果组、标签遮挡和留读是否在首稿中有对象、关系、时序和目标范围。
-- 第四场斜楔、深色中带、细垂线是否分别记录，并在试演中表现其共场和接管。
-- 以上判断由创意/视觉作者提交证据和结论；程序只检查证据引用和结构。
-- 不允许把程序字段通过率作为创意首稿质量验收结果。
+验收不是要求程序识别这些对象，而是：
+- 能从证据链定位每个漏项发生在哪个环节。
+- 针对已证实的根因修改对应方法或执行链。
+- 创意/视觉作者在新首稿或早期接件中作出专业判断并提交依据。
+- 程序只验证引用、身份、范围和结构，不替作者判断效果。
+- 不把字段通过率当作创意质量通过率。
 
 ---
 
@@ -892,35 +873,41 @@ function enqueueProduction(...) {
 
 # 十、统一开发顺序与依赖
 
-不建议九项同时开发。按下列顺序执行，前一阶段完成后用当前 main 重新核对下一阶段。
+九项不同时开发。按依赖分阶段推进；每一阶段完成后，基于当时最新 main 重新核对后续文件和调用链。
 
-## 阶段 A：先补观测与确认真实运行路径
+## 阶段 A：先补观测证据，确认真实运行路径
 
 涉及：
 - `apps/server/src/mcp/coordination-tools.ts`
 - `apps/server/src/production/coordination.ts`
 - `scripts/production-driver.ts`
 - `apps/server/src/production/host-dispatch.ts`
+- 第一、第二、第四场的原始观察、反查、冻结稿和试演证据
 
 任务：
-1. 将现有 queueWaitMs/executionMs 结构化日志接入插件日志采集。
-2. 补 callId 和内部阶段计时。
-3. 记录每次 dispatch 的 assignmentId、agentId、scope、blockingTicket 和延迟原因。
-4. 对照实际原生子代理投递记录，确认部署插件是否始终通过 production-driver。
-5. 采集 authorWorkStatus、unitReturns、reply、reconcile 的状态变化。
+1. 复用现有 `queueWaitMs`/`executionMs`，确认插件日志实际采集到这些记录。
+2. 增加 MCP 内部阶段计时和 callId 关联。
+3. 记录真实派工入口、agentId、assignmentId、scope、blockingTicket 和延迟原因，查清插件是否始终经过当前 driver。
+4. 对照 unitReturns、completion、reply、reconcile，确定作者工作与程序对账的真实状态变化。
+5. 对第一、第二、第四场逐项追踪漏项发生位置；不先改 Skill。
 
-交付：一份真实运行路径和耗时分解日志，不先调整并发。
+交付：一份可核验的慢调用分解、实际派工路径和创意漏项根因表。
 
-## 阶段 B：修正作者占用与分批交件状态
+## 阶段 B：统一作者工作状态，修正分批交件接续
 
 涉及：
 - `apps/server/src/production/coordination.ts`
-- `apps/server/src/production/host-dispatch.ts`
 - `scripts/production-driver.ts`
+- 必要时 `apps/server/src/production/host-dispatch.ts`
 
-先统一作者完成、单元回件、整票对账语义，再实施问题 2、3、9。否则先增加多实例会把错误占用状态放大。
+任务：
+1. 实现唯一的 `deriveAuthorWorkState(ticket)` 派生逻辑。
+2. 问题 2 的 busy/deferredDispatches 消费该结果。
+3. 问题 3 的 outstanding、pendingReconciliations、pendingUnitNotifications 使用同一派生逻辑。
+4. 问题 9 复用现有 unitReturns 和通知机制，让已完成单元及时交下游。
+5. 不新增重复持久化状态字段，不改变正式交件质量要求。
 
-## 阶段 C：安全 Revision 接续
+## 阶段 C：修复 Revision 安全接续
 
 涉及：
 - `apps/server/src/production/coordination.ts`
@@ -928,96 +915,105 @@ function enqueueProduction(...) {
 - `apps/server/src/production/author-deliveries.ts`
 - `tests/production-source-dispatch.test.ts`
 
-先补无旧 draft 的安全接续，不修改现有素材看料票和已存在 draft 的安全校验。
+任务：补齐无旧 draft 的正式创意委托安全接续；保留旧稿依赖检查、素材看料版本检查和冲突保护。
 
-## 阶段 D：协调器读取优化和并发边界
+## 阶段 D：按需读取，再简化协调器队列
 
 涉及：
 - `apps/server/src/production/coordination.ts`
 - `apps/server/src/mcp/coordination-tools.ts`
 - 必要时 `apps/server/src/production/host-dispatch.ts`
 
-先按 command 建立读写集合和最小读取策略，再拆分全局队列。不要先并发、后补锁。
+顺序：
+1. 按 command 拆分 project/run/ticket 的懒读取。
+2. 验证 next 的权威变化标记；能证明 unchanged 才绕过完整读取。
+3. 保证 issue/reconcile 等写操作仍使用最新 Revision。
+4. 将全局队列简化为项目级写入队列。
+5. 不同项目互不阻塞；同项目写操作串行。
+6. 经过审计的安全只读操作可绕过写入队列。
+7. 暂不实现票据级锁；无法证明安全的操作继续走保守队列。
 
-建议顺序：
-1. 拆分 productionRun 的 project/run 读取。
-2. 让 next unchanged 快速路径绕过完整读取。
-3. 对 read/progress/sent 等按需读取。
-4. 为同项目写操作建立项目级互斥。
-5. 为同票写操作建立票据级互斥。
-6. 允许不同项目操作和可证明安全的只读操作并行。
+## 阶段 E：小规模试运行场景级并行
 
-## 阶段 E：创意首稿质量修正
+复用现有 assignment/scope 和 driver。先用两个确实独立的场景验证：
+- 不同作者能并行接单。
+- 同作者未完成工作仍受单票限制。
+- 作者已交完、仅待对账时能释放。
+- 单元通知及时到达视觉作者。
+- 跨场依赖仍由主导演控制。
 
-涉及：
-- `.agents/skills/creative-sequence-design/references/first-draft-review.md`
-- `.agents/skills/creative-reference-to-sequence/references/full-reference-transfer.md`
-- 依据证据决定是否补充其他 Skill
+验证稳定后再扩大到五场，不自动把所有场景拆成一场一个作者。
 
-不新增观察 API，不增加第三遍反查，不降低视觉独立核验。先用五场漏项逐项验证新增文案是否真正解决问题。
+## 阶段 F：按证据修正创意 Skill
 
-## 阶段 F：场景级并行试运行
+只有阶段 A 已经定位到具体方法缺口，才进入本阶段。
 
-复用现有 assignment/scope 和 driver。用 2 场独立任务开始，验证多作者并行、跨场依赖、单元通知、作者释放和 Revision 接续，再扩大到五场。
+交付必须包含：
+- 漏项发生位置和原始证据。
+- 已有 Skill 为什么没有解决该问题。
+- 唯一需要修改的 Skill/reference 文件及具体位置。
+- 可直接替换或新增的完整技能文案。
+- 用本轮漏项和新样片验证修改是否有效。
 
----
+若根因不是 Skill 缺口，则不修改 Skill，转而修正实际失效的加载、派工或执行环节。
 
 # 十一、测试与验收总表
 
 | 编号 | 测试场景 | 预期结果 |
 |---|---|---|
-| A1 | 不同场景、同专业、不同作者 | 可并行投递 |
-| A2 | 同场景重叠范围、不同 assignment | 按现有归属冲突规则拒绝或拆分 |
-| B1 | 同作者仍有未交返修 | 新票暂缓并说明 blockingTicket |
-| B2 | 作者已交完，只有 reconcile 待办 | 作者释放，可接新任务 |
-| C1 | 批次 2/3 单元已交 | 保留一个未交单元和作者占用 |
-| C2 | 批次 3/3 单元已交、未对账 | 不占作者席位，票据继续待对账 |
+| A1 | 不同场景、同专业、不同作者 | 使用现有 assignment/scope 并行投递 |
+| A2 | 同场景重叠范围、不同 assignment | 按现有归属冲突规则拒绝或要求主导演拆分 |
+| B1 | 同作者仍有未交返修 | 新票暂缓，并指出 blockingTicket/未交范围 |
+| B2 | 作者已交完，只有 reconcile 待办 | 作者释放，票据仍保留待对账 |
+| C1 | 批次 2/3 单元已交 | 作者仍占用，明确剩余单元 |
+| C2 | 批次 3/3 单元已交、未对账 | 作者不占用，票据继续待对账 |
 | C3 | 同一 unitReturn 重放 | 幂等，不重复登记 |
-| D1 | Revision 变化仅在其他场景 | 新稿安全接续 |
-| D2 | 本场边界/旁白/画布/素材变化 | 拒绝自动接续，交主导演 |
+| D1 | Revision 变化仅在其他场景，输入依赖一致 | 新稿安全接续 |
+| D2 | 本场边界/旁白/画布/素材发生依赖变化 | 不自动接续，交主导演处理 |
 | D3 | 历史或旧版读取失败 | unknown，不放行 |
-| E1 | 慢工具调用 | 能定位内部阶段耗时 |
-| F1 | 不同项目慢调用并发 | 不互相阻塞 |
-| F2 | 同项目两个写操作 | 仍保证 Revision 顺序 |
-| F3 | 同票 sent/reconcile 并发 | 互斥且幂等 |
-| G1 | next cursor 未变化 | 不读取完整项目和 Run（在状态版本可验证时） |
-| G2 | cursor 变化或外部 Job 状态变化 | 读取必要摘要并更新 |
-| H1 | 首稿反查有发现 | 发现必须回写 A，并检查 B/C/D 和试演 |
-| H2 | 程序字段齐全但创意漏项 | 程序不得自动判定通过；由作者/视觉作者发现和决定 |
+| E1 | 慢工具调用 | 能定位内部阶段，并有同口径前后对比 |
+| F1 | 项目 A 慢写、项目 B 独立操作 | 不因应用层全局队列互相阻塞 |
+| F2 | 同项目两个状态写操作 | 按项目级写入队列串行 |
+| F3 | 经审计的安全只读操作 | 可绕过写入队列；无法证明安全则保守排队 |
+| G1 | next cursor 未变化且权威变化标记未变化 | 不读取完整项目和 Run（仅在可证明安全时） |
+| G2 | cursor 未变化但 Job/Run/票据事件变化 | 不错误返回 unchanged，读取必要状态 |
+| H1 | 第一/二/四场的已知漏项 | 能追踪到观察、A/B、C/D、试演或视觉实现的具体环节 |
+| H2 | 程序字段齐全但创意演出仍有漏项 | 程序不得自动判定通过，由创意/视觉作者判断 |
 | I1 | 一个场景先交件 | 该场可先进入视觉独立接件 |
-| I2 | 其他场仍未完成 | 不阻断已就绪场，除非有明确跨场依赖 |
-
----
+| I2 | 其他场仍未完成 | 不阻断已就绪场，除非主导演确认存在跨场依赖 |
 
 # 十二、明确不做的事情
 
 1. 不重建 ProductionRun、Revision、assignment、HostDispatchLog 或 Job 系统。
 2. 不重建全局任务队列，不引入 Redis 或消息总线。
-3. 不直接取消同作者单票限制；先修正作者工作完成状态，再评估是否需要按任务依赖细化。
-4. 不放宽 Revision 保护；只补无冲突且依赖一致时的安全接续。
-5. 不重建 Skill 分层加载；现有 stage-loading.md 和各技能 references 已有按需加载结构。
-6. 不大规模删除 references，不以精简上下文为由移除创意方法和案例。
-7. 不增加第三次创意自检，不重复建设 reverseAudit。
-8. 不减少原片观察、实料试演、视觉独立核验和最终审片。
-9. 不让程序判断创意完整性、视觉效果、节奏、素材吸引力或迁移质量。
-10. 不以字段齐全、观察条数、元素数量、自动评分或模型输出 ready 替代专业作者判断。
-11. 不把案例中的五场、场景 ID 或本轮 Revision 写死在程序逻辑；案例仅作为回归测试素材和复盘证据。
-12. 不在没有阶段计时证据前重写 inspect_asset、render_unit_proof、reconcile 等业务流程。
-
----
+3. 不直接取消同作者单票限制；先使用统一派生状态修正作者占用。
+4. 不同时持久化 `authorWorkStatus`、`authorWorkPendingUnits` 等重复状态字段。
+5. 不放宽 Revision 保护；只补无冲突且输入依赖一致时的安全接续。
+6. 不重建 Skill 分层加载；现有 stage-loading.md 和各技能 references 已有按需加载结构。
+7. 不大规模删除 references，不以精简上下文为由移除创意方法和案例。
+8. 不增加第三次创意自检，不重复建设 reverseAudit。
+9. 不预先向创意 Skill 追加重复的流程要求；先追踪漏项根因，再决定是否修改。
+10. 不减少原片观察、实料试演、视觉独立核验和最终审片。
+11. 不让程序判断创意完整性、视觉效果、节奏、素材吸引力或迁移质量。
+12. 不以字段齐全、观察条数、元素数量、自动评分或模型输出 ready 替代专业作者判断。
+13. 不把案例中的五场、场景 ID 或本轮 Revision 写死在程序逻辑；案例仅作为回归测试材料。
+14. 不在没有阶段计时证据前重写 inspect_asset、render_unit_proof、reconcile 等业务流程。
+15. 不在第一版并发实现中增加票据级锁；先使用项目级写入队列和经过审计的安全只读旁路。
+16. 不把不同项目应用层并行误认为共享 SQLite 可以同时无限并发写入；存储层仍遵守事务和锁约束。
 
 # 十三、完成标准
 
 只有同时满足以下条件，才算本方案完成：
 
 - 多场独立任务能够使用现有 assignment/scope 真实并行。
-- 同作者占用只反映仍需本人执行的工作，不被待对账票据错误占用。
+- 同作者占用由唯一派生函数计算，只反映仍需本人执行的工作。
+- 作者工作完成与正式对账状态分开；待对账票据不会错误占用作者。
 - 部分单元交件可及时接续，且不丢失未交单元。
 - 无相交改动且输入依赖一致的新稿可安全接续；无法比较时仍保护性阻断。
-- 慢调用能拆分到服务端阶段，不再仅有外层工具时长。
-- 不同项目及安全只读操作不被全局写队列无谓阻塞；同项目写操作和同票更新仍安全。
-- next unchanged 路径不再无条件读取完整项目和 Run。
-- 创意首稿方法补充后，首轮遗漏能在作者自检或早期视觉接件时被发现；不以程序评分代替。
+- 慢调用能拆分到服务端阶段，并根据证据完成针对性优化。
+- 不同项目不被应用层全局写队列无谓阻塞；同项目写操作仍串行；安全只读操作在一致性可证明时可并行。
+- next unchanged 路径只在权威变化标记可验证时绕过完整读取。
+- 创意首稿漏项能够定位到具体环节；只对已证实的方法缺口修改 Skill，不重复强化已有流程。
 - 已就绪场景可先接件和制作，跨场依赖仍由主导演管理。
 - 源码 Skills 与部署插件 Skills 使用一致规则。
 - 所有回归测试通过，插件实际运行日志能验证行为。
