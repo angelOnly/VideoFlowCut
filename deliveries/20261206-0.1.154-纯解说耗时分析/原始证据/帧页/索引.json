@@ -1,0 +1,573 @@
+[
+  {
+    "ref": "frame_page_0820b4dab85529830e03bdb10075988cff96c3e281c2a2e2f9243c125805cbb7",
+    "pass": "first",
+    "unitId": "ai_control_scene_2",
+    "draftId": null,
+    "ticket": "e3b5c398-6b34-4047-80bf-dca362493c4b",
+    "range": {
+      "start": 6850,
+      "end": 7470
+    },
+    "framesReported": 5,
+    "exportedImages": 5,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T08:25:53.740Z",
+        "ordinal": 672,
+        "callId": "call_f7324350b2e64722a504a7c55095fefc",
+        "images": 5
+      }
+    ],
+    "metadata": "帧页/first/frame_page_0820b4dab85529830e03bdb10075988cff96c3e281c2a2e2f9243c125805cbb7/证据.json"
+  },
+  {
+    "ref": "frame_page_0db8bc04d532f3829717eb10058675af51701303d21a1a78158bf5e1af8405cf",
+    "pass": "reverse",
+    "unitId": "ai_control_scene_1",
+    "draftId": null,
+    "ticket": "99724dd3-e291-4467-bd68-7650e3a33fde",
+    "range": {
+      "start": 8300,
+      "end": 10300
+    },
+    "framesReported": 8,
+    "exportedImages": 8,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T08:05:16.772Z",
+        "ordinal": 450,
+        "callId": "call_1e7c19ce22ba481bb9ff1cf648ba74c7",
+        "images": 8
+      }
+    ],
+    "metadata": "帧页/reverse/frame_page_0db8bc04d532f3829717eb10058675af51701303d21a1a78158bf5e1af8405cf/证据.json"
+  },
+  {
+    "ref": "frame_page_13e524891409621ef88f65f299c52fc476c30b930e2937b23d1173ae90c7deb4",
+    "pass": "reverse",
+    "unitId": "ai_control_scene_1",
+    "draftId": null,
+    "ticket": "99724dd3-e291-4467-bd68-7650e3a33fde",
+    "range": {
+      "start": 0,
+      "end": 10500
+    },
+    "framesReported": 9,
+    "exportedImages": 9,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T08:05:16.772Z",
+        "ordinal": 450,
+        "callId": "call_1e7c19ce22ba481bb9ff1cf648ba74c7",
+        "images": 9
+      }
+    ],
+    "metadata": "帧页/reverse/frame_page_13e524891409621ef88f65f299c52fc476c30b930e2937b23d1173ae90c7deb4/证据.json"
+  },
+  {
+    "ref": "frame_page_22fb6f8c1a754083b7e2f850b734500ca90c206768669388a5ac4c28799cf60e",
+    "pass": "first",
+    "unitId": "ai_control_scene_1",
+    "draftId": null,
+    "ticket": "e3b5c398-6b34-4047-80bf-dca362493c4b",
+    "range": {
+      "start": 6200,
+      "end": 7100
+    },
+    "framesReported": 9,
+    "exportedImages": 9,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T07:59:36.991Z",
+        "ordinal": 399,
+        "callId": "call_2b992972149e40a5a2fcadbabd071f18",
+        "images": 9
+      }
+    ],
+    "metadata": "帧页/first/frame_page_22fb6f8c1a754083b7e2f850b734500ca90c206768669388a5ac4c28799cf60e/证据.json"
+  },
+  {
+    "ref": "frame_page_30865f30761410d86d67d2d250f8d2a273b562812d5e1d13f394ba5f0288bdc4",
+    "pass": "first",
+    "unitId": "ai_control_scene_1",
+    "draftId": null,
+    "ticket": "99724dd3-e291-4467-bd68-7650e3a33fde",
+    "range": {
+      "start": 0,
+      "end": 10500
+    },
+    "framesReported": 11,
+    "exportedImages": 11,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T08:04:45.926Z",
+        "ordinal": 437,
+        "callId": "call_694e27db9a60434181d486a6f68eaae1",
+        "images": 11
+      },
+      {
+        "timestamp": "2026-12-06T08:10:08.122Z",
+        "ordinal": 512,
+        "callId": "call_3140cb2c989a4871a52dcd97528618d7",
+        "images": 0
+      }
+    ],
+    "metadata": "帧页/first/frame_page_30865f30761410d86d67d2d250f8d2a273b562812d5e1d13f394ba5f0288bdc4/证据.json"
+  },
+  {
+    "ref": "frame_page_371075533f3cff112428b3f3df10d117dd55b9ca9ccae534fd1edd4ee6f51fec",
+    "pass": "reverse",
+    "unitId": "ai_control_scene_2",
+    "draftId": "unit_draft_420cfbf3-f380-41b4-bfc6-e6a2b4d29a6b",
+    "ticket": "cf8b6bc1-a40c-48b4-a275-6433a49acd12",
+    "range": {
+      "start": 10600,
+      "end": 10800
+    },
+    "framesReported": 6,
+    "exportedImages": 0,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T08:57:05.824Z",
+        "ordinal": 1073,
+        "callId": "call_ee9cd86b4bfa4f2c8c2dcbfac5e5e041",
+        "images": 0
+      }
+    ],
+    "metadata": "帧页/reverse/frame_page_371075533f3cff112428b3f3df10d117dd55b9ca9ccae534fd1edd4ee6f51fec/证据.json"
+  },
+  {
+    "ref": "frame_page_40a2fc85729ee87397fe899b3593f06d751ef094ced4b4817671c44f22e9d133",
+    "pass": "first",
+    "unitId": "ai_control_scene_1",
+    "draftId": "unit_draft_dbe23680-cbe0-47b4-a3fd-aa173419942a",
+    "ticket": "2746a243-9e2e-4de0-81b2-b8629ed0a3a9",
+    "range": {
+      "start": 1380,
+      "end": 1670
+    },
+    "framesReported": 5,
+    "exportedImages": 5,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T08:27:59.345Z",
+        "ordinal": 692,
+        "callId": "call_7b01fbce7bc84044bb42280251c9a520",
+        "images": 5
+      }
+    ],
+    "metadata": "帧页/first/frame_page_40a2fc85729ee87397fe899b3593f06d751ef094ced4b4817671c44f22e9d133/证据.json"
+  },
+  {
+    "ref": "frame_page_69b5c7bdecf3ea86120e6d932d02a37e7822568bfe3dfb75a74cf7396fc3e2ff",
+    "pass": "first",
+    "unitId": "ai_control_scene_5",
+    "draftId": null,
+    "ticket": "e3b5c398-6b34-4047-80bf-dca362493c4b",
+    "range": {
+      "start": 3840,
+      "end": 10500
+    },
+    "framesReported": 12,
+    "exportedImages": 12,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T08:38:24.995Z",
+        "ordinal": 774,
+        "callId": "call_1782f0ae87dc4d65afcd4607c80fcdfc",
+        "images": 12
+      }
+    ],
+    "metadata": "帧页/first/frame_page_69b5c7bdecf3ea86120e6d932d02a37e7822568bfe3dfb75a74cf7396fc3e2ff/证据.json"
+  },
+  {
+    "ref": "frame_page_6edb65e5267b9986a82322afbe9a9d283d42580185bf392544c778856936204d",
+    "pass": "first",
+    "unitId": "ai_control_scene_2",
+    "draftId": "unit_draft_420cfbf3-f380-41b4-bfc6-e6a2b4d29a6b",
+    "ticket": "cf8b6bc1-a40c-48b4-a275-6433a49acd12",
+    "range": {
+      "start": 10600,
+      "end": 10800
+    },
+    "framesReported": 6,
+    "exportedImages": 0,
+    "captureOutputs": [],
+    "metadata": "帧页/first/frame_page_6edb65e5267b9986a82322afbe9a9d283d42580185bf392544c778856936204d/证据.json"
+  },
+  {
+    "ref": "frame_page_728ee46c692da355cc23b2b2eefe2ab993a4f5f9977a62ab2f912bf9159555bb",
+    "pass": "reverse",
+    "unitId": "ai_control_scene_1",
+    "draftId": null,
+    "ticket": "99724dd3-e291-4467-bd68-7650e3a33fde",
+    "range": {
+      "start": 650,
+      "end": 1450
+    },
+    "framesReported": 10,
+    "exportedImages": 10,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T08:05:16.772Z",
+        "ordinal": 450,
+        "callId": "call_1e7c19ce22ba481bb9ff1cf648ba74c7",
+        "images": 10
+      }
+    ],
+    "metadata": "帧页/reverse/frame_page_728ee46c692da355cc23b2b2eefe2ab993a4f5f9977a62ab2f912bf9159555bb/证据.json"
+  },
+  {
+    "ref": "frame_page_7453a8532ce4f5f6c975535dfaa4730ceadc9560e1b7f616c4383acbd94aae47",
+    "pass": "reverse",
+    "unitId": "ai_control_scene_4",
+    "draftId": null,
+    "ticket": "e3b5c398-6b34-4047-80bf-dca362493c4b",
+    "range": {
+      "start": 10400,
+      "end": 17200
+    },
+    "framesReported": 10,
+    "exportedImages": 10,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T08:40:38.256Z",
+        "ordinal": 805,
+        "callId": "call_555c9f54d34543f98e4e32b1ec0128b0",
+        "images": 10
+      }
+    ],
+    "metadata": "帧页/reverse/frame_page_7453a8532ce4f5f6c975535dfaa4730ceadc9560e1b7f616c4383acbd94aae47/证据.json"
+  },
+  {
+    "ref": "frame_page_771778f4a302ab9764648bcadcd79699efb9a8c5541b39f529f6f4aa6a59bee0",
+    "pass": "reverse",
+    "unitId": "ai_control_scene_2",
+    "draftId": null,
+    "ticket": "e3b5c398-6b34-4047-80bf-dca362493c4b",
+    "range": {
+      "start": 6600,
+      "end": 10800
+    },
+    "framesReported": 9,
+    "exportedImages": 9,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T08:17:08.051Z",
+        "ordinal": 576,
+        "callId": "call_8e08a8cb6e314c33855f93e0a2d4b728",
+        "images": 9
+      }
+    ],
+    "metadata": "帧页/reverse/frame_page_771778f4a302ab9764648bcadcd79699efb9a8c5541b39f529f6f4aa6a59bee0/证据.json"
+  },
+  {
+    "ref": "frame_page_7841dee2b264de116d78c96fbef31184f2c5d055a8a295418c9bd9d8c4115b7c",
+    "pass": "reverse",
+    "unitId": "ai_control_scene_5",
+    "draftId": null,
+    "ticket": "e3b5c398-6b34-4047-80bf-dca362493c4b",
+    "range": {
+      "start": 3900,
+      "end": 10500
+    },
+    "framesReported": 8,
+    "exportedImages": 8,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T08:42:21.446Z",
+        "ordinal": 814,
+        "callId": "call_82886bdefe7b4efabaeb2a507e4d9ed1",
+        "images": 8
+      }
+    ],
+    "metadata": "帧页/reverse/frame_page_7841dee2b264de116d78c96fbef31184f2c5d055a8a295418c9bd9d8c4115b7c/证据.json"
+  },
+  {
+    "ref": "frame_page_9b44a424345d8599cd7a34439267851dcda7b2a151d3ee833b108a8dcc3bc270",
+    "pass": "reverse",
+    "unitId": "ai_control_scene_4",
+    "draftId": "unit_draft_e4fa1f4c-cd08-45de-9828-c4bbe99a1ae5",
+    "ticket": "145df048-8846-4f3b-9782-43de11cf6559",
+    "range": {
+      "start": 10450,
+      "end": 10850
+    },
+    "framesReported": 13,
+    "exportedImages": 13,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T10:10:50.635Z",
+        "ordinal": 1380,
+        "callId": "call_e36a4ab46f3a41f2bf544800782d147b",
+        "images": 13
+      }
+    ],
+    "metadata": "帧页/reverse/frame_page_9b44a424345d8599cd7a34439267851dcda7b2a151d3ee833b108a8dcc3bc270/证据.json"
+  },
+  {
+    "ref": "frame_page_a4fa7c3f9a76ab1827b8bff4c3d945b74072d2eb5704716a0c41474ed0a1b404",
+    "pass": "first",
+    "unitId": "ai_control_scene_1",
+    "draftId": "unit_draft_dbe23680-cbe0-47b4-a3fd-aa173419942a",
+    "ticket": "2746a243-9e2e-4de0-81b2-b8629ed0a3a9",
+    "range": {
+      "start": 5170,
+      "end": 6335
+    },
+    "framesReported": 14,
+    "exportedImages": 14,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T08:27:59.345Z",
+        "ordinal": 692,
+        "callId": "call_7b01fbce7bc84044bb42280251c9a520",
+        "images": 14
+      }
+    ],
+    "metadata": "帧页/first/frame_page_a4fa7c3f9a76ab1827b8bff4c3d945b74072d2eb5704716a0c41474ed0a1b404/证据.json"
+  },
+  {
+    "ref": "frame_page_ac4c660e17bf9b3ea866a1f7609056e3f3c8e5a36c2df55272d315629bda703f",
+    "pass": "first",
+    "unitId": "ai_control_scene_1",
+    "draftId": null,
+    "ticket": "e3b5c398-6b34-4047-80bf-dca362493c4b",
+    "range": {
+      "start": 4800,
+      "end": 5750
+    },
+    "framesReported": 10,
+    "exportedImages": 10,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T07:59:36.991Z",
+        "ordinal": 399,
+        "callId": "call_2b992972149e40a5a2fcadbabd071f18",
+        "images": 10
+      }
+    ],
+    "metadata": "帧页/first/frame_page_ac4c660e17bf9b3ea866a1f7609056e3f3c8e5a36c2df55272d315629bda703f/证据.json"
+  },
+  {
+    "ref": "frame_page_b1be50f294a19a0a06cf25f0c47fb22ca6bb065db4e55d2e0b47281b765dfa58",
+    "pass": "first",
+    "unitId": "ai_control_scene_1",
+    "draftId": "unit_draft_dbe23680-cbe0-47b4-a3fd-aa173419942a",
+    "ticket": "2746a243-9e2e-4de0-81b2-b8629ed0a3a9",
+    "range": {
+      "start": 9220,
+      "end": 9630
+    },
+    "framesReported": 5,
+    "exportedImages": 5,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T08:27:59.345Z",
+        "ordinal": 692,
+        "callId": "call_7b01fbce7bc84044bb42280251c9a520",
+        "images": 5
+      }
+    ],
+    "metadata": "帧页/first/frame_page_b1be50f294a19a0a06cf25f0c47fb22ca6bb065db4e55d2e0b47281b765dfa58/证据.json"
+  },
+  {
+    "ref": "frame_page_b421edf13229613662afbb0fc770505fa889ff0537a167f4a7be8fb7e6ccca69",
+    "pass": "first",
+    "unitId": "ai_control_scene_4",
+    "draftId": null,
+    "ticket": "e3b5c398-6b34-4047-80bf-dca362493c4b",
+    "range": {
+      "start": 10400,
+      "end": 17200
+    },
+    "framesReported": 14,
+    "exportedImages": 14,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T08:38:24.995Z",
+        "ordinal": 774,
+        "callId": "call_1782f0ae87dc4d65afcd4607c80fcdfc",
+        "images": 14
+      }
+    ],
+    "metadata": "帧页/first/frame_page_b421edf13229613662afbb0fc770505fa889ff0537a167f4a7be8fb7e6ccca69/证据.json"
+  },
+  {
+    "ref": "frame_page_b4d04005588301ba06af854f5f1f0953f6a39a1f6d15c035e7787536f02eddad",
+    "pass": "first",
+    "unitId": "ai_control_scene_3",
+    "draftId": null,
+    "ticket": "e3b5c398-6b34-4047-80bf-dca362493c4b",
+    "range": {
+      "start": 5400,
+      "end": 14000
+    },
+    "framesReported": 9,
+    "exportedImages": 9,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T08:39:26.410Z",
+        "ordinal": 792,
+        "callId": "call_7443ef6412f14212b46a55ce97a10950",
+        "images": 9
+      }
+    ],
+    "metadata": "帧页/first/frame_page_b4d04005588301ba06af854f5f1f0953f6a39a1f6d15c035e7787536f02eddad/证据.json"
+  },
+  {
+    "ref": "frame_page_c6caf25af34698bafd8c62deaaa6c3be7dfe346d1ccc3fa69a8311ccd8452a41",
+    "pass": "first",
+    "unitId": "ai_control_scene_1",
+    "draftId": null,
+    "ticket": "e3b5c398-6b34-4047-80bf-dca362493c4b",
+    "range": {
+      "start": 1750,
+      "end": 2400
+    },
+    "framesReported": 8,
+    "exportedImages": 8,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T07:59:36.991Z",
+        "ordinal": 399,
+        "callId": "call_2b992972149e40a5a2fcadbabd071f18",
+        "images": 8
+      }
+    ],
+    "metadata": "帧页/first/frame_page_c6caf25af34698bafd8c62deaaa6c3be7dfe346d1ccc3fa69a8311ccd8452a41/证据.json"
+  },
+  {
+    "ref": "frame_page_cf04308325f13f0aa9606148b1148af36362183124245ce3e510c5fa4e1d2bff",
+    "pass": "reverse",
+    "unitId": "ai_control_scene_3",
+    "draftId": null,
+    "ticket": "e3b5c398-6b34-4047-80bf-dca362493c4b",
+    "range": {
+      "start": 5400,
+      "end": 14000
+    },
+    "framesReported": 7,
+    "exportedImages": 7,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T08:40:38.256Z",
+        "ordinal": 805,
+        "callId": "call_555c9f54d34543f98e4e32b1ec0128b0",
+        "images": 7
+      }
+    ],
+    "metadata": "帧页/reverse/frame_page_cf04308325f13f0aa9606148b1148af36362183124245ce3e510c5fa4e1d2bff/证据.json"
+  },
+  {
+    "ref": "frame_page_ddb79418e34ebc64f13fdaa9612adff4c27ac6235bfddbfc5e39f1ab20847969",
+    "pass": "first",
+    "unitId": "ai_control_scene_3",
+    "draftId": null,
+    "ticket": "e3b5c398-6b34-4047-80bf-dca362493c4b",
+    "range": {
+      "start": 4700,
+      "end": 14000
+    },
+    "framesReported": 13,
+    "exportedImages": 13,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T08:38:24.995Z",
+        "ordinal": 774,
+        "callId": "call_1782f0ae87dc4d65afcd4607c80fcdfc",
+        "images": 13
+      }
+    ],
+    "metadata": "帧页/first/frame_page_ddb79418e34ebc64f13fdaa9612adff4c27ac6235bfddbfc5e39f1ab20847969/证据.json"
+  },
+  {
+    "ref": "frame_page_e33aad6c9acb0f3b75069c86fe280a51ec5d9403d29bdc865814f1d489621f2e",
+    "pass": "first",
+    "unitId": "ai_control_scene_2",
+    "draftId": null,
+    "ticket": "e3b5c398-6b34-4047-80bf-dca362493c4b",
+    "range": {
+      "start": 6600,
+      "end": 10800
+    },
+    "framesReported": 13,
+    "exportedImages": 13,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T08:16:44.230Z",
+        "ordinal": 567,
+        "callId": "call_2d3983ceffb34bc29b21d8d4d9abd588",
+        "images": 13
+      }
+    ],
+    "metadata": "帧页/first/frame_page_e33aad6c9acb0f3b75069c86fe280a51ec5d9403d29bdc865814f1d489621f2e/证据.json"
+  },
+  {
+    "ref": "frame_page_ebd0a2e305d6fa94dd7200615ea1642929057d8429cc4c687936291f26b98fa5",
+    "pass": "first",
+    "unitId": "ai_control_scene_1",
+    "draftId": null,
+    "ticket": "e3b5c398-6b34-4047-80bf-dca362493c4b",
+    "range": {
+      "start": 3050,
+      "end": 4050
+    },
+    "framesReported": 10,
+    "exportedImages": 10,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T07:59:36.991Z",
+        "ordinal": 399,
+        "callId": "call_2b992972149e40a5a2fcadbabd071f18",
+        "images": 10
+      }
+    ],
+    "metadata": "帧页/first/frame_page_ebd0a2e305d6fa94dd7200615ea1642929057d8429cc4c687936291f26b98fa5/证据.json"
+  },
+  {
+    "ref": "frame_page_ec53d321269812aa2164f41bac453066efe594028d8c062ba58ab39f753b1fa6",
+    "pass": "first",
+    "unitId": "ai_control_scene_1",
+    "draftId": null,
+    "ticket": "e3b5c398-6b34-4047-80bf-dca362493c4b",
+    "range": {
+      "start": 0,
+      "end": 10500
+    },
+    "framesReported": 16,
+    "exportedImages": 16,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T07:59:28.173Z",
+        "ordinal": 392,
+        "callId": "call_fa341d91659a4f5eb9e24945df5fad83",
+        "images": 16
+      }
+    ],
+    "metadata": "帧页/first/frame_page_ec53d321269812aa2164f41bac453066efe594028d8c062ba58ab39f753b1fa6/证据.json"
+  },
+  {
+    "ref": "frame_page_fe1613508774a719e2e4531c5d8f4c577ca2cc0494aee63f8afacf05975043a0",
+    "pass": "first",
+    "unitId": "ai_control_scene_5",
+    "draftId": null,
+    "ticket": "e3b5c398-6b34-4047-80bf-dca362493c4b",
+    "range": {
+      "start": 3900,
+      "end": 10500
+    },
+    "framesReported": 10,
+    "exportedImages": 10,
+    "captureOutputs": [
+      {
+        "timestamp": "2026-12-06T08:39:49.652Z",
+        "ordinal": 797,
+        "callId": "call_8953ffbb52d04fb2a5b2469607ac8e4f",
+        "images": 10
+      }
+    ],
+    "metadata": "帧页/first/frame_page_fe1613508774a719e2e4531c5d8f4c577ca2cc0494aee63f8afacf05975043a0/证据.json"
+  }
+]

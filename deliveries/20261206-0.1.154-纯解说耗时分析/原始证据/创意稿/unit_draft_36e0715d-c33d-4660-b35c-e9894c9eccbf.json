@@ -1,0 +1,984 @@
+{
+  "action": "submit_draft",
+  "draft": {
+    "id": "unit_draft_36e0715d-c33d-4660-b35c-e9894c9eccbf",
+    "sceneId": "scene_248ce9a9-44ee-49c0-8447-e307cfb7240b",
+    "unitId": "ai_control_scene_3",
+    "startFrame": 699,
+    "endFrame": 1170,
+    "assignmentId": "author-0ec6fb63fc243a2d03a71020dc081a93",
+    "inputRevision": 48,
+    "creativeDecisionId": "creative_decision_65276934-71ed-4929-a01a-d5b77b4f9256",
+    "mode": "full_reference",
+    "template": {
+      "schemaVersion": 2,
+      "research": {
+        "referenceId": "129-c01",
+        "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+        "sourceRange": {
+          "startMs": 5400,
+          "endMs": 14000
+        },
+        "watchEvidence": {
+          "mode": "sampled_frames",
+          "watchedRanges": [
+            {
+              "startMs": 5400,
+              "endMs": 14000
+            }
+          ],
+          "observations": [
+            {
+              "sourceMs": 5400,
+              "observation": "房间满幅，左上名称，底部进度轨、蓝进度条和白点、两端时标、三个独立播放控件同场。"
+            },
+            {
+              "sourceMs": 6400,
+              "observation": "实际相邻帧中窗格及椅子保持身份，底轨进度点已经向右。"
+            },
+            {
+              "sourceMs": 6633,
+              "observation": "反查回写。进度点仍移动，左上题和三个控制独立滞留。"
+            },
+            {
+              "sourceMs": 7000,
+              "observation": "画面从满退到居中，外侧黑区露出。左上找物状态与影像短时共存；播放控件已退。"
+            },
+            {
+              "sourceMs": 7767,
+              "observation": "中横框在焦点图层下保持。左侧花瓶圈出现，它的标签从左向外立起。"
+            },
+            {
+              "sourceMs": 7900,
+              "observation": "反查回写。左侧原花瓶引线保持时，椅圈先于自己的字出现。"
+            },
+            {
+              "sourceMs": 8400,
+              "observation": "中心椅圈和下面连线字已显，窗户蓝圈先立，顶部字仍在淡入。"
+            },
+            {
+              "sourceMs": 9400,
+              "observation": "左花瓶、中央椅、顶窗和右墙四个支点全部在场，各有圈、引线和标签。"
+            },
+            {
+              "sourceMs": 10067,
+              "observation": "周围三项和顶部状态渐淡，椅子圈依然保持蓝色，标题已灰。原图尚未重放大。"
+            },
+            {
+              "sourceMs": 10400,
+              "observation": "反查回写。圈未随花束细微移动，标签在最后一个可见位置退去。"
+            },
+            {
+              "sourceMs": 11400,
+              "observation": "已重新撑满室内，画幅压暗。右侧半透明详情淡进来，左中椅环、右侧同椅缩略图均在；名称、价格、右下蓝 CTA 逐步增加对比。"
+            },
+            {
+              "sourceMs": 11633,
+              "observation": "反查回写。左中椅圈和右卡中同椅小图并存，价格、按钮及题字各自成立。"
+            },
+            {
+              "sourceMs": 13400,
+              "observation": "底图在放大后维持，蓝环与右详情框均清楚。按钮未见任何实际操作。"
+            }
+          ],
+          "evidenceRefs": [
+            "frame_page_b4d04005588301ba06af854f5f1f0953f6a39a1f6d15c035e7787536f02eddad",
+            "frame_page_cf04308325f13f0aa9606148b1148af36362183124245ce3e510c5fa4e1d2bff"
+          ],
+          "reverseAudit": {
+            "mode": "sampled_frames",
+            "watchedRanges": [
+              {
+                "startMs": 5400,
+                "endMs": 14000
+              }
+            ],
+            "observations": [
+              {
+                "sourceMs": 6633,
+                "observation": "进度点仍移动，左上题和三个控制独立滞留。",
+                "relatedElementIds": [
+                  "track",
+                  "header",
+                  "control-0"
+                ],
+                "finding": "relation_correction"
+              },
+              {
+                "sourceMs": 7900,
+                "observation": "左侧原花瓶引线保持时，椅圈先于自己的字出现。",
+                "relatedElementIds": [
+                  "left-line",
+                  "center-ring",
+                  "center-text"
+                ],
+                "finding": "relation_correction"
+              },
+              {
+                "sourceMs": 10400,
+                "observation": "圈未随花束细微移动，标签在最后一个可见位置退去。",
+                "relatedElementIds": [
+                  "left-ring",
+                  "left-text"
+                ],
+                "finding": "relation_correction"
+              },
+              {
+                "sourceMs": 11633,
+                "observation": "左中椅圈和右卡中同椅小图并存，价格、按钮及题字各自成立。",
+                "relatedElementIds": [
+                  "center-ring",
+                  "detail",
+                  "thumbnail",
+                  "cta"
+                ],
+                "finding": "relation_correction"
+              }
+            ],
+            "evidenceRefs": [
+              "frame_page_cf04308325f13f0aa9606148b1148af36362183124245ce3e510c5fa4e1d2bff"
+            ],
+            "reconciled": true
+          },
+          "limitations": [
+            "已核对原片首遍顺序帧、反查帧和可播放实料试演的关键帧。原片声音、原速连续主观听看、精确缓动曲线待核。试演无声。"
+          ]
+        },
+        "researchConclusion": "闸机实拍是权限主题的示意。由计算场的核验结果进入，由设备核验框接到赛道边线。"
+      },
+      "templateElements": [
+        {
+          "elementId": "gate",
+          "kind": "video_slot",
+          "sourceRange": {
+            "startMs": 5400,
+            "endMs": 14000
+          },
+          "visualRole": "同一房间连贯变形",
+          "visualDescription": "同一房间连贯变形，满幅退成中央窗再回满幅并压暗",
+          "layout": "满幅退成中央窗再回满幅并压暗",
+          "motion": "满幅退成中央窗再回满幅并压暗",
+          "required": true
+        },
+        {
+          "elementId": "header",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 5400,
+            "endMs": 6800
+          },
+          "visualRole": "原片名称",
+          "visualDescription": "原片名称，左上",
+          "layout": "左上",
+          "motion": "左上",
+          "required": true
+        },
+        {
+          "elementId": "track",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 5400,
+            "endMs": 6800
+          },
+          "visualRole": "轨与点",
+          "visualDescription": "轨与点，下方轨道和白点、随时长前推",
+          "layout": "下方轨道和白点、随时长前推",
+          "motion": "下方轨道和白点、随时长前推",
+          "required": true
+        },
+        {
+          "elementId": "clock-first",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 5400,
+            "endMs": 6800
+          },
+          "visualRole": "左时标",
+          "visualDescription": "左时标，轨左",
+          "layout": "轨左",
+          "motion": "轨左",
+          "required": true
+        },
+        {
+          "elementId": "clock-last",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 5400,
+            "endMs": 6800
+          },
+          "visualRole": "右时标",
+          "visualDescription": "右时标，轨右",
+          "layout": "轨右",
+          "motion": "轨右",
+          "required": true
+        },
+        {
+          "elementId": "control-0",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 5400,
+            "endMs": 6800
+          },
+          "visualRole": "前进",
+          "visualDescription": "前进，底部第1个独立控件",
+          "layout": "底部第1个独立控件",
+          "motion": "底部第1个独立控件",
+          "required": true
+        },
+        {
+          "elementId": "control-1",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 5400,
+            "endMs": 6800
+          },
+          "visualRole": "播放",
+          "visualDescription": "播放，底部第2个独立控件",
+          "layout": "底部第2个独立控件",
+          "motion": "底部第2个独立控件",
+          "required": true
+        },
+        {
+          "elementId": "control-2",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 5400,
+            "endMs": 6800
+          },
+          "visualRole": "全屏",
+          "visualDescription": "全屏，底部第3个独立控件",
+          "layout": "底部第3个独立控件",
+          "motion": "底部第3个独立控件",
+          "required": true
+        },
+        {
+          "elementId": "find",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 6900,
+            "endMs": 10400
+          },
+          "visualRole": "找物状态",
+          "visualDescription": "找物状态，左上独立渐退",
+          "layout": "左上独立渐退",
+          "motion": "左上独立渐退",
+          "required": true
+        },
+        {
+          "elementId": "left-ring",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 7450,
+            "endMs": 10400
+          },
+          "visualRole": "花瓶蓝色聚焦圈",
+          "visualDescription": "花瓶蓝色聚焦圈，第1支点先显",
+          "layout": "第1支点先显",
+          "motion": "第1支点先显",
+          "required": true
+        },
+        {
+          "elementId": "left-line",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 7530,
+            "endMs": 10400
+          },
+          "visualRole": "花瓶引线",
+          "visualDescription": "花瓶引线，从圈外伸向小字",
+          "layout": "从圈外伸向小字",
+          "motion": "从圈外伸向小字",
+          "required": true
+        },
+        {
+          "elementId": "left-text",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 7600,
+            "endMs": 10400
+          },
+          "visualRole": "花瓶标签",
+          "visualDescription": "花瓶标签，引线外",
+          "layout": "引线外",
+          "motion": "引线外",
+          "required": true
+        },
+        {
+          "elementId": "center-ring",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 7850,
+            "endMs": 14000
+          },
+          "visualRole": "椅子蓝色聚焦圈",
+          "visualDescription": "椅子蓝色聚焦圈，第2支点先显",
+          "layout": "第2支点先显",
+          "motion": "第2支点先显",
+          "required": true
+        },
+        {
+          "elementId": "center-line",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 7930,
+            "endMs": 10500
+          },
+          "visualRole": "椅子引线",
+          "visualDescription": "椅子引线，从圈外伸向小字",
+          "layout": "从圈外伸向小字",
+          "motion": "从圈外伸向小字",
+          "required": true
+        },
+        {
+          "elementId": "center-text",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 8000,
+            "endMs": 10500
+          },
+          "visualRole": "椅子标签",
+          "visualDescription": "椅子标签，引线外",
+          "layout": "引线外",
+          "motion": "引线外",
+          "required": true
+        },
+        {
+          "elementId": "top-ring",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 8150,
+            "endMs": 10400
+          },
+          "visualRole": "窗户蓝色聚焦圈",
+          "visualDescription": "窗户蓝色聚焦圈，第3支点先显",
+          "layout": "第3支点先显",
+          "motion": "第3支点先显",
+          "required": true
+        },
+        {
+          "elementId": "top-line",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 8230,
+            "endMs": 10400
+          },
+          "visualRole": "窗户引线",
+          "visualDescription": "窗户引线，从圈外伸向小字",
+          "layout": "从圈外伸向小字",
+          "motion": "从圈外伸向小字",
+          "required": true
+        },
+        {
+          "elementId": "top-text",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 8300,
+            "endMs": 10400
+          },
+          "visualRole": "窗户标签",
+          "visualDescription": "窗户标签，引线外",
+          "layout": "引线外",
+          "motion": "引线外",
+          "required": true
+        },
+        {
+          "elementId": "right-ring",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 8660,
+            "endMs": 10400
+          },
+          "visualRole": "墙面蓝色聚焦圈",
+          "visualDescription": "墙面蓝色聚焦圈，第4支点先显",
+          "layout": "第4支点先显",
+          "motion": "第4支点先显",
+          "required": true
+        },
+        {
+          "elementId": "right-line",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 8740,
+            "endMs": 10400
+          },
+          "visualRole": "墙面引线",
+          "visualDescription": "墙面引线，从圈外伸向小字",
+          "layout": "从圈外伸向小字",
+          "motion": "从圈外伸向小字",
+          "required": true
+        },
+        {
+          "elementId": "right-text",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 8810,
+            "endMs": 10400
+          },
+          "visualRole": "墙面标签",
+          "visualDescription": "墙面标签，引线外",
+          "layout": "引线外",
+          "motion": "引线外",
+          "required": true
+        },
+        {
+          "elementId": "veil",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 10800,
+            "endMs": 14000
+          },
+          "visualRole": "压暗层",
+          "visualDescription": "压暗层，拓回全幅后渐暗",
+          "layout": "拓回全幅后渐暗",
+          "motion": "拓回全幅后渐暗",
+          "required": true
+        },
+        {
+          "elementId": "detail",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 11250,
+            "endMs": 14000
+          },
+          "visualRole": "透明详情壳",
+          "visualDescription": "透明详情壳，右侧与圈并存，细框宜再右移确保不遮圈",
+          "layout": "右侧与圈并存，细框宜再右移确保不遮圈",
+          "motion": "右侧与圈并存，细框宜再右移确保不遮圈",
+          "required": true
+        },
+        {
+          "elementId": "thumbnail",
+          "kind": "video_slot",
+          "sourceRange": {
+            "startMs": 11350,
+            "endMs": 14000
+          },
+          "visualRole": "同椅缩略图",
+          "visualDescription": "同椅缩略图，同源闸机终端裁切，继续同源时间",
+          "layout": "同源闸机终端裁切，继续同源时间",
+          "motion": "同源闸机终端裁切，继续同源时间",
+          "required": true
+        },
+        {
+          "elementId": "detail-title",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 11400,
+            "endMs": 14000
+          },
+          "visualRole": "名称",
+          "visualDescription": "名称，详情中上",
+          "layout": "详情中上",
+          "motion": "详情中上",
+          "required": true
+        },
+        {
+          "elementId": "detail-subtitle",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 11500,
+            "endMs": 14000
+          },
+          "visualRole": "原价格字",
+          "visualDescription": "原价格字，详情次行",
+          "layout": "详情次行",
+          "motion": "详情次行",
+          "required": true
+        },
+        {
+          "elementId": "cta",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 11600,
+            "endMs": 14000
+          },
+          "visualRole": "蓝按钮",
+          "visualDescription": "蓝按钮，内右下，保持",
+          "layout": "内右下，保持",
+          "motion": "内右下，保持",
+          "required": true
+        },
+        {
+          "elementId": "cta-text",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 11600,
+            "endMs": 14000
+          },
+          "visualRole": "按钮字",
+          "visualDescription": "按钮字，蓝底内部",
+          "layout": "蓝底内部",
+          "motion": "蓝底内部",
+          "required": true
+        }
+      ],
+      "substitutions": [
+        {
+          "elementId": "gate",
+          "targetRange": {
+            "startFrame": 699,
+            "endFrame": 1170
+          },
+          "adaptation": "满幅退成中央窗再回满幅并压暗",
+          "preservedRole": "同一房间连贯变形",
+          "targetType": "asset",
+          "assetIds": [
+            "asset_9f4185b9-eabc-4ce2-b813-5e0ddce0d992"
+          ],
+          "sourceRanges": [
+            {
+              "startMs": 50,
+              "endMs": 4100,
+              "assetId": "asset_9f4185b9-eabc-4ce2-b813-5e0ddce0d992"
+            }
+          ]
+        },
+        {
+          "elementId": "header",
+          "targetRange": {
+            "startFrame": 699,
+            "endFrame": 785
+          },
+          "adaptation": "左上",
+          "preservedRole": "原片名称",
+          "targetType": "text",
+          "replacementText": "设备权限 · 示意"
+        },
+        {
+          "elementId": "track",
+          "targetRange": {
+            "startFrame": 699,
+            "endFrame": 785
+          },
+          "adaptation": "下方轨道和白点、随时长前推",
+          "preservedRole": "轨与点",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "clock-first",
+          "targetRange": {
+            "startFrame": 699,
+            "endFrame": 785
+          },
+          "adaptation": "轨左",
+          "preservedRole": "左时标",
+          "targetType": "text",
+          "replacementText": "00:00"
+        },
+        {
+          "elementId": "clock-last",
+          "targetRange": {
+            "startFrame": 699,
+            "endFrame": 785
+          },
+          "adaptation": "轨右",
+          "preservedRole": "右时标",
+          "targetType": "text",
+          "replacementText": "项目时间"
+        },
+        {
+          "elementId": "control-0",
+          "targetRange": {
+            "startFrame": 699,
+            "endFrame": 785
+          },
+          "adaptation": "底部第1个独立控件",
+          "preservedRole": "前进",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "control-1",
+          "targetRange": {
+            "startFrame": 699,
+            "endFrame": 785
+          },
+          "adaptation": "底部第2个独立控件",
+          "preservedRole": "播放",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "control-2",
+          "targetRange": {
+            "startFrame": 699,
+            "endFrame": 785
+          },
+          "adaptation": "底部第3个独立控件",
+          "preservedRole": "全屏",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "find",
+          "targetRange": {
+            "startFrame": 789,
+            "endFrame": 1017
+          },
+          "adaptation": "左上独立渐退",
+          "preservedRole": "找物状态",
+          "targetType": "text",
+          "replacementText": "设备权限核验"
+        },
+        {
+          "elementId": "left-ring",
+          "targetRange": {
+            "startFrame": 812,
+            "endFrame": 1017
+          },
+          "adaptation": "第1支点先显",
+          "preservedRole": "花瓶蓝色聚焦圈",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "left-line",
+          "targetRange": {
+            "startFrame": 817,
+            "endFrame": 1017
+          },
+          "adaptation": "从圈外伸向小字",
+          "preservedRole": "花瓶引线",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "left-text",
+          "targetRange": {
+            "startFrame": 824,
+            "endFrame": 1017
+          },
+          "adaptation": "引线外",
+          "preservedRole": "花瓶标签",
+          "targetType": "text",
+          "replacementText": "联网隔离"
+        },
+        {
+          "elementId": "center-ring",
+          "targetRange": {
+            "startFrame": 847,
+            "endFrame": 1170
+          },
+          "adaptation": "第2支点先显",
+          "preservedRole": "椅子蓝色聚焦圈",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "center-line",
+          "targetRange": {
+            "startFrame": 854,
+            "endFrame": 1023
+          },
+          "adaptation": "从圈外伸向小字",
+          "preservedRole": "椅子引线",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "center-text",
+          "targetRange": {
+            "startFrame": 861,
+            "endFrame": 1023
+          },
+          "adaptation": "引线外",
+          "preservedRole": "椅子标签",
+          "targetType": "text",
+          "replacementText": "通行授权"
+        },
+        {
+          "elementId": "top-ring",
+          "targetRange": {
+            "startFrame": 875,
+            "endFrame": 1017
+          },
+          "adaptation": "第3支点先显",
+          "preservedRole": "窗户蓝色聚焦圈",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "top-line",
+          "targetRange": {
+            "startFrame": 882,
+            "endFrame": 1017
+          },
+          "adaptation": "从圈外伸向小字",
+          "preservedRole": "窗户引线",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "top-text",
+          "targetRange": {
+            "startFrame": 889,
+            "endFrame": 1017
+          },
+          "adaptation": "引线外",
+          "preservedRole": "窗户标签",
+          "targetType": "text",
+          "replacementText": "协作许可"
+        },
+        {
+          "elementId": "right-ring",
+          "targetRange": {
+            "startFrame": 915,
+            "endFrame": 1017
+          },
+          "adaptation": "第4支点先显",
+          "preservedRole": "墙面蓝色聚焦圈",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "right-line",
+          "targetRange": {
+            "startFrame": 921,
+            "endFrame": 1017
+          },
+          "adaptation": "从圈外伸向小字",
+          "preservedRole": "墙面引线",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "right-text",
+          "targetRange": {
+            "startFrame": 926,
+            "endFrame": 1017
+          },
+          "adaptation": "引线外",
+          "preservedRole": "墙面标签",
+          "targetType": "text",
+          "replacementText": "外部平台"
+        },
+        {
+          "elementId": "veil",
+          "targetRange": {
+            "startFrame": 1044,
+            "endFrame": 1170
+          },
+          "adaptation": "拓回全幅后渐暗",
+          "preservedRole": "压暗层",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "detail",
+          "targetRange": {
+            "startFrame": 1080,
+            "endFrame": 1170
+          },
+          "adaptation": "右侧与圈并存，细框宜再右移确保不遮圈",
+          "preservedRole": "透明详情壳",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "thumbnail",
+          "targetRange": {
+            "startFrame": 1089,
+            "endFrame": 1170
+          },
+          "adaptation": "同源闸机终端裁切，继续同源时间",
+          "preservedRole": "同椅缩略图",
+          "targetType": "asset",
+          "assetIds": [
+            "asset_9f4185b9-eabc-4ce2-b813-5e0ddce0d992"
+          ],
+          "sourceRanges": [
+            {
+              "startMs": 50,
+              "endMs": 4100,
+              "assetId": "asset_9f4185b9-eabc-4ce2-b813-5e0ddce0d992"
+            }
+          ]
+        },
+        {
+          "elementId": "detail-title",
+          "targetRange": {
+            "startFrame": 1093,
+            "endFrame": 1170
+          },
+          "adaptation": "详情中上",
+          "preservedRole": "名称",
+          "targetType": "text",
+          "replacementText": "权限需要核验"
+        },
+        {
+          "elementId": "detail-subtitle",
+          "targetRange": {
+            "startFrame": 1096,
+            "endFrame": 1170
+          },
+          "adaptation": "详情次行",
+          "preservedRole": "原价格字",
+          "targetType": "text",
+          "replacementText": "任务结果与通行许可分别核验"
+        },
+        {
+          "elementId": "cta",
+          "targetRange": {
+            "startFrame": 1099,
+            "endFrame": 1170
+          },
+          "adaptation": "内右下，保持",
+          "preservedRole": "蓝按钮",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "cta-text",
+          "targetRange": {
+            "startFrame": 1099,
+            "endFrame": 1170
+          },
+          "adaptation": "蓝底内部",
+          "preservedRole": "按钮字",
+          "targetType": "text",
+          "replacementText": "查看权限"
+        }
+      ],
+      "relations": [
+        {
+          "relationId": "early",
+          "elementIds": [
+            "gate",
+            "track",
+            "header"
+          ],
+          "relationType": "hold",
+          "sourceRange": {
+            "startMs": 5550,
+            "endMs": 6650
+          },
+          "targetRange": {
+            "startFrame": 709,
+            "endFrame": 778
+          },
+          "description": "满幅实拍继续，独立底轨推进，控件和标题稳住。",
+          "sequence": 0
+        },
+        {
+          "relationId": "build",
+          "elementIds": [
+            "gate",
+            "left-ring",
+            "center-ring",
+            "top-ring",
+            "right-ring"
+          ],
+          "relationType": "hold",
+          "sourceRange": {
+            "startMs": 7650,
+            "endMs": 9600
+          },
+          "targetRange": {
+            "startFrame": 828,
+            "endFrame": 976
+          },
+          "description": "回缩空间内四个圈、线和字先后累积。",
+          "sequence": 1
+        },
+        {
+          "relationId": "inherit",
+          "elementIds": [
+            "center-ring",
+            "gate",
+            "detail"
+          ],
+          "relationType": "hold",
+          "sourceRange": {
+            "startMs": 10300,
+            "endMs": 11800
+          },
+          "targetRange": {
+            "startFrame": 1012,
+            "endFrame": 1105
+          },
+          "description": "其他三项退出，一个蓝圈带着原实拍拓回暗色满幅，右框及同源缩略接管结果。",
+          "sequence": 2
+        },
+        {
+          "relationId": "settle",
+          "elementIds": [
+            "center-ring",
+            "thumbnail",
+            "cta",
+            "detail-title"
+          ],
+          "relationType": "overlap",
+          "sourceRange": {
+            "startMs": 11800,
+            "endMs": 13400
+          },
+          "targetRange": {
+            "startFrame": 1105,
+            "endFrame": 1152
+          },
+          "description": "保留同一终端圈与同源缩图，详情信息和蓝钮稳定。",
+          "sequence": 3
+        }
+      ],
+      "migrationReview": {
+        "preservedElementIds": [
+          "gate",
+          "header",
+          "track",
+          "clock-first",
+          "clock-last",
+          "control-0",
+          "control-1",
+          "control-2",
+          "find",
+          "left-ring",
+          "left-line",
+          "left-text",
+          "center-ring",
+          "center-line",
+          "center-text",
+          "top-ring",
+          "top-line",
+          "top-text",
+          "right-ring",
+          "right-line",
+          "right-text",
+          "veil",
+          "detail",
+          "thumbnail",
+          "detail-title",
+          "detail-subtitle",
+          "cta",
+          "cta-text"
+        ],
+        "unresolvedElements": [],
+        "trialEvidence": {
+          "path": "E:\\ai\\VideoCut\\workspace\\projects\\project_ca896b5df8a857b5ff367f17559b2421\\reports\\unit-drafts\\production_run_9ad006ca4b90b10a8153d7e3181d150a\\material-trials\\c35324cff1b943f9cef2c541b5f364ede544ad4fda9626d4a969323836d99513\\a4db0873821bcf8e820e7a5edbe83399af96fdfefe0dc53db603a05e752712cd.mp4",
+          "sha256": "a4db0873821bcf8e820e7a5edbe83399af96fdfefe0dc53db603a05e752712cd",
+          "coveredRange": {
+            "startFrame": 699,
+            "endFrame": 1170
+          }
+        },
+        "authorConclusion": "ready",
+        "conclusion": "局部 F160 窗内两圈先立，F286 四支点各自可认，F400 原闸机回满并留一个蓝圈，右卡小图同源。正式成片把右卡左缘向右移，保持蓝圈完整。"
+      }
+    },
+    "deviationApprovals": [],
+    "materialTrial": {
+      "path": "E:\\ai\\VideoCut\\workspace\\projects\\project_ca896b5df8a857b5ff367f17559b2421\\reports\\unit-drafts\\production_run_9ad006ca4b90b10a8153d7e3181d150a\\material-trials\\c35324cff1b943f9cef2c541b5f364ede544ad4fda9626d4a969323836d99513\\a4db0873821bcf8e820e7a5edbe83399af96fdfefe0dc53db603a05e752712cd.mp4",
+      "sha256": "a4db0873821bcf8e820e7a5edbe83399af96fdfefe0dc53db603a05e752712cd",
+      "durationMs": 19625
+    },
+    "reference": {
+      "researchDecisionId": "creative_decision_65276934-71ed-4929-a01a-d5b77b4f9256",
+      "kind": "creative",
+      "id": "129-c01",
+      "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+      "startMs": 5400,
+      "endMs": 14000
+    },
+    "referenceRequirement": "visual",
+    "assets": [
+      {
+        "assetId": "asset_9f4185b9-eabc-4ce2-b813-5e0ddce0d992",
+        "sourceRange": {
+          "startMs": 50,
+          "endMs": 4100
+        },
+        "role": "pexels-9910318.mp4",
+        "mediaUse": "video_slot",
+        "sourceHash": "67be8cbe1af79a73da42d668d36fe6e71ef10a957cdd67d27deed085eb03f027"
+      }
+    ],
+    "path": "E:\\ai\\VideoCut\\workspace\\projects\\project_ca896b5df8a857b5ff367f17559b2421\\reports\\unit-drafts\\production_run_9ad006ca4b90b10a8153d7e3181d150a\\unit_draft_36e0715d-c33d-4660-b35c-e9894c9eccbf.md",
+    "sha256": "0ee1440f5987fd23ef8c0a0640881bc5873e933c0352961ef2126eddc95b833a"
+  },
+  "operationId": "delivery-e3b5c398-6b34-4047-80bf-dca362493c4b-3"
+}

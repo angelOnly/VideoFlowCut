@@ -1,0 +1,1088 @@
+{
+  "action": "submit_draft",
+  "draft": {
+    "id": "unit_draft_2f8cccec-88c0-4b01-bdb5-1f21d6ffa187",
+    "sceneId": "scene_955feae0-f63f-4e44-8db7-a10fc4d7d342",
+    "unitId": "ai_control_scene_4",
+    "startFrame": 1170,
+    "endFrame": 1470,
+    "assignmentId": "author-0ec6fb63fc243a2d03a71020dc081a93",
+    "inputRevision": 64,
+    "creativeDecisionId": "creative_decision_156e89de-e080-4b64-8ad5-f54e4359d091",
+    "mode": "full_reference",
+    "template": {
+      "schemaVersion": 2,
+      "research": {
+        "referenceId": "122-c01",
+        "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+        "sourceRange": {
+          "startMs": 10400,
+          "endMs": 17200
+        },
+        "watchEvidence": {
+          "mode": "sampled_frames",
+          "watchedRanges": [
+            {
+              "startMs": 10400,
+              "endMs": 17200
+            }
+          ],
+          "observations": [
+            {
+              "sourceMs": 10400,
+              "observation": "上一回合满幅在收束，右上频道黑黄框，右下 3–1 比分和 55′ 仍在。"
+            },
+            {
+              "sourceMs": 10567,
+              "observation": "入口加密回写。旧单大实拍仍展示，黄斜楔由左斜入，深色窄斜边跟楔走。"
+            },
+            {
+              "sourceMs": 10600,
+              "observation": "入口加密回写。斜楔横穿过中部，新画已从左右边缘露出；宽深色中带仍介于两画面之间，区别于楔的窄斜边。"
+            },
+            {
+              "sourceMs": 10633,
+              "observation": "入口加密回写。三件同场。中带上方黄色短垂线开始自顶向下；粗斜楔已在右半，盖住右画面及右上包装一部，左画面继续见。"
+            },
+            {
+              "sourceMs": 10667,
+              "observation": "入口加密回写。黄色斜楔只余右下角，深带变窄，垂线进一步伸至画面中段，右画露得更多。"
+            },
+            {
+              "sourceMs": 10733,
+              "observation": "入口加密回写。黄楔已经退出，深带继续变窄，竖线仍长，左右实拍同时往中央展开。"
+            },
+            {
+              "sourceMs": 10833,
+              "observation": "入口加密回写。中央深带几乎只剩线基，黄垂线贯穿大部高度，左右各自标签成立。"
+            },
+            {
+              "sourceMs": 10900,
+              "observation": "两路并屏。左主机位、右反打高机位各有各自己的标题，中间黄线。右上黑黄框保持，比分时间已转 61′。"
+            },
+            {
+              "sourceMs": 11900,
+              "observation": "两边是同一进攻各自可读的场内位置，分屏平行运动，标记还未进入。"
+            },
+            {
+              "sourceMs": 12533,
+              "observation": "反查回写。独立椭圆亮域早于黄路径补完。"
+            },
+            {
+              "sourceMs": 12900,
+              "observation": "左右各一块亮椭圆聚焦，暗边出，黄虚线各自沿球行进，两个地面圆各自指人。左侧人名小签开始。"
+            },
+            {
+              "sourceMs": 13900,
+              "observation": "两边实体黄箭头跟在虚线之后发出，右侧行为标签和左身份标签已全显。底部另有双语字幕条。"
+            },
+            {
+              "sourceMs": 13966,
+              "observation": "反查回写。实体箭头盖在各自仍留的虚线上，双标签共存。"
+            },
+            {
+              "sourceMs": 14666,
+              "observation": "反查回写。双标签撤走，宽画面里一个临时时标接位。"
+            },
+            {
+              "sourceMs": 14900,
+              "observation": "回单大主机位，比分仍在，分屏框与两视角标签退场，左上小型速度/帧读数现在出现。"
+            },
+            {
+              "sourceMs": 15400,
+              "observation": "单大画面的比分更新 3–2，底字先淡，画面运动仍在。"
+            },
+            {
+              "sourceMs": 15400,
+              "observation": "反查回写。实拍保持，右下更新先于核验卡。"
+            },
+            {
+              "sourceMs": 15900,
+              "observation": "倾斜黑色核验卡有白边和黄确认字、勾，覆盖左上区域，底实拍仍能看见结果。"
+            },
+            {
+              "sourceMs": 16900,
+              "observation": "比分、驻留核验卡及单大画面继续共存，比分保持。"
+            }
+          ],
+          "evidenceRefs": [
+            "frame_page_b421edf13229613662afbb0fc770505fa889ff0537a167f4a7be8fb7e6ccca69",
+            "frame_page_7453a8532ce4f5f6c975535dfaa4730ceadc9560e1b7f616c4383acbd94aae47",
+            "frame_page_9b44a424345d8599cd7a34439267851dcda7b2a151d3ee833b108a8dcc3bc270"
+          ],
+          "reverseAudit": {
+            "mode": "sampled_frames",
+            "watchedRanges": [
+              {
+                "startMs": 10400,
+                "endMs": 17200
+              }
+            ],
+            "observations": [
+              {
+                "sourceMs": 12533,
+                "observation": "独立椭圆亮域早于黄路径补完。",
+                "relatedElementIds": [
+                  "left-mask",
+                  "right-mask",
+                  "left-route"
+                ],
+                "finding": "relation_correction"
+              },
+              {
+                "sourceMs": 13966,
+                "observation": "实体箭头盖在各自仍留的虚线上，双标签共存。",
+                "relatedElementIds": [
+                  "left-arrow",
+                  "right-arrow",
+                  "left-route",
+                  "right-route"
+                ],
+                "finding": "relation_correction"
+              },
+              {
+                "sourceMs": 14666,
+                "observation": "双标签撤走，宽画面里一个临时时标接位。",
+                "relatedElementIds": [
+                  "left-label",
+                  "right-label",
+                  "readout"
+                ],
+                "finding": "relation_correction"
+              },
+              {
+                "sourceMs": 15400,
+                "observation": "实拍保持，右下更新先于核验卡。",
+                "relatedElementIds": [
+                  "wide",
+                  "score-copy",
+                  "decision-card"
+                ],
+                "finding": "relation_correction"
+              },
+              {
+                "sourceMs": 10633,
+                "observation": "三件同场。中带上方黄色短垂线开始自顶向下；粗斜楔已在右半，盖住右画面及右上包装一部，左画面继续见。",
+                "relatedElementIds": [
+                  "yellow-wedge",
+                  "dark-center-band",
+                  "divider"
+                ],
+                "finding": "split_element"
+              },
+              {
+                "sourceMs": 10667,
+                "observation": "黄色斜楔只余右下角，深带变窄，垂线进一步伸至画面中段，右画露得更多。",
+                "relatedElementIds": [
+                  "yellow-wedge",
+                  "dark-center-band",
+                  "divider",
+                  "wide"
+                ],
+                "finding": "relation_correction"
+              }
+            ],
+            "evidenceRefs": [
+              "frame_page_7453a8532ce4f5f6c975535dfaa4730ceadc9560e1b7f616c4383acbd94aae47",
+              "frame_page_9b44a424345d8599cd7a34439267851dcda7b2a151d3ee833b108a8dcc3bc270"
+            ],
+            "reconciled": true
+          },
+          "limitations": [
+            "已核对原片首遍顺序帧、反查帧和可播放实料试演的关键帧。原片声音、原速连续主观听看、精确缓动曲线待核。试演无声。"
+          ]
+        },
+        "researchConclusion": "第三场的验证框退出接黄色分线。竞技实拍呈现继续向前的动力，随后审查判断才落下。"
+      },
+      "templateElements": [
+        {
+          "elementId": "wide",
+          "kind": "video_slot",
+          "sourceRange": {
+            "startMs": 10400,
+            "endMs": 17200
+          },
+          "visualRole": "主机位持续",
+          "visualDescription": "主机位持续，宽景左窗再回归居中大景",
+          "layout": "宽景左窗再回归居中大景",
+          "motion": "宽景左窗再回归居中大景",
+          "required": true
+        },
+        {
+          "elementId": "var-angle-b",
+          "kind": "video_slot",
+          "sourceRange": {
+            "startMs": 10800,
+            "endMs": 14650
+          },
+          "visualRole": "独立右反打高机位",
+          "visualDescription": "独立右反打高机位，右半同源局部；保持单独光域、路线、站位与退场",
+          "layout": "右半同源局部；保持单独光域、路线、站位与退场",
+          "motion": "右半同源局部；保持单独光域、路线、站位与退场",
+          "required": true
+        },
+        {
+          "elementId": "divider",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 10633,
+            "endMs": 14650
+          },
+          "visualRole": "黄分线",
+          "visualDescription": "初为深色中带上的短细黄垂线，自顶向下增长，深带收窄后沿双窗交界保持。",
+          "layout": "中心，合窗时退出",
+          "motion": "先竖向抽长，随后双窗彼此推进，垂线维持画面中轴。",
+          "required": true
+        },
+        {
+          "elementId": "channel",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 10400,
+            "endMs": 17200
+          },
+          "visualRole": "频道黑黄框",
+          "visualDescription": "频道黑黄框，右上持续",
+          "layout": "右上持续",
+          "motion": "右上持续",
+          "required": true
+        },
+        {
+          "elementId": "score-chip",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 10400,
+            "endMs": 17200
+          },
+          "visualRole": "比分外框",
+          "visualDescription": "比分外框，右下持续",
+          "layout": "右下持续",
+          "motion": "右下持续",
+          "required": true
+        },
+        {
+          "elementId": "score-copy",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 10400,
+            "endMs": 17200
+          },
+          "visualRole": "比分/时间显示",
+          "visualDescription": "比分/时间显示，结果前更新位置不变",
+          "layout": "结果前更新位置不变",
+          "motion": "结果前更新位置不变",
+          "required": true
+        },
+        {
+          "elementId": "left-label",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 10800,
+            "endMs": 14650
+          },
+          "visualRole": "主机标签",
+          "visualDescription": "主机标签，左窗左上",
+          "layout": "左窗左上",
+          "motion": "左窗左上",
+          "required": true
+        },
+        {
+          "elementId": "right-label",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 10800,
+            "endMs": 14650
+          },
+          "visualRole": "反打视角标签",
+          "visualDescription": "反打视角标签，右窗右上",
+          "layout": "右窗右上",
+          "motion": "右窗右上",
+          "required": true
+        },
+        {
+          "elementId": "left-mask",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 12330,
+            "endMs": 14650
+          },
+          "visualRole": "单独椭圆亮域",
+          "visualDescription": "单独椭圆亮域，第1个窗的压暗隔离",
+          "layout": "第1个窗的压暗隔离",
+          "motion": "第1个窗的压暗隔离",
+          "required": true
+        },
+        {
+          "elementId": "left-route",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 12500,
+            "endMs": 14650
+          },
+          "visualRole": "黄虚线",
+          "visualDescription": "黄虚线，亮域内沿真实动作推进",
+          "layout": "亮域内沿真实动作推进",
+          "motion": "亮域内沿真实动作推进",
+          "required": true
+        },
+        {
+          "elementId": "left-spot",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 12600,
+            "endMs": 14650
+          },
+          "visualRole": "地面小圆",
+          "visualDescription": "地面小圆，各窗对应落位",
+          "layout": "各窗对应落位",
+          "motion": "各窗对应落位",
+          "required": true
+        },
+        {
+          "elementId": "left-arrow",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 13200,
+            "endMs": 14650
+          },
+          "visualRole": "实体箭头",
+          "visualDescription": "实体箭头，保留虚线同时前推",
+          "layout": "保留虚线同时前推",
+          "motion": "保留虚线同时前推",
+          "required": true
+        },
+        {
+          "elementId": "left-focus",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 12700,
+            "endMs": 14650
+          },
+          "visualRole": "身份／动作签",
+          "visualDescription": "身份／动作签，各窗近焦点",
+          "layout": "各窗近焦点",
+          "motion": "各窗近焦点",
+          "required": true
+        },
+        {
+          "elementId": "right-mask",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 12330,
+            "endMs": 14650
+          },
+          "visualRole": "单独椭圆亮域",
+          "visualDescription": "单独椭圆亮域，第2个窗的压暗隔离",
+          "layout": "第2个窗的压暗隔离",
+          "motion": "第2个窗的压暗隔离",
+          "required": true
+        },
+        {
+          "elementId": "right-route",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 12500,
+            "endMs": 14650
+          },
+          "visualRole": "黄虚线",
+          "visualDescription": "黄虚线，亮域内沿真实动作推进",
+          "layout": "亮域内沿真实动作推进",
+          "motion": "亮域内沿真实动作推进",
+          "required": true
+        },
+        {
+          "elementId": "right-spot",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 12600,
+            "endMs": 14650
+          },
+          "visualRole": "地面小圆",
+          "visualDescription": "地面小圆，各窗对应落位",
+          "layout": "各窗对应落位",
+          "motion": "各窗对应落位",
+          "required": true
+        },
+        {
+          "elementId": "right-arrow",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 13200,
+            "endMs": 14650
+          },
+          "visualRole": "实体箭头",
+          "visualDescription": "实体箭头，保留虚线同时前推",
+          "layout": "保留虚线同时前推",
+          "motion": "保留虚线同时前推",
+          "required": true
+        },
+        {
+          "elementId": "right-focus",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 13250,
+            "endMs": 14650
+          },
+          "visualRole": "身份／动作签",
+          "visualDescription": "身份／动作签，各窗近焦点",
+          "layout": "各窗近焦点",
+          "motion": "各窗近焦点",
+          "required": true
+        },
+        {
+          "elementId": "caption",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 13650,
+            "endMs": 15350
+          },
+          "visualRole": "解析字幕角色",
+          "visualDescription": "解析字幕角色，独立底层，绑定整片字幕轨",
+          "layout": "独立底层，绑定整片字幕轨",
+          "motion": "独立底层，绑定整片字幕轨",
+          "required": true
+        },
+        {
+          "elementId": "readout",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 14655,
+            "endMs": 15550
+          },
+          "visualRole": "小型临时时标",
+          "visualDescription": "小型临时时标，合窗后左上",
+          "layout": "合窗后左上",
+          "motion": "合窗后左上",
+          "required": true
+        },
+        {
+          "elementId": "decision-card",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 15720,
+            "endMs": 17200
+          },
+          "visualRole": "斜黑结果卡",
+          "visualDescription": "斜黑结果卡，左上压在大景上",
+          "layout": "左上压在大景上",
+          "motion": "左上压在大景上",
+          "required": true
+        },
+        {
+          "elementId": "decision-check",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 15770,
+            "endMs": 17200
+          },
+          "visualRole": "黄勾",
+          "visualDescription": "黄勾，卡内独立确认记号",
+          "layout": "卡内独立确认记号",
+          "motion": "卡内独立确认记号",
+          "required": true
+        },
+        {
+          "elementId": "decision-title",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 15770,
+            "endMs": 17200
+          },
+          "visualRole": "黄色核验结果",
+          "visualDescription": "黄色核验结果，卡内正字",
+          "layout": "卡内正字",
+          "motion": "卡内正字",
+          "required": true
+        },
+        {
+          "elementId": "decision-sub",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 15830,
+            "endMs": 17200
+          },
+          "visualRole": "核验附字",
+          "visualDescription": "核验附字，卡内下方",
+          "layout": "卡内下方",
+          "motion": "卡内下方",
+          "required": true
+        },
+        {
+          "elementId": "yellow-wedge",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 10555,
+            "endMs": 10696
+          },
+          "visualRole": "粗黄斜楔",
+          "visualDescription": "左侧尖面扫至右侧，覆住右背景和包装局部；自身带窄深色斜沿。",
+          "layout": "入口前景。深带在黄楔下层，中黄线在带上层。",
+          "motion": "左侧尖面扫至右侧，覆住右背景和包装局部；自身带窄深色斜沿。",
+          "required": true
+        },
+        {
+          "elementId": "dark-center-band",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 10598,
+            "endMs": 10834
+          },
+          "visualRole": "独立深色中带",
+          "visualDescription": "新画从两侧露出时，深色轴带仍遮住各窗内缘并向中心收窄，最后并入中分线基底。",
+          "layout": "入口前景。深带在黄楔下层，中黄线在带上层。",
+          "motion": "新画从两侧露出时，深色轴带仍遮住各窗内缘并向中心收窄，最后并入中分线基底。",
+          "required": true
+        }
+      ],
+      "substitutions": [
+        {
+          "elementId": "wide",
+          "targetRange": {
+            "startFrame": 1170,
+            "endFrame": 1470
+          },
+          "adaptation": "宽景左窗再回归居中大景",
+          "preservedRole": "主机位持续",
+          "targetType": "asset",
+          "assetIds": [
+            "asset_e8fa562b-f3c4-43c6-8faa-731b75e01c6e"
+          ],
+          "sourceRanges": [
+            {
+              "startMs": 61400,
+              "endMs": 68000,
+              "assetId": "asset_e8fa562b-f3c4-43c6-8faa-731b75e01c6e"
+            }
+          ]
+        },
+        {
+          "elementId": "var-angle-b",
+          "targetRange": {
+            "startFrame": 1208,
+            "endFrame": 1391
+          },
+          "adaptation": "右半同源局部；保持单独光域、路线、站位与退场",
+          "preservedRole": "独立右反打高机位",
+          "targetType": "asset",
+          "assetIds": [
+            "asset_e8fa562b-f3c4-43c6-8faa-731b75e01c6e"
+          ],
+          "sourceRanges": [
+            {
+              "startMs": 61400,
+              "endMs": 68000,
+              "assetId": "asset_e8fa562b-f3c4-43c6-8faa-731b75e01c6e"
+            }
+          ]
+        },
+        {
+          "elementId": "divider",
+          "targetRange": {
+            "startFrame": 1195,
+            "endFrame": 1391
+          },
+          "adaptation": "先竖向抽长，随后双窗彼此推进，垂线维持画面中轴。",
+          "preservedRole": "黄分线",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "channel",
+          "targetRange": {
+            "startFrame": 1170,
+            "endFrame": 1470
+          },
+          "adaptation": "右上持续",
+          "preservedRole": "频道黑黄框",
+          "targetType": "text",
+          "replacementText": "竞争压力 · 示意"
+        },
+        {
+          "elementId": "score-chip",
+          "targetRange": {
+            "startFrame": 1170,
+            "endFrame": 1470
+          },
+          "adaptation": "右下持续",
+          "preservedRole": "比分外框",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "score-copy",
+          "targetRange": {
+            "startFrame": 1170,
+            "endFrame": 1470
+          },
+          "adaptation": "结果前更新位置不变",
+          "preservedRole": "比分/时间显示",
+          "targetType": "text",
+          "replacementText": "竞争前进／复核"
+        },
+        {
+          "elementId": "left-label",
+          "targetRange": {
+            "startFrame": 1208,
+            "endFrame": 1391
+          },
+          "adaptation": "左窗左上",
+          "preservedRole": "主机标签",
+          "targetType": "text",
+          "replacementText": "场上进程"
+        },
+        {
+          "elementId": "right-label",
+          "targetRange": {
+            "startFrame": 1208,
+            "endFrame": 1391
+          },
+          "adaptation": "右窗右上",
+          "preservedRole": "反打视角标签",
+          "targetType": "text",
+          "replacementText": "同源局部"
+        },
+        {
+          "elementId": "left-mask",
+          "targetRange": {
+            "startFrame": 1267,
+            "endFrame": 1391
+          },
+          "adaptation": "第1个窗的压暗隔离",
+          "preservedRole": "单独椭圆亮域",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "left-route",
+          "targetRange": {
+            "startFrame": 1275,
+            "endFrame": 1391
+          },
+          "adaptation": "亮域内沿真实动作推进",
+          "preservedRole": "黄虚线",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "left-spot",
+          "targetRange": {
+            "startFrame": 1282,
+            "endFrame": 1391
+          },
+          "adaptation": "各窗对应落位",
+          "preservedRole": "地面小圆",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "left-arrow",
+          "targetRange": {
+            "startFrame": 1324,
+            "endFrame": 1391
+          },
+          "adaptation": "保留虚线同时前推",
+          "preservedRole": "实体箭头",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "left-focus",
+          "targetRange": {
+            "startFrame": 1289,
+            "endFrame": 1391
+          },
+          "adaptation": "各窗近焦点",
+          "preservedRole": "身份／动作签",
+          "targetType": "text",
+          "replacementText": "同场竞争"
+        },
+        {
+          "elementId": "right-mask",
+          "targetRange": {
+            "startFrame": 1267,
+            "endFrame": 1391
+          },
+          "adaptation": "第2个窗的压暗隔离",
+          "preservedRole": "单独椭圆亮域",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "right-route",
+          "targetRange": {
+            "startFrame": 1275,
+            "endFrame": 1391
+          },
+          "adaptation": "亮域内沿真实动作推进",
+          "preservedRole": "黄虚线",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "right-spot",
+          "targetRange": {
+            "startFrame": 1282,
+            "endFrame": 1391
+          },
+          "adaptation": "各窗对应落位",
+          "preservedRole": "地面小圆",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "right-arrow",
+          "targetRange": {
+            "startFrame": 1324,
+            "endFrame": 1391
+          },
+          "adaptation": "保留虚线同时前推",
+          "preservedRole": "实体箭头",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "right-focus",
+          "targetRange": {
+            "startFrame": 1328,
+            "endFrame": 1391
+          },
+          "adaptation": "各窗近焦点",
+          "preservedRole": "身份／动作签",
+          "targetType": "text",
+          "replacementText": "仍在向前"
+        },
+        {
+          "elementId": "caption",
+          "targetRange": {
+            "startFrame": 1347,
+            "endFrame": 1414
+          },
+          "adaptation": "独立底层，绑定整片字幕轨",
+          "preservedRole": "解析字幕角色",
+          "targetType": "text",
+          "replacementText": "使用最终统一字幕"
+        },
+        {
+          "elementId": "readout",
+          "targetRange": {
+            "startFrame": 1391,
+            "endFrame": 1421
+          },
+          "adaptation": "合窗后左上",
+          "preservedRole": "小型临时时标",
+          "targetType": "text",
+          "replacementText": "回看 · 24fps"
+        },
+        {
+          "elementId": "decision-card",
+          "targetRange": {
+            "startFrame": 1426,
+            "endFrame": 1470
+          },
+          "adaptation": "左上压在大景上",
+          "preservedRole": "斜黑结果卡",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "decision-check",
+          "targetRange": {
+            "startFrame": 1428,
+            "endFrame": 1470
+          },
+          "adaptation": "卡内独立确认记号",
+          "preservedRole": "黄勾",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "decision-title",
+          "targetRange": {
+            "startFrame": 1428,
+            "endFrame": 1470
+          },
+          "adaptation": "卡内正字",
+          "preservedRole": "黄色核验结果",
+          "targetType": "text",
+          "replacementText": "第三方测试"
+        },
+        {
+          "elementId": "decision-sub",
+          "targetRange": {
+            "startFrame": 1430,
+            "endFrame": 1470
+          },
+          "adaptation": "卡内下方",
+          "preservedRole": "核验附字",
+          "targetType": "text",
+          "replacementText": "必要时可叫停部署"
+        },
+        {
+          "elementId": "yellow-wedge",
+          "targetRange": {
+            "startFrame": 1187,
+            "endFrame": 1201
+          },
+          "adaptation": "左侧尖面扫至右侧，覆住右背景和包装局部；自身带窄深色斜沿。",
+          "preservedRole": "粗黄斜楔",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "dark-center-band",
+          "targetRange": {
+            "startFrame": 1192,
+            "endFrame": 1210
+          },
+          "adaptation": "新画从两侧露出时，深色轴带仍遮住各窗内缘并向中心收窄，最后并入中分线基底。",
+          "preservedRole": "独立深色中带",
+          "targetType": "retain"
+        }
+      ],
+      "relations": [
+        {
+          "relationId": "wedge-covers",
+          "elementIds": [
+            "yellow-wedge",
+            "wide"
+          ],
+          "relationType": "occlusion",
+          "sourceRange": {
+            "startMs": 10555,
+            "endMs": 10696
+          },
+          "targetRange": {
+            "startFrame": 1187,
+            "endFrame": 1201
+          },
+          "description": "斜楔先压满幅实拍，过中部后仍压右侧显露边及包装局部，左侧画面持续。",
+          "sequence": 0
+        },
+        {
+          "relationId": "three-entry-layers",
+          "elementIds": [
+            "yellow-wedge",
+            "dark-center-band",
+            "divider",
+            "wide"
+          ],
+          "relationType": "overlap",
+          "sourceRange": {
+            "startMs": 10633,
+            "endMs": 10683
+          },
+          "targetRange": {
+            "startFrame": 1196,
+            "endFrame": 1200
+          },
+          "description": "斜楔在右层遮挡，中带处在画面中轴，细垂线在深带上自顶向下；三者同时独立。",
+          "sequence": 1
+        },
+        {
+          "relationId": "divider-hands-off",
+          "elementIds": [
+            "dark-center-band",
+            "divider",
+            "var-angle-b",
+            "wide"
+          ],
+          "relationType": "takeover",
+          "sourceRange": {
+            "startMs": 10700,
+            "endMs": 10833
+          },
+          "targetRange": {
+            "startFrame": 1201,
+            "endFrame": 1210
+          },
+          "description": "楔退后两端实拍向内扩大，黑带窄化、细线增长，新双窗在 F1208 接手并沿中央垂线继续。",
+          "sequence": 2
+        },
+        {
+          "relationId": "split",
+          "elementIds": [
+            "var-angle-b",
+            "wide",
+            "divider"
+          ],
+          "relationType": "enter",
+          "sourceRange": {
+            "startMs": 10790,
+            "endMs": 11200
+          },
+          "targetRange": {
+            "startFrame": 1207,
+            "endFrame": 1224
+          },
+          "description": "右独立局部接入，左宽景保留同一真实冲线。",
+          "sequence": 3
+        },
+        {
+          "relationId": "marks",
+          "elementIds": [
+            "left-route",
+            "right-route",
+            "left-arrow",
+            "right-arrow",
+            "left-mask",
+            "right-mask"
+          ],
+          "relationType": "overlap",
+          "sourceRange": {
+            "startMs": 13300,
+            "endMs": 14300
+          },
+          "targetRange": {
+            "startFrame": 1331,
+            "endFrame": 1376
+          },
+          "description": "左右运动分别标注，箭头与虚线共同留。",
+          "sequence": 4
+        },
+        {
+          "relationId": "single",
+          "elementIds": [
+            "var-angle-b",
+            "wide",
+            "readout"
+          ],
+          "relationType": "takeover",
+          "sourceRange": {
+            "startMs": 14550,
+            "endMs": 14900
+          },
+          "targetRange": {
+            "startFrame": 1387,
+            "endFrame": 1399
+          },
+          "description": "双窗标签与线撤，单窗和帧读数接位。",
+          "sequence": 5
+        },
+        {
+          "relationId": "decision",
+          "elementIds": [
+            "decision-card",
+            "wide",
+            "score-copy"
+          ],
+          "relationType": "enter",
+          "sourceRange": {
+            "startMs": 15700,
+            "endMs": 16300
+          },
+          "targetRange": {
+            "startFrame": 1426,
+            "endFrame": 1444
+          },
+          "description": "右下状态先更新，斜卡再覆盖左上，实拍仍继续。",
+          "sequence": 6
+        }
+      ],
+      "migrationReview": {
+        "preservedElementIds": [
+          "wide",
+          "var-angle-b",
+          "divider",
+          "channel",
+          "score-chip",
+          "score-copy",
+          "left-label",
+          "right-label",
+          "left-mask",
+          "left-route",
+          "left-spot",
+          "left-arrow",
+          "left-focus",
+          "right-mask",
+          "right-route",
+          "right-spot",
+          "right-arrow",
+          "right-focus",
+          "caption",
+          "readout",
+          "decision-card",
+          "decision-check",
+          "decision-title",
+          "decision-sub",
+          "yellow-wedge",
+          "dark-center-band"
+        ],
+        "unresolvedElements": [],
+        "trialEvidence": {
+          "path": "E:\\ai\\VideoCut\\workspace\\projects\\project_ca896b5df8a857b5ff367f17559b2421\\reports\\unit-drafts\\production_run_9ad006ca4b90b10a8153d7e3181d150a\\material-trials\\6f21a43486bbc4b353e5ba07510eca51e106db03afb586589c1b02145e0af568\\0d16c51767da8ed8db7a2296b27db8336474e26123ee25eac1d5dec141401a91.mp4",
+          "sha256": "0d16c51767da8ed8db7a2296b27db8336474e26123ee25eac1d5dec141401a91",
+          "coveredRange": {
+            "startFrame": 1170,
+            "endFrame": 1470
+          }
+        },
+        "authorConclusion": "ready",
+        "conclusion": "试演按 F1196 的三件共场迁移，并验证斜楔在最前掠过右窗、深带继续缩窄、细线展开，F1208 起接手的右局部仍用已批准同源。右侧换窗前的露边由同一全景底材承担，在获批帧域内再切近。"
+      },
+      "deviations": [
+        {
+          "elementId": "var-angle-b",
+          "original": "反打高机位位于右半，呈现同一攻势的侧向空间，独立光域与路线可与左窗对读。",
+          "reason": "原实拍仅有正向机位，同源双窗维持独立运动关系，侧向空间可见性减少。",
+          "replacement": "右半改为明示同源的运动局部窗，保持同一冲线真实动作及独立光域、线、留位、退场。",
+          "confirmed": true,
+          "approvalProgressId": "0420b150d1b79f2b7a61e97fceca4b44",
+          "targetRange": {
+            "startFrame": 1208,
+            "endFrame": 1391
+          }
+        }
+      ]
+    },
+    "deviationApprovals": [
+      {
+        "request": {
+          "sceneId": "scene_955feae0-f63f-4e44-8db7-a10fc4d7d342",
+          "unitId": "ai_control_scene_4",
+          "reference": {
+            "startMs": 10400,
+            "endMs": 17200,
+            "kind": "creative",
+            "id": "122-c01",
+            "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965"
+          },
+          "elementId": "var-angle-b",
+          "original": "反打高机位位于右半，呈现同一攻势的侧向空间，独立光域与路线可与左窗对读。",
+          "replacement": "右半改为明示同源的运动局部窗，保持同一冲线真实动作及独立光域、线、留位、退场。",
+          "targetRange": {
+            "startFrame": 1208,
+            "endFrame": 1391
+          }
+        },
+        "decision": {
+          "progressId": "0420b150d1b79f2b7a61e97fceca4b44",
+          "outcome": "approved",
+          "reason": "同赛事可同步第二机位经按原片身份、原视频号和同步冲线条件搜索仍未取得。同期同源全景和近组选手运动局部能继续对读同一冲线，保留双窗、独立光域路线和随后返回大画面让第三方角色接管。将两个窗口明示为同源全景与同源局部，避免当作反打、另一个机位或独立证据，也不暗示实际处置或核验。原片侧向空间和遮挡背面无法由现有素材还原，作为获批差异写入 E、对照与最终说明。实料试演须核对两窗同源时钟、局部裁切未丢冲线动作和回到大画面时的观看连续。"
+        },
+        "projectId": "project_ca896b5df8a857b5ff367f17559b2421",
+        "runId": "production_run_9ad006ca4b90b10a8153d7e3181d150a",
+        "creativeAssignmentId": "author-0ec6fb63fc243a2d03a71020dc081a93",
+        "directorAssignmentId": "author-8672d2bdb7fdf758f7a489c98b2cf49c",
+        "directorAgentId": "/root/director_8672d2bdb7fd",
+        "requestTicket": "e3b5c398-6b34-4047-80bf-dca362493c4b",
+        "decisionTicket": "836136bb-4efb-4254-9d5b-39989f9a6740"
+      }
+    ],
+    "materialTrial": {
+      "path": "E:\\ai\\VideoCut\\workspace\\projects\\project_ca896b5df8a857b5ff367f17559b2421\\reports\\unit-drafts\\production_run_9ad006ca4b90b10a8153d7e3181d150a\\material-trials\\6f21a43486bbc4b353e5ba07510eca51e106db03afb586589c1b02145e0af568\\0d16c51767da8ed8db7a2296b27db8336474e26123ee25eac1d5dec141401a91.mp4",
+      "sha256": "0d16c51767da8ed8db7a2296b27db8336474e26123ee25eac1d5dec141401a91",
+      "durationMs": 12500
+    },
+    "reference": {
+      "researchDecisionId": "creative_decision_156e89de-e080-4b64-8ad5-f54e4359d091",
+      "kind": "creative",
+      "id": "122-c01",
+      "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+      "startMs": 10400,
+      "endMs": 17200
+    },
+    "referenceRequirement": "visual",
+    "assets": [
+      {
+        "assetId": "asset_e8fa562b-f3c4-43c6-8faa-731b75e01c6e",
+        "sourceRange": {
+          "startMs": 61400,
+          "endMs": 68000
+        },
+        "role": "pexels-31229042.mp4",
+        "mediaUse": "video_slot",
+        "sourceHash": "ed698cb23a8b9c801332bed94cd5bd03bf6ece9d315d7653fd64d9e0ca8e2cc3"
+      }
+    ],
+    "path": "E:\\ai\\VideoCut\\workspace\\projects\\project_ca896b5df8a857b5ff367f17559b2421\\reports\\unit-drafts\\production_run_9ad006ca4b90b10a8153d7e3181d150a\\unit_draft_2f8cccec-88c0-4b01-bdb5-1f21d6ffa187.md",
+    "sha256": "798a091fcd2349c679ee8d9b781f3b27fb41a50c197b861d5afd0c11f8cb77c4"
+  },
+  "operationId": "delivery-145df048-8846-4f3b-9782-43de11cf6559-0"
+}

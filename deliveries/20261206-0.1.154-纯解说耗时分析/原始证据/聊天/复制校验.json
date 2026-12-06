@@ -1,0 +1,29 @@
+[
+  {
+    "role": "主聊天",
+    "threadId": "01a24a48-0bec-7ef0-9fc7-3947ca38fdcc",
+    "file": "聊天/主聊天.jsonl",
+    "bytes": 14639224,
+    "sourceSizeBefore": 14639224,
+    "sourceSizeAfter": 14639224,
+    "sha256": "6a1732bb2317e35381964f4408124763c82f94b420e4fd8cbf2b1289b1f2ae77"
+  },
+  {
+    "role": "主导演",
+    "threadId": "01a24a49-1691-7b20-9306-44b9563034ec",
+    "file": "聊天/主导演.jsonl",
+    "bytes": 4035942,
+    "sourceSizeBefore": 4035942,
+    "sourceSizeAfter": 4035942,
+    "sha256": "b5bd0e2b9be63c2d02493ef4066620a3db71e12e63d4f7b150e3c41322481587"
+  },
+  {
+    "role": "创意作者",
+    "threadId": "01a24a4f-f1bd-73e0-a89d-ad29ced1ca23",
+    "file": "聊天/创意作者.jsonl",
+    "bytes": 43444632,
+    "sourceSizeBefore": 43444632,
+    "sourceSizeAfter": 43444632,
+    "sha256": "f8a11f2062fb90b1d76e8f70f3d375049e3ff6c920741483e4e4d4c8e388fba2"
+  }
+]

@@ -1,0 +1,618 @@
+{
+  "action": "submit_draft",
+  "draft": {
+    "id": "unit_draft_903fd270-2978-4cae-acfd-2321919c982d",
+    "sceneId": "scene_1d2ed62f-93b3-47fd-8a4b-131c51723507",
+    "unitId": "ai_control_scene_5",
+    "startFrame": 1470,
+    "endFrame": 1671,
+    "assignmentId": "author-0ec6fb63fc243a2d03a71020dc081a93",
+    "inputRevision": 48,
+    "creativeDecisionId": "creative_decision_cc0faef2-854e-4100-823c-70c0502c4973",
+    "mode": "full_reference",
+    "template": {
+      "schemaVersion": 2,
+      "research": {
+        "referenceId": "130-c01",
+        "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+        "sourceRange": {
+          "startMs": 3900,
+          "endMs": 10500
+        },
+        "watchEvidence": {
+          "mode": "sampled_frames",
+          "watchedRanges": [
+            {
+              "startMs": 3900,
+              "endMs": 10500
+            }
+          ],
+          "observations": [
+            {
+              "sourceMs": 3900,
+              "observation": "既有月面满幅为底，包含右中星图小窗，底胶囊的名称与蓝数字同时可辨。"
+            },
+            {
+              "sourceMs": 4600,
+              "observation": "小窗仍在右中，占约五分之一宽，月面继续维持。"
+            },
+            {
+              "sourceMs": 4800,
+              "observation": "反查回写。灰面、白边、蓝读数仍各自成立。"
+            },
+            {
+              "sourceMs": 5300,
+              "observation": "星图白边覆盖大半屏，面板外原灰月面左边仍见。底状态已转星图，蓝值持续滚动。"
+            },
+            {
+              "sourceMs": 5700,
+              "observation": "反查回写。原片中心被星图填上，读数仍为 ×242。"
+            },
+            {
+              "sourceMs": 6033,
+              "observation": "星图满幅，底标签仍是 Deep field，蓝色读数继续，原图中心正在第二次推进前。"
+            },
+            {
+              "sourceMs": 6600,
+              "observation": "反查回写。中心继续推近，但底胶囊已退场。"
+            },
+            {
+              "sourceMs": 6733,
+              "observation": "同一星图已经开始缩进上部圆角方块，近白从左右露出，状态胶囊已退。"
+            },
+            {
+              "sourceMs": 7467,
+              "observation": "星图缩为近白上部小方块，灰色副签已成，左半大字以虚化进入。"
+            },
+            {
+              "sourceMs": 7533,
+              "observation": "反查回写。灰签先到稳态，双色句仍部分模糊。"
+            },
+            {
+              "sourceMs": 8167,
+              "observation": "黑蓝句完整停稳。下侧按钮已淡出轮廓。"
+            },
+            {
+              "sourceMs": 8433,
+              "observation": "反查回写。按钮成形时原画、灰签和主句继续留。"
+            },
+            {
+              "sourceMs": 8900,
+              "observation": "蓝色按钮和白字箭头读得清，星图图标、灰签和双色主句仍在场。"
+            },
+            {
+              "sourceMs": 10300,
+              "observation": "按钮高光退，主体、文字和按钮全部留在同一版中。"
+            }
+          ],
+          "evidenceRefs": [
+            "frame_page_fe1613508774a719e2e4531c5d8f4c577ca2cc0494aee63f8afacf05975043a0",
+            "frame_page_7841dee2b264de116d78c96fbef31184f2c5d055a8a295418c9bd9d8c4115b7c"
+          ],
+          "reverseAudit": {
+            "mode": "sampled_frames",
+            "watchedRanges": [
+              {
+                "startMs": 3900,
+                "endMs": 10500
+              }
+            ],
+            "observations": [
+              {
+                "sourceMs": 4800,
+                "observation": "灰面、白边、蓝读数仍各自成立。",
+                "relatedElementIds": [
+                  "paper",
+                  "edge",
+                  "counter"
+                ],
+                "finding": "relation_correction"
+              },
+              {
+                "sourceMs": 5700,
+                "observation": "原片中心被星图填上，读数仍为 ×242。",
+                "relatedElementIds": [
+                  "panel",
+                  "counter"
+                ],
+                "finding": "relation_correction"
+              },
+              {
+                "sourceMs": 6600,
+                "observation": "中心继续推近，但底胶囊已退场。",
+                "relatedElementIds": [
+                  "panel",
+                  "pill"
+                ],
+                "finding": "relation_correction"
+              },
+              {
+                "sourceMs": 7533,
+                "observation": "灰签先到稳态，双色句仍部分模糊。",
+                "relatedElementIds": [
+                  "brand",
+                  "sentence-first",
+                  "sentence-second"
+                ],
+                "finding": "relation_correction"
+              },
+              {
+                "sourceMs": 8433,
+                "observation": "按钮成形时原画、灰签和主句继续留。",
+                "relatedElementIds": [
+                  "panel",
+                  "sentence-first",
+                  "button"
+                ],
+                "finding": "relation_correction"
+              }
+            ],
+            "evidenceRefs": [
+              "frame_page_7841dee2b264de116d78c96fbef31184f2c5d055a8a295418c9bd9d8c4115b7c"
+            ],
+            "reconciled": true
+          },
+          "limitations": [
+            "已核对原片首遍顺序帧、反查帧和可播放实料试演的关键帧。原片声音、原速连续主观听看、精确缓动曲线待核。试演无声。"
+          ]
+        },
+        "researchConclusion": "第三方审查纸件从斜卡接进，同一控制台从小窗接管，再缩成定格标志，落在决定权。"
+      },
+      "templateElements": [
+        {
+          "elementId": "paper",
+          "kind": "video_slot",
+          "sourceRange": {
+            "startMs": 3900,
+            "endMs": 5550
+          },
+          "visualRole": "满幅月面",
+          "visualDescription": "满幅月面，纸面满幅，从星图展开后的左边缘退",
+          "layout": "纸面满幅，从星图展开后的左边缘退",
+          "motion": "纸面满幅，从星图展开后的左边缘退",
+          "required": true
+        },
+        {
+          "elementId": "panel",
+          "kind": "video_slot",
+          "sourceRange": {
+            "startMs": 3900,
+            "endMs": 10500
+          },
+          "visualRole": "星图由窗到满幅到图标",
+          "visualDescription": "星图由窗到满幅到图标，控制台保持同一对象，不表演按按钮",
+          "layout": "控制台保持同一对象，不表演按按钮",
+          "motion": "控制台保持同一对象，不表演按按钮",
+          "required": true
+        },
+        {
+          "elementId": "edge",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 3900,
+            "endMs": 5530
+          },
+          "visualRole": "白边",
+          "visualDescription": "白边，与大小切换的窗同动",
+          "layout": "与大小切换的窗同动",
+          "motion": "与大小切换的窗同动",
+          "required": true
+        },
+        {
+          "elementId": "pill",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 3900,
+            "endMs": 6650
+          },
+          "visualRole": "状态胶囊",
+          "visualDescription": "状态胶囊，底部独立维持再退",
+          "layout": "底部独立维持再退",
+          "motion": "底部独立维持再退",
+          "required": true
+        },
+        {
+          "elementId": "pill-label",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 3900,
+            "endMs": 6650
+          },
+          "visualRole": "状态名称",
+          "visualDescription": "状态名称，左小区切换",
+          "layout": "左小区切换",
+          "motion": "左小区切换",
+          "required": true
+        },
+        {
+          "elementId": "counter",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 3900,
+            "endMs": 6650
+          },
+          "visualRole": "蓝侧状态",
+          "visualDescription": "蓝侧状态，右边滚动，A 至 G 保持侧签身份",
+          "layout": "右边滚动，A 至 G 保持侧签身份",
+          "motion": "右边滚动，A 至 G 保持侧签身份",
+          "required": true
+        },
+        {
+          "elementId": "brand",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 7190,
+            "endMs": 10500
+          },
+          "visualRole": "灰色副签",
+          "visualDescription": "灰色副签，上部图标下细字，先于主句",
+          "layout": "上部图标下细字，先于主句",
+          "motion": "上部图标下细字，先于主句",
+          "required": true
+        },
+        {
+          "elementId": "sentence-first",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 7400,
+            "endMs": 10500
+          },
+          "visualRole": "主句黑半",
+          "visualDescription": "主句黑半，中心先显",
+          "layout": "中心先显",
+          "motion": "中心先显",
+          "required": true
+        },
+        {
+          "elementId": "sentence-second",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 7600,
+            "endMs": 10500
+          },
+          "visualRole": "主句蓝半",
+          "visualDescription": "主句蓝半，中心并排落位",
+          "layout": "中心并排落位",
+          "motion": "中心并排落位",
+          "required": true
+        },
+        {
+          "elementId": "button",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 8300,
+            "endMs": 10500
+          },
+          "visualRole": "蓝钮",
+          "visualDescription": "蓝钮，句下独立，稳定尾帧",
+          "layout": "句下独立，稳定尾帧",
+          "motion": "句下独立，稳定尾帧",
+          "required": true
+        },
+        {
+          "elementId": "button-text",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 8350,
+            "endMs": 10500
+          },
+          "visualRole": "钮字及箭头",
+          "visualDescription": "钮字及箭头，圆角蓝底内",
+          "layout": "圆角蓝底内",
+          "motion": "圆角蓝底内",
+          "required": true
+        },
+        {
+          "elementId": "shine",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 9300,
+            "endMs": 9530
+          },
+          "visualRole": "胶囊高光",
+          "visualDescription": "胶囊高光，横向扫过，守住字的对比",
+          "layout": "横向扫过，守住字的对比",
+          "motion": "横向扫过，守住字的对比",
+          "required": true
+        }
+      ],
+      "substitutions": [
+        {
+          "elementId": "paper",
+          "targetRange": {
+            "startFrame": 1470,
+            "endFrame": 1550
+          },
+          "adaptation": "纸面满幅，从星图展开后的左边缘退",
+          "preservedRole": "满幅月面",
+          "targetType": "asset",
+          "assetIds": [
+            "asset_898f8211-90a3-4a45-a42f-ed0666204262"
+          ],
+          "sourceRanges": [
+            {
+              "startMs": 3100,
+              "endMs": 8800,
+              "assetId": "asset_898f8211-90a3-4a45-a42f-ed0666204262"
+            }
+          ]
+        },
+        {
+          "elementId": "panel",
+          "targetRange": {
+            "startFrame": 1470,
+            "endFrame": 1671
+          },
+          "adaptation": "控制台保持同一对象，不表演按按钮",
+          "preservedRole": "星图由窗到满幅到图标",
+          "targetType": "asset",
+          "assetIds": [
+            "asset_52a63633-5dc3-4626-acf0-d4d171e58b9b"
+          ],
+          "sourceRanges": [
+            {
+              "startMs": 4700,
+              "endMs": 8740,
+              "assetId": "asset_52a63633-5dc3-4626-acf0-d4d171e58b9b"
+            }
+          ]
+        },
+        {
+          "elementId": "edge",
+          "targetRange": {
+            "startFrame": 1470,
+            "endFrame": 1549
+          },
+          "adaptation": "与大小切换的窗同动",
+          "preservedRole": "白边",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "pill",
+          "targetRange": {
+            "startFrame": 1470,
+            "endFrame": 1586
+          },
+          "adaptation": "底部独立维持再退",
+          "preservedRole": "状态胶囊",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "pill-label",
+          "targetRange": {
+            "startFrame": 1470,
+            "endFrame": 1586
+          },
+          "adaptation": "左小区切换",
+          "preservedRole": "状态名称",
+          "targetType": "text",
+          "replacementText": "审查材料／控制面板"
+        },
+        {
+          "elementId": "counter",
+          "targetRange": {
+            "startFrame": 1470,
+            "endFrame": 1586
+          },
+          "adaptation": "右边滚动，A 至 G 保持侧签身份",
+          "preservedRole": "蓝侧状态",
+          "targetType": "text",
+          "replacementText": "04A → 04G"
+        },
+        {
+          "elementId": "brand",
+          "targetRange": {
+            "startFrame": 1598,
+            "endFrame": 1671
+          },
+          "adaptation": "上部图标下细字，先于主句",
+          "preservedRole": "灰色副签",
+          "targetType": "text",
+          "replacementText": "决定权"
+        },
+        {
+          "elementId": "sentence-first",
+          "targetRange": {
+            "startFrame": 1603,
+            "endFrame": 1671
+          },
+          "adaptation": "中心先显",
+          "preservedRole": "主句黑半",
+          "targetType": "text",
+          "replacementText": "交给 AI 的是工作"
+        },
+        {
+          "elementId": "sentence-second",
+          "targetRange": {
+            "startFrame": 1608,
+            "endFrame": 1671
+          },
+          "adaptation": "中心并排落位",
+          "preservedRole": "主句蓝半",
+          "targetType": "text",
+          "replacementText": "决定权留在人手里"
+        },
+        {
+          "elementId": "button",
+          "targetRange": {
+            "startFrame": 1625,
+            "endFrame": 1671
+          },
+          "adaptation": "句下独立，稳定尾帧",
+          "preservedRole": "蓝钮",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "button-text",
+          "targetRange": {
+            "startFrame": 1626,
+            "endFrame": 1671
+          },
+          "adaptation": "圆角蓝底内",
+          "preservedRole": "钮字及箭头",
+          "targetType": "text",
+          "replacementText": "由人作决定 →"
+        },
+        {
+          "elementId": "shine",
+          "targetRange": {
+            "startFrame": 1646,
+            "endFrame": 1651
+          },
+          "adaptation": "横向扫过，守住字的对比",
+          "preservedRole": "胶囊高光",
+          "targetType": "retain"
+        }
+      ],
+      "relations": [
+        {
+          "relationId": "inset",
+          "elementIds": [
+            "paper",
+            "panel",
+            "edge",
+            "counter"
+          ],
+          "relationType": "overlap",
+          "sourceRange": {
+            "startMs": 4300,
+            "endMs": 5100
+          },
+          "targetRange": {
+            "startFrame": 1490,
+            "endFrame": 1529
+          },
+          "description": "原纸面留位，旁窗带白边扩大，底状态另行变化。",
+          "sequence": 0
+        },
+        {
+          "relationId": "full",
+          "elementIds": [
+            "paper",
+            "panel",
+            "pill",
+            "counter"
+          ],
+          "relationType": "takeover",
+          "sourceRange": {
+            "startMs": 5300,
+            "endMs": 5790
+          },
+          "targetRange": {
+            "startFrame": 1538,
+            "endFrame": 1558
+          },
+          "description": "同一控制图封住纸面，胶囊滚读继续。",
+          "sequence": 1
+        },
+        {
+          "relationId": "pause",
+          "elementIds": [
+            "panel",
+            "pill",
+            "brand"
+          ],
+          "relationType": "hold",
+          "sourceRange": {
+            "startMs": 6320,
+            "endMs": 7380
+          },
+          "targetRange": {
+            "startFrame": 1575,
+            "endFrame": 1602
+          },
+          "description": "胶囊先退出，主体短留后回收为视觉标志；灰签接位。",
+          "sequence": 2
+        },
+        {
+          "relationId": "cta-finish",
+          "elementIds": [
+            "panel",
+            "sentence-first",
+            "sentence-second",
+            "button",
+            "shine"
+          ],
+          "relationType": "hold",
+          "sourceRange": {
+            "startMs": 8180,
+            "endMs": 10300
+          },
+          "targetRange": {
+            "startFrame": 1622,
+            "endFrame": 1667
+          },
+          "description": "双色句读稳时按钮随后建成，扫光后同版停住。",
+          "sequence": 3
+        }
+      ],
+      "migrationReview": {
+        "preservedElementIds": [
+          "paper",
+          "panel",
+          "edge",
+          "pill",
+          "pill-label",
+          "counter",
+          "brand",
+          "sentence-first",
+          "sentence-second",
+          "button",
+          "button-text",
+          "shine"
+        ],
+        "unresolvedElements": [],
+        "trialEvidence": {
+          "path": "E:\\ai\\VideoCut\\workspace\\projects\\project_ca896b5df8a857b5ff367f17559b2421\\reports\\unit-drafts\\production_run_9ad006ca4b90b10a8153d7e3181d150a\\material-trials\\e47c82c8f57e76bed4b6cd89c268b69ec1b1866d32ab912048415dffb3a8027e\\41d60b5dc2c079f4fe63bc03966a55046ea9a83ed3ba1e33dab5d31ac9ae9169.mp4",
+          "sha256": "41d60b5dc2c079f4fe63bc03966a55046ea9a83ed3ba1e33dab5d31ac9ae9169",
+          "coveredRange": {
+            "startFrame": 1470,
+            "endFrame": 1671
+          }
+        },
+        "authorConclusion": "ready",
+        "conclusion": "F1517 纸面与侧窗共存，F1548 左边仍可见纸面、控制已占主区，F1656 控制缩入上方同源小窗，灰签、双色主句和蓝钮有独立位置。"
+      }
+    },
+    "deviationApprovals": [],
+    "materialTrial": {
+      "path": "E:\\ai\\VideoCut\\workspace\\projects\\project_ca896b5df8a857b5ff367f17559b2421\\reports\\unit-drafts\\production_run_9ad006ca4b90b10a8153d7e3181d150a\\material-trials\\e47c82c8f57e76bed4b6cd89c268b69ec1b1866d32ab912048415dffb3a8027e\\41d60b5dc2c079f4fe63bc03966a55046ea9a83ed3ba1e33dab5d31ac9ae9169.mp4",
+      "sha256": "41d60b5dc2c079f4fe63bc03966a55046ea9a83ed3ba1e33dab5d31ac9ae9169",
+      "durationMs": 8375
+    },
+    "reference": {
+      "researchDecisionId": "creative_decision_cc0faef2-854e-4100-823c-70c0502c4973",
+      "kind": "creative",
+      "id": "130-c01",
+      "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+      "startMs": 3900,
+      "endMs": 10500
+    },
+    "referenceRequirement": "visual",
+    "assets": [
+      {
+        "assetId": "asset_898f8211-90a3-4a45-a42f-ed0666204262",
+        "sourceRange": {
+          "startMs": 3100,
+          "endMs": 8800
+        },
+        "role": "pexels-8425719.mp4",
+        "mediaUse": "video_slot",
+        "sourceHash": "e9686ba45ee9b8d87421ce8220b42e61bffb05d70a5e8fefd3a122916f053e87"
+      },
+      {
+        "assetId": "asset_52a63633-5dc3-4626-acf0-d4d171e58b9b",
+        "sourceRange": {
+          "startMs": 4700,
+          "endMs": 8740
+        },
+        "role": "pexels-6442796.mp4",
+        "mediaUse": "video_slot",
+        "sourceHash": "d324ee2c854c7a06b29b243a2c79ab8e8b24b08ee1c434d617cda0ff1db04737"
+      }
+    ],
+    "path": "E:\\ai\\VideoCut\\workspace\\projects\\project_ca896b5df8a857b5ff367f17559b2421\\reports\\unit-drafts\\production_run_9ad006ca4b90b10a8153d7e3181d150a\\unit_draft_903fd270-2978-4cae-acfd-2321919c982d.md",
+    "sha256": "5d0c17d8dd2ee10eb9974f215a4dc3134d382cba9087693f3c653011b49e2732"
+  },
+  "operationId": "delivery-e3b5c398-6b34-4047-80bf-dca362493c4b-7"
+}

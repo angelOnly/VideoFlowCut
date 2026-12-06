@@ -1,0 +1,62 @@
+[
+  {
+    "unitId": "ai_control_scene_1",
+    "file": "创意稿/作者工作稿/reports/creative-130-c01-trial/draft.md",
+    "sha256": "023a7b090fd048c90c386bf468a27e90598875597f4bfdabf28d3dd837a838ed",
+    "说明": "导出时源文件内容；多个回件可能使用同一路径，旧内容可能已覆盖，不能视作每次提交时的冻结快照。"
+  },
+  {
+    "unitId": "ai_control_scene_2",
+    "file": "创意稿/作者工作稿/reports/creative-125-c01-trial/draft.md",
+    "sha256": "d9cbe0b06af7681f5c780518fbf29c8dc77669097c13498e538328c012e334b1",
+    "说明": "导出时源文件内容；多个回件可能使用同一路径，旧内容可能已覆盖，不能视作每次提交时的冻结快照。"
+  },
+  {
+    "unitId": "ai_control_scene_1",
+    "file": "创意稿/作者工作稿/reports/creative-130-c01-trial-r2/draft.md",
+    "sha256": "88bb2567e0aa5fb1fc9334fbf65327d7c52de4fd0037be2a28ca41d9cf71a361",
+    "说明": "导出时源文件内容；多个回件可能使用同一路径，旧内容可能已覆盖，不能视作每次提交时的冻结快照。"
+  },
+  {
+    "unitId": "ai_control_scene_3",
+    "file": "创意稿/作者工作稿/reports/creative-129-c01-trial/draft.md",
+    "sha256": "0ee1440f5987fd23ef8c0a0640881bc5873e933c0352961ef2126eddc95b833a",
+    "说明": "导出时源文件内容；多个回件可能使用同一路径，旧内容可能已覆盖，不能视作每次提交时的冻结快照。"
+  },
+  {
+    "unitId": "ai_control_scene_4",
+    "file": "创意稿/作者工作稿/reports/creative-122-c01-trial/draft.md",
+    "sha256": "b9d3007b6c142accae42a85b145f1558904dd171427cde88413cf23c5397ac65",
+    "说明": "导出时源文件内容；多个回件可能使用同一路径，旧内容可能已覆盖，不能视作每次提交时的冻结快照。"
+  },
+  {
+    "unitId": "ai_control_scene_5",
+    "file": "创意稿/作者工作稿/reports/creative-130-c01-ending-trial/draft.md",
+    "sha256": "5d0c17d8dd2ee10eb9974f215a4dc3134d382cba9087693f3c653011b49e2732",
+    "说明": "导出时源文件内容；多个回件可能使用同一路径，旧内容可能已覆盖，不能视作每次提交时的冻结快照。"
+  },
+  {
+    "unitId": "ai_control_scene_2",
+    "file": "创意稿/作者工作稿/reports/creative-125-c01-trial-r2/draft.md",
+    "sha256": "59771daa8636ec77ab65bfe8071163e67e189ed73af693f3b8ac4ba1cf82acb5",
+    "说明": "导出时源文件内容；多个回件可能使用同一路径，旧内容可能已覆盖，不能视作每次提交时的冻结快照。"
+  },
+  {
+    "unitId": "ai_control_scene_4",
+    "file": "创意稿/作者工作稿/reports/creative-122-c01-trial-r2/draft.md",
+    "sha256": "798a091fcd2349c679ee8d9b781f3b27fb41a50c197b861d5afd0c11f8cb77c4",
+    "说明": "导出时源文件内容；多个回件可能使用同一路径，旧内容可能已覆盖，不能视作每次提交时的冻结快照。"
+  },
+  {
+    "unitId": "ai_control_scene_2",
+    "file": "创意稿/作者工作稿/reports/creative-125-c01-retime/draft.md",
+    "sha256": "4170fc9cfdefebd0f02d24cfabadb708ac00883e1529d064c082b5d8b1fe926e",
+    "说明": "导出时源文件内容；多个回件可能使用同一路径，旧内容可能已覆盖，不能视作每次提交时的冻结快照。"
+  },
+  {
+    "unitId": "ai_control_scene_2",
+    "file": "创意稿/作者工作稿/reports/creative-125-c01-retime-r2/draft.md",
+    "sha256": "a8d452180ae07cf49b16d06dd9eb06bdc6e0f18b6100a5c987585f71adb9a5be",
+    "说明": "导出时源文件内容；多个回件可能使用同一路径，旧内容可能已覆盖，不能视作每次提交时的冻结快照。"
+  }
+]

@@ -1,0 +1,987 @@
+{
+  "action": "submit_draft",
+  "draft": {
+    "id": "unit_draft_dbe23680-cbe0-47b4-a3fd-aa173419942a",
+    "sceneId": "scene_afafaaf6-07fe-4f4c-8b3f-dfac0c66f562",
+    "unitId": "ai_control_scene_1",
+    "startFrame": 0,
+    "endFrame": 331,
+    "assignmentId": "author-0ec6fb63fc243a2d03a71020dc081a93",
+    "inputRevision": 48,
+    "creativeDecisionId": "creative_decision_240610d0-2b32-44a5-bd35-1ce27fec93ba",
+    "mode": "full_reference",
+    "template": {
+      "schemaVersion": 2,
+      "research": {
+        "referenceId": "130-c01",
+        "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+        "sourceRange": {
+          "startMs": 0,
+          "endMs": 10500
+        },
+        "watchEvidence": {
+          "mode": "sampled_frames",
+          "watchedRanges": [
+            {
+              "startMs": 0,
+              "endMs": 10500
+            }
+          ],
+          "observations": [
+            {
+              "sourceMs": 0,
+              "observation": "近白空间无其他画。随后居中出现宽帆船框，右侧帆船为高对比主体，底部独立浅色状态及蓝色倍数。"
+            },
+            {
+              "sourceMs": 667,
+              "observation": "桥已在大画框左下占位，框内左上有更小的月面；帆船、水面和这些独立窗口同场。"
+            },
+            {
+              "sourceMs": 833,
+              "observation": "复查回写。蓝色提示先是白边外侧扩开的薄层，再收束贴近桥框。它有自己进退范围，是独立焦点层而非桥框本身的常态边色。已将独立反馈写回 A2，并在 A3 的入场后、放大前插入。"
+            },
+            {
+              "sourceMs": 1733,
+              "observation": "帆船框已开始改变外缘，桥与嵌套月面与它共同移动。"
+            },
+            {
+              "sourceMs": 2067,
+              "observation": "桥白边前景加速扩大，旧海面仍可在四周看到，月面在桥内同步放大；状态胶囊改桥名和倍数。"
+            },
+            {
+              "sourceMs": 2333,
+              "observation": "桥取代海景，月面停在桥的左上，月面中星图已可辨。"
+            },
+            {
+              "sourceMs": 3533,
+              "observation": "月面大约半画面，右下嵌于其中的星图放大，桥只余浅蓝外部。"
+            },
+            {
+              "sourceMs": 3750,
+              "observation": "复查回写。月面将满屏时，右侧星图仍隶属月面，与月面同尺度变动。桥仅余右/下浅蓝边。首遍主要关系成立，已在第二次接管中途补记桥退到边缘。"
+            },
+            {
+              "sourceMs": 4000,
+              "observation": "月面全屏，星图在右侧偏中，状态胶囊保持底部居中。"
+            },
+            {
+              "sourceMs": 5200,
+              "observation": "星图带白边覆盖了近半画幅，剩余月面可见；胶囊已把主身份交给星图。"
+            },
+            {
+              "sourceMs": 5600,
+              "observation": "星图满幅仍有中心推进，月面退场，胶囊还在。"
+            },
+            {
+              "sourceMs": 6700,
+              "observation": "胶囊已消失，同一星图收进超过画幅下缘感的圆角方框，近白从两侧露出。"
+            },
+            {
+              "sourceMs": 7333,
+              "observation": "方块收稳后下方先有灰色的小标名。"
+            },
+            {
+              "sourceMs": 7500,
+              "observation": "复查回写。标题首先出现发虚的左半词组；蓝色后半并未与左半一同入场。已拆分主标题的左右字组和到场时间。"
+            },
+            {
+              "sourceMs": 8000,
+              "observation": "主句分深色和蓝色两部分出现，圆角方块仍居上。"
+            },
+            {
+              "sourceMs": 9333,
+              "observation": "蓝色按钮与白字箭头保持，大句、标名和缩小图像仍同时可辨。"
+            },
+            {
+              "sourceMs": 9550,
+              "observation": "复查回写。按钮底与标名都留在原位置，按钮中有独立的亮带掠过，白字与箭头仍可辨。已回写独立反馈。"
+            }
+          ],
+          "evidenceRefs": [
+            "frame_page_30865f30761410d86d67d2d250f8d2a273b562812d5e1d13f394ba5f0288bdc4",
+            "frame_page_13e524891409621ef88f65f299c52fc476c30b930e2937b23d1173ae90c7deb4",
+            "frame_page_728ee46c692da355cc23b2b2eefe2ab993a4f5f9977a62ab2f912bf9159555bb",
+            "frame_page_0db8bc04d532f3829717eb10058675af51701303d21a1a78158bf5e1af8405cf"
+          ],
+          "reverseAudit": {
+            "mode": "sampled_frames",
+            "watchedRanges": [
+              {
+                "startMs": 0,
+                "endMs": 10500
+              }
+            ],
+            "observations": [
+              {
+                "sourceMs": 833,
+                "observation": "蓝色提示先是白边外侧扩开的薄层，再收束贴近桥框。它有自己进退范围，是独立焦点层而非桥框本身的常态边色。已将独立反馈写回 A2，并在 A3 的入场后、放大前插入。",
+                "relatedElementIds": [
+                  "focus-ring",
+                  "bridge"
+                ],
+                "finding": "new_element"
+              },
+              {
+                "sourceMs": 3750,
+                "observation": "月面将满屏时，右侧星图仍隶属月面，与月面同尺度变动。桥仅余右/下浅蓝边。首遍主要关系成立，已在第二次接管中途补记桥退到边缘。",
+                "relatedElementIds": [
+                  "bridge",
+                  "moon",
+                  "star"
+                ],
+                "finding": "relation_correction"
+              },
+              {
+                "sourceMs": 7500,
+                "observation": "标题首先出现发虚的左半词组；蓝色后半并未与左半一同入场。已拆分主标题的左右字组和到场时间。",
+                "relatedElementIds": [
+                  "headline-a",
+                  "headline-b"
+                ],
+                "finding": "split_element"
+              },
+              {
+                "sourceMs": 9550,
+                "observation": "按钮底与标名都留在原位置，按钮中有独立的亮带掠过，白字与箭头仍可辨。已回写独立反馈。",
+                "relatedElementIds": [
+                  "pill-shine",
+                  "exit-pill"
+                ],
+                "finding": "new_element"
+              }
+            ],
+            "evidenceRefs": [
+              "frame_page_13e524891409621ef88f65f299c52fc476c30b930e2937b23d1173ae90c7deb4",
+              "frame_page_728ee46c692da355cc23b2b2eefe2ab993a4f5f9977a62ab2f912bf9159555bb",
+              "frame_page_0db8bc04d532f3829717eb10058675af51701303d21a1a78158bf5e1af8405cf"
+            ],
+            "reconciled": true
+          },
+          "limitations": [
+            "13.79 秒实料试演生成可播放文件，入口与接管用实际连续帧的抽样复核。创意作者在本通道只取得源帧与试验帧，声音、原速听感和精确缓动仍待原速工作台核对。本段迁移只用视觉关系，不以原音为触发条件。"
+          ]
+        },
+        "researchConclusion": "窗内的下一层直接成为主要视野，最深层的原图保留到最终收成图标。每次接管都有前景与旧景共存的可认中途。"
+      },
+      "templateElements": [
+        {
+          "elementId": "paper",
+          "kind": "background",
+          "sourceRange": {
+            "startMs": 0,
+            "endMs": 10500
+          },
+          "visualRole": "近白空间",
+          "visualDescription": "先独占画面，中段被影像遮全，末段由两侧再露出。",
+          "layout": "满幅",
+          "motion": "浅白微暖，无网格。",
+          "required": true
+        },
+        {
+          "elementId": "boat",
+          "kind": "video_slot",
+          "sourceRange": {
+            "startMs": 150,
+            "endMs": 2350
+          },
+          "visualRole": "第一观察物",
+          "visualDescription": "帆船浮在前景水面右半，桥窗不挡帆船；长框放大，帆船被画面边缘吞掉。",
+          "layout": "从居中宽窗起，后居底并出画",
+          "motion": "镜头位移开始后帆船离开右边。",
+          "required": true
+        },
+        {
+          "elementId": "boat-window",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 150,
+            "endMs": 1967
+          },
+          "visualRole": "第一承载视窗",
+          "visualDescription": "大横框圆角、独立投影；扩张前外边仍可辨。",
+          "layout": "居中约宽 73%，离上下约 14%",
+          "motion": "圆角浅影随内容共同移动。",
+          "required": true
+        },
+        {
+          "elementId": "bridge",
+          "kind": "video_slot",
+          "sourceRange": {
+            "startMs": 470,
+            "endMs": 3830
+          },
+          "visualRole": "第二观察物",
+          "visualDescription": "雾桥从旧图内左下现身，先依附其运动，继而占全幅，左上带着月面。",
+          "layout": "帆船窗左下→全屏→第二次放大时成为底图",
+          "motion": "水面保持到桥白边几乎盖屏才退。",
+          "required": true
+        },
+        {
+          "elementId": "bridge-window",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 470,
+            "endMs": 2320
+          },
+          "visualRole": "第二承载视窗",
+          "visualDescription": "桥小框白边；先与海面同移，再把海面压到外边后消隐。",
+          "layout": "左下起步，最后几乎满幅",
+          "motion": "白边先在，蓝色外环是另一份反馈。",
+          "required": true
+        },
+        {
+          "elementId": "moon",
+          "kind": "video_slot",
+          "sourceRange": {
+            "startMs": 520,
+            "endMs": 5520
+          },
+          "visualRole": "第三观察物",
+          "visualDescription": "月面在桥内左上预置。桥退到边缘时它已放大且仍包含星图；全幅后维持星图右侧的预告。",
+          "layout": "桥窗内左上→同向扩大→占全屏",
+          "motion": "月面主体用丰富线条、分明明暗面维持辨认。",
+          "required": true
+        },
+        {
+          "elementId": "moon-window",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 520,
+            "endMs": 3880
+          },
+          "visualRole": "第三承载视窗",
+          "visualDescription": "白描圆角，放大中仍保留；月面达到画面各角后边缘超出显示区。",
+          "layout": "桥中的小窗，向全屏伸展",
+          "motion": "加投影只在仍有外背景时可见。",
+          "required": true
+        },
+        {
+          "elementId": "state-band",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 540,
+            "endMs": 6370
+          },
+          "visualRole": "跨画面定位",
+          "visualDescription": "独立浅色底胶囊与内侧蓝色胶囊在原位置保持。",
+          "layout": "近下方居中",
+          "motion": "只换内容与读数，最后缩成方块前淡走。",
+          "required": true
+        },
+        {
+          "elementId": "state-label",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 540,
+            "endMs": 6370
+          },
+          "visualRole": "当前层名",
+          "visualDescription": "Open water → Fog bridge → Moon crater → Deep field。",
+          "layout": "浅色底胶囊中靠左",
+          "motion": "跟随实际接管而换，不随窗缩放。",
+          "required": true
+        },
+        {
+          "elementId": "state-value",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 540,
+            "endMs": 6370
+          },
+          "visualRole": "当前深度读数",
+          "visualDescription": "白色倍数逐级增长且在局部仍变化，与名称保持独立。",
+          "layout": "底部胶囊右侧蓝底内",
+          "motion": "同一位置逐级读数，持有者换名时更新。",
+          "required": true
+        },
+        {
+          "elementId": "focus-ring",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 820,
+            "endMs": 1420
+          },
+          "visualRole": "选中反馈",
+          "visualDescription": "外侧细蓝环先扩边，再贴桥白框并衰减回常态。",
+          "layout": "紧随第二承载窗边缘",
+          "motion": "与白边是不同层，先于第一次接管。",
+          "required": true
+        },
+        {
+          "elementId": "star",
+          "kind": "video_slot",
+          "sourceRange": {
+            "startMs": 1950,
+            "endMs": 10500
+          },
+          "visualRole": "最后观察物",
+          "visualDescription": "星图先在月面中预置，后满屏，继续对中心推近，原内容没有切换便收成方块。",
+          "layout": "月面内右侧→满幅→近白背景上方圆角方块",
+          "motion": "从接管经过满幅再回收期间维持同一素材和高对比中心。",
+          "required": true
+        },
+        {
+          "elementId": "star-window",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 2150,
+            "endMs": 5470
+          },
+          "visualRole": "第四预告窗边",
+          "visualDescription": "细白描边在星图被嵌套时存在，满画面接管前仍可见。",
+          "layout": "在月面中右侧、随第四窗一起扩大",
+          "motion": "一边在 5.4s 可见，满幅时消失。",
+          "required": true
+        },
+        {
+          "elementId": "star-icon",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 6700,
+            "endMs": 10500
+          },
+          "visualRole": "回收后的容器",
+          "visualDescription": "同一星图瓦片被重裁、加圆角与投影，尺寸连续收小并留在上方。",
+          "layout": "先溢出屏幕，后稳定在上部中轴",
+          "motion": "从四周显露背景，不能另出同图。",
+          "required": true
+        },
+        {
+          "elementId": "brand",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 7260,
+            "endMs": 10500
+          },
+          "visualRole": "结果的标题锚点",
+          "visualDescription": "独立的小字 Kite Canvas 在方块下方。",
+          "layout": "中轴，标签在大句上方",
+          "motion": "窄体、低对比，先于大标题。",
+          "required": true
+        },
+        {
+          "elementId": "headline-a",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 7520,
+            "endMs": 10500
+          },
+          "visualRole": "大句起点",
+          "visualDescription": "Every frame has…先显露；随后仍与后半句共在。",
+          "layout": "末版中央句的左半",
+          "motion": "近黑，逐段显露。",
+          "required": true
+        },
+        {
+          "elementId": "headline-b",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 7730,
+            "endMs": 10500
+          },
+          "visualRole": "大句落点",
+          "visualDescription": "a world inside. 作为异色后半，转移视觉重心。",
+          "layout": "末版中央句的右半",
+          "motion": "蓝色后出，大小同前半句。",
+          "required": true
+        },
+        {
+          "elementId": "exit-pill",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 8350,
+            "endMs": 10500
+          },
+          "visualRole": "下段入口",
+          "visualDescription": "蓝色圆角底独立入场并保留。",
+          "layout": "末版中轴大句下",
+          "motion": "蓝底，先出现时保持并留给高光。",
+          "required": true
+        },
+        {
+          "elementId": "exit-text",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 8350,
+            "endMs": 10500
+          },
+          "visualRole": "按钮提示",
+          "visualDescription": "Start a canvas 和右箭头位于蓝底中央。",
+          "layout": "下方按钮内",
+          "motion": "白字与箭头随着按钮形成。",
+          "required": true
+        },
+        {
+          "elementId": "pill-shine",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 9400,
+            "endMs": 9800
+          },
+          "visualRole": "出口亮带",
+          "visualDescription": "按钮左至右短时反光，退场后按钮还在。",
+          "layout": "限制在下方蓝底区域",
+          "motion": "弱于白字，读字优先。",
+          "required": true
+        }
+      ],
+      "substitutions": [
+        {
+          "elementId": "paper",
+          "targetRange": {
+            "startFrame": 0,
+            "endFrame": 331
+          },
+          "adaptation": "浅白微暖，无网格。",
+          "preservedRole": "近白空间",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "boat",
+          "targetRange": {
+            "startFrame": 3,
+            "endFrame": 122
+          },
+          "adaptation": "键盘手部和代码屏同画，右侧蓝袖是优先辨认物。",
+          "preservedRole": "第一观察物",
+          "targetType": "asset",
+          "assetIds": [
+            "asset_1eae7616-e609-46b4-8c57-a026549e8585"
+          ],
+          "sourceRanges": [
+            {
+              "startMs": 2350,
+              "endMs": 7550,
+              "assetId": "asset_1eae7616-e609-46b4-8c57-a026549e8585"
+            }
+          ]
+        },
+        {
+          "elementId": "boat-window",
+          "targetRange": {
+            "startFrame": 3,
+            "endFrame": 110
+          },
+          "adaptation": "圆角浅影随内容共同移动。",
+          "preservedRole": "第一承载视窗",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "bridge",
+          "targetRange": {
+            "startFrame": 9,
+            "endFrame": 176
+          },
+          "adaptation": "让机架灯组入桥窗，灯和开槽由小到大可认回。",
+          "preservedRole": "第二观察物",
+          "targetType": "asset",
+          "assetIds": [
+            "asset_f5db4f7c-fc4e-4168-b087-ef6f37752b04"
+          ],
+          "sourceRanges": [
+            {
+              "startMs": 800,
+              "endMs": 9000,
+              "assetId": "asset_f5db4f7c-fc4e-4168-b087-ef6f37752b04"
+            }
+          ]
+        },
+        {
+          "elementId": "bridge-window",
+          "targetRange": {
+            "startFrame": 9,
+            "endFrame": 121
+          },
+          "adaptation": "白边先在，蓝色外环是另一份反馈。",
+          "preservedRole": "第二承载视窗",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "moon",
+          "targetRange": {
+            "startFrame": 10,
+            "endFrame": 227
+          },
+          "adaptation": "高亮白纸、手及笔作强色调反差，先窄小后满幅可辨。",
+          "preservedRole": "第三观察物",
+          "targetType": "asset",
+          "assetIds": [
+            "asset_898f8211-90a3-4a45-a42f-ed0666204262"
+          ],
+          "sourceRanges": [
+            {
+              "startMs": 3700,
+              "endMs": 14400,
+              "assetId": "asset_898f8211-90a3-4a45-a42f-ed0666204262"
+            }
+          ]
+        },
+        {
+          "elementId": "moon-window",
+          "targetRange": {
+            "startFrame": 10,
+            "endFrame": 178
+          },
+          "adaptation": "加投影只在仍有外背景时可见。",
+          "preservedRole": "第三承载视窗",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "state-band",
+          "targetRange": {
+            "startFrame": 10,
+            "endFrame": 252
+          },
+          "adaptation": "只换内容与读数，最后缩成方块前淡走。",
+          "preservedRole": "跨画面定位",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "state-label",
+          "targetRange": {
+            "startFrame": 10,
+            "endFrame": 252
+          },
+          "adaptation": "跟随实际接管而换，不随窗缩放。",
+          "preservedRole": "当前层名",
+          "targetType": "text",
+          "replacementText": "亲手写代码 → 计算单元 → 半年到一年 → 指挥 AI"
+        },
+        {
+          "elementId": "state-value",
+          "targetRange": {
+            "startFrame": 10,
+            "endFrame": 252
+          },
+          "adaptation": "同一位置逐级读数，持有者换名时更新。",
+          "preservedRole": "当前深度读数",
+          "targetType": "text",
+          "replacementText": "01 → 02 → 03 → 04（层级序号）"
+        },
+        {
+          "elementId": "focus-ring",
+          "targetRange": {
+            "startFrame": 27,
+            "endFrame": 79
+          },
+          "adaptation": "与白边是不同层，先于第一次接管。",
+          "preservedRole": "选中反馈",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "star",
+          "targetRange": {
+            "startFrame": 110,
+            "endFrame": 331
+          },
+          "adaptation": "持续使用同一工业控制台素材，手及绿钮靠中心偏右，从满幅收进图标。大红钮只在旁，不指称按下。",
+          "preservedRole": "最后观察物",
+          "targetType": "asset",
+          "assetIds": [
+            "asset_52a63633-5dc3-4626-acf0-d4d171e58b9b"
+          ],
+          "sourceRanges": [
+            {
+              "startMs": 0,
+              "endMs": 8750,
+              "assetId": "asset_52a63633-5dc3-4626-acf0-d4d171e58b9b"
+            }
+          ]
+        },
+        {
+          "elementId": "star-window",
+          "targetRange": {
+            "startFrame": 116,
+            "endFrame": 226
+          },
+          "adaptation": "一边在 5.4s 可见，满幅时消失。",
+          "preservedRole": "第四预告窗边",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "star-icon",
+          "targetRange": {
+            "startFrame": 262,
+            "endFrame": 331
+          },
+          "adaptation": "从四周显露背景，不能另出同图。",
+          "preservedRole": "回收后的容器",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "brand",
+          "targetRange": {
+            "startFrame": 283,
+            "endFrame": 331
+          },
+          "adaptation": "窄体、低对比，先于大标题。",
+          "preservedRole": "结果的标题锚点",
+          "targetType": "text",
+          "replacementText": "算子开发"
+        },
+        {
+          "elementId": "headline-a",
+          "targetRange": {
+            "startFrame": 289,
+            "endFrame": 331
+          },
+          "adaptation": "近黑，逐段显露。",
+          "preservedRole": "大句起点",
+          "targetType": "text",
+          "replacementText": "从亲手写代码"
+        },
+        {
+          "elementId": "headline-b",
+          "targetRange": {
+            "startFrame": 294,
+            "endFrame": 331
+          },
+          "adaptation": "蓝色后出，大小同前半句。",
+          "preservedRole": "大句落点",
+          "targetType": "text",
+          "replacementText": "到指挥 AI"
+        },
+        {
+          "elementId": "exit-pill",
+          "targetRange": {
+            "startFrame": 306,
+            "endFrame": 331
+          },
+          "adaptation": "蓝底，先出现时保持并留给高光。",
+          "preservedRole": "下段入口",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "exit-text",
+          "targetRange": {
+            "startFrame": 306,
+            "endFrame": 331
+          },
+          "adaptation": "白字与箭头随着按钮形成。",
+          "preservedRole": "按钮提示",
+          "targetType": "text",
+          "replacementText": "算子怎么跑  →"
+        },
+        {
+          "elementId": "pill-shine",
+          "targetRange": {
+            "startFrame": 318,
+            "endFrame": 323
+          },
+          "adaptation": "弱于白字，读字优先。",
+          "preservedRole": "出口亮带",
+          "targetType": "retain"
+        }
+      ],
+      "relations": [
+        {
+          "relationId": "depth-preview",
+          "elementIds": [
+            "boat",
+            "bridge",
+            "moon"
+          ],
+          "relationType": "overlap",
+          "sourceRange": {
+            "startMs": 680,
+            "endMs": 1720
+          },
+          "targetRange": {
+            "startFrame": 15,
+            "endFrame": 103
+          },
+          "description": "大底、桥及月面三层先在。月面初为色块，等第一接管放大后才能立即辨作纸面。",
+          "sequence": 0
+        },
+        {
+          "relationId": "picked",
+          "elementIds": [
+            "focus-ring",
+            "bridge-window"
+          ],
+          "relationType": "overlap",
+          "sourceRange": {
+            "startMs": 840,
+            "endMs": 1370
+          },
+          "targetRange": {
+            "startFrame": 29,
+            "endFrame": 75
+          },
+          "description": "细外环贴近机架白框，底图与内部小窗仍然保持。",
+          "sequence": 1
+        },
+        {
+          "relationId": "push-first",
+          "elementIds": [
+            "boat",
+            "bridge",
+            "moon"
+          ],
+          "relationType": "move_together",
+          "sourceRange": {
+            "startMs": 1735,
+            "endMs": 1950
+          },
+          "targetRange": {
+            "startFrame": 103,
+            "endFrame": 110
+          },
+          "description": "第一窗推动内窗随动，整体放大方向仍由近左下节点引导。",
+          "sequence": 2
+        },
+        {
+          "relationId": "bridge-first",
+          "elementIds": [
+            "boat",
+            "bridge",
+            "moon",
+            "state-band"
+          ],
+          "relationType": "takeover",
+          "sourceRange": {
+            "startMs": 1920,
+            "endMs": 2310
+          },
+          "targetRange": {
+            "startFrame": 109,
+            "endFrame": 121
+          },
+          "description": "桥从放大中的旧底图脱离其旧尺寸，到新主位置。月窗同步加大，胶囊不缩放，在接管中换名。",
+          "sequence": 3
+        },
+        {
+          "relationId": "moon-next",
+          "elementIds": [
+            "bridge",
+            "moon",
+            "star",
+            "state-band"
+          ],
+          "relationType": "takeover",
+          "sourceRange": {
+            "startMs": 3380,
+            "endMs": 3820
+          },
+          "targetRange": {
+            "startFrame": 159,
+            "endFrame": 176
+          },
+          "description": "月面白边包住星图，开始接管前桥向外扩大而非消失，月面继承主框。",
+          "sequence": 4
+        },
+        {
+          "relationId": "right-window",
+          "elementIds": [
+            "moon",
+            "star",
+            "star-window"
+          ],
+          "relationType": "hold",
+          "sourceRange": {
+            "startMs": 3940,
+            "endMs": 4920
+          },
+          "targetRange": {
+            "startFrame": 180,
+            "endFrame": 208
+          },
+          "description": "月面维持满幅，右侧前景保持星图，仍等待第三次推进。",
+          "sequence": 5
+        },
+        {
+          "relationId": "star-next",
+          "elementIds": [
+            "moon",
+            "star",
+            "state-band"
+          ],
+          "relationType": "takeover",
+          "sourceRange": {
+            "startMs": 5040,
+            "endMs": 5450
+          },
+          "targetRange": {
+            "startFrame": 211,
+            "endFrame": 225
+          },
+          "description": "星图保持自己的内容，先带白边压到月面之上，随后满幅。",
+          "sequence": 6
+        },
+        {
+          "relationId": "status-anchored",
+          "elementIds": [
+            "state-band",
+            "state-label",
+            "state-value"
+          ],
+          "relationType": "hold",
+          "sourceRange": {
+            "startMs": 680,
+            "endMs": 6340
+          },
+          "targetRange": {
+            "startFrame": 15,
+            "endFrame": 252
+          },
+          "description": "独立固定胶囊保留至星图收缩前；对应四个已接管的画面逐层更新文字。",
+          "sequence": 7
+        },
+        {
+          "relationId": "fold-into-icon",
+          "elementIds": [
+            "star",
+            "star-icon",
+            "paper"
+          ],
+          "relationType": "move_together",
+          "sourceRange": {
+            "startMs": 6710,
+            "endMs": 7220
+          },
+          "targetRange": {
+            "startFrame": 263,
+            "endFrame": 282
+          },
+          "description": "图像原内容连续收进圆角方块，底层近白边从两侧进入，色块分离。",
+          "sequence": 8
+        },
+        {
+          "relationId": "reveal-headline",
+          "elementIds": [
+            "star-icon",
+            "brand",
+            "headline-a",
+            "headline-b"
+          ],
+          "relationType": "hold",
+          "sourceRange": {
+            "startMs": 7800,
+            "endMs": 8250
+          },
+          "targetRange": {
+            "startFrame": 295,
+            "endFrame": 305
+          },
+          "description": "方块和小名先立，大字从黑到蓝接出整句，并继续共存。",
+          "sequence": 9
+        },
+        {
+          "relationId": "shine-on-exit",
+          "elementIds": [
+            "pill-shine",
+            "exit-pill",
+            "exit-text"
+          ],
+          "relationType": "overlap",
+          "sourceRange": {
+            "startMs": 9430,
+            "endMs": 9770
+          },
+          "targetRange": {
+            "startFrame": 319,
+            "endFrame": 323
+          },
+          "description": "反光横过按钮，底和字都继续留，供下场接。",
+          "sequence": 10
+        }
+      ],
+      "migrationReview": {
+        "preservedElementIds": [
+          "paper",
+          "boat",
+          "boat-window",
+          "bridge",
+          "bridge-window",
+          "moon",
+          "moon-window",
+          "state-band",
+          "state-label",
+          "state-value",
+          "focus-ring",
+          "star",
+          "star-window",
+          "star-icon",
+          "brand",
+          "headline-a",
+          "headline-b",
+          "exit-pill",
+          "exit-text",
+          "pill-shine"
+        ],
+        "unresolvedElements": [],
+        "trialEvidence": {
+          "path": "E:\\ai\\VideoCut\\workspace\\projects\\project_ca896b5df8a857b5ff367f17559b2421\\reports\\unit-drafts\\production_run_9ad006ca4b90b10a8153d7e3181d150a\\material-trials\\15c2f530c8d7983a655e463d02575388ac044340b36431e576935fc90902aa67\\ea4af5836e08b1b47a7ec6366c4b8a83d210cc9d42808337686b5d795dc75846.mp4",
+          "sha256": "ea4af5836e08b1b47a7ec6366c4b8a83d210cc9d42808337686b5d795dc75846",
+          "coveredRange": {
+            "startFrame": 0,
+            "endFrame": 331
+          }
+        },
+        "authorConclusion": "ready",
+        "conclusion": "实料可播放试演中的三次接管均保留原来的窗中窗关系，旧景留到新景成为主位；最后仍是同一个控制台缩入图标。"
+      }
+    },
+    "deviationApprovals": [],
+    "materialTrial": {
+      "path": "E:\\ai\\VideoCut\\workspace\\projects\\project_ca896b5df8a857b5ff367f17559b2421\\reports\\unit-drafts\\production_run_9ad006ca4b90b10a8153d7e3181d150a\\material-trials\\15c2f530c8d7983a655e463d02575388ac044340b36431e576935fc90902aa67\\ea4af5836e08b1b47a7ec6366c4b8a83d210cc9d42808337686b5d795dc75846.mp4",
+      "sha256": "ea4af5836e08b1b47a7ec6366c4b8a83d210cc9d42808337686b5d795dc75846",
+      "durationMs": 13792
+    },
+    "adoptedRelation": "用真实影像中稳定可认的手、灯位、纸边与绿钮来承担原片四个观察物。不可先撤掉旧影像再开下一窗。蓝环有自己的进退，状态胶囊不随窗口位移。末版不另造一枚替代图标。",
+    "reference": {
+      "researchDecisionId": "creative_decision_240610d0-2b32-44a5-bd35-1ce27fec93ba",
+      "kind": "creative",
+      "id": "130-c01",
+      "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+      "startMs": 0,
+      "endMs": 10500
+    },
+    "referenceRequirement": "visual",
+    "assets": [
+      {
+        "assetId": "asset_1eae7616-e609-46b4-8c57-a026549e8585",
+        "sourceRange": {
+          "startMs": 2350,
+          "endMs": 7550
+        },
+        "role": "键盘手部和代码屏同画，右侧蓝袖是优先辨认物。",
+        "mediaUse": "video_slot",
+        "sourceHash": "d8c5bfe376838848daf2fe0557d46979c192ec204a15254e72a0e72a6416e99a"
+      },
+      {
+        "assetId": "asset_f5db4f7c-fc4e-4168-b087-ef6f37752b04",
+        "sourceRange": {
+          "startMs": 800,
+          "endMs": 9000
+        },
+        "role": "让机架灯组入桥窗，灯和开槽由小到大可认回。",
+        "mediaUse": "video_slot",
+        "sourceHash": "868a229245f1350e4231ea016c8969918d5d784cde3d99577ed03a0807000c17"
+      },
+      {
+        "assetId": "asset_898f8211-90a3-4a45-a42f-ed0666204262",
+        "sourceRange": {
+          "startMs": 3700,
+          "endMs": 14400
+        },
+        "role": "高亮白纸、手及笔作强色调反差，先窄小后满幅可辨。",
+        "mediaUse": "video_slot",
+        "sourceHash": "e9686ba45ee9b8d87421ce8220b42e61bffb05d70a5e8fefd3a122916f053e87"
+      },
+      {
+        "assetId": "asset_52a63633-5dc3-4626-acf0-d4d171e58b9b",
+        "sourceRange": {
+          "startMs": 0,
+          "endMs": 8750
+        },
+        "role": "持续使用同一工业控制台素材，手及绿钮靠中心偏右，从满幅收进图标。大红钮只在旁，不指称按下。",
+        "mediaUse": "video_slot",
+        "sourceHash": "d324ee2c854c7a06b29b243a2c79ab8e8b24b08ee1c434d617cda0ff1db04737"
+      }
+    ],
+    "path": "E:\\ai\\VideoCut\\workspace\\projects\\project_ca896b5df8a857b5ff367f17559b2421\\reports\\unit-drafts\\production_run_9ad006ca4b90b10a8153d7e3181d150a\\unit_draft_dbe23680-cbe0-47b4-a3fd-aa173419942a.md",
+    "sha256": "023a7b090fd048c90c386bf468a27e90598875597f4bfdabf28d3dd837a838ed"
+  },
+  "operationId": "delivery-99724dd3-e291-4467-bd68-7650e3a33fde-2"
+}

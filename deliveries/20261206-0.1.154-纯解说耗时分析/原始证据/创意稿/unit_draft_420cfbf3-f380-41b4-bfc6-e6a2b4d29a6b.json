@@ -1,0 +1,1758 @@
+{
+  "action": "submit_draft",
+  "draft": {
+    "id": "unit_draft_420cfbf3-f380-41b4-bfc6-e6a2b4d29a6b",
+    "sceneId": "scene_e90096e0-404b-4aab-a6c0-40287c920480",
+    "unitId": "ai_control_scene_2",
+    "startFrame": 331,
+    "endFrame": 699,
+    "assignmentId": "author-0ec6fb63fc243a2d03a71020dc081a93",
+    "inputRevision": 48,
+    "creativeDecisionId": "creative_decision_41dcf800-f643-4f06-86d8-d5bdae551cef",
+    "mode": "full_reference",
+    "template": {
+      "schemaVersion": 2,
+      "research": {
+        "referenceId": "125-c01",
+        "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+        "sourceRange": {
+          "startMs": 6600,
+          "endMs": 10800
+        },
+        "watchEvidence": {
+          "mode": "sampled_frames",
+          "watchedRanges": [
+            {
+              "startMs": 6600,
+              "endMs": 10800
+            }
+          ],
+          "observations": [
+            {
+              "sourceMs": 6600,
+              "observation": "左端真实画面约半屏且到底，右黑色独立面保有细轮廓数字、细小分段条、白大标题和副签名。四角角标、上左来源式字、上右计时和红点、下左栏目、下右坐标同时在。"
+            },
+            {
+              "sourceMs": 6933,
+              "observation": "右侧信息先退出，网格在灰亮底建立，左景已内缩但可认原河面。"
+            },
+            {
+              "sourceMs": 7100,
+              "observation": "反查回写。机架前景移到窗上而且此时大约五分之一的图还越过白壳的左侧。原记录强调同河，回写前后遮挡并保留窗头三圆点。"
+            },
+            {
+              "sourceMs": 7133,
+              "observation": "加密帧见左景连续横移并由竖转横，经过右侧浏览器的左边缘；白壳先从其后出现，左端独立字组起叠。"
+            },
+            {
+              "sourceMs": 7267,
+              "observation": "旧河仍在，已站到右窗内部。左边字随行逐次入场，窗头有三颗圆点和地址栏。"
+            },
+            {
+              "sourceMs": 7600,
+              "observation": "右窗换成暖色海滩。外左字仍站住，窗头新出标志、导航和右按钮。"
+            },
+            {
+              "sourceMs": 7933,
+              "observation": "左字第三行异体绿色落位，右窗主字、其小按钮和下部骨架同屏。骨架是逐步填充的预备图卡。"
+            },
+            {
+              "sourceMs": 8100,
+              "observation": "反查回写。五卡先同时有灰色骨架，每一条实字随后独立填充。回写五卡和五字组各为独立对象。"
+            },
+            {
+              "sourceMs": 8600,
+              "observation": "窗中增加说明标题和独立的底排五卡。点击前光标进入右窗按钮旁，左字与四角包装仍稳。"
+            },
+            {
+              "sourceMs": 8933,
+              "observation": "右窗保形但横幅素材改成植被岩石；光标在按钮按发位置。"
+            },
+            {
+              "sourceMs": 9100,
+              "observation": "反查回写。通知左有一个图标，正文上深下淡。它仍不遮按钮光标，因此新增独立主、副字，保留旧操作。"
+            },
+            {
+              "sourceMs": 9267,
+              "observation": "原按钮保留，右上通知压住横幅，两者此时同场。"
+            },
+            {
+              "sourceMs": 9600,
+              "observation": "右窗开始绕场内中心倾斜，窗中横幅、底排卡、按钮、通知同时随动。左边大字继续直立。"
+            },
+            {
+              "sourceMs": 9933,
+              "observation": "内部出现俯仰和纵深错位，窗头、横幅、下卡、通知和替换的深蓝横幅均存在。独立小标签分别标出各层，虚线外框承接之。"
+            },
+            {
+              "sourceMs": 10100,
+              "observation": "反查回写。反查见网页独立层下方多一副透视虚线框，斜平面上的通知与顶部、轮廓图、底卡并非一张贴图。已回写结构标注。"
+            },
+            {
+              "sourceMs": 10267,
+              "observation": "斜视关系在末段保持，为左侧结果接入留空间。"
+            },
+            {
+              "sourceMs": 10600,
+              "observation": "分屏新态已在底，左侧大号数字仍在变，旧网页上角尚在右上离场；四角包装保持。"
+            }
+          ],
+          "evidenceRefs": [
+            "frame_page_e33aad6c9acb0f3b75069c86fe280a51ec5d9403d29bdc865814f1d489621f2e",
+            "frame_page_0820b4dab85529830e03bdb10075988cff96c3e281c2a2e2f9243c125805cbb7",
+            "frame_page_771778f4a302ab9764648bcadcd79699efb9a8c5541b39f529f6f4aa6a59bee0"
+          ],
+          "reverseAudit": {
+            "mode": "sampled_frames",
+            "watchedRanges": [
+              {
+                "startMs": 6600,
+                "endMs": 10800
+              }
+            ],
+            "observations": [
+              {
+                "sourceMs": 7100,
+                "observation": "机架前景移到窗上而且此时大约五分之一的图还越过白壳的左侧。原记录强调同河，回写前后遮挡并保留窗头三圆点。",
+                "relatedElementIds": [
+                  "machine-first",
+                  "web-shell",
+                  "window-dotbar"
+                ],
+                "finding": "relation_correction"
+              },
+              {
+                "sourceMs": 8100,
+                "observation": "五卡先同时有灰色骨架，每一条实字随后独立填充。回写五卡和五字组各为独立对象。",
+                "relatedElementIds": [
+                  "card-1",
+                  "card-2",
+                  "card-3",
+                  "card-4",
+                  "card-5"
+                ],
+                "finding": "split_element"
+              },
+              {
+                "sourceMs": 9100,
+                "observation": "通知左有一个图标，正文上深下淡。它仍不遮按钮光标，因此新增独立主、副字，保留旧操作。",
+                "relatedElementIds": [
+                  "toast",
+                  "toast-title",
+                  "toast-caption",
+                  "cursor"
+                ],
+                "finding": "new_element"
+              },
+              {
+                "sourceMs": 10100,
+                "observation": "反查见网页独立层下方多一副透视虚线框，斜平面上的通知与顶部、轮廓图、底卡并非一张贴图。已回写结构标注。",
+                "relatedElementIds": [
+                  "component-guide",
+                  "web-shell",
+                  "toast"
+                ],
+                "finding": "new_element"
+              }
+            ],
+            "evidenceRefs": [
+              "frame_page_771778f4a302ab9764648bcadcd79699efb9a8c5541b39f529f6f4aa6a59bee0"
+            ],
+            "reconciled": true
+          },
+          "limitations": [
+            "创意作者核看时序原片帧和本片 368 帧可播样片的关键中途帧页。此路径无原声听审，原声配合和精确缓动未作验收。未把网页呈现当成实际 Gemini 控制页面。"
+          ]
+        },
+        "researchConclusion": "同一实拍在旧版到右壳的跨边中途可认，其后容器成为叙事主体，横幅内容、左题、通知独立维持，并随右窗解构。"
+      },
+      "templateElements": [
+        {
+          "elementId": "dark-side",
+          "kind": "background",
+          "sourceRange": {
+            "startMs": 6600,
+            "endMs": 6900
+          },
+          "visualRole": "深背景",
+          "visualDescription": "开端右侧原段保留暗色，为框线和原标题提供反差。",
+          "layout": "右侧半屏",
+          "motion": "向浅亮网格层过渡。",
+          "required": true
+        },
+        {
+          "elementId": "machine-first",
+          "kind": "video_slot",
+          "sourceRange": {
+            "startMs": 6600,
+            "endMs": 7460
+          },
+          "visualRole": "同一真实主体",
+          "visualDescription": "河景在左竖卡中建立，越过右壳左缘，然后已在壳层成为宽横幅。",
+          "layout": "左竖半屏到右横面",
+          "motion": "保持同一源连续，沿由左到右的轨迹和裁切比例变化。",
+          "required": true
+        },
+        {
+          "elementId": "init-number",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 6600,
+            "endMs": 6860
+          },
+          "visualRole": "场次线框编号",
+          "visualDescription": "大字轮廓，不和正文争抢。",
+          "layout": "暗底上部，右偏左",
+          "motion": "大轮廓虚色退出。",
+          "required": true
+        },
+        {
+          "elementId": "init-title",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 6600,
+            "endMs": 6860
+          },
+          "visualRole": "开场声明",
+          "visualDescription": "独立实体主字。",
+          "layout": "右侧暗底中下部",
+          "motion": "先于网格结束。",
+          "required": true
+        },
+        {
+          "elementId": "init-sub",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 6600,
+            "endMs": 6860
+          },
+          "visualRole": "初始副签",
+          "visualDescription": "原片 AERIAL 小字。",
+          "layout": "开场主标题下",
+          "motion": "短说明保持。",
+          "required": true
+        },
+        {
+          "elementId": "initial-counter",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 6600,
+            "endMs": 6860
+          },
+          "visualRole": "初始序目",
+          "visualDescription": "04 / 04 和后随的横线。",
+          "layout": "初始标题上",
+          "motion": "按原位置淡出。",
+          "required": true
+        },
+        {
+          "elementId": "view-guide",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 6600,
+            "endMs": 10800
+          },
+          "visualRole": "全段测量式外框",
+          "visualDescription": "独立四角角标。右上有红点，跨画面延续。",
+          "layout": "四角，不与页面旋转",
+          "motion": "深浅背景上调整描边反差。",
+          "required": true
+        },
+        {
+          "elementId": "ident",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 6600,
+            "endMs": 10800
+          },
+          "visualRole": "主题名角标",
+          "visualDescription": "左上站位固定，与原片站标同位置。",
+          "layout": "左上角标内",
+          "motion": "字色随深浅换。",
+          "required": true
+        },
+        {
+          "elementId": "time-index",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 6600,
+            "endMs": 10800
+          },
+          "visualRole": "计时标注",
+          "visualDescription": "右上读数逐帧推进，跨变景。",
+          "layout": "右上角标内",
+          "motion": "实际项目时间。",
+          "required": true
+        },
+        {
+          "elementId": "section-label",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 6600,
+            "endMs": 10800
+          },
+          "visualRole": "底部栏目",
+          "visualDescription": "底部左侧栏目随镜头阶段更替。",
+          "layout": "左下角标内",
+          "motion": "场面位置小字。",
+          "required": true
+        },
+        {
+          "elementId": "coordinate-label",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 6600,
+            "endMs": 10800
+          },
+          "visualRole": "底部右角字",
+          "visualDescription": "原片右下坐标，在过渡中颜色颠倒，位置不变。",
+          "layout": "右下角标内",
+          "motion": "保留细小文字视觉作用。",
+          "required": true
+        },
+        {
+          "elementId": "grid",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 6900,
+            "endMs": 10400
+          },
+          "visualRole": "定住的网格",
+          "visualDescription": "由灰到近白，平面运动不是网页内纹理。",
+          "layout": "全幅但被网页覆盖",
+          "motion": "网页动而网格保持。",
+          "required": true
+        },
+        {
+          "elementId": "web-shell",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 7030,
+            "endMs": 10660
+          },
+          "visualRole": "右侧空壳及整体",
+          "visualDescription": "白壳先露，接过原实拍。后倾斜为独立平面，退场时留上缘。",
+          "layout": "右侧约占 56% 宽",
+          "motion": "容器自身共同运动，拆出来的零件依附透视基准。",
+          "required": true
+        },
+        {
+          "elementId": "window-dotbar",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 7030,
+            "endMs": 10400
+          },
+          "visualRole": "浏览器标记",
+          "visualDescription": "三颗圆点与顶栏标记可见。",
+          "layout": "右窗顶部",
+          "motion": "跟随倾转。",
+          "required": true
+        },
+        {
+          "elementId": "urlbar",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 7030,
+            "endMs": 10400
+          },
+          "visualRole": "浏览器极小标题",
+          "visualDescription": "顶栏独立地址标。",
+          "layout": "圆点栏右，白胶囊",
+          "motion": "随全窗转。",
+          "required": true
+        },
+        {
+          "elementId": "left-1",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 7070,
+            "endMs": 10380
+          },
+          "visualRole": "左侧主语",
+          "visualDescription": "第一行黑字先切入。",
+          "layout": "左侧中上",
+          "motion": "独立于右窗倾斜。",
+          "required": true
+        },
+        {
+          "elementId": "left-2",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 7350,
+            "endMs": 10380
+          },
+          "visualRole": "左侧陈述",
+          "visualDescription": "第二行逐步显出。",
+          "layout": "首行下",
+          "motion": "与首行保持。",
+          "required": true
+        },
+        {
+          "elementId": "left-3",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 7770,
+            "endMs": 10380
+          },
+          "visualRole": "左侧强调",
+          "visualDescription": "末行异体异色。",
+          "layout": "第二行下",
+          "motion": "保留异色语义落点。",
+          "required": true
+        },
+        {
+          "elementId": "banner-b",
+          "kind": "video_slot",
+          "sourceRange": {
+            "startMs": 7460,
+            "endMs": 8880
+          },
+          "visualRole": "第一个换入活动窗",
+          "visualDescription": "海滩取代河流，但容器和其他文字稳在场。",
+          "layout": "右窗横幅内",
+          "motion": "换素材时无全幅硬切。",
+          "required": true
+        },
+        {
+          "elementId": "banner-c",
+          "kind": "video_slot",
+          "sourceRange": {
+            "startMs": 8880,
+            "endMs": 9830
+          },
+          "visualRole": "第二个换入活动窗",
+          "visualDescription": "岩石/植被窗口切进来，键头标题和点按共同保留。",
+          "layout": "同右窗横幅",
+          "motion": "把机架细节重新进入并延续到结果弹出。",
+          "required": true
+        },
+        {
+          "elementId": "banner-d",
+          "kind": "video_slot",
+          "sourceRange": {
+            "startMs": 9830,
+            "endMs": 10800
+          },
+          "visualRole": "第三个换入活动窗",
+          "visualDescription": "深蓝海面在斜透视层中保持，后同色调接到结果左分屏。",
+          "layout": "横幅中接到左景",
+          "motion": "旧窗体上移时仍一眼认出同素材。",
+          "required": true
+        },
+        {
+          "elementId": "web-logo",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 7330,
+            "endMs": 10400
+          },
+          "visualRole": "窗口内标志",
+          "visualDescription": "品牌图案在左角。",
+          "layout": "窗头最左",
+          "motion": "随窗组件运动。",
+          "required": true
+        },
+        {
+          "elementId": "navbar",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 7330,
+            "endMs": 10400
+          },
+          "visualRole": "顶部依次显现的导航",
+          "visualDescription": "五个小项按序填出，停留。",
+          "layout": "壳头内部偏右",
+          "motion": "各项为单独位置，跟随顶栏浮起。",
+          "required": true
+        },
+        {
+          "elementId": "top-action",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 7330,
+            "endMs": 10400
+          },
+          "visualRole": "窗头右按钮",
+          "visualDescription": "深色独立圆角按钮。",
+          "layout": "顶栏最右",
+          "motion": "蓝黑填充，和栏头一起动。",
+          "required": true
+        },
+        {
+          "elementId": "top-action-title",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 7330,
+            "endMs": 10400
+          },
+          "visualRole": "窗头右按钮字",
+          "visualDescription": "开发接下来操作的字样。",
+          "layout": "右按钮内部",
+          "motion": "随底形动。",
+          "required": true
+        },
+        {
+          "elementId": "hero-title",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 7820,
+            "endMs": 10400
+          },
+          "visualRole": "横幅主字上行",
+          "visualDescription": "大型白色短句先入。",
+          "layout": "横幅左下块",
+          "motion": "和图一起存在及转动。",
+          "required": true
+        },
+        {
+          "elementId": "hero-title-2",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 7890,
+            "endMs": 10400
+          },
+          "visualRole": "横幅主字下行",
+          "visualDescription": "次行继续成句且保留第一行。",
+          "layout": "首行下",
+          "motion": "保持对比。",
+          "required": true
+        },
+        {
+          "elementId": "hero-action",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 7850,
+            "endMs": 10400
+          },
+          "visualRole": "画内按钮",
+          "visualDescription": "白色胶囊被光标指着。",
+          "layout": "画内短句下",
+          "motion": "通知出现前先在。",
+          "required": true
+        },
+        {
+          "elementId": "hero-action-text",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 7850,
+            "endMs": 10400
+          },
+          "visualRole": "画内按钮读数",
+          "visualDescription": "动作提示与箭头。",
+          "layout": "白胶囊内",
+          "motion": "与白壳一同留。",
+          "required": true
+        },
+        {
+          "elementId": "web-meta",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 7860,
+            "endMs": 10400
+          },
+          "visualRole": "下栏细题",
+          "visualDescription": "上小下大的两层说明，补足影片语义。",
+          "layout": "五卡上方",
+          "motion": "与网页层同时倾斜。",
+          "required": true
+        },
+        {
+          "elementId": "card-1",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 7860,
+            "endMs": 10400
+          },
+          "visualRole": "底排第1卡底",
+          "visualDescription": "第 1 个带对角小线独立占位。",
+          "layout": "底排第1列",
+          "motion": "先骨架后内容，以先后累积可读。",
+          "required": true
+        },
+        {
+          "elementId": "card-copy-1",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 8180,
+            "endMs": 10400
+          },
+          "visualRole": "底排第1卡字",
+          "visualDescription": "第 1 个标题从灰占位取得实字。",
+          "layout": "底排第1列内",
+          "motion": "与底形保持，姿态变化后作为一组仍各自可识别。",
+          "required": true
+        },
+        {
+          "elementId": "card-2",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 7860,
+            "endMs": 10400
+          },
+          "visualRole": "底排第2卡底",
+          "visualDescription": "第 2 个带对角小线独立占位。",
+          "layout": "底排第2列",
+          "motion": "先骨架后内容，以先后累积可读。",
+          "required": true
+        },
+        {
+          "elementId": "card-copy-2",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 8310,
+            "endMs": 10400
+          },
+          "visualRole": "底排第2卡字",
+          "visualDescription": "第 2 个标题从灰占位取得实字。",
+          "layout": "底排第2列内",
+          "motion": "与底形保持，姿态变化后作为一组仍各自可识别。",
+          "required": true
+        },
+        {
+          "elementId": "card-3",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 7860,
+            "endMs": 10400
+          },
+          "visualRole": "底排第3卡底",
+          "visualDescription": "第 3 个带对角小线独立占位。",
+          "layout": "底排第3列",
+          "motion": "先骨架后内容，以先后累积可读。",
+          "required": true
+        },
+        {
+          "elementId": "card-copy-3",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 8440,
+            "endMs": 10400
+          },
+          "visualRole": "底排第3卡字",
+          "visualDescription": "第 3 个标题从灰占位取得实字。",
+          "layout": "底排第3列内",
+          "motion": "与底形保持，姿态变化后作为一组仍各自可识别。",
+          "required": true
+        },
+        {
+          "elementId": "card-4",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 7860,
+            "endMs": 10400
+          },
+          "visualRole": "底排第4卡底",
+          "visualDescription": "第 4 个带对角小线独立占位。",
+          "layout": "底排第4列",
+          "motion": "先骨架后内容，以先后累积可读。",
+          "required": true
+        },
+        {
+          "elementId": "card-copy-4",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 8570,
+            "endMs": 10400
+          },
+          "visualRole": "底排第4卡字",
+          "visualDescription": "第 4 个标题从灰占位取得实字。",
+          "layout": "底排第4列内",
+          "motion": "与底形保持，姿态变化后作为一组仍各自可识别。",
+          "required": true
+        },
+        {
+          "elementId": "card-5",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 7860,
+            "endMs": 10400
+          },
+          "visualRole": "底排第5卡底",
+          "visualDescription": "第 5 个带对角小线独立占位。",
+          "layout": "底排第5列",
+          "motion": "先骨架后内容，以先后累积可读。",
+          "required": true
+        },
+        {
+          "elementId": "card-copy-5",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 8700,
+            "endMs": 10400
+          },
+          "visualRole": "底排第5卡字",
+          "visualDescription": "第 5 个标题从灰占位取得实字。",
+          "layout": "底排第5列内",
+          "motion": "与底形保持，姿态变化后作为一组仍各自可识别。",
+          "required": true
+        },
+        {
+          "elementId": "cursor",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 8520,
+            "endMs": 9940
+          },
+          "visualRole": "悬浮指针",
+          "visualDescription": "进入横幅按键旁，通知出现时依然保持，网页转后退。",
+          "layout": "自下至按钮",
+          "motion": "独立箭形，黑线白面。",
+          "required": true
+        },
+        {
+          "elementId": "toast",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 9030,
+            "endMs": 10410
+          },
+          "visualRole": "独立弹层",
+          "visualDescription": "右上压在横幅上遮到一块主图。",
+          "layout": "窗内右上→随转且略分离",
+          "motion": "浅底、独立小符号。",
+          "required": true
+        },
+        {
+          "elementId": "toast-title",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 9030,
+            "endMs": 10410
+          },
+          "visualRole": "通知主字",
+          "visualDescription": "触发反馈先以小结果形式出现。",
+          "layout": "通知盒内上位",
+          "motion": "明确单项、非总体。",
+          "required": true
+        },
+        {
+          "elementId": "toast-caption",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 9030,
+            "endMs": 10410
+          },
+          "visualRole": "通知附注",
+          "visualDescription": "小字与主字同框，单独可读。",
+          "layout": "通知盒内下位",
+          "motion": "给语义出处和范围。",
+          "required": true
+        },
+        {
+          "elementId": "component-guide",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 9840,
+            "endMs": 10400
+          },
+          "visualRole": "空心分解辅助框",
+          "visualDescription": "虚线投射框在网页后下方，组件相互错位，形成结构空间。",
+          "layout": "窗右下和长侧",
+          "motion": "连贯支持近大远小。",
+          "required": true
+        },
+        {
+          "elementId": "component-1",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 9840,
+            "endMs": 10400
+          },
+          "visualRole": "结构标记 1",
+          "visualDescription": "组件旁独立小标记，逐项指定角色。",
+          "layout": "斜视画布四周",
+          "motion": "深底浅字，读数与层有位置关系。",
+          "required": true
+        },
+        {
+          "elementId": "component-2",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 9840,
+            "endMs": 10400
+          },
+          "visualRole": "结构标记 2",
+          "visualDescription": "组件旁独立小标记，逐项指定角色。",
+          "layout": "斜视画布四周",
+          "motion": "深底浅字，读数与层有位置关系。",
+          "required": true
+        },
+        {
+          "elementId": "component-3",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 9840,
+            "endMs": 10400
+          },
+          "visualRole": "结构标记 3",
+          "visualDescription": "组件旁独立小标记，逐项指定角色。",
+          "layout": "斜视画布四周",
+          "motion": "深底浅字，读数与层有位置关系。",
+          "required": true
+        },
+        {
+          "elementId": "component-4",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 9840,
+            "endMs": 10400
+          },
+          "visualRole": "结构标记 4",
+          "visualDescription": "组件旁独立小标记，逐项指定角色。",
+          "layout": "斜视画布四周",
+          "motion": "深底浅字，读数与层有位置关系。",
+          "required": true
+        },
+        {
+          "elementId": "component-5",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 9840,
+            "endMs": 10400
+          },
+          "visualRole": "结构标记 5",
+          "visualDescription": "组件旁独立小标记，逐项指定角色。",
+          "layout": "斜视画布四周",
+          "motion": "深底浅字，读数与层有位置关系。",
+          "required": true
+        },
+        {
+          "elementId": "result-right",
+          "kind": "video_slot",
+          "sourceRange": {
+            "startMs": 10370,
+            "endMs": 10800
+          },
+          "visualRole": "结果右半实拍",
+          "visualDescription": "原片结果版右侧仍存在另一背景，承担新空间比较。",
+          "layout": "右半，一线分隔",
+          "motion": "旧窗在上角退出仍不遮掉真实手部。",
+          "required": true
+        },
+        {
+          "elementId": "result-separator",
+          "kind": "graphic",
+          "sourceRange": {
+            "startMs": 10370,
+            "endMs": 10800
+          },
+          "visualRole": "分屏界线",
+          "visualDescription": "原片数字和右侧底图被细竖线分开。",
+          "layout": "中轴",
+          "motion": "结果接手后位置稳。",
+          "required": true
+        },
+        {
+          "elementId": "result-number",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 10370,
+            "endMs": 10800
+          },
+          "visualRole": "大号结果",
+          "visualDescription": "原片左侧滚入大号字，以先局部后完整保持。",
+          "layout": "左中",
+          "motion": "保留数字的变化与停稳，数字只说明单项计算提速。",
+          "required": true
+        },
+        {
+          "elementId": "result-qualifier",
+          "kind": "typography",
+          "sourceRange": {
+            "startMs": 10370,
+            "endMs": 10800
+          },
+          "visualRole": "结果范围文字",
+          "visualDescription": "原片结果旁边有较小解说。",
+          "layout": "左下与右中",
+          "motion": "只依照交稿语义。",
+          "required": true
+        }
+      ],
+      "substitutions": [
+        {
+          "elementId": "dark-side",
+          "targetRange": {
+            "startFrame": 331,
+            "endFrame": 388
+          },
+          "adaptation": "向浅亮网格层过渡。",
+          "preservedRole": "深背景",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "machine-first",
+          "targetRange": {
+            "startFrame": 331,
+            "endFrame": 444
+          },
+          "adaptation": "保持同一源连续，沿由左到右的轨迹和裁切比例变化。",
+          "preservedRole": "同一真实主体",
+          "targetType": "asset",
+          "assetIds": [
+            "asset_f5db4f7c-fc4e-4168-b087-ef6f37752b04"
+          ],
+          "sourceRanges": [
+            {
+              "startMs": 850,
+              "endMs": 3600,
+              "assetId": "asset_f5db4f7c-fc4e-4168-b087-ef6f37752b04"
+            }
+          ]
+        },
+        {
+          "elementId": "init-number",
+          "targetRange": {
+            "startFrame": 331,
+            "endFrame": 384
+          },
+          "adaptation": "大轮廓虚色退出。",
+          "preservedRole": "场次线框编号",
+          "targetType": "text",
+          "replacementText": "01"
+        },
+        {
+          "elementId": "init-title",
+          "targetRange": {
+            "startFrame": 331,
+            "endFrame": 384
+          },
+          "adaptation": "先于网格结束。",
+          "preservedRole": "开场声明",
+          "targetType": "text",
+          "replacementText": "算子怎么跑"
+        },
+        {
+          "elementId": "init-sub",
+          "targetRange": {
+            "startFrame": 331,
+            "endFrame": 384
+          },
+          "adaptation": "短说明保持。",
+          "preservedRole": "初始副签",
+          "targetType": "text",
+          "replacementText": "底层计算"
+        },
+        {
+          "elementId": "initial-counter",
+          "targetRange": {
+            "startFrame": 331,
+            "endFrame": 384
+          },
+          "adaptation": "按原位置淡出。",
+          "preservedRole": "初始序目",
+          "targetType": "text",
+          "replacementText": "01 / 01 ─────"
+        },
+        {
+          "elementId": "view-guide",
+          "targetRange": {
+            "startFrame": 331,
+            "endFrame": 699
+          },
+          "adaptation": "深浅背景上调整描边反差。",
+          "preservedRole": "全段测量式外框",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "ident",
+          "targetRange": {
+            "startFrame": 331,
+            "endFrame": 699
+          },
+          "adaptation": "字色随深浅换。",
+          "preservedRole": "主题名角标",
+          "targetType": "text",
+          "replacementText": "计算示意"
+        },
+        {
+          "elementId": "time-index",
+          "targetRange": {
+            "startFrame": 331,
+            "endFrame": 699
+          },
+          "adaptation": "实际项目时间。",
+          "preservedRole": "计时标注",
+          "targetType": "text",
+          "replacementText": "项目时间码"
+        },
+        {
+          "elementId": "section-label",
+          "targetRange": {
+            "startFrame": 331,
+            "endFrame": 699
+          },
+          "adaptation": "场面位置小字。",
+          "preservedRole": "底部栏目",
+          "targetType": "text",
+          "replacementText": "算子／计算／结果"
+        },
+        {
+          "elementId": "coordinate-label",
+          "targetRange": {
+            "startFrame": 331,
+            "endFrame": 699
+          },
+          "adaptation": "保留细小文字视觉作用。",
+          "preservedRole": "底部右角字",
+          "targetType": "text",
+          "replacementText": "横屏解说"
+        },
+        {
+          "elementId": "grid",
+          "targetRange": {
+            "startFrame": 388,
+            "endFrame": 673
+          },
+          "adaptation": "网页动而网格保持。",
+          "preservedRole": "定住的网格",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "web-shell",
+          "targetRange": {
+            "startFrame": 403,
+            "endFrame": 689
+          },
+          "adaptation": "容器自身共同运动，拆出来的零件依附透视基准。",
+          "preservedRole": "右侧空壳及整体",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "window-dotbar",
+          "targetRange": {
+            "startFrame": 403,
+            "endFrame": 673
+          },
+          "adaptation": "跟随倾转。",
+          "preservedRole": "浏览器标记",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "urlbar",
+          "targetRange": {
+            "startFrame": 403,
+            "endFrame": 673
+          },
+          "adaptation": "随全窗转。",
+          "preservedRole": "浏览器极小标题",
+          "targetType": "text",
+          "replacementText": "计算处理"
+        },
+        {
+          "elementId": "left-1",
+          "targetRange": {
+            "startFrame": 408,
+            "endFrame": 671
+          },
+          "adaptation": "独立于右窗倾斜。",
+          "preservedRole": "左侧主语",
+          "targetType": "text",
+          "replacementText": "模型每次计算"
+        },
+        {
+          "elementId": "left-2",
+          "targetRange": {
+            "startFrame": 436,
+            "endFrame": 671
+          },
+          "adaptation": "与首行保持。",
+          "preservedRole": "左侧陈述",
+          "targetType": "text",
+          "replacementText": "底层都要跑起来"
+        },
+        {
+          "elementId": "left-3",
+          "targetRange": {
+            "startFrame": 471,
+            "endFrame": 671
+          },
+          "adaptation": "保留异色语义落点。",
+          "preservedRole": "左侧强调",
+          "targetType": "text",
+          "replacementText": "靠算子"
+        },
+        {
+          "elementId": "banner-b",
+          "targetRange": {
+            "startFrame": 444,
+            "endFrame": 548
+          },
+          "adaptation": "换素材时无全幅硬切。",
+          "preservedRole": "第一个换入活动窗",
+          "targetType": "asset",
+          "assetIds": [
+            "asset_1eae7616-e609-46b4-8c57-a026549e8585"
+          ],
+          "sourceRanges": [
+            {
+              "startMs": 3400,
+              "endMs": 7850,
+              "assetId": "asset_1eae7616-e609-46b4-8c57-a026549e8585"
+            }
+          ]
+        },
+        {
+          "elementId": "banner-c",
+          "targetRange": {
+            "startFrame": 548,
+            "endFrame": 627
+          },
+          "adaptation": "把机架细节重新进入并延续到结果弹出。",
+          "preservedRole": "第二个换入活动窗",
+          "targetType": "asset",
+          "assetIds": [
+            "asset_f5db4f7c-fc4e-4168-b087-ef6f37752b04"
+          ],
+          "sourceRanges": [
+            {
+              "startMs": 4000,
+              "endMs": 6400,
+              "assetId": "asset_f5db4f7c-fc4e-4168-b087-ef6f37752b04"
+            }
+          ]
+        },
+        {
+          "elementId": "banner-d",
+          "targetRange": {
+            "startFrame": 627,
+            "endFrame": 699
+          },
+          "adaptation": "旧窗体上移时仍一眼认出同素材。",
+          "preservedRole": "第三个换入活动窗",
+          "targetType": "asset",
+          "assetIds": [
+            "asset_f5db4f7c-fc4e-4168-b087-ef6f37752b04"
+          ],
+          "sourceRanges": [
+            {
+              "startMs": 6420,
+              "endMs": 8800,
+              "assetId": "asset_f5db4f7c-fc4e-4168-b087-ef6f37752b04"
+            }
+          ]
+        },
+        {
+          "elementId": "web-logo",
+          "targetRange": {
+            "startFrame": 435,
+            "endFrame": 673
+          },
+          "adaptation": "随窗组件运动。",
+          "preservedRole": "窗口内标志",
+          "targetType": "text",
+          "replacementText": "∑"
+        },
+        {
+          "elementId": "navbar",
+          "targetRange": {
+            "startFrame": 435,
+            "endFrame": 673
+          },
+          "adaptation": "各项为单独位置，跟随顶栏浮起。",
+          "preservedRole": "顶部依次显现的导航",
+          "targetType": "text",
+          "replacementText": "输入｜算子｜训练｜设置｜核验"
+        },
+        {
+          "elementId": "top-action",
+          "targetRange": {
+            "startFrame": 435,
+            "endFrame": 673
+          },
+          "adaptation": "蓝黑填充，和栏头一起动。",
+          "preservedRole": "窗头右按钮",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "top-action-title",
+          "targetRange": {
+            "startFrame": 435,
+            "endFrame": 673
+          },
+          "adaptation": "随底形动。",
+          "preservedRole": "窗头右按钮字",
+          "targetType": "text",
+          "replacementText": "结果核验 ↗"
+        },
+        {
+          "elementId": "hero-title",
+          "targetRange": {
+            "startFrame": 475,
+            "endFrame": 673
+          },
+          "adaptation": "和图一起存在及转动。",
+          "preservedRole": "横幅主字上行",
+          "targetType": "text",
+          "replacementText": "模型计算"
+        },
+        {
+          "elementId": "hero-title-2",
+          "targetRange": {
+            "startFrame": 481,
+            "endFrame": 673
+          },
+          "adaptation": "保持对比。",
+          "preservedRole": "横幅主字下行",
+          "targetType": "text",
+          "replacementText": "由算子执行"
+        },
+        {
+          "elementId": "hero-action",
+          "targetRange": {
+            "startFrame": 478,
+            "endFrame": 673
+          },
+          "adaptation": "通知出现前先在。",
+          "preservedRole": "画内按钮",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "hero-action-text",
+          "targetRange": {
+            "startFrame": 478,
+            "endFrame": 673
+          },
+          "adaptation": "与白壳一同留。",
+          "preservedRole": "画内按钮读数",
+          "targetType": "text",
+          "replacementText": "确认任务 ↗"
+        },
+        {
+          "elementId": "web-meta",
+          "targetRange": {
+            "startFrame": 478,
+            "endFrame": 673
+          },
+          "adaptation": "与网页层同时倾斜。",
+          "preservedRole": "下栏细题",
+          "targetType": "text",
+          "replacementText": "GEMINI 训练中的一项计算／人设定任务，并验证结果"
+        },
+        {
+          "elementId": "card-1",
+          "targetRange": {
+            "startFrame": 478,
+            "endFrame": 673
+          },
+          "adaptation": "先骨架后内容，以先后累积可读。",
+          "preservedRole": "底排第1卡底",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "card-copy-1",
+          "targetRange": {
+            "startFrame": 501,
+            "endFrame": 673
+          },
+          "adaptation": "与底形保持，姿态变化后作为一组仍各自可识别。",
+          "preservedRole": "底排第1卡字",
+          "targetType": "text",
+          "replacementText": "设定任务"
+        },
+        {
+          "elementId": "card-2",
+          "targetRange": {
+            "startFrame": 478,
+            "endFrame": 673
+          },
+          "adaptation": "先骨架后内容，以先后累积可读。",
+          "preservedRole": "底排第2卡底",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "card-copy-2",
+          "targetRange": {
+            "startFrame": 510,
+            "endFrame": 673
+          },
+          "adaptation": "与底形保持，姿态变化后作为一组仍各自可识别。",
+          "preservedRole": "底排第2卡字",
+          "targetType": "text",
+          "replacementText": "准备输入"
+        },
+        {
+          "elementId": "card-3",
+          "targetRange": {
+            "startFrame": 478,
+            "endFrame": 673
+          },
+          "adaptation": "先骨架后内容，以先后累积可读。",
+          "preservedRole": "底排第3卡底",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "card-copy-3",
+          "targetRange": {
+            "startFrame": 518,
+            "endFrame": 673
+          },
+          "adaptation": "与底形保持，姿态变化后作为一组仍各自可识别。",
+          "preservedRole": "底排第3卡字",
+          "targetType": "text",
+          "replacementText": "运行算子"
+        },
+        {
+          "elementId": "card-4",
+          "targetRange": {
+            "startFrame": 478,
+            "endFrame": 673
+          },
+          "adaptation": "先骨架后内容，以先后累积可读。",
+          "preservedRole": "底排第4卡底",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "card-copy-4",
+          "targetRange": {
+            "startFrame": 527,
+            "endFrame": 673
+          },
+          "adaptation": "与底形保持，姿态变化后作为一组仍各自可识别。",
+          "preservedRole": "底排第4卡字",
+          "targetType": "text",
+          "replacementText": "比较结果"
+        },
+        {
+          "elementId": "card-5",
+          "targetRange": {
+            "startFrame": 478,
+            "endFrame": 673
+          },
+          "adaptation": "先骨架后内容，以先后累积可读。",
+          "preservedRole": "底排第5卡底",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "card-copy-5",
+          "targetRange": {
+            "startFrame": 536,
+            "endFrame": 673
+          },
+          "adaptation": "与底形保持，姿态变化后作为一组仍各自可识别。",
+          "preservedRole": "底排第5卡字",
+          "targetType": "text",
+          "replacementText": "验证输出"
+        },
+        {
+          "elementId": "cursor",
+          "targetRange": {
+            "startFrame": 524,
+            "endFrame": 639
+          },
+          "adaptation": "独立箭形，黑线白面。",
+          "preservedRole": "悬浮指针",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "toast",
+          "targetRange": {
+            "startFrame": 560,
+            "endFrame": 673
+          },
+          "adaptation": "浅底、独立小符号。",
+          "preservedRole": "独立弹层",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "toast-title",
+          "targetRange": {
+            "startFrame": 560,
+            "endFrame": 673
+          },
+          "adaptation": "明确单项、非总体。",
+          "preservedRole": "通知主字",
+          "targetType": "text",
+          "replacementText": "单项计算提速 23%"
+        },
+        {
+          "elementId": "toast-caption",
+          "targetRange": {
+            "startFrame": 560,
+            "endFrame": 673
+          },
+          "adaptation": "给语义出处和范围。",
+          "preservedRole": "通知附注",
+          "targetType": "text",
+          "replacementText": "谷歌披露 · Gemini 训练"
+        },
+        {
+          "elementId": "component-guide",
+          "targetRange": {
+            "startFrame": 628,
+            "endFrame": 673
+          },
+          "adaptation": "连贯支持近大远小。",
+          "preservedRole": "空心分解辅助框",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "component-1",
+          "targetRange": {
+            "startFrame": 628,
+            "endFrame": 673
+          },
+          "adaptation": "深底浅字，读数与层有位置关系。",
+          "preservedRole": "结构标记 1",
+          "targetType": "text",
+          "replacementText": "运算"
+        },
+        {
+          "elementId": "component-2",
+          "targetRange": {
+            "startFrame": 628,
+            "endFrame": 673
+          },
+          "adaptation": "深底浅字，读数与层有位置关系。",
+          "preservedRole": "结构标记 2",
+          "targetType": "text",
+          "replacementText": "结果"
+        },
+        {
+          "elementId": "component-3",
+          "targetRange": {
+            "startFrame": 628,
+            "endFrame": 673
+          },
+          "adaptation": "深底浅字，读数与层有位置关系。",
+          "preservedRole": "结构标记 3",
+          "targetType": "text",
+          "replacementText": "运行"
+        },
+        {
+          "elementId": "component-4",
+          "targetRange": {
+            "startFrame": 628,
+            "endFrame": 673
+          },
+          "adaptation": "深底浅字，读数与层有位置关系。",
+          "preservedRole": "结构标记 4",
+          "targetType": "text",
+          "replacementText": "输入"
+        },
+        {
+          "elementId": "component-5",
+          "targetRange": {
+            "startFrame": 628,
+            "endFrame": 673
+          },
+          "adaptation": "深底浅字，读数与层有位置关系。",
+          "preservedRole": "结构标记 5",
+          "targetType": "text",
+          "replacementText": "计算闭环"
+        },
+        {
+          "elementId": "result-right",
+          "targetRange": {
+            "startFrame": 671,
+            "endFrame": 699
+          },
+          "adaptation": "旧窗在上角退出仍不遮掉真实手部。",
+          "preservedRole": "结果右半实拍",
+          "targetType": "asset",
+          "assetIds": [
+            "asset_1eae7616-e609-46b4-8c57-a026549e8585"
+          ],
+          "sourceRanges": [
+            {
+              "startMs": 9250,
+              "endMs": 11800,
+              "assetId": "asset_1eae7616-e609-46b4-8c57-a026549e8585"
+            }
+          ]
+        },
+        {
+          "elementId": "result-separator",
+          "targetRange": {
+            "startFrame": 671,
+            "endFrame": 699
+          },
+          "adaptation": "结果接手后位置稳。",
+          "preservedRole": "分屏界线",
+          "targetType": "retain"
+        },
+        {
+          "elementId": "result-number",
+          "targetRange": {
+            "startFrame": 671,
+            "endFrame": 699
+          },
+          "adaptation": "保留数字的变化与停稳，数字只说明单项计算提速。",
+          "preservedRole": "大号结果",
+          "targetType": "text",
+          "replacementText": "+23%"
+        },
+        {
+          "elementId": "result-qualifier",
+          "targetRange": {
+            "startFrame": 671,
+            "endFrame": 699
+          },
+          "adaptation": "只依照交稿语义。",
+          "preservedRole": "结果范围文字",
+          "targetType": "text",
+          "replacementText": "仅一项计算 · 谷歌披露 · Gemini 训练／结果验证仍由人负责"
+        }
+      ],
+      "relations": [
+        {
+          "relationId": "enters-front",
+          "elementIds": [
+            "machine-first",
+            "web-shell",
+            "grid"
+          ],
+          "relationType": "occlusion",
+          "sourceRange": {
+            "startMs": 7100,
+            "endMs": 7280
+          },
+          "targetRange": {
+            "startFrame": 411,
+            "endFrame": 432
+          },
+          "description": "横化实拍跨在壳之前，左缘短暂跨出壳边，随后在壳内稳定。",
+          "sequence": 0
+        },
+        {
+          "relationId": "stay-as-replace",
+          "elementIds": [
+            "machine-first",
+            "banner-b",
+            "web-shell",
+            "left-1"
+          ],
+          "relationType": "takeover",
+          "sourceRange": {
+            "startMs": 7400,
+            "endMs": 7500
+          },
+          "targetRange": {
+            "startFrame": 440,
+            "endFrame": 447
+          },
+          "description": "旧河和新海滩在同一横窗换，壳和外左标题不动。",
+          "sequence": 1
+        },
+        {
+          "relationId": "build-five",
+          "elementIds": [
+            "web-shell",
+            "banner-b",
+            "card-1",
+            "card-2",
+            "card-3",
+            "card-4",
+            "card-5"
+          ],
+          "relationType": "hold",
+          "sourceRange": {
+            "startMs": 7900,
+            "endMs": 8810
+          },
+          "targetRange": {
+            "startFrame": 482,
+            "endFrame": 543
+          },
+          "description": "横幅保持，骨架和各卡一份份成为实字，共五份并列。",
+          "sequence": 2
+        },
+        {
+          "relationId": "point-and-answer",
+          "elementIds": [
+            "toast",
+            "hero-action",
+            "cursor",
+            "banner-c"
+          ],
+          "relationType": "enter",
+          "sourceRange": {
+            "startMs": 9028,
+            "endMs": 9220
+          },
+          "targetRange": {
+            "startFrame": 560,
+            "endFrame": 573
+          },
+          "description": "光标停靠按钮后，由独立通知压在横幅右上，旧按钮保持。",
+          "sequence": 3
+        },
+        {
+          "relationId": "tilt-parts",
+          "elementIds": [
+            "web-shell",
+            "banner-c",
+            "hero-title",
+            "toast",
+            "card-1",
+            "card-5",
+            "left-1"
+          ],
+          "relationType": "hold",
+          "sourceRange": {
+            "startMs": 9430,
+            "endMs": 9800
+          },
+          "targetRange": {
+            "startFrame": 584,
+            "endFrame": 624
+          },
+          "description": "右窗以连贯透视带动组件，外左标题保持世界坐标。内部分层逐步显露。",
+          "sequence": 4
+        },
+        {
+          "relationId": "exploded",
+          "elementIds": [
+            "web-shell",
+            "banner-d",
+            "toast",
+            "component-guide",
+            "component-1",
+            "component-5"
+          ],
+          "relationType": "move_together",
+          "sourceRange": {
+            "startMs": 9870,
+            "endMs": 10340
+          },
+          "targetRange": {
+            "startFrame": 631,
+            "endFrame": 669
+          },
+          "description": "倾转后好几层仍可辨，标签向外展开但在相应层附近。",
+          "sequence": 5
+        },
+        {
+          "relationId": "exit-to-number",
+          "elementIds": [
+            "web-shell",
+            "result-right",
+            "result-separator",
+            "result-number"
+          ],
+          "relationType": "takeover",
+          "sourceRange": {
+            "startMs": 10375,
+            "endMs": 10640
+          },
+          "targetRange": {
+            "startFrame": 671,
+            "endFrame": 688
+          },
+          "description": "斜窗从右上退，左大号结果和右的人手景接住同一位置，包装继续保留。",
+          "sequence": 6
+        }
+      ],
+      "migrationReview": {
+        "preservedElementIds": [
+          "dark-side",
+          "machine-first",
+          "init-number",
+          "init-title",
+          "init-sub",
+          "initial-counter",
+          "view-guide",
+          "ident",
+          "time-index",
+          "section-label",
+          "coordinate-label",
+          "grid",
+          "web-shell",
+          "window-dotbar",
+          "urlbar",
+          "left-1",
+          "left-2",
+          "left-3",
+          "banner-b",
+          "banner-c",
+          "banner-d",
+          "web-logo",
+          "navbar",
+          "top-action",
+          "top-action-title",
+          "hero-title",
+          "hero-title-2",
+          "hero-action",
+          "hero-action-text",
+          "web-meta",
+          "card-1",
+          "card-copy-1",
+          "card-2",
+          "card-copy-2",
+          "card-3",
+          "card-copy-3",
+          "card-4",
+          "card-copy-4",
+          "card-5",
+          "card-copy-5",
+          "cursor",
+          "toast",
+          "toast-title",
+          "toast-caption",
+          "component-guide",
+          "component-1",
+          "component-2",
+          "component-3",
+          "component-4",
+          "component-5",
+          "result-right",
+          "result-separator",
+          "result-number",
+          "result-qualifier"
+        ],
+        "unresolvedElements": [],
+        "trialEvidence": {
+          "path": "E:\\ai\\VideoCut\\workspace\\projects\\project_ca896b5df8a857b5ff367f17559b2421\\reports\\unit-drafts\\production_run_9ad006ca4b90b10a8153d7e3181d150a\\material-trials\\2e5e92f344e844c69b9c718c7c4d4560ae91e11676abbd3f8324126cb9c19f2b\\1d1d24bf0cb9fda26a16956c0d86ff35278a685734a5ae068b66e4ecc7adc9a2.mp4",
+          "sha256": "1d1d24bf0cb9fda26a16956c0d86ff35278a685734a5ae068b66e4ecc7adc9a2",
+          "coveredRange": {
+            "startFrame": 331,
+            "endFrame": 699
+          }
+        },
+        "authorConclusion": "ready",
+        "conclusion": "动态试演实际显示机架跨过壳层、换入键盘不动网页、底卡累积与通知保持、转后界面多层错位，最终 23% 用明确范围接手。"
+      }
+    },
+    "deviationApprovals": [],
+    "materialTrial": {
+      "path": "E:\\ai\\VideoCut\\workspace\\projects\\project_ca896b5df8a857b5ff367f17559b2421\\reports\\unit-drafts\\production_run_9ad006ca4b90b10a8153d7e3181d150a\\material-trials\\2e5e92f344e844c69b9c718c7c4d4560ae91e11676abbd3f8324126cb9c19f2b\\1d1d24bf0cb9fda26a16956c0d86ff35278a685734a5ae068b66e4ecc7adc9a2.mp4",
+      "sha256": "1d1d24bf0cb9fda26a16956c0d86ff35278a685734a5ae068b66e4ecc7adc9a2",
+      "durationMs": 15333
+    },
+    "reference": {
+      "researchDecisionId": "creative_decision_41dcf800-f643-4f06-86d8-d5bdae551cef",
+      "kind": "creative",
+      "id": "125-c01",
+      "sourceSha256": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+      "startMs": 6600,
+      "endMs": 10800
+    },
+    "referenceRequirement": "visual",
+    "assets": [
+      {
+        "assetId": "asset_1eae7616-e609-46b4-8c57-a026549e8585",
+        "sourceRange": {
+          "startMs": 3400,
+          "endMs": 11800
+        },
+        "role": "键盘与触控板，内容演示和人核验",
+        "mediaUse": "video_slot",
+        "sourceHash": "d8c5bfe376838848daf2fe0557d46979c192ec204a15254e72a0e72a6416e99a"
+      },
+      {
+        "assetId": "asset_f5db4f7c-fc4e-4168-b087-ef6f37752b04",
+        "sourceRange": {
+          "startMs": 850,
+          "endMs": 8800
+        },
+        "role": "机架，竖入横及算力结果",
+        "mediaUse": "video_slot",
+        "sourceHash": "868a229245f1350e4231ea016c8969918d5d784cde3d99577ed03a0807000c17"
+      }
+    ],
+    "path": "E:\\ai\\VideoCut\\workspace\\projects\\project_ca896b5df8a857b5ff367f17559b2421\\reports\\unit-drafts\\production_run_9ad006ca4b90b10a8153d7e3181d150a\\unit_draft_420cfbf3-f380-41b4-bfc6-e6a2b4d29a6b.md",
+    "sha256": "d9cbe0b06af7681f5c780518fbf29c8dc77669097c13498e538328c012e334b1"
+  },
+  "operationId": "delivery-e3b5c398-6b34-4047-80bf-dca362493c4b-1"
+}
