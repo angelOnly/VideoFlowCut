@@ -1,10 +1,10 @@
 # VideoFlowCut 九项制作耗时优化方案（可直接开发版）
 
-- 仓库：\`angelOnly/VideoFlowCut\`
-- 分支：\`main\`
-- 核对基准：\`37f18899871e686d9142f5693b5e2b2f6705c4c6\`
-- 插件版本：\`0.1.154\`
-- 适用范围：完整纯解说视频制作；源码 \`.agents/skills\` 与部署插件均需遵守同一职责和流程约束
+- 仓库：`angelOnly/VideoFlowCut`
+- 分支：`main`
+- 核对基准：`37f18899871e686d9142f5693b5e2b2f6705c4c6`
+- 插件版本：`0.1.154`
+- 适用范围：完整纯解说视频制作；源码 `.agents/skills` 与部署插件均需遵守同一职责和流程约束
 - 方案性质：只规定开发，不在本方案中修改业务源码
 - 总目标：减少不必要排队、重复读取、重复签票和过晚返修；不降低原片观察、创意迁移、真实素材试演、视觉独立核验和最终审片标准
 
@@ -45,27 +45,27 @@
 
 | 现有能力 | 当前实现位置 | 本方案处理 |
 |---|---|---|
-| ProductionRun、Revision、assignment、scope | \`packages/edit-application/src/production-coordination.ts\` 及 contracts | 复用，不新建任务归属系统 |
-| 范围相交、负责人解析、替代分派 | \`assignmentScopesOverlap\`、\`resolveAssignmentOwnership\`、\`activeProductionAssignments\` | 复用，补运行时使用和测试 |
-| 派工票、回件、部分单元回件 | \`HostDispatchLog\`、\`HostTicket.unitReturns\` | 复用，不新建票据库 |
-| cursor、after、unchanged、DriverCheckpoint | \`coordination.ts\`、\`production-driver.ts\` | 复用，修正服务端前置读取顺序 |
-| productionQueue 与 queueWaitMs/executionMs | \`apps/server/src/mcp/coordination-tools.ts\` | 复用计时，补齐日志采集和安全并发边界 |
-| 原片观察、reverseAudit、ABCDE、视觉独立接件 | \`production-unit-handoff.ts\`、对应 Skills/references | 不增加第三次自检；查现有方法为何漏项 |
+| ProductionRun、Revision、assignment、scope | `packages/edit-application/src/production-coordination.ts` 及 contracts | 复用，不新建任务归属系统 |
+| 范围相交、负责人解析、替代分派 | `assignmentScopesOverlap`、`resolveAssignmentOwnership`、`activeProductionAssignments` | 复用，补运行时使用和测试 |
+| 派工票、回件、部分单元回件 | `HostDispatchLog`、`HostTicket.unitReturns` | 复用，不新建票据库 |
+| cursor、after、unchanged、DriverCheckpoint | `coordination.ts`、`production-driver.ts` | 复用，修正服务端前置读取顺序 |
+| productionQueue 与 queueWaitMs/executionMs | `apps/server/src/mcp/coordination-tools.ts` | 复用计时，补齐日志采集和安全并发边界 |
+| 原片观察、reverseAudit、ABCDE、视觉独立接件 | `production-unit-handoff.ts`、对应 Skills/references | 不增加第三次自检；查现有方法为何漏项 |
 | draftUnits、handoffUnits、unitReturns、draftId | 当前正式交件合同与 HostTicket | 复用，调整分批节奏和状态语义 |
-| 原作者续接、进展共享、Job 跟踪 | \`production-driver.ts\`、\`coordination.ts\` | 复用，不重建全局队列 |
+| 原作者续接、进展共享、Job 跟踪 | `production-driver.ts`、`coordination.ts` | 复用，不重建全局队列 |
 
 ### 0.3 本轮证据基线和限制
 
-本轮原始证据包括 69 条派工票据、283 条派工/回件事件，以及五场冻结稿和观察帧页。主聊天记录有 218 次 \`coordinate_production\` 调用。日志时间覆盖制作中途，任务在最后快照仍未完成，因此不能计算最终全片耗时。
+本轮原始证据包括 69 条派工票据、283 条派工/回件事件，以及五场冻结稿和观察帧页。主聊天记录有 218 次 `coordinate_production` 调用。日志时间覆盖制作中途，任务在最后快照仍未完成，因此不能计算最终全片耗时。
 
 已经确认：
 - 创意作者和视觉作者各只有一个项目级 assignment，五场工作集中在少数作者实例。
 - 首轮五场稿均有 reverseAudit，观察记录约 4–5 条；不能说反查没有执行。
 - 视觉核验仍发现第一、第二、第四场关键遗漏。
-- \`coordinate_production\` 在 MCP 注册层通过一个 \`productionQueue\` 串行执行。
-- \`productionRun()\` 每次先读项目和 Run，再进入具体 command 分支。
+- `coordinate_production` 在 MCP 注册层通过一个 `productionQueue` 串行执行。
+- `productionRun()` 每次先读项目和 Run，再进入具体 command 分支。
 - Revision 诊断能报告“没有相交改动”，但没有旧 draft 的正式创意新稿仍可能被拒绝。
-- 已有 \`queueWaitMs\` 和 \`executionMs\` 计时，但本轮交付没有包含完整服务端队列计时日志。
+- 已有 `queueWaitMs` 和 `executionMs` 计时，但本轮交付没有包含完整服务端队列计时日志。
 - 多个票据/单元的部分回件、整票 reply、作者占用之间存在需要核对的状态语义问题。
 
 不能确认：
@@ -84,9 +84,9 @@
 已有能力：
 - ProductionRun 支持多个 assignment。
 - assignment 支持不同 scope。
-- \`resolveAssignmentOwnership\`、\`assignmentScopesOverlap\`、\`activeProductionAssignments\` 已能处理分派范围和负责人。
-- 测试 \`tests/creative-delegation.test.ts\` 已覆盖增加 assignment、不同帧范围和范围归属。
-- \`production-driver.ts\` 支持把不同作者的可投递委托放在同一批返回。
+- `resolveAssignmentOwnership`、`assignmentScopesOverlap`、`activeProductionAssignments` 已能处理分派范围和负责人。
+- 测试 `tests/creative-delegation.test.ts` 已覆盖增加 assignment、不同帧范围和范围归属。
+- `production-driver.ts` 支持把不同作者的可投递委托放在同一批返回。
 
 本轮实际情况：
 - 创意作者只有一个项目级 assignment。
@@ -111,13 +111,13 @@
 
 ## 1.3 具体文件和改法
 
-### A. \`packages/edit-application/src/production-coordination.ts\`
+### A. `packages/edit-application/src/production-coordination.ts`
 
 复用：
-- \`activeProductionAssignments()\`
-- \`resolveAssignmentOwnership()\`
-- \`assignmentScopesOverlap()\`
-- \`assignmentCoversScope()\`
+- `activeProductionAssignments()`
+- `resolveAssignmentOwnership()`
+- `assignmentScopesOverlap()`
+- `assignmentCoversScope()`
 
 修改：
 - 不新增 assignment 模型。
@@ -125,18 +125,18 @@
 - 如果现有范围解析已经支持，保持实现不变，只补充多 assignment 真实派工的集成测试。
 - 若发现某分支错误地把同一场景内不相交对象当作冲突，只修该分支；不得放宽真实相交的冲突保护。
 
-### B. \`apps/server/src/production/coordination.ts\`
+### B. `apps/server/src/production/coordination.ts`
 
-在 \`step(issue)\` 的现有归属校验处复用 \`resolveAssignmentOwnership\`。
+在 `step(issue)` 的现有归属校验处复用 `resolveAssignmentOwnership`。
 
 修改：
-- 继续要求主导演票明确指定 \`assignmentId\`。
+- 继续要求主导演票明确指定 `assignmentId`。
 - 指定的 assignment 必须承担对应 responsibility。
 - 票 scope 必须被该 assignment 及其有效祖先范围覆盖。
 - 对混合负责人范围继续拒绝，并要求主导演拆票。
 - 不允许程序自行判断场景是否“足够独立”；拆分由主导演根据内容和视觉依赖决定。
 
-### C. \`scripts/production-driver.ts\`
+### C. `scripts/production-driver.ts`
 
 当前已有批量派发逻辑。保持“不同作者可同时工作”的行为。
 
@@ -147,7 +147,7 @@
 
 ## 1.4 主导演 Skill 修改
 
-文件：\`.agents/skills/production-director/SKILL.md\`
+文件：`.agents/skills/production-director/SKILL.md`
 
 修改位置：首轮派工、取得单元边界并准备正式照排票的说明之后，增加以下文案。
 
@@ -177,20 +177,20 @@
 
 ## 2.1 当前状态
 
-\`scripts/production-driver.ts\` 已有：
+`scripts/production-driver.ts` 已有：
 
-\`\`\`ts
+```ts
 const busy = new Map(queue.outstanding.map(t => [t.agentId, t.ticket]));
-\`\`\`
+```
 
-并用 \`deferredDispatches\` 暂缓同一作者的新票。
+并用 `deferredDispatches` 暂缓同一作者的新票。
 
 这是已有保护，不应直接删除。
 
 本轮多个同作者票据出现交错，说明需要核实：
 - 生产插件实际是否始终通过当前 driver 投递。
-- \`queue.outstanding\` 是否完整反映未结束作者工作。
-- 票据 \`agentId\`、\`sentTo\` 和实际子代理 ID 是否一致。
+- `queue.outstanding` 是否完整反映未结束作者工作。
+- 票据 `agentId`、`sentTo` 和实际子代理 ID 是否一致。
 - 部分单元回件后是否仍被错误地视为整票在办。
 - 宿主恢复时是否正确重建 busy 状态。
 
@@ -209,53 +209,53 @@ const busy = new Map(queue.outstanding.map(t => [t.agentId, t.ticket]));
 
 ## 2.3 具体文件和改法
 
-### A. \`scripts/production-driver.ts\`
+### A. `scripts/production-driver.ts`
 
-修改 \`busy\` 计算逻辑，不再仅以 \`queue.outstanding\` 作为作者占用唯一来源。
+修改 `busy` 计算逻辑，不再仅以 `queue.outstanding` 作为作者占用唯一来源。
 
 新增一个明确的派工状态字段，建议由现有 Queue 摘要生成：
 
-- \`authorWorkStatus: active | returned | awaiting_reconciliation | released\`
-- \`authorWorkPendingUnits\`
-- \`authorWorkTicket\`
+- `authorWorkStatus: active | returned | awaiting_reconciliation | released`
+- `authorWorkPendingUnits`
+- `authorWorkTicket`
 
 注意：该字段是程序对票据/回件事实的确定性归纳，不是视觉质量判断。
 
-\`busy\` 只纳入 \`authorWorkStatus === active\` 的票据。
+`busy` 只纳入 `authorWorkStatus === active` 的票据。
 
 如果现有状态字段足够表达上述语义，优先复用，不另建重复状态模型。
 
-### B. \`apps/server/src/production/coordination.ts\`
+### B. `apps/server/src/production/coordination.ts`
 
-检查 \`next\` 生成 \`outstanding\` 的逻辑。当前相关位置为：
+检查 `next` 生成 `outstanding` 的逻辑。当前相关位置为：
 
-\`\`\`ts
+```ts
 managed.filter(item => item.sentTo && !item.reply && !item.unavailableReason)
-\`\`\`
+```
 
 修改：
 - 区分“作者未交完”和“作者已交完但正式回件尚未对账”。
-- 部分回件时，根据 \`unitReturns\` 与该票 \`handoffUnits/draftUnits\` 的确定性对应关系计算未交单元。
+- 部分回件时，根据 `unitReturns` 与该票 `handoffUnits/draftUnits` 的确定性对应关系计算未交单元。
 - 仅当还有明确未交作者工作时，才标记 active。
 - 若所有单元都已回件，状态转为 awaiting_reconciliation；不再占作者工作席位。
 - 对非批次整票，仍依据明确的作者最终回件/完成事件判断。
 - 缺少足够字段无法判断时，保持保守占用并返回诊断原因，不猜测作者已完成。
 
-### C. \`apps/server/src/production/host-dispatch.ts\`
+### C. `apps/server/src/production/host-dispatch.ts`
 
-复用现有 \`HostTicket\`、\`unitReturns\`、\`completion\`、\`reply\`、\`sentTo\`。
+复用现有 `HostTicket`、`unitReturns`、`completion`、`reply`、`sentTo`。
 
 只有当现有字段无法区分作者完成与对账完成时，才增加最小字段；建议优先派生状态，不持久化重复数据。
 
 如果确需持久化，增加：
-- \`authorWorkCompletedAt\`
-- \`authorWorkCompletionEventId\`
+- `authorWorkCompletedAt`
+- `authorWorkCompletionEventId`
 
 写入必须幂等，沿用当前票据的 operationId/eventId 规则。不得把程序的状态推断写成作者本人效果结论。
 
 ## 2.4 主导演 Skill 修改
 
-文件：\`.agents/skills/production-coordinator/references/task-routing.md\`
+文件：`.agents/skills/production-coordinator/references/task-routing.md`
 
 修改位置：作者续派和在办票说明之后，增加：
 
@@ -284,15 +284,15 @@ managed.filter(item => item.sentTo && !item.reply && !item.unavailableReason)
 ## 3.1 当前状态
 
 已有：
-- \`HostTicket.unitReturns\`
-- \`reply\`
-- \`completion\`
-- \`deliveryResults\`
-- \`deliveryStatus()\`
-- \`pendingReconciliations\`
-- \`pendingUnitNotifications\`
+- `HostTicket.unitReturns`
+- `reply`
+- `completion`
+- `deliveryResults`
+- `deliveryStatus()`
+- `pendingReconciliations`
+- `pendingUnitNotifications`
 
-当前 \`next\` 对整票 \`reply\` 与单元回件分别处理，但作者占用与正式对账的状态语义不够清晰。
+当前 `next` 对整票 `reply` 与单元回件分别处理，但作者占用与正式对账的状态语义不够清晰。
 
 ## 3.2 目标状态
 
@@ -312,13 +312,13 @@ managed.filter(item => item.sentTo && !item.reply && !item.unavailableReason)
 
 ## 3.3 具体程序修改
 
-### A. \`apps/server/src/production/coordination.ts\`
+### A. `apps/server/src/production/coordination.ts`
 
 定位：
-- \`next\` 分支中 \`outstanding\` 的生成。
-- \`pendingReconciliations\` 的生成。
-- \`pendingUnitNotifications\` 的生成。
-- \`unitReturns\` 与 \`deliveryStatus\` 的关联。
+- `next` 分支中 `outstanding` 的生成。
+- `pendingReconciliations` 的生成。
+- `pendingUnitNotifications` 的生成。
+- `unitReturns` 与 `deliveryStatus` 的关联。
 
 修改：
 1. 为批次票计算已交单元集合、待交单元集合。
@@ -327,17 +327,17 @@ managed.filter(item => item.sentTo && !item.reply && !item.unavailableReason)
 4. 单元回件缺失、重复、范围不一致时返回具体票据和单元 ID。
 5. 单元交件的程序校验只检查 ID、范围、签名、operationId、draftId、输入 Revision 和必要文件是否存在；不检查视觉效果。
 
-### B. \`apps/server/src/production/host-dispatch.ts\`
+### B. `apps/server/src/production/host-dispatch.ts`
 
 复用 SQLite dispatches 表，不新增表。
 
 若派生状态需要提高性能，可增加索引或缓存，但必须以票据原件为准，缓存失效后能重算。
 
-### C. \`scripts/production-driver.ts\`
+### C. `scripts/production-driver.ts`
 
-\`busy\` 只读 authorWorkStatus，不以“整票 reply=false”作为唯一条件。
+`busy` 只读 authorWorkStatus，不以“整票 reply=false”作为唯一条件。
 
-\`deferredDispatches\` 保留，诊断中增加：
+`deferredDispatches` 保留，诊断中增加：
 - blockingTicket
 - blockingStatus
 - pendingUnitIds
@@ -357,12 +357,12 @@ managed.filter(item => item.sentTo && !item.reply && !item.unavailableReason)
 
 ## 4.1 当前状态
 
-\`apps/server/src/production/coordination.ts\` 已有：
-- \`staleOrderReason()\`
-- \`list_revisions\`
-- \`assignmentScopesOverlap()\`
+`apps/server/src/production/coordination.ts` 已有：
+- `staleOrderReason()`
+- `list_revisions`
+- `assignmentScopesOverlap()`
 - Revision 的 changed/moved/stale/dirtyRanges 检查
-- 已有 draft 的 \`unitDraftMatchesSnapshot()\` 及场景、旁白、画布/帧率依赖检查
+- 已有 draft 的 `unitDraftMatchesSnapshot()` 及场景、旁白、画布/帧率依赖检查
 
 缺口：
 - 对已经有正式 draft 的票，存在更细的依赖检查。
@@ -385,15 +385,15 @@ managed.filter(item => item.sentTo && !item.reply && !item.unavailableReason)
 
 ## 4.3 具体文件和改法
 
-### A. \`apps/server/src/production/coordination.ts\`
+### A. `apps/server/src/production/coordination.ts`
 
 定位：
-- \`staleOrderReason()\`
-- \`step(issue)\` 中 \`data.inputRevision !== revision.number\` 分支
-- \`unitDraftMatchesSnapshot()\` 的调用路径
+- `staleOrderReason()`
+- `step(issue)` 中 `data.inputRevision !== revision.number` 分支
+- `unitDraftMatchesSnapshot()` 的调用路径
 
 修改：
-1. 将过期票判断拆成三个结果：\`safe_to_continue\`、\`conflict\`、\`unknown\`。
+1. 将过期票判断拆成三个结果：`safe_to_continue`、`conflict`、`unknown`。
 2. 复用已有 Revision 历史相交检查。
 3. 对已有 draft，继续复用当前场景/旁白/画布/帧率比较，不另造一套。
 4. 对尚无 draft 的创意票，读取原票签发快照并比较本票依赖：
@@ -410,26 +410,26 @@ managed.filter(item => item.sentTo && !item.reply && !item.unavailableReason)
 8. 不自动修改票的 inputRevision；创建安全接续回执，保留原签发版、当前核对版和比较摘要，供追溯。
 
 建议纯函数：
-\`classifyOrderRevisionCompatibility({ order, signedSnapshot, latestSnapshot, revisions })\`
+`classifyOrderRevisionCompatibility({ order, signedSnapshot, latestSnapshot, revisions })`
 只返回确定性事实分类，不做创意判断。
 
-### B. \`packages/edit-application/src/production-coordination.ts\`
+### B. `packages/edit-application/src/production-coordination.ts`
 
 复用：
-- \`assignmentScopesOverlap\`
-- \`assignmentCoversScope\`
+- `assignmentScopesOverlap`
+- `assignmentCoversScope`
 
 如果需要依赖比较函数，放在 edit-application 的版本/范围领域层；不把文件 IO、模型效果判断或主导演决策塞进此模块。
 
-### C. \`apps/server/src/production/author-deliveries.ts\`
+### C. `apps/server/src/production/author-deliveries.ts`
 
-检查 \`directorOrderSchema\` 的输入依赖字段是否足够明确。
+检查 `directorOrderSchema` 的输入依赖字段是否足够明确。
 
-只补充程序无法从现有冻结票恢复的稳定输入引用；优先复用现有 \`inputRefs\`、\`draftUnits\`、\`referenceRequirement\` 和素材 ID，不重复复制整份素材对象。
+只补充程序无法从现有冻结票恢复的稳定输入引用；优先复用现有 `inputRefs`、`draftUnits`、`referenceRequirement` 和素材 ID，不重复复制整份素材对象。
 
 ### D. 测试
 
-新增/扩展 \`tests/production-source-dispatch.test.ts\`：
+新增/扩展 `tests/production-source-dispatch.test.ts`：
 - R10→R12，修改其他场景对象，当前票输入不变：安全接续。
 - R10→R12，修改本场场景边界：冲突。
 - R10→R12，修改旁白声音：冲突。
@@ -441,7 +441,7 @@ managed.filter(item => item.sentTo && !item.reply && !item.unavailableReason)
 
 ## 4.4 主导演 Skill 修改
 
-文件：\`.agents/skills/production-coordinator/references/source-dispatch.md\`
+文件：`.agents/skills/production-coordinator/references/source-dispatch.md`
 
 在 Revision 过期和重新签票说明处增加：
 
@@ -462,9 +462,9 @@ managed.filter(item => item.sentTo && !item.reply && !item.unavailableReason)
 ## 5.1 当前状态
 
 本轮可见慢调用包括：
-- \`coordinate_production(reconcile)\` 约 66.5 秒。
-- \`coordinate_production(sent)\` 约 45.8 秒。
-- \`reject_order\` 约 19.8–24 秒。
+- `coordinate_production(reconcile)` 约 66.5 秒。
+- `coordinate_production(sent)` 约 45.8 秒。
+- `reject_order` 约 19.8–24 秒。
 - 其他读票、素材检查、校样调用有数十秒记录。
 
 这些时间是工具调用墙钟时间，不能直接等同于 MCP 框架开销。业务操作可能包含项目读取、媒体检查、文件 IO、校样渲染或其他内部调用。
@@ -475,23 +475,23 @@ managed.filter(item => item.sentTo && !item.reply && !item.unavailableReason)
 
 ## 5.3 具体文件和改法
 
-### A. \`apps/server/src/mcp/coordination-tools.ts\`
+### A. `apps/server/src/mcp/coordination-tools.ts`
 
-已有 \`enqueueProduction()\` 记录：
-- \`queueWaitMs\`
-- \`executionMs\`
-- \`operation\`
+已有 `enqueueProduction()` 记录：
+- `queueWaitMs`
+- `executionMs`
+- `operation`
 - projectId/runId/ticket/draftId
 
 保留现有计时，不新增第二套队列监控。
 
 修改：
 - 确保结构化日志进入插件部署日志和本轮 deliveries。
-- 为每次调用增加稳定 \`callId\`。
-- 将 \`queueWaitMs\` 与 \`executionMs\` 分开上报。
+- 为每次调用增加稳定 `callId`。
+- 将 `queueWaitMs` 与 `executionMs` 分开上报。
 - 错误路径也必须输出结束时间、错误类别和 status。
 
-### B. \`apps/server/src/production/coordination.ts\`
+### B. `apps/server/src/production/coordination.ts`
 
 对慢操作增加阶段计时：
 - productionRun.projectRead
@@ -506,13 +506,13 @@ managed.filter(item => item.sentTo && !item.reply && !item.unavailableReason)
 - job tracking
 
 每个阶段记录：
-\`callId, operation, phase, durationMs, status, projectId, runId, ticket, revision\`。
+`callId, operation, phase, durationMs, status, projectId, runId, ticket, revision`。
 
 不得记录密码、token、完整正文或敏感媒体内容。
 
-### C. \`apps/server/src/production/author-deliveries.ts\`
+### C. `apps/server/src/production/author-deliveries.ts`
 
-针对 \`inspect_asset\`、素材读取和交件预检，拆分：
+针对 `inspect_asset`、素材读取和交件预检，拆分：
 - 输入解析
 - 项目/素材元数据读取
 - 受管路径 realpath
@@ -523,7 +523,7 @@ managed.filter(item => item.sentTo && !item.reply && !item.unavailableReason)
 
 只对计时证明占用明显的步骤优化。已有哈希、文件身份和路径安全校验不能删除。
 
-### D. \`render_unit_proof\` 与校样路径
+### D. `render_unit_proof` 与校样路径
 
 先区分：
 - Job 排队时间
@@ -546,11 +546,11 @@ managed.filter(item => item.sentTo && !item.reply && !item.unavailableReason)
 
 ## 6.1 当前状态
 
-文件：\`apps/server/src/mcp/coordination-tools.ts\`
+文件：`apps/server/src/mcp/coordination-tools.ts`
 
 当前有：
 
-\`\`\`ts
+```ts
 let productionQueue: Promise<unknown> = Promise.resolve();
 
 function enqueueProduction(...) {
@@ -558,9 +558,9 @@ function enqueueProduction(...) {
   productionQueue = work.catch(() => undefined);
   return work;
 }
-\`\`\`
+```
 
-这使同一个 MCP 注册实例中的 \`coordinate_production\` 调用进入单一串行队列。不同项目、不同票、只读和写操作也可能互相等待。
+这使同一个 MCP 注册实例中的 `coordinate_production` 调用进入单一串行队列。不同项目、不同票、只读和写操作也可能互相等待。
 
 已有 queueWaitMs/executionMs，当前不需要重新开发计时。
 
@@ -580,9 +580,9 @@ function enqueueProduction(...) {
 
 ## 6.3 具体修改
 
-文件：\`apps/server/src/mcp/coordination-tools.ts\`
+文件：`apps/server/src/mcp/coordination-tools.ts`
 
-将单一 \`productionQueue\` 拆成有明确边界的调度器：
+将单一 `productionQueue` 拆成有明确边界的调度器：
 - 项目级写入队列：key = projectId。
 - 票据级互斥：key = projectId + runId + ticket。
 - 不同项目的操作互不阻塞。
@@ -593,11 +593,11 @@ function enqueueProduction(...) {
 
 并发调度前必须明确每个 command 的读写集合。无法证明安全的操作保持原串行路径。
 
-文件：\`apps/server/src/production/coordination.ts\`
+文件：`apps/server/src/production/coordination.ts`
 
 - command 分支明确声明 readSet/writeSet 或等价的内部操作分类。
-- \`issue\`、\`sent\`、\`reconcile\`、\`returned\`、\`resume_director\` 等写操作按实际写集合进入互斥。
-- \`next\` 和 \`read\` 只有在能使用一致快照时才允许并行。
+- `issue`、`sent`、`reconcile`、`returned`、`resume_director` 等写操作按实际写集合进入互斥。
+- `next` 和 `read` 只有在能使用一致快照时才允许并行。
 - 不允许仅根据 action 名称推断安全；必须检查其内部是否写 HostDispatchLog、创建 Run、登记交件或推进 Revision。
 
 ## 6.4 并发安全测试
@@ -618,16 +618,16 @@ function enqueueProduction(...) {
 
 ## 7.1 当前状态
 
-文件：\`apps/server/src/production/coordination.ts\`
+文件：`apps/server/src/production/coordination.ts`
 
 当前调用链：
-\`advanceProduction → step → productionRun\`。
+`advanceProduction → step → productionRun`。
 
-\`productionRun()\` 每次调用都会读取：
-- \`read_project\`
-- \`read_skill_execution_report\`
+`productionRun()` 每次调用都会读取：
+- `read_project`
+- `read_skill_execution_report`
 
-随后才根据 command 执行 \`next/read/sent/reconcile/issue\` 等分支。
+随后才根据 command 执行 `next/read/sent/reconcile/issue` 等分支。
 
 因此客户端已有 cursor、Checkpoint 和缓存，并不代表服务端已经避免前置项目/Run 读取。
 
@@ -637,15 +637,15 @@ function enqueueProduction(...) {
 
 ## 7.3 具体改法
 
-### A. \`apps/server/src/production/coordination.ts\`
+### A. `apps/server/src/production/coordination.ts`
 
-将当前 \`productionRun()\` 拆成最小读取函数，优先使用局部 helper，不要复制一套状态模型：
+将当前 `productionRun()` 拆成最小读取函数，优先使用局部 helper，不要复制一套状态模型：
 
-- \`resolveProductionTarget()\`：只解析 projectId/runId/operationId 指针。
-- \`readRunReport()\`：需要 Run 时读取 Run。
-- \`readProjectSnapshot()\`：需要项目快照时读取项目。
-- \`readTicketContext()\`：需要票据时读取指定票据及相关原件。
-- \`readCoordinationSummary()\`：调用现有 read_production_status 摘要。
+- `resolveProductionTarget()`：只解析 projectId/runId/operationId 指针。
+- `readRunReport()`：需要 Run 时读取 Run。
+- `readProjectSnapshot()`：需要项目快照时读取项目。
+- `readTicketContext()`：需要票据时读取指定票据及相关原件。
+- `readCoordinationSummary()`：调用现有 read_production_status 摘要。
 
 按 command 分派读取：
 
@@ -662,28 +662,28 @@ function enqueueProduction(...) {
 
 以上是目标读取策略；若某 command 的实际下游函数需要额外状态，必须在代码中明确列出原因，不能为减少读取而遗漏安全校验。
 
-### B. \`productionRun()\` 的调用路径
+### B. `productionRun()` 的调用路径
 
 不要每次都先读取 project。先解析目标，再由 command handler 决定读取哪些状态。
 
 正式写入和交件必须重新验证当前 Revision；不允许用客户端旧缓存绕过版本检查。
 
-### C. \`next(after)\` 快速路径
+### C. `next(after)` 快速路径
 
-当前 \`next\` 的 cursor/unchanged 检查在 \`productionRun()\` 之后，前置读取无法省略。
+当前 `next` 的 cursor/unchanged 检查在 `productionRun()` 之后，前置读取无法省略。
 
 修改：
 - 先从本地持久化指针、Run 状态版本或现有 checkpoint 找到当前快照标识。
-- 若能证明状态未变化，返回现有 \`unchanged\`。
+- 若能证明状态未变化，返回现有 `unchanged`。
 - 如果项目/Run Revision、票据事件或 Job 状态发生变化，再读取相应摘要。
 - 不能仅凭 cursor 未变化认定外部 Job 没变化；外部 Job 状态检查沿用现有 track_jobs 策略。
 - 缓存失效或版本无法确认时回退完整读取。
 
 不要新增事件数据库；优先复用 ProductionRun、HostDispatchLog、现有 cursor 和文件指针。
 
-### D. \`apps/server/src/production/host-dispatch.ts\`
+### D. `apps/server/src/production/host-dispatch.ts`
 
-复用现有 SQLite dispatches 表和 \`list/read\`。
+复用现有 SQLite dispatches 表和 `list/read`。
 
 如果需要高效获取指定票据/最新事件，增加必要索引或查询，不复制整张票据历史到新表。
 
@@ -703,12 +703,12 @@ function enqueueProduction(...) {
 ## 8.1 当前状态：已有方法已经执行，不能重复开发
 
 当前已有：
-- \`creative-sequence-design/SKILL.md\` 阶段加载与完整创意职责。
-- \`creative-reference-to-sequence/references/full-reference-transfer.md\` 原片逐拍观察、对象身份追踪、独立反查和样例。
-- \`creative-sequence-design/references/draft-delivery.md\` ABCDE 合同及 E 的职责边界。
-- \`creative-sequence-design/references/first-draft-review.md\` 首版复核。
-- \`visual-treatment-planning/references/reference-handoff-review.md\` 视觉作者独立接件的双重对照。
-- \`reverseAudit\` schema、证据引用和冻结稿字段检查。
+- `creative-sequence-design/SKILL.md` 阶段加载与完整创意职责。
+- `creative-reference-to-sequence/references/full-reference-transfer.md` 原片逐拍观察、对象身份追踪、独立反查和样例。
+- `creative-sequence-design/references/draft-delivery.md` ABCDE 合同及 E 的职责边界。
+- `creative-sequence-design/references/first-draft-review.md` 首版复核。
+- `visual-treatment-planning/references/reference-handoff-review.md` 视觉作者独立接件的双重对照。
+- `reverseAudit` schema、证据引用和冻结稿字段检查。
 
 本轮五场均有 reverseAudit，约 4–5 条观察。第一、第二、第四场仍在视觉核验时发现关键遗漏。
 
@@ -737,7 +737,7 @@ function enqueueProduction(...) {
 
 ## 8.3 Skill 修改一：创意作者首稿交付前核对
 
-文件：\`.agents/skills/creative-sequence-design/references/first-draft-review.md\`
+文件：`.agents/skills/creative-sequence-design/references/first-draft-review.md`
 
 当前文件已有首版复核段。本次在该段之后增加以下完整文案：
 
@@ -761,7 +761,7 @@ function enqueueProduction(...) {
 
 ## 8.4 Skill 修改二：完整参考迁移方法
 
-文件：\`.agents/skills/creative-reference-to-sequence/references/full-reference-transfer.md\`
+文件：`.agents/skills/creative-reference-to-sequence/references/full-reference-transfer.md`
 
 在“独立反向查漏”小节末尾增加：
 
@@ -775,7 +775,7 @@ function enqueueProduction(...) {
 
 ## 8.5 视觉作者 Skill 是否修改
 
-文件：\`.agents/skills/visual-treatment-planning/references/reference-handoff-review.md\`
+文件：`.agents/skills/visual-treatment-planning/references/reference-handoff-review.md`
 
 当前已有同状态视觉对照、连续过程动态对照和接件结果规则，已经明确原片理解错误退创意、实现偏差由视觉作者返修。
 
@@ -783,11 +783,11 @@ function enqueueProduction(...) {
 
 ## 8.6 程序边界
 
-\`packages/contracts/src/production-unit-handoff.ts\`：
+`packages/contracts/src/production-unit-handoff.ts`：
 - 保留 reverseAudit、观察证据、ABCDE 字段结构。
 - 不增加“遗漏对象检测器”“视觉关系自动评分”“ready 自动判定”。
 
-\`packages/edit-application/src/production-unit-handoff.ts\`：
+`packages/edit-application/src/production-unit-handoff.ts`：
 - 只校验证据身份、引用有效性、帧页覆盖、字段和结构合同。
 - 不根据 observations 条数推断反查质量。
 - 不根据 templateElements 数量推断元素完整。
@@ -809,11 +809,11 @@ function enqueueProduction(...) {
 ## 9.1 当前状态
 
 已有：
-- \`draftUnits\`
-- \`handoffUnits\`
-- \`unitReturns\`
-- \`pendingUnitNotifications\`
-- \`read(ticket,draftId)\`
+- `draftUnits`
+- `handoffUnits`
+- `unitReturns`
+- `pendingUnitNotifications`
+- `read(ticket,draftId)`
 - 批次试剪和分单元对照
 
 因此不需要重新开发分批交件能力。
@@ -833,7 +833,7 @@ function enqueueProduction(...) {
 
 ## 9.3 主导演 Skill 修改
 
-文件：\`.agents/skills/production-director/SKILL.md\`
+文件：`.agents/skills/production-director/SKILL.md`
 
 在当前“首轮提出每场要从素材看懂什么”及“取得该单元正式稿号”段落后，增加：
 
@@ -849,9 +849,9 @@ function enqueueProduction(...) {
 
 ## 9.4 程序修改
 
-### A. \`apps/server/src/production/coordination.ts\`
+### A. `apps/server/src/production/coordination.ts`
 
-复用 \`unitReturns\`、\`pendingUnitNotifications\` 和 \`deliveryStatus()\`。
+复用 `unitReturns`、`pendingUnitNotifications` 和 `deliveryStatus()`。
 
 修改：
 - 单元回件登记后只生成该单元通知，不要求整票 reply 完成。
@@ -860,7 +860,7 @@ function enqueueProduction(...) {
 - 其他未交单元继续保留在原票，不重复签发已登记单元。
 - 单元退回/重交时沿用同一单元的版本和替代关系，不影响其他已完成单元。
 
-### B. \`apps/server/src/production/author-deliveries.ts\`
+### B. `apps/server/src/production/author-deliveries.ts`
 
 复用现有 manuscript、draftUnits、handoffUnits 校验。
 
@@ -871,9 +871,9 @@ function enqueueProduction(...) {
 - 未提交单元继续保持 pending，不伪造为 ready。
 - 不根据单元数量或字段完整自动决定创意是否可采用。
 
-### C. \`scripts/production-driver.ts\`
+### C. `scripts/production-driver.ts`
 
-- 及时处理 \`pendingUnitNotifications\`。
+- 及时处理 `pendingUnitNotifications`。
 - 单元通知与整票完成分开。
 - 不重复派发已回件单元。
 - 作者仍有未交单元时按问题 2 的规则保留占用。
@@ -897,10 +897,10 @@ function enqueueProduction(...) {
 ## 阶段 A：先补观测与确认真实运行路径
 
 涉及：
-- \`apps/server/src/mcp/coordination-tools.ts\`
-- \`apps/server/src/production/coordination.ts\`
-- \`scripts/production-driver.ts\`
-- \`apps/server/src/production/host-dispatch.ts\`
+- `apps/server/src/mcp/coordination-tools.ts`
+- `apps/server/src/production/coordination.ts`
+- `scripts/production-driver.ts`
+- `apps/server/src/production/host-dispatch.ts`
 
 任务：
 1. 将现有 queueWaitMs/executionMs 结构化日志接入插件日志采集。
@@ -914,28 +914,28 @@ function enqueueProduction(...) {
 ## 阶段 B：修正作者占用与分批交件状态
 
 涉及：
-- \`apps/server/src/production/coordination.ts\`
-- \`apps/server/src/production/host-dispatch.ts\`
-- \`scripts/production-driver.ts\`
+- `apps/server/src/production/coordination.ts`
+- `apps/server/src/production/host-dispatch.ts`
+- `scripts/production-driver.ts`
 
 先统一作者完成、单元回件、整票对账语义，再实施问题 2、3、9。否则先增加多实例会把错误占用状态放大。
 
 ## 阶段 C：安全 Revision 接续
 
 涉及：
-- \`apps/server/src/production/coordination.ts\`
-- \`packages/edit-application/src/production-coordination.ts\`
-- \`apps/server/src/production/author-deliveries.ts\`
-- \`tests/production-source-dispatch.test.ts\`
+- `apps/server/src/production/coordination.ts`
+- `packages/edit-application/src/production-coordination.ts`
+- `apps/server/src/production/author-deliveries.ts`
+- `tests/production-source-dispatch.test.ts`
 
 先补无旧 draft 的安全接续，不修改现有素材看料票和已存在 draft 的安全校验。
 
 ## 阶段 D：协调器读取优化和并发边界
 
 涉及：
-- \`apps/server/src/production/coordination.ts\`
-- \`apps/server/src/mcp/coordination-tools.ts\`
-- 必要时 \`apps/server/src/production/host-dispatch.ts\`
+- `apps/server/src/production/coordination.ts`
+- `apps/server/src/mcp/coordination-tools.ts`
+- 必要时 `apps/server/src/production/host-dispatch.ts`
 
 先按 command 建立读写集合和最小读取策略，再拆分全局队列。不要先并发、后补锁。
 
@@ -950,8 +950,8 @@ function enqueueProduction(...) {
 ## 阶段 E：创意首稿质量修正
 
 涉及：
-- \`.agents/skills/creative-sequence-design/references/first-draft-review.md\`
-- \`.agents/skills/creative-reference-to-sequence/references/full-reference-transfer.md\`
+- `.agents/skills/creative-sequence-design/references/first-draft-review.md`
+- `.agents/skills/creative-reference-to-sequence/references/full-reference-transfer.md`
 - 依据证据决定是否补充其他 Skill
 
 不新增观察 API，不增加第三遍反查，不降低视觉独立核验。先用五场漏项逐项验证新增文案是否真正解决问题。
