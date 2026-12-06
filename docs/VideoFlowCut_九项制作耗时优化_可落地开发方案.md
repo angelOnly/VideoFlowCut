@@ -212,19 +212,19 @@ const busy = new Map(queue.outstanding.map(t => [t.agentId, t.ticket]));
 
 修改：
 - 不再把 `reply === false` 单独作为作者仍在工作的充分条件。
-- 调用问题 3 定义的统一派生函数，取得作者工作状态。
-- 只有派生结果明确为仍有作者工作时，才进入作者占用集合。
-- 状态无法可靠判断时保守占用，并返回原因，不能猜测作者已完成。
-- 正式对账待办仍单独保留，不能因释放作者而丢掉票据。
+- 在构造 `next` 返回的 Queue 前调用问题 3 定义的统一派生函数。
+- 只有派生结果为 `active` 或 `unknown` 的票据才进入现有 `outstanding`，供 driver 的 busy 逻辑使用。
+- `released` 票据不再占作者席位，但仍进入 `pendingReconciliations`，不能因释放作者而丢掉正式对账待办。
+- 状态无法可靠判断时保守归为 `unknown` 并占用作者，不能猜测作者已完成。
 
 ### B. `scripts/production-driver.ts`
 
-保留现有 `busy` 与 `deferredDispatches` 机制，只替换 busy 的数据来源：
+保留现有 `busy = new Map(queue.outstanding...)` 和 `deferredDispatches` 机制，不在 driver 再实现一遍状态计算：
 
-- busy 从统一派生函数的结果生成，不直接从 `queue.outstanding` 推断。
-- 同一作者仍有未交工作时，记录 `blockingTicket` 和未交单元，暂缓新票。
-- 作者工作已完成、仅待对账时，不再阻止该作者领取新票。
-- 恢复任务时使用同一套派生规则重建 busy，不能出现恢复前后占用结果不同。
+- driver 继续从 `queue.outstanding` 生成 busy；`outstanding` 是否包含该票，由 `coordination.ts` 中唯一的派生函数决定。
+- 同一作者仍有未交工作时，票据保留在 `outstanding`，新票暂缓。
+- 作者工作已完成、仅待对账时，票据从 `outstanding` 释放，但仍保留在 `pendingReconciliations`。
+- 恢复任务时重新从同一套原始票据事实计算，不能出现恢复前后占用结果不同。
 
 不增加另一套作者调度器，不取消单票保护。
 
@@ -329,7 +329,7 @@ deriveAuthorWorkState(ticket)
 
 ### A. `apps/server/src/production/coordination.ts`
 
-在生成 `outstanding`、`pendingReconciliations` 和 `pendingUnitNotifications` 的现有逻辑附近实现或调用 `deriveAuthorWorkState(ticket)`。
+在生成 `outstanding`、`pendingReconciliations` 和 `pendingUnitNotifications` 的现有逻辑附近实现唯一的 `deriveAuthorWorkState(ticket)`。
 
 该函数集中计算：
 - 本票预期单元集合。
@@ -342,12 +342,9 @@ deriveAuthorWorkState(ticket)
 
 ### B. `scripts/production-driver.ts`
 
-`busy` 只消费上述函数返回的作者工作结果：
-- `active`：占用。
-- `released`：不占用。
-- `unknown`：保守占用，并保留诊断原因。
+保留现有 `busy` 计算方式，继续从 `queue.outstanding` 识别占用作者，不新增状态字段，也不复制状态计算逻辑。
 
-`pendingReconciliations` 仍由程序单独办理，不得因为作者释放而丢失。
+`coordination.ts` 已经根据统一派生函数把 `active/unknown` 票据放入 `outstanding`，把作者已释放但尚未登记的票据放入 `pendingReconciliations`。driver 只按这两个现有列表分别办理派工和对账。
 
 ### C. `apps/server/src/production/host-dispatch.ts`
 
