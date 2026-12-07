@@ -1,0 +1,27 @@
+制作程序已退出 (1)。(node:50460) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+video-editor-mcp 已通过 stdio 启动
+(node:55868) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"event":"production_phase","callId":"9d8d54cf-5b8f-4cd0-b682-6005ae6807f0","operation":"open","projectId":"project_837ac814d8026b3c6a8e1f2debef98a2","runId":"production_run_0840dfe5cdbca0dffffaac81f75d6bcb","phase":"runtime.release","startedAt":1796606654696,"durationMs":1,"status":"failed","errorCategory":"RUNTIME_RELEASE_MISMATCH"}
+{"event":"production_queue","callId":"9d8d54cf-5b8f-4cd0-b682-6005ae6807f0","operation":"open","projectId":"project_837ac814d8026b3c6a8e1f2debef98a2","runId":"production_run_0840dfe5cdbca0dffffaac81f75d6bcb","enteredAt":1796606654696,"startedAt":1796606654696,"endedAt":1796606654698,"queueWaitMs":0,"executionMs":2,"unclassifiedMs":1,"status":"failed","errorCategory":"RUNTIME_RELEASE_MISMATCH"}
+本机路径/ai\VideoCut\scripts\run-explainer-production.ts:37
+      throw Object.assign(new Error(`${name} ${item?.text ?? "缺少回执"}`), { code });
+                          ^
+
+Error: coordinate_production {
+  "error": "当前 MCP 与 Runtime 不是同一发行版本；请重新部署并重新连接 MCP",
+  "message": "当前 MCP 与 Runtime 不是同一发行版本；请重新部署并重新连接 MCP",
+  "code": "RUNTIME_RELEASE_MISMATCH",
+  "sideEffects": "unknown",
+  "safeToRetry": false
+}
+    at <anonymous> (本机路径/ai\VideoCut\scripts\run-explainer-production.ts:37:27)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async <anonymous> (本机路径/ai\VideoCut\scripts\run-explainer-production.ts:66:19)
+    at async withMcpClient (本机路径/ai\VideoCut\scripts\production-source-mcp.ts:21:12)
+    at async <anonymous> (本机路径/ai\VideoCut\scripts\run-explainer-production.ts:122:20) {
+  code: 'RUNTIME_RELEASE_MISMATCH'
+}
+
+Node.js v24.14.0
