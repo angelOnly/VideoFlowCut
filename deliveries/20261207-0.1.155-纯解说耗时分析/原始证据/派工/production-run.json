@@ -1,0 +1,263 @@
+{
+  "id": "production_run_0840dfe5cdbca0dffffaac81f75d6bcb",
+  "projectId": "project_837ac814d8026b3c6a8e1f2debef98a2",
+  "status": "active",
+  "releaseEvidence": {
+    "mcpReleaseId": "release-90ec5cf55c491a52ca00f9c6d92591fe034353a43b26750a92cf2b005c8b1b00",
+    "runtimeReleaseId": "release-90ec5cf55c491a52ca00f9c6d92591fe034353a43b26750a92cf2b005c8b1b00",
+    "source": "runtime-status"
+  },
+  "baseRevision": 1,
+  "intent": "full_creation",
+  "completionScope": {
+    "kind": "project"
+  },
+  "deliveryReviewRequired": true,
+  "assignments": [
+    {
+      "assignmentId": "author-8de6b0e4e0c245843323025814dbf137",
+      "agentId": "/root/director_8de6b0e4e0c2",
+      "responsibilities": [
+        "director"
+      ],
+      "skillIds": [
+        "project-basics",
+        "production-director",
+        "production-coordinator",
+        "visual-explainer-director"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 1,
+      "operationId": "author-8de6b0e4e0c245843323025814dbf137"
+    },
+    {
+      "assignmentId": "author-610e4ec735f81558b821f3840727def6",
+      "agentId": "/root/narration_610e4ec735f8",
+      "responsibilities": [
+        "narration"
+      ],
+      "skillIds": [
+        "narration-writing",
+        "voice-production",
+        "audio-finishing",
+        "captions",
+        "project-basics"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 1,
+      "operationId": "author-610e4ec735f81558b821f3840727def6"
+    },
+    {
+      "assignmentId": "author-cd48aa7ed97914d6ff13cc7ac3d2cb73",
+      "agentId": "/root/asset_sourcing_cd48aa7ed979",
+      "responsibilities": [
+        "asset_sourcing"
+      ],
+      "skillIds": [
+        "visual-asset-sourcing",
+        "asset-import",
+        "project-basics"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 1,
+      "operationId": "author-cd48aa7ed97914d6ff13cc7ac3d2cb73"
+    },
+    {
+      "assignmentId": "author-3fde8e55c4548bf3fd7a1ca3486ecf64",
+      "agentId": "/root/visual_design_3fde8e55c454",
+      "responsibilities": [
+        "visual_design"
+      ],
+      "skillIds": [
+        "visual-treatment-planning",
+        "creative-reference-to-sequence",
+        "visual-explainer-director",
+        "project-basics"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 1,
+      "operationId": "author-3fde8e55c4548bf3fd7a1ca3486ecf64"
+    },
+    {
+      "assignmentId": "author-f6ae7327b6aae6354e29f9f0cbcf4606",
+      "agentId": "/root/creative_research_f6ae7327b6aa",
+      "responsibilities": [
+        "creative_research"
+      ],
+      "skillIds": [
+        "creative-sequence-design",
+        "creative-case-library",
+        "creative-reference-to-sequence",
+        "project-basics"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 21,
+      "operationId": "author-f6ae7327b6aae6354e29f9f0cbcf4606"
+    },
+    {
+      "assignmentId": "author-5e31f49d7d7d55290dbd01bbfc09d379",
+      "agentId": "/root/creative_research_5e31f49d7d7d",
+      "responsibilities": [
+        "creative_research"
+      ],
+      "skillIds": [
+        "creative-sequence-design",
+        "creative-case-library",
+        "creative-reference-to-sequence",
+        "project-basics"
+      ],
+      "scope": {
+        "kind": "objects",
+        "objectIds": [
+          "scene_b95bf854881ad929d7e0d547e523018e",
+          "scene_e394ab062da1a6f7802526087476ea97",
+          "scene_bb9a1d10249850cc03b5209725a6d19f"
+        ]
+      },
+      "inputRevision": 67,
+      "supersedesAssignmentId": "author-f6ae7327b6aae6354e29f9f0cbcf4606",
+      "operationId": "author-5e31f49d7d7d55290dbd01bbfc09d379"
+    },
+    {
+      "assignmentId": "author-84cf6a19679c2df18be0f8842cc528a1",
+      "agentId": "/root/visual_design_3fde8e55c454",
+      "responsibilities": [
+        "motion_research"
+      ],
+      "skillIds": [
+        "motion-case-library",
+        "visual-treatment-planning",
+        "project-basics"
+      ],
+      "scope": {
+        "kind": "project"
+      },
+      "inputRevision": 21,
+      "operationId": "author-84cf6a19679c2df18be0f8842cc528a1"
+    },
+    {
+      "assignmentId": "author-8b9cf7845f81c50673370bd0f4fa386b",
+      "agentId": "/root/creative_research_8b9cf7845f81",
+      "responsibilities": [
+        "creative_research"
+      ],
+      "skillIds": [
+        "creative-sequence-design",
+        "creative-case-library",
+        "creative-reference-to-sequence",
+        "project-basics"
+      ],
+      "scope": {
+        "kind": "objects",
+        "objectIds": [
+          "scene_bb9a1d10249850cc03b5209725a6d19f"
+        ]
+      },
+      "inputRevision": 101,
+      "supersedesAssignmentId": "author-5e31f49d7d7d55290dbd01bbfc09d379",
+      "operationId": "author-8b9cf7845f81c50673370bd0f4fa386b"
+    }
+  ],
+  "auditVersion": 9,
+  "operations": [
+    {
+      "id": "ai-operator-control-20261207-1796606594496",
+      "hash": "d411c922ce162f7aa42052a2f98f233fec793595998a6534c2e1717c61911d7f"
+    },
+    {
+      "id": "author-8de6b0e4e0c245843323025814dbf137",
+      "hash": "0e1265b3821ebd9e0efe460a50dea529e8c23477bee5a1aed9451c238900a9ab"
+    },
+    {
+      "id": "author-610e4ec735f81558b821f3840727def6",
+      "hash": "6d4e06660efb5ef627d1c02168215737717c8df5ea2f05b3df69d4fd1ca42e6f"
+    },
+    {
+      "id": "author-cd48aa7ed97914d6ff13cc7ac3d2cb73",
+      "hash": "5ca905a959e2b2ffcf7123a528aadd2caf1ddef1bc0e02b972fc204d8136438f"
+    },
+    {
+      "id": "author-3fde8e55c4548bf3fd7a1ca3486ecf64",
+      "hash": "e5dac258121421ede25c27ccf7c2f9a7bf16416ccb487aa76a00a113854819d8"
+    },
+    {
+      "id": "author-f6ae7327b6aae6354e29f9f0cbcf4606",
+      "hash": "1b70aee3bf2d8d1b201f4de0e6e30e93c76f202819f1b38296279ffe8dcfaba7"
+    },
+    {
+      "id": "author-5e31f49d7d7d55290dbd01bbfc09d379",
+      "hash": "b8bb24bfd082eace9efca250ea652da9a600b90cb627b87bbecf7cb0de1e7b09"
+    },
+    {
+      "id": "author-84cf6a19679c2df18be0f8842cc528a1",
+      "hash": "daa564841bb9822b0fda45c6f2c662f3acaaf13e51a0ab8bf8cb9f4f73080170"
+    },
+    {
+      "id": "author-8b9cf7845f81c50673370bd0f4fa386b",
+      "hash": "3889e33e4c71c8d602da64cc8acde43874a550e37b7624fa44ba870313b73bb9"
+    }
+  ],
+  "loadedSkills": [
+    "project-basics",
+    "production-coordinator"
+  ],
+  "loadedReferences": [],
+  "creativeDecisions": [],
+  "quietRanges": [],
+  "effectDecisions": [],
+  "rejectedAlternatives": [],
+  "mcpCommands": [
+    {
+      "name": "start_production_run",
+      "revision": 1,
+      "createdAt": "2026-12-07T01:23:21.218Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-12-07T01:23:36.339Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-12-07T01:26:15.896Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-12-07T01:26:15.972Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-12-07T01:26:16.045Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-12-07T01:32:24.495Z"
+    },
+    {
+      "name": "replace_assignment",
+      "createdAt": "2026-12-07T02:08:50.720Z"
+    },
+    {
+      "name": "add_assignment",
+      "createdAt": "2026-12-07T02:18:35.960Z"
+    },
+    {
+      "name": "replace_assignment",
+      "createdAt": "2026-12-07T03:24:59.523Z"
+    }
+  ],
+  "previewEvidence": [],
+  "composedFrameEvidence": [],
+  "qualityReview": [],
+  "completionBlockers": [],
+  "createdAt": "2026-12-07T01:23:21.218Z"
+}

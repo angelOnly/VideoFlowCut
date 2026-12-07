@@ -1,6 +1,6 @@
 import type { JobRecord, ProductionCompletionEvaluation, ProductionCompletionScope, ProductionCoordinationIssue, ProductionResponsibility, ProjectSnapshot, SkillExecutionReport } from "@videocut/contracts";
 import type { EditingApplication } from "./index.js";
-import { assignmentScopesOverlap, resolveAssignmentOwnership } from "./production-coordination.js";
+import { assignmentScopesOverlap, resolveAssignmentOwnership, wholeFilmVisualLead } from "./production-coordination.js";
 import type { readUnitHandoffs } from "./production-unit-handoff.js";
 
 type Action = {
@@ -43,8 +43,9 @@ export function productionProgress(input: {
   const { snapshot, revision, run, scope, completion, unitHandoffs, jobs, productionJobs, coveragePending } = input;
   const action = (value: Omit<Action, "revision" | "agentId">): Action => {
     const owner = value.responsibility && resolveAssignmentOwnership(snapshot, run.assignments, value.responsibility, value.scope);
-    const assigned = owner ? (owner.status === "resolved" ? owner.assignment : undefined)
-      : run.assignments.find(assignment => assignment.assignmentId === value.assignmentId);
+    const assigned = value.code === "COLLECT_WHOLE_FILM_WORK" ? wholeFilmVisualLead(snapshot, run)
+      : (owner ? (owner.status === "resolved" ? owner.assignment : undefined)
+      : run.assignments.find(assignment => assignment.assignmentId === value.assignmentId));
     return { ...value, revision, assignmentId: assigned?.assignmentId, agentId: assigned?.agentId };
   };
   const watched = (run.watchedJobs ?? []).map(entry => {
@@ -102,11 +103,11 @@ export function productionProgress(input: {
     }
     if (!input.preparationIssues.length && unitHandoffs.every(entry => entry.status === "accepted")) {
       if (input.directWholeFilm.ready && !productionJobs.length) {
-        const owner = resolveAssignmentOwnership(snapshot, run.assignments, "visual_design", scope);
-        runnable.push(action({ code: owner.status === "resolved" ? "COLLECT_WHOLE_FILM_WORK" : "ASSIGN_WHOLE_FILM_VISUAL_AUTHOR", scope,
-          responsibility: "visual_design", ...(owner.status === "resolved" ? { assignmentId: owner.assignment.assignmentId } : { dispatch: true }),
+        const owner = wholeFilmVisualLead(snapshot, run);
+        runnable.push(action({ code: owner ? "COLLECT_WHOLE_FILM_WORK" : "ASSIGN_WHOLE_FILM_VISUAL_AUTHOR", scope,
+          responsibility: "visual_design", ...(owner ? { assignmentId: owner.assignmentId } : { dispatch: true }),
           manifestSha256: input.directWholeFilm.delivery?.manifestSha256,
-          nextAction: owner.status === "resolved" ? "向原视觉作者接回同版作品源码和素材绑定，或接回该作者确认的委托制作请求后正式提交"
+          nextAction: owner ? "向原视觉作者接回同版作品源码和素材绑定，或接回该作者确认的委托制作请求后正式提交"
             : "续接能够承担整片范围的视觉作者并登记实际分派" }));
       }
       else if (input.directWholeFilm.ready && !runnable.some(entry => entry.code === "RECONCILE_PRODUCTION_JOB")) {

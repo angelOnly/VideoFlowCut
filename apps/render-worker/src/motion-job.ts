@@ -23,10 +23,14 @@ import { DomainError } from "@videocut/domain";
 
 export async function runMotionJob(application: EditingApplication, job: JobRecord, render = renderManagedMotion, signal?: AbortSignal): Promise<Record<string, unknown>> {
   const config = readRuntimeConfig();
+  const firstQueueWaitMs = job.attempt === 1 ? Math.max(0, Date.parse(job.updatedAt) - Date.parse(job.createdAt)) : undefined;
+  const startedAt = Date.now();
+  let status = "succeeded";
   const diagnostics = new MotionDiagnostics({ jobId: job.id, version: job.payload.version, releaseId: config.runtime.releaseId,
     requestedConcurrency: config.motion.renderConcurrency, concurrencySource: config.motion.renderConcurrencySource }, state => application.recordJobCheckpoint(job.id, { motionProgress: state }));
   try { return await executeMotionJob(application, job, render, signal, diagnostics); }
   catch (error) {
+    status = "failed";
     const current = application.trackJob(job.id);
     try {
       const report = await diagnostics.save(readRuntimeConfig().workspace.root, job.id, error);
@@ -37,6 +41,10 @@ export async function runMotionJob(application: EditingApplication, job: JobReco
       catch (checkpointError) { console.error("动画诊断保存失败", String(persistError), String(checkpointError)); }
     }
     throw error;
+  } finally {
+    if (job.payload.outputIntent === "proof") console.error(JSON.stringify({ event: "production_proof", jobId: job.id,
+      projectId: job.projectId, revision: job.payload.requestedRevision, firstQueueWaitMs, executionMs: Date.now() - startedAt,
+      status, stages: diagnostics.summary().stages }));
   }
 }
 
@@ -169,6 +177,7 @@ async function executeMotionJob(application: EditingApplication, job: JobRecord,
       const provider = await prepareMotionVideos(snapshot.project.rootPath, temporary, work, boundVideos, hashEngineVersion, signal);
       let rendered: MotionRenderResult;
       try {
+        diagnostics.stage("rendering");
         // 统一范围执行器预检整个 Job（含并发临时媒体），分路不再分别领取磁盘预算。
         rendered = await render(work, temporary, imageData, provider, signal, fonts, diagnostics, frameRange, sourceDisplay, { rangeExpectation });
         await provider.verifySources();
@@ -177,6 +186,7 @@ async function executeMotionJob(application: EditingApplication, job: JobRecord,
         if (!signal?.aborted) { try { await provider.verifySources(); } catch (sourceError) { diagnostics.additional(sourceError, "verify_sources"); } }
         throw error;
       } finally { try { await provider.close(); } catch (closeError) { diagnostics.additional(closeError, "provider_close"); } }
+      diagnostics.stage("write_render_receipt");
       await writeFile(join(temporary, "source.html"), work.source);
       await writeFile(join(temporary, "source.json"), JSON.stringify(work, null, 2));
       const previewHash = await hashMediaFile(rendered.previewPath);

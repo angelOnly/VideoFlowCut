@@ -256,6 +256,15 @@ export class ProjectRepository {
     return { revision: project.current_revision_number, fingerprint: hash.digest("hex") };
   }
 
+  /** 协调游标还要识别 Worker 更新和不提交 Revision 的项目审阅。 */
+  productionCoordinationState(projectId: Id) {
+    const audit = this.productionAuditState(projectId);
+    const jobs = this.db.prepare("SELECT * FROM jobs WHERE project_id=? ORDER BY id").all(projectId);
+    const reviews = this.db.prepare("SELECT data FROM project_reviews WHERE project_id=?").get(projectId);
+    return { revision: audit.revision,
+      fingerprint: createHash("sha256").update(JSON.stringify([audit.fingerprint, jobs, reviews])).digest("hex") };
+  }
+
   /** 短事务只串行化报告提交；耗时计算在事务外完成。 */
   commitProductionAudit(projectId: Id, expected: { revision: number; fingerprint: string }, temporaryPath: string, targetPath: string): void {
     this.transaction(() => {
@@ -432,6 +441,16 @@ export class ProjectRepository {
   getProjectRow(projectId: Id): ProjectRow {
     const row = this.db.prepare("SELECT * FROM projects WHERE id = ?").get(projectId) as ProjectRow | undefined;
     if (!row) throw new NotFoundError(`项目不存在：${projectId}`);
+    return row;
+  }
+
+  readCoordinationProjectHead(projectId: Id) {
+    const row = this.db.prepare(`SELECT p.profile, p.root_path AS rootPath, p.current_revision_number AS revision,
+      json_extract(r.snapshot_json, '$.project.rootPath') AS snapshotRoot,
+      json_extract(r.snapshot_json, '$.project.brief.aspectRatio') AS aspectRatio
+      FROM projects p JOIN revisions r ON p.current_revision_id = r.id WHERE p.id = ?`).get(projectId) as
+      { profile: string; rootPath: string; snapshotRoot: string; revision: number; aspectRatio: string } | undefined;
+    if (!row) throw new NotFoundError(`项目不存在或缺少当前 Revision：${projectId}`);
     return row;
   }
 

@@ -9,19 +9,21 @@ import { productionProgress } from "./production-progress.js";
 
 export type ProductionStatusContext = { runId?: string; completionScope?: ProductionCompletionScope;
   referenceDecisionId?: string; referenceArtifactId?: string };
+export type ProductionReadFacts = { state: ReturnType<EditingApplication["readProject"]>;
+  report: Awaited<ReturnType<EditingApplication["readSkillExecutionReport"]>> };
 
 /** 只从真实对象派生状态，不保存另一份“当前制作状态”。 */
-export async function readProductionStatus(app: EditingApplication, projectId: string, context?: ProductionStatusContext) {
-  const state = app.readProject(projectId), jobs = app.repository.listJobs(projectId);
+export async function readProductionStatus(app: EditingApplication, projectId: string, context?: ProductionStatusContext, facts?: ProductionReadFacts) {
+  const state = facts?.state ?? app.readProject(projectId), jobs = app.repository.listJobs(projectId);
   const jobById = new Map(jobs.map(job => [job.id, job]));
   const artifacts = app.repository.listExportArtifacts(projectId);
-  const run = context?.runId ? await app.readSkillExecutionReport({ projectId, runId: context.runId }) : undefined;
+  const run = facts?.report ?? (context?.runId ? await app.readSkillExecutionReport({ projectId, runId: context.runId }) : undefined);
   const comparisonArtifact = context?.referenceArtifactId ? app.readExportArtifact({ projectId, artifactId: context.referenceArtifactId }) : undefined;
   const artifactSnapshot = comparisonArtifact ? app.readProject(projectId, comparisonArtifact.revision).snapshot : undefined;
   const comparison = artifactSnapshot
     ? { referenceComparisons: await referenceComparisonsForRevision(app, artifactSnapshot, { startFrame: 0, endFrame: artifactSnapshot.timeline.durationInFrames }, "artifact") }
     : run && context?.referenceDecisionId ? await readReferenceDecision(app, run, context.referenceDecisionId, true) : undefined;
-  const completion = run ? await app.evaluateProductionCompletion({ projectId, runId: run.id, completionScope: context?.completionScope ?? run.completionScope, revision: state.revision.number }) : undefined;
+  const completion = run ? await app.evaluateProductionCompletion({ projectId, runId: run.id, completionScope: context?.completionScope ?? run.completionScope, revision: state.revision.number }, { state, report: run }) : undefined;
   const scope = context?.completionScope ?? run?.completionScope;
   const preparationIssues = run && scope && run.intent !== "review_only" ? await evaluateProductionCoordination({
     report: run, snapshot: state.snapshot, scope, phase: "authoring",
@@ -38,7 +40,7 @@ export async function readProductionStatus(app: EditingApplication, projectId: s
   const coveragePending = hasIssue("MOTION_TARGET_MISSING", "MOTION_INPUT_STALE", "MOTION_COVERAGE_MISSING", "MOTION_COMMISSION_UNFINISHED");
   const method = directJobs.length ? "visual_author" : commissions.length ? "opendesign" : undefined;
   const directWholeFilm = run?.intent === "full_creation" && run.completionScope.kind === "project" && state.snapshot.project.profile === "visual_explainer"
-    ? await app.readDirectWholeFilmPreparation(projectId, run.id) : undefined;
+    ? await app.readDirectWholeFilmPreparation(projectId, run.id, { state, report: run }) : undefined;
   const unitHandoffs = run && scope && (fullReferenceUnits || draftedSceneIds.size)
     ? readUnitHandoffs(run, state.snapshot, (requiresWholeFilmReferenceAdoption(run, state.snapshot)
       ? wholeFilmProductionScenes(state.snapshot) : state.snapshot.scenes).filter(scene =>

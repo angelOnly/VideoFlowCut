@@ -4,13 +4,14 @@ import { handoffOrder, type DirectorOrder } from "../production/author-deliverie
 import { createHash } from "node:crypto";
 import { comparisonInputSchema, renderReferenceComparison } from "../render-reference-comparison.js";
 import { HostDispatchLog } from "../production/host-dispatch.js";
+import { productionPhase, traceProductionCall } from "../production/diagnostics.js";
 import { advanceProduction, authorReturnSchema, commandSchema, postAuthorReturn, preparePartialManuscript, taskSchema } from "../production/coordination.js";
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { z } from "zod";
 import { DomainError } from "@videocut/domain";
 import { sha256File } from "../media-hash.js";
-import { productionCoordinationView } from "../production-briefs.js";
+import { productionCoordinationSummary, productionCoordinationView } from "../production-briefs.js";
 import { resolveAssignmentOwnership } from "../../../../packages/edit-application/src/production-coordination.js";
 import type { McpContext } from "./context.js";
 import type { McpToolGroups } from "./tool-groups.js";
@@ -22,37 +23,54 @@ import { hostAssignmentReceipt } from "./production-input.js";
 export function registerCoordinationTools(groups: McpToolGroups, context: McpContext, productionTools: Readonly<Record<string, RegisteredTool>>, operations: { createProject: RegisteredTool; trackJob: () => RegisteredTool }) {
   const { application, skillsRoot, workspaceRoot, requireAlignedRuntimeRelease } = context;
 
-  let productionQueue: Promise<unknown> = Promise.resolve();
+  const productionQueues = new Map<string, Promise<unknown>>();
+  const nextCheckpoints = new Map<string, { cursor: string; stamp: string }>();
+  const dispatchDirectory = join(workspaceRoot, "production-dispatch");
 
-  function enqueueProduction<T>(operation: string, context: { projectId?: string; runId?: string; ticket?: string; draftId?: string }, run: () => Promise<T>): Promise<T> {
-    const enteredAt = Date.now();
-    const work = productionQueue.then(async () => {
-      const startedAt = Date.now();
-      let status = "failed";
+  const ticketTarget = (ticket: string) => {
+    const log = new HostDispatchLog(dispatchDirectory, true);
+    try {
+      const key = log.keyFor(ticket);
+      if (!key) throw new Error("当前工作区没有这张委托");
+      const [projectId, runId] = JSON.parse(key) as [string, string];
+      return { projectId, runId };
+    } finally { log.close(); }
+  };
+
+  function isFixedReviewRead(ticket: string) {
+    try {
+      const log = new HostDispatchLog(dispatchDirectory, true);
       try {
-        const result = await run();
-        status = "succeeded";
-        return result;
-      } finally {
-        const endedAt = Date.now();
-        console.error(JSON.stringify({ event: "production_queue", operation, ...context,
-          enteredAt, startedAt, endedAt, queueWaitMs: startedAt - enteredAt, executionMs: endedAt - startedAt, status }));
-      }
-    });
-    productionQueue = work.catch(() => undefined);
+        const item = log.read(ticket);
+        return (item?.context as DirectorOrder | undefined)?.stageReview?.purpose === "visual_only";
+      } finally { log.close(); }
+    } catch { return false; }
+  }
+
+  function enqueueProduction<T>(operation: string, context: { projectId?: string; runId?: string; ticket?: string; draftId?: string }, run: () => Promise<T>, parallelRead = false): Promise<T> {
+    const enteredAt = Date.now();
+    const execute = () => traceProductionCall(operation, context, enteredAt, run);
+    if (parallelRead) return execute();
+    const key = context.projectId ?? "unresolved";
+    const work = (productionQueues.get(key) ?? Promise.resolve()).then(execute);
+    const tail = work.catch(() => undefined);
+    productionQueues.set(key, tail);
+    void tail.then(() => { if (productionQueues.get(key) === tail) productionQueues.delete(key); });
     return work;
   }
 
   groups.production_quality.registerTool("coordinate_production", {
     title: "推进整片解说制作",
-    description: "open 建立或恢复制作，next 查询派工及阶段消息待办摘要，使用 after 传上次 cursor 可检测无变化，原话和原件通过 read 领取；issue 按主导演原件出票。视觉试剪首读使用 original_only，按本稿的 referenceRequirement 独立观察指定原段。普通正式研究签 visual，顺序帧覆盖采用段，疑点局部加密或短播。original_speed 用于明确的整段原速票。用 progress.referenceCheck 的 observed 保存本人所见，再读冻结稿 A–D。创意复核票从 context.inputs.draft 打开同份正文及 A 节。progress 在原票记录在办原件与回复；视觉作者独立观看原片并核对 A、B、C、D 后，用原视觉票的 referenceCheck 记录 confirmed 及本人依据，再用 prepare_unit_trial 固定当前稿的试剪源码。发现原稿缺口时在当前视觉票提交 return_draft。progress_sent 登记阶段送达，sent 登记实际收件人，unavailable 记录无法接续的原因。agent_completed 按原票及事件 ID 登记作者完成和最终消息送达。render_unit_proof 输出指定范围校样。reconcile 办理正式回件登记，包括将 manuscript 交 submit_draft 冻结，返回对象编号和处理状态，完整回件从原票读取。notify 生成交回主导演的通知票。批次试剪用 draftId 领取和定位本次单元，校样返回固定版本工作台链接。",
+    description: "open 建立或恢复制作，next 查询派工及阶段消息待办摘要，使用 after 传上次 cursor 可检测无变化，原话和原件通过 read 领取。outstanding 列仍在办的作者及未交单元，pendingReconciliations 列待登记原件，pendingUnitNotifications 列可接回单元；issue 按主导演原件出票。视觉试剪首读使用 original_only，按本稿的 referenceRequirement 独立观察指定原段。普通正式研究签 visual，顺序帧覆盖采用段，疑点局部加密或短播。original_speed 用于明确的整段原速票。用 progress.referenceCheck 的 observed 保存本人所见，再读冻结稿 A–D。创意复核票从 context.inputs.draft 打开同份正文及 A 节。progress 在原票记录在办原件与回复；视觉作者独立观看原片并核对 A、B、C、D 后，用原视觉票的 referenceCheck 记录 confirmed 及本人依据，再用 prepare_unit_trial 固定当前稿的试剪源码。发现原稿缺口时在当前视觉票提交 return_draft。progress_sent 登记阶段送达，sent 登记实际收件人，unavailable 记录无法接续的原因。agent_completed 按原票及事件 ID 登记作者完成和最终消息送达。render_unit_proof 输出指定范围校样。reconcile 办理正式回件登记，包括将 manuscript 交 submit_draft 冻结，返回对象编号和处理状态，完整回件从原票读取。notify 生成交回主导演的通知票。批次试剪用 draftId 领取和定位本次单元，校样返回固定版本工作台链接。",
     inputSchema: { task: taskSchema, command: commandSchema.default({ action: "next" }) }
   }, async ({ task, command }, extra) => {
-    const context = { projectId: task.projectId, runId: task.runId, ticket: "ticket" in command ? command.ticket : undefined,
+    const impliedProject = task.operationId && `project_${createHash("sha256").update(`production:${task.operationId}`).digest("hex").slice(0, 32)}`;
+    const context = { projectId: task.projectId ?? impliedProject, runId: task.runId, ticket: "ticket" in command ? command.ticket
+      : "sourceTicket" in command ? command.sourceTicket : undefined,
       draftId: "draftId" in command ? command.draftId : undefined };
     const work = enqueueProduction(command.action, context, async () => {
       if (resolve(task.workspace) !== resolve(workspaceRoot)) throw new Error("任务工作区与当前 MCP 不一致");
-      await requireAlignedRuntimeRelease();
+      await productionPhase("runtime.release", requireAlignedRuntimeRelease);
       const invoke = async <T>(name: string, args = {}, receiptKind?: "inspect_material") => {
         if (name === "prepare_production_library") {
           const input = args as { project_id: string; library: "creative" | "motion" };
@@ -91,8 +109,19 @@ export function registerCoordinationTools(groups: McpToolGroups, context: McpCon
         }
         return JSON.parse(item.text) as T;
       };
-      const call = Object.assign(invoke, {
+      const call = Object.assign(<T>(name: string, args: Record<string, unknown> = {}, receiptKind?: "inspect_material") =>
+        productionPhase(name === "render_trial_motion_proof" ? "proof.queue_job" : name, () => invoke<T>(name, args, receiptKind)), {
         observeTarget: (projectId: string, runId: string) => Object.assign(context, { projectId, runId }),
+        readProjectHead: (projectId: string) => application.repository.readCoordinationProjectHead(projectId),
+        readRunReport: (projectId: string, runId: string) => productionPhase("read_skill_execution_report", () => application.readSkillExecutionReport({ projectId, runId })),
+        nextCheckpoints,
+        coordinationState: (projectId: string) => application.repository.productionCoordinationState(projectId),
+        readCoordinationSummary: async (projectId: string, runId: string) => {
+          const state = await productionPhase("project.read", () => application.readProject(projectId));
+          const report = await productionPhase("read_skill_execution_report", () => application.readSkillExecutionReport({ projectId, runId }));
+          const status = await productionPhase("read_production_status", () => application.readProductionStatus(projectId, { runId }, { state, report }));
+          return { view: productionCoordinationSummary(status, report, state.snapshot), report, snapshot: state.snapshot };
+        },
         validateInput: async (name: string, args: Record<string, unknown>) => {
           const tool = productionTools[name as keyof typeof productionTools];
           if (tool?.inputSchema) await (tool.inputSchema as z.ZodType).parseAsync(args);
@@ -100,34 +129,37 @@ export function registerCoordinationTools(groups: McpToolGroups, context: McpCon
       });
       return advanceProduction({ ...task, workspace: workspaceRoot,
         runtimeOrigin: process.env.VIDEOFLOWCUT_RUNTIME_ORIGIN ?? task.runtimeOrigin, skillsRoot }, command, call);
-    });
+    }, command.action === "read" && isFixedReviewRead(command.ticket));
     try { return asText(await work); } catch (error) { return asError(error); }
   });
 
   groups.production_quality.registerTool("post_production_author_return", {
     title: "保存本票作者回件",
-    description: "将作者原话、原件与实际缺口保存到原委托。导演的看料项显式给 assetIds 和非空 checks，省略 body、expected 及正式交接字段。完整纯解说创意票用 manuscript 交稿。units[].bodyPath 指向含 A 原片逐拍观察的 ABCDE 正文，units[].template.research.watchEvidence.reverseAudit 记录创意作者独立复看并回写 A 的证据，units[].research 关联研究决定。作者核看本单元可播放的实料试演后，逐单元填写 E。按问题核对结构或实际动态、声音短段，所需输入缺失时记录待核。首遍和反查各引本遍帧页或对应的浏览器播放回执，局部 playbackExcerpts 只补充实际区间。多单元票用 unitReturn 各交一项，原票保持在办，等待 reconcile 正式登记。未就绪用原票 progress。导演通过 deviationDecisions 登记改编决定。宿主办理登记并将回件送达导演。",
+    description: "将作者原话、原件与实际缺口保存到原委托。导演的看料项显式给 assetIds 和非空 checks，省略 body、expected 及正式交接字段。完整纯解说创意票用 manuscript 交稿。units[].bodyPath 指向含 A 原片逐拍观察的 ABCDE 正文，units[].template.research.watchEvidence.reverseAudit 记录创意作者独立复看并回写 A 的证据，units[].research 关联研究决定。作者核看本单元可播放的实料试演后，逐单元填写 E。按问题核对结构或实际动态、声音短段，所需输入缺失时记录待核。首遍和反查各引本遍帧页或对应的浏览器播放回执，局部 playbackExcerpts 只补充实际区间。多单元票用 unitReturn 各交一项，未交单元沿原票继续。交齐后可领取新票，待登记的原件仍用 reconcile 办理。未就绪用原票 progress。导演通过 deviationDecisions 登记改编决定。宿主办理登记并将回件送达导演。",
     inputSchema: authorReturnSchema.omit({ action: true })
   }, async input => {
-    const context: { projectId?: string; runId?: string; ticket: string } = { ticket: input.ticket };
+    let context: { projectId: string; runId: string; ticket: string };
+    try { context = { ...ticketTarget(input.ticket), ticket: input.ticket }; }
+    catch (error) { return asError(error); }
     const request = { ...input, action: "returned" as const };
     const readFps = (projectId: string, revision: number) => application.readProject(projectId, revision).snapshot.timeline.fps;
     const loadReport = (projectId: string, runId: string) => application.readSkillExecutionReport({ projectId, runId });
-    let prepared: Awaited<ReturnType<typeof preparePartialManuscript>>;
-    try { prepared = await preparePartialManuscript(workspaceRoot, request, readFps, loadReport); }
-    catch (error) { return asError(error); }
-    const work = enqueueProduction("post_production_author_return", context, () => postAuthorReturn(workspaceRoot, request,
+    const work = enqueueProduction("post_production_author_return", context, async () => {
+      const prepared = await productionPhase("manuscript.freeze", () => preparePartialManuscript(workspaceRoot, request, readFps, loadReport));
+      return postAuthorReturn(workspaceRoot, request,
       async (projectId, runId) => {
-        const report = await application.readSkillExecutionReport({ projectId, runId });
-        const status = await application.readProductionStatus(projectId, { runId });
-        const view = await productionCoordinationView(status, report, skillsRoot, application);
+        const state = await productionPhase("project.read", () => application.readProject(projectId));
+        const report = await productionPhase("read_skill_execution_report", () => application.readSkillExecutionReport({ projectId, runId }));
+        const status = await productionPhase("read_production_status", () => application.readProductionStatus(projectId, { runId }, { state, report }));
+        const view = await productionPhase("coordination.read_delivery_inputs", () => productionCoordinationView(status, report, skillsRoot, application));
         const ids = input.handling?.flatMap(entry => entry.resolution.kind === "job" ? [entry.resolution.jobId] : []) ?? [];
         const jobs = ids.map(id => application.trackJob(id)).filter(job => job.projectId === projectId);
-        const ownership = resolveAssignmentOwnership(application.readProject(projectId).snapshot, report.assignments,
+        const ownership = resolveAssignmentOwnership(state.snapshot, report.assignments,
           "director", { kind: "project" });
         return { scenes: view.sceneHandoffs, jobs, director: ownership.status === "resolved" ? ownership.assignment : undefined };
       }, async (projectId, revision) => readFps(projectId, revision),
-      (projectId, runId) => Object.assign(context, { projectId, runId }), prepared, loadReport));
+      (projectId, runId) => Object.assign(context, { projectId, runId }), prepared, loadReport);
+    });
     try { return asText(await work); } catch (error) { return asError(error); }
   });
 

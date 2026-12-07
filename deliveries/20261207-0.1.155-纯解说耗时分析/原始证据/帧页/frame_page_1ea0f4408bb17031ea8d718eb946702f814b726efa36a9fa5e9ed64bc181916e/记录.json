@@ -1,0 +1,69 @@
+{
+  "owner": {
+    "ticket": "ca168bcd-2ee1-41ae-84af-aff1634bb70f",
+    "agentId": "/root/creative_research_5e31f49d7d7d",
+    "sceneId": "scene_bb9a1d10249850cc03b5209725a6d19f",
+    "unitId": "final-authority",
+    "pass": "first",
+    "projectId": "project_837ac814d8026b3c6a8e1f2debef98a2",
+    "runId": "production_run_0840dfe5cdbca0dffffaac81f75d6bcb",
+    "revision": 67,
+    "assignmentId": "author-5e31f49d7d7d55290dbd01bbfc09d379"
+  },
+  "sourceId": "130-c01",
+  "sourceVersion": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+  "sourceHash": "e5575f7f14cf1972b486e07d90ac1f00a5fd43cce36863e7831d98a1f5fdd4f4",
+  "range": {
+    "start": 0,
+    "end": 10500
+  },
+  "sampleFps": 1,
+  "offset": 0,
+  "total": 11,
+  "frames": [
+    {
+      "frame": 0,
+      "pts": 0
+    },
+    {
+      "frame": 30,
+      "pts": 15360
+    },
+    {
+      "frame": 60,
+      "pts": 30720
+    },
+    {
+      "frame": 90,
+      "pts": 46080
+    },
+    {
+      "frame": 120,
+      "pts": 61440
+    },
+    {
+      "frame": 150,
+      "pts": 76800
+    },
+    {
+      "frame": 180,
+      "pts": 92160
+    },
+    {
+      "frame": 210,
+      "pts": 107520
+    },
+    {
+      "frame": 240,
+      "pts": 122880
+    },
+    {
+      "frame": 270,
+      "pts": 138240
+    },
+    {
+      "frame": 300,
+      "pts": 153600
+    }
+  ]
+}

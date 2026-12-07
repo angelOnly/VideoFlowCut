@@ -1,0 +1,401 @@
+[
+  {
+    "id": "frame_page_1ea0f4408bb17031ea8d718eb946702f814b726efa36a9fa5e9ed64bc181916e",
+    "owner": {
+      "ticket": "ca168bcd-2ee1-41ae-84af-aff1634bb70f",
+      "agentId": "/root/creative_research_5e31f49d7d7d",
+      "sceneId": "scene_bb9a1d10249850cc03b5209725a6d19f",
+      "unitId": "final-authority",
+      "pass": "first",
+      "projectId": "project_837ac814d8026b3c6a8e1f2debef98a2",
+      "runId": "production_run_0840dfe5cdbca0dffffaac81f75d6bcb",
+      "revision": 67,
+      "assignmentId": "author-5e31f49d7d7d55290dbd01bbfc09d379"
+    },
+    "range": {
+      "start": 0,
+      "end": 10500
+    },
+    "sampleFps": 1,
+    "frames": 11,
+    "images": [
+      "frame_page_1ea0f4408bb17031ea8d718eb946702f814b726efa36a9fa5e9ed64bc181916e/exec-84b3b2c3-742c-473f-a17e-87b7968df58e-01.jpg",
+      "frame_page_1ea0f4408bb17031ea8d718eb946702f814b726efa36a9fa5e9ed64bc181916e/exec-84b3b2c3-742c-473f-a17e-87b7968df58e-02.jpg",
+      "frame_page_1ea0f4408bb17031ea8d718eb946702f814b726efa36a9fa5e9ed64bc181916e/exec-84b3b2c3-742c-473f-a17e-87b7968df58e-03.jpg"
+    ],
+    "reason": "图片来自对应工具原始返回"
+  },
+  {
+    "id": "frame_page_3344f056d1202272605a9770bfd60b9c97d065d916b4a62804c8bd3ee9514f8d",
+    "owner": {
+      "ticket": "ca168bcd-2ee1-41ae-84af-aff1634bb70f",
+      "agentId": "/root/creative_research_5e31f49d7d7d",
+      "sceneId": "scene_e394ab062da1a6f7802526087476ea97",
+      "unitId": "external-checks",
+      "pass": "first",
+      "projectId": "project_837ac814d8026b3c6a8e1f2debef98a2",
+      "runId": "production_run_0840dfe5cdbca0dffffaac81f75d6bcb",
+      "revision": 67,
+      "assignmentId": "author-5e31f49d7d7d55290dbd01bbfc09d379"
+    },
+    "range": {
+      "start": 18600,
+      "end": 23000
+    },
+    "sampleFps": 2,
+    "frames": 9,
+    "images": [],
+    "reason": "未能从原始工具返回关联图片"
+  },
+  {
+    "id": "frame_page_3e4b508602303bc257c76d0258f2e1db20122ce26451399faa08d8e6a21198ce",
+    "owner": {
+      "ticket": "1ecd4987-aadd-4ec0-870d-6fadb31686f4",
+      "agentId": "/root/creative_research_f6ae7327b6aa",
+      "sceneId": "scene_3a9832bbb59f7c032a1f3eb6c27fb64a",
+      "unitId": "developer-craft",
+      "pass": "first",
+      "projectId": "project_837ac814d8026b3c6a8e1f2debef98a2",
+      "runId": "production_run_0840dfe5cdbca0dffffaac81f75d6bcb",
+      "revision": 39,
+      "assignmentId": "author-f6ae7327b6aae6354e29f9f0cbcf4606"
+    },
+    "range": {
+      "start": 0,
+      "end": 10500
+    },
+    "sampleFps": 2,
+    "frames": 12,
+    "images": [
+      "frame_page_3e4b508602303bc257c76d0258f2e1db20122ce26451399faa08d8e6a21198ce/exec-b5151609-5482-433c-b0e4-ff60ad063660-01.jpg",
+      "frame_page_3e4b508602303bc257c76d0258f2e1db20122ce26451399faa08d8e6a21198ce/exec-b5151609-5482-433c-b0e4-ff60ad063660-02.jpg"
+    ],
+    "reason": "图片来自对应工具原始返回"
+  },
+  {
+    "id": "frame_page_51cc478c79d1968bc42e0ab2678525ada662d8864688588e011e2649e1cceb68",
+    "owner": {
+      "ticket": "1ecd4987-aadd-4ec0-870d-6fadb31686f4",
+      "agentId": "/root/creative_research_f6ae7327b6aa",
+      "sceneId": "scene_3a9832bbb59f7c032a1f3eb6c27fb64a",
+      "unitId": "developer-craft",
+      "pass": "reverse",
+      "projectId": "project_837ac814d8026b3c6a8e1f2debef98a2",
+      "runId": "production_run_0840dfe5cdbca0dffffaac81f75d6bcb",
+      "revision": 39,
+      "assignmentId": "author-f6ae7327b6aae6354e29f9f0cbcf4606"
+    },
+    "range": {
+      "start": 1800,
+      "end": 2600
+    },
+    "sampleFps": 10,
+    "frames": 8,
+    "images": [
+      "frame_page_51cc478c79d1968bc42e0ab2678525ada662d8864688588e011e2649e1cceb68/exec-a5080c27-327e-42e7-8b42-956c229ebed3-01.jpg"
+    ],
+    "reason": "图片来自对应工具原始返回"
+  },
+  {
+    "id": "frame_page_58cb84569cf2adad8fe7d2a1b28798be114387fd3669e8cf6f89faa898f3c3db",
+    "owner": {
+      "ticket": "f2675e27-c046-443b-a280-149b375e686f",
+      "agentId": "/root/creative_research_f6ae7327b6aa",
+      "sceneId": "scene_3a9832bbb59f7c032a1f3eb6c27fb64a",
+      "unitId": "developer-craft",
+      "pass": "first",
+      "projectId": "project_837ac814d8026b3c6a8e1f2debef98a2",
+      "runId": "production_run_0840dfe5cdbca0dffffaac81f75d6bcb",
+      "revision": 67,
+      "assignmentId": "author-f6ae7327b6aae6354e29f9f0cbcf4606"
+    },
+    "range": {
+      "start": 5000,
+      "end": 5600
+    },
+    "sampleFps": 10,
+    "frames": 6,
+    "images": [
+      "frame_page_58cb84569cf2adad8fe7d2a1b28798be114387fd3669e8cf6f89faa898f3c3db/exec-bd7fdf0f-e655-49ba-bc16-a5d093420b28-01.jpg"
+    ],
+    "reason": "图片来自对应工具原始返回"
+  },
+  {
+    "id": "frame_page_68f8c2019ac97d20d1a2757384a538c900681d4708d5dc233f41491e3ad1a8e4",
+    "owner": {
+      "ticket": "1ecd4987-aadd-4ec0-870d-6fadb31686f4",
+      "agentId": "/root/creative_research_f6ae7327b6aa",
+      "sceneId": "scene_3a9832bbb59f7c032a1f3eb6c27fb64a",
+      "unitId": "developer-craft",
+      "pass": "first",
+      "projectId": "project_837ac814d8026b3c6a8e1f2debef98a2",
+      "runId": "production_run_0840dfe5cdbca0dffffaac81f75d6bcb",
+      "revision": 39,
+      "assignmentId": "author-f6ae7327b6aae6354e29f9f0cbcf4606"
+    },
+    "range": {
+      "start": 0,
+      "end": 10500
+    },
+    "sampleFps": 2,
+    "frames": 9,
+    "images": [
+      "frame_page_68f8c2019ac97d20d1a2757384a538c900681d4708d5dc233f41491e3ad1a8e4/exec-288cc9fb-2086-4eea-b1e0-76a30cdc7fdd-01.jpg",
+      "frame_page_68f8c2019ac97d20d1a2757384a538c900681d4708d5dc233f41491e3ad1a8e4/exec-288cc9fb-2086-4eea-b1e0-76a30cdc7fdd-02.jpg"
+    ],
+    "reason": "图片来自对应工具原始返回"
+  },
+  {
+    "id": "frame_page_8578a2964c695c8240c548b11dc5839fc6d72f7709775708cb399f2da3339ec7",
+    "owner": {
+      "ticket": "ca168bcd-2ee1-41ae-84af-aff1634bb70f",
+      "agentId": "/root/creative_research_5e31f49d7d7d",
+      "sceneId": "scene_e394ab062da1a6f7802526087476ea97",
+      "unitId": "external-checks",
+      "pass": "reverse",
+      "projectId": "project_837ac814d8026b3c6a8e1f2debef98a2",
+      "runId": "production_run_0840dfe5cdbca0dffffaac81f75d6bcb",
+      "revision": 67,
+      "assignmentId": "author-5e31f49d7d7d55290dbd01bbfc09d379"
+    },
+    "range": {
+      "start": 18600,
+      "end": 23000
+    },
+    "sampleFps": 2,
+    "frames": 9,
+    "images": [],
+    "reason": "未能从原始工具返回关联图片"
+  },
+  {
+    "id": "frame_page_865131bf7b434e1e7e71bdb9a32e8bcf2ee04605f88a58bbec3dda92b661dcfe",
+    "owner": {
+      "ticket": "ea99e709-3f76-41c4-a54e-b7f08021c9e4",
+      "agentId": "/root/creative_research_8b9cf7845f81",
+      "sceneId": "scene_bb9a1d10249850cc03b5209725a6d19f",
+      "unitId": "final-authority",
+      "pass": "reverse",
+      "projectId": "project_837ac814d8026b3c6a8e1f2debef98a2",
+      "runId": "production_run_0840dfe5cdbca0dffffaac81f75d6bcb",
+      "revision": 101,
+      "assignmentId": "author-8b9cf7845f81c50673370bd0f4fa386b"
+    },
+    "range": {
+      "start": 66000,
+      "end": 74000
+    },
+    "sampleFps": 1.5,
+    "frames": 12,
+    "images": [],
+    "reason": "未能从原始工具返回关联图片"
+  },
+  {
+    "id": "frame_page_8a88aa065db25839aa26ffb07bac779a8c0395ec2f3639cf4ad0e9f6eac59d7e",
+    "owner": {
+      "ticket": "ca168bcd-2ee1-41ae-84af-aff1634bb70f",
+      "agentId": "/root/creative_research_5e31f49d7d7d",
+      "sceneId": "scene_b95bf854881ad929d7e0d547e523018e",
+      "unitId": "authorization-boundary",
+      "pass": "reverse",
+      "projectId": "project_837ac814d8026b3c6a8e1f2debef98a2",
+      "runId": "production_run_0840dfe5cdbca0dffffaac81f75d6bcb",
+      "revision": 67,
+      "assignmentId": "author-5e31f49d7d7d55290dbd01bbfc09d379"
+    },
+    "range": {
+      "start": 0,
+      "end": 8000
+    },
+    "sampleFps": 2,
+    "frames": 16,
+    "images": [],
+    "reason": "未能从原始工具返回关联图片"
+  },
+  {
+    "id": "frame_page_a05edd49c79af3b5754e9521186600bf9f94ff2f54dc8897a65fa36870502abb",
+    "owner": {
+      "ticket": "1ecd4987-aadd-4ec0-870d-6fadb31686f4",
+      "agentId": "/root/creative_research_f6ae7327b6aa",
+      "sceneId": "scene_3a9832bbb59f7c032a1f3eb6c27fb64a",
+      "unitId": "developer-craft",
+      "pass": "reverse",
+      "projectId": "project_837ac814d8026b3c6a8e1f2debef98a2",
+      "runId": "production_run_0840dfe5cdbca0dffffaac81f75d6bcb",
+      "revision": 39,
+      "assignmentId": "author-f6ae7327b6aae6354e29f9f0cbcf4606"
+    },
+    "range": {
+      "start": 0,
+      "end": 10500
+    },
+    "sampleFps": 1,
+    "frames": 11,
+    "images": [
+      "frame_page_a05edd49c79af3b5754e9521186600bf9f94ff2f54dc8897a65fa36870502abb/exec-fd6c34aa-5ea4-4e34-b9f0-81f675ce18b4-01.jpg",
+      "frame_page_a05edd49c79af3b5754e9521186600bf9f94ff2f54dc8897a65fa36870502abb/exec-fd6c34aa-5ea4-4e34-b9f0-81f675ce18b4-02.jpg",
+      "frame_page_a05edd49c79af3b5754e9521186600bf9f94ff2f54dc8897a65fa36870502abb/exec-fd6c34aa-5ea4-4e34-b9f0-81f675ce18b4-03.jpg"
+    ],
+    "reason": "图片来自对应工具原始返回"
+  },
+  {
+    "id": "frame_page_badbf16ffa51e281417eba25919ea33f5f6f0776b2105231e56affce02d498c7",
+    "owner": {
+      "ticket": "1ecd4987-aadd-4ec0-870d-6fadb31686f4",
+      "agentId": "/root/creative_research_f6ae7327b6aa",
+      "sceneId": "scene_48f3f14f4a7b97a2378db68e7780d897",
+      "unitId": "human-verification",
+      "pass": "reverse",
+      "projectId": "project_837ac814d8026b3c6a8e1f2debef98a2",
+      "runId": "production_run_0840dfe5cdbca0dffffaac81f75d6bcb",
+      "revision": 39,
+      "assignmentId": "author-f6ae7327b6aae6354e29f9f0cbcf4606"
+    },
+    "range": {
+      "start": 22800,
+      "end": 25750
+    },
+    "sampleFps": 4,
+    "frames": 12,
+    "images": [],
+    "reason": "未能从原始工具返回关联图片"
+  },
+  {
+    "id": "frame_page_c81f61af658e8fa12dc16cdc050661aacfbaae40d8e9c7a2a787aa309908a5e5",
+    "owner": {
+      "ticket": "ca168bcd-2ee1-41ae-84af-aff1634bb70f",
+      "agentId": "/root/creative_research_5e31f49d7d7d",
+      "sceneId": "scene_b95bf854881ad929d7e0d547e523018e",
+      "unitId": "authorization-boundary",
+      "pass": "first",
+      "projectId": "project_837ac814d8026b3c6a8e1f2debef98a2",
+      "runId": "production_run_0840dfe5cdbca0dffffaac81f75d6bcb",
+      "revision": 67,
+      "assignmentId": "author-5e31f49d7d7d55290dbd01bbfc09d379"
+    },
+    "range": {
+      "start": 0,
+      "end": 8000
+    },
+    "sampleFps": 2,
+    "frames": 16,
+    "images": [],
+    "reason": "未能从原始工具返回关联图片"
+  },
+  {
+    "id": "frame_page_d58b2d115c14f44d8838b4f039f9b1582027c57fd5cabbe390fa91b2aaf560c8",
+    "owner": {
+      "ticket": "ca168bcd-2ee1-41ae-84af-aff1634bb70f",
+      "agentId": "/root/creative_research_5e31f49d7d7d",
+      "sceneId": "scene_e394ab062da1a6f7802526087476ea97",
+      "unitId": "external-checks",
+      "pass": "first",
+      "projectId": "project_837ac814d8026b3c6a8e1f2debef98a2",
+      "runId": "production_run_0840dfe5cdbca0dffffaac81f75d6bcb",
+      "revision": 67,
+      "assignmentId": "author-5e31f49d7d7d55290dbd01bbfc09d379"
+    },
+    "range": {
+      "start": 16000,
+      "end": 28400
+    },
+    "sampleFps": 1,
+    "frames": 13,
+    "images": [
+      "frame_page_d58b2d115c14f44d8838b4f039f9b1582027c57fd5cabbe390fa91b2aaf560c8/exec-d53050dc-4319-4c99-9495-042f0abbc74d-01.jpg"
+    ],
+    "reason": "图片来自对应工具原始返回"
+  },
+  {
+    "id": "frame_page_e7fd3911b1083380ce9a73f9683002b68e954e4bab31f0a7db8822c1f0b501f9",
+    "owner": {
+      "ticket": "1ecd4987-aadd-4ec0-870d-6fadb31686f4",
+      "agentId": "/root/creative_research_f6ae7327b6aa",
+      "sceneId": "scene_48f3f14f4a7b97a2378db68e7780d897",
+      "unitId": "human-verification",
+      "pass": "first",
+      "projectId": "project_837ac814d8026b3c6a8e1f2debef98a2",
+      "runId": "production_run_0840dfe5cdbca0dffffaac81f75d6bcb",
+      "revision": 39,
+      "assignmentId": "author-f6ae7327b6aae6354e29f9f0cbcf4606"
+    },
+    "range": {
+      "start": 18600,
+      "end": 28400
+    },
+    "sampleFps": 1,
+    "frames": 10,
+    "images": [],
+    "reason": "未能从原始工具返回关联图片"
+  },
+  {
+    "id": "frame_page_e7fef4b9d4c19d679fde8ec6805bbb75364a66773aa34227c76e281ce1e77805",
+    "owner": {
+      "ticket": "1ecd4987-aadd-4ec0-870d-6fadb31686f4",
+      "agentId": "/root/creative_research_f6ae7327b6aa",
+      "sceneId": "scene_48f3f14f4a7b97a2378db68e7780d897",
+      "unitId": "human-verification",
+      "pass": "reverse",
+      "projectId": "project_837ac814d8026b3c6a8e1f2debef98a2",
+      "runId": "production_run_0840dfe5cdbca0dffffaac81f75d6bcb",
+      "revision": 39,
+      "assignmentId": "author-f6ae7327b6aae6354e29f9f0cbcf4606"
+    },
+    "range": {
+      "start": 18600,
+      "end": 28400
+    },
+    "sampleFps": 1,
+    "frames": 10,
+    "images": [],
+    "reason": "未能从原始工具返回关联图片"
+  },
+  {
+    "id": "frame_page_edf5bc47a1b5a3cb8034899cb98d91227647538ee5d08e6316d626f00353fe26",
+    "owner": {
+      "ticket": "ca168bcd-2ee1-41ae-84af-aff1634bb70f",
+      "agentId": "/root/creative_research_5e31f49d7d7d",
+      "sceneId": "scene_bb9a1d10249850cc03b5209725a6d19f",
+      "unitId": "final-authority",
+      "pass": "reverse",
+      "projectId": "project_837ac814d8026b3c6a8e1f2debef98a2",
+      "runId": "production_run_0840dfe5cdbca0dffffaac81f75d6bcb",
+      "revision": 67,
+      "assignmentId": "author-5e31f49d7d7d55290dbd01bbfc09d379"
+    },
+    "range": {
+      "start": 0,
+      "end": 6500
+    },
+    "sampleFps": 2,
+    "frames": 13,
+    "images": [
+      "frame_page_edf5bc47a1b5a3cb8034899cb98d91227647538ee5d08e6316d626f00353fe26/exec-ae14588f-435d-4359-9110-bfcf5b9ac9bc-01.jpg",
+      "frame_page_edf5bc47a1b5a3cb8034899cb98d91227647538ee5d08e6316d626f00353fe26/exec-ae14588f-435d-4359-9110-bfcf5b9ac9bc-02.jpg"
+    ],
+    "reason": "图片来自对应工具原始返回"
+  },
+  {
+    "id": "frame_page_f3b699f1925549ca163ac74a76ebee563e60dca7b2dc718b355ccf870018fc6f",
+    "owner": {
+      "ticket": "ea99e709-3f76-41c4-a54e-b7f08021c9e4",
+      "agentId": "/root/creative_research_8b9cf7845f81",
+      "sceneId": "scene_bb9a1d10249850cc03b5209725a6d19f",
+      "unitId": "final-authority",
+      "pass": "first",
+      "projectId": "project_837ac814d8026b3c6a8e1f2debef98a2",
+      "runId": "production_run_0840dfe5cdbca0dffffaac81f75d6bcb",
+      "revision": 101,
+      "assignmentId": "author-8b9cf7845f81c50673370bd0f4fa386b"
+    },
+    "range": {
+      "start": 66000,
+      "end": 74000
+    },
+    "sampleFps": 1,
+    "frames": 8,
+    "images": [
+      "frame_page_f3b699f1925549ca163ac74a76ebee563e60dca7b2dc718b355ccf870018fc6f/exec-d480227b-39f2-4f9e-b902-65809307a425-01.jpg"
+    ],
+    "reason": "图片来自对应工具原始返回"
+  }
+]

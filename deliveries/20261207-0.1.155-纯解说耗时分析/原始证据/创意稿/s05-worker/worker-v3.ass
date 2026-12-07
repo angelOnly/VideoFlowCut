@@ -1,0 +1,13 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+[V4+ Styles]
+Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
+Style: Note,Microsoft YaHei,34,&H00FFFFFF,&H00FFFFFF,&H00101010,&H99000000,-1,0,0,0,100,100,0,0,1,2,1,7,0,0,0,1
+Style: Screen,Microsoft YaHei,29,&H00FFFFFF,&H00FFFFFF,&H00101010,&H99000000,-1,0,0,0,100,100,0,0,1,2,1,7,0,0,0,1
+[Events]
+Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
+Dialogue: 0,0:00:00.30,0:00:01.64,Note,,0,0,0,,{\pos(880,110)}职业问题
+Dialogue: 0,0:00:01.65,0:00:03.14,Note,,0,0,0,,{\pos(880,110)}控制问题
+Dialogue: 0,0:00:05.75,0:00:07.20,Screen,,0,0,0,,{\move(840,680,840,625)\frz3}决定权留给人

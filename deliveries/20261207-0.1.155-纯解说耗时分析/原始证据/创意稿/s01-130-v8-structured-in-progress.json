@@ -1,0 +1,494 @@
+{
+  "kind": "schemaVersion2-in-progress",
+  "status": "blocked",
+  "warning": "结构草稿，不是正式可冻结模板：B、D 的精确原片 sourceRange 暂用 null；素材源范围为约值；E 的空数组不代表逐项通过。完整正文与证据见 bodyPath。",
+  "bodyPath": "本机路径/ai/VideoCut/workspace/projects/project_837ac814d8026b3c6a8e1f2debef98a2/reports/unit-drafts/production_run_0840dfe5cdbca0dffffaac81f75d6bcb/material-trials/s01-130-v8-revision-ABCDE.md",
+  "trialPath": "本机路径/ai/VideoCut/workspace/projects/project_837ac814d8026b3c6a8e1f2debef98a2/reports/unit-drafts/production_run_0840dfe5cdbca0dffffaac81f75d6bcb/material-trials/s01-130-v8.mp4",
+  "template": {
+    "schemaVersion": 2,
+    "research": {
+      "referenceId": "130-c01",
+      "sourceSha256": "e5575f7f14cf1972b486e07d90ac1f00a5fd43cce36863e7831d98a1f5fdd4f4",
+      "sourceRange": {
+        "startMs": 0,
+        "endMs": 10500
+      },
+      "watchEvidence": {
+        "mode": "sampled_frames",
+        "watchedRanges": [
+          {
+            "startMs": 0,
+            "endMs": 10500
+          }
+        ],
+        "observations": [
+          {
+            "sourceMs": 2100,
+            "observation": "桥及内层月面、星图同场，标签先换名。"
+          },
+          {
+            "sourceMs": 5200,
+            "observation": "星图窗外仍可见月面，标签先换 Deep field。"
+          },
+          {
+            "sourceMs": 7000,
+            "observation": "星图收为白底方形图标。"
+          }
+        ],
+        "evidenceRefs": [
+          "frame_page_3e4b508602303bc257c76d0258f2e1db20122ce26451399faa08d8e6a21198ce",
+          "frame_page_68f8c2019ac97d20d1a2757384a538c900681d4708d5dc233f41491e3ad1a8e4",
+          "frame_page_a05edd49c79af3b5754e9521186600bf9f94ff2f54dc8897a65fa36870502abb",
+          "frame_page_51cc478c79d1968bc42e0ab2678525ada662d8864688588e011e2649e1cceb68",
+          "frame_page_58cb84569cf2adad8fe7d2a1b28798be114387fd3669e8cf6f89faa898f3c3db"
+        ],
+        "reverseAudit": {
+          "mode": "sampled_frames",
+          "watchedRanges": [
+            {
+              "startMs": 0,
+              "endMs": 10500
+            }
+          ],
+          "observations": [
+            {
+              "sourceMs": 2100,
+              "finding": "relation_correction",
+              "observation": "标签已换名，桥尚未全幅，月面与星图仍同场。",
+              "relatedElementIds": [
+                "e03",
+                "e04",
+                "e05"
+              ]
+            },
+            {
+              "sourceMs": 5200,
+              "finding": "timing_correction",
+              "observation": "标签先换 Deep field，星图窗外仍有月面。",
+              "relatedElementIds": [
+                "e04",
+                "e05",
+                "e07"
+              ]
+            }
+          ],
+          "evidenceRefs": [
+            "frame_page_a05edd49c79af3b5754e9521186600bf9f94ff2f54dc8897a65fa36870502abb"
+          ],
+          "reconciled": true
+        },
+        "limitations": [
+          "仅离散帧输入；真实缓动、节奏、声音及原片最终 10000–10500ms 变化待核。"
+        ]
+      },
+      "researchConclusion": "保留四幅独立图像的嵌套、共存与接管，最后一幅缩为图标并接续小字、双色标题和蓝色按钮。"
+    },
+    "templateElements": [
+      {
+        "elementId": "e01",
+        "kind": "background",
+        "sourceRange": null,
+        "visualRole": "白底",
+        "visualDescription": "白底",
+        "layout": "原片及观察锚点见 A 正文；精确边界待核",
+        "required": true
+      },
+      {
+        "elementId": "e02",
+        "kind": "video_slot",
+        "sourceRange": null,
+        "visualRole": "帆船横幅",
+        "visualDescription": "帆船横幅",
+        "layout": "原片及观察锚点见 A 正文；精确边界待核",
+        "required": true
+      },
+      {
+        "elementId": "e03",
+        "kind": "video_slot",
+        "sourceRange": null,
+        "visualRole": "桥梁内窗",
+        "visualDescription": "桥梁内窗",
+        "layout": "原片及观察锚点见 A 正文；精确边界待核",
+        "required": true
+      },
+      {
+        "elementId": "e04",
+        "kind": "video_slot",
+        "sourceRange": null,
+        "visualRole": "月面内窗",
+        "visualDescription": "月面内窗",
+        "layout": "原片及观察锚点见 A 正文；精确边界待核",
+        "required": true
+      },
+      {
+        "elementId": "e05",
+        "kind": "video_slot",
+        "sourceRange": null,
+        "visualRole": "星图内窗及同一末态图标",
+        "visualDescription": "星图内窗及同一末态图标",
+        "layout": "原片及观察锚点见 A 正文；精确边界待核",
+        "required": true
+      },
+      {
+        "elementId": "e06",
+        "kind": "graphic",
+        "sourceRange": null,
+        "visualRole": "标签胶囊底",
+        "visualDescription": "标签胶囊底",
+        "layout": "原片及观察锚点见 A 正文；精确边界待核",
+        "required": true
+      },
+      {
+        "elementId": "e07",
+        "kind": "typography",
+        "sourceRange": null,
+        "visualRole": "标签左侧场景名",
+        "visualDescription": "标签左侧场景名",
+        "layout": "原片及观察锚点见 A 正文；精确边界待核",
+        "required": true
+      },
+      {
+        "elementId": "e08",
+        "kind": "typography",
+        "sourceRange": null,
+        "visualRole": "标签右侧倍率及蓝底",
+        "visualDescription": "标签右侧倍率及蓝底",
+        "layout": "原片及观察锚点见 A 正文；精确边界待核",
+        "required": true
+      },
+      {
+        "elementId": "e09",
+        "kind": "typography",
+        "sourceRange": null,
+        "visualRole": "缩图下小字",
+        "visualDescription": "缩图下小字",
+        "layout": "原片及观察锚点见 A 正文；精确边界待核",
+        "required": true
+      },
+      {
+        "elementId": "e10",
+        "kind": "typography",
+        "sourceRange": null,
+        "visualRole": "末态主标题黑字",
+        "visualDescription": "末态主标题黑字",
+        "layout": "原片及观察锚点见 A 正文；精确边界待核",
+        "required": true
+      },
+      {
+        "elementId": "e11",
+        "kind": "typography",
+        "sourceRange": null,
+        "visualRole": "末态主标题蓝字",
+        "visualDescription": "末态主标题蓝字",
+        "layout": "原片及观察锚点见 A 正文；精确边界待核",
+        "required": true
+      },
+      {
+        "elementId": "e12",
+        "kind": "graphic",
+        "sourceRange": null,
+        "visualRole": "末态蓝色按钮底",
+        "visualDescription": "末态蓝色按钮底",
+        "layout": "原片及观察锚点见 A 正文；精确边界待核",
+        "required": true
+      },
+      {
+        "elementId": "e13",
+        "kind": "typography",
+        "sourceRange": null,
+        "visualRole": "按钮文字和箭头",
+        "visualDescription": "按钮文字和箭头",
+        "layout": "原片及观察锚点见 A 正文；精确边界待核",
+        "required": true
+      }
+    ],
+    "substitutions": [
+      {
+        "elementId": "e01",
+        "targetType": "retain",
+        "targetRange": {
+          "startFrame": 0,
+          "endFrame": 318
+        },
+        "adaptation": "目标范围按当前源码界定，原片精确起止待核。",
+        "preservedRole": "白底"
+      },
+      {
+        "elementId": "e02",
+        "targetType": "asset",
+        "assetIds": [
+          "asset_b70ef38c-431b-4700-8316-0610cb10ebbd"
+        ],
+        "sourceRanges": [
+          {
+            "assetId": "asset_b70ef38c-431b-4700-8316-0610cb10ebbd",
+            "startMs": 0,
+            "endMs": 2917
+          }
+        ],
+        "targetRange": {
+          "startFrame": 0,
+          "endFrame": 70
+        },
+        "adaptation": "试演取景，源时钟范围为约值，精确边界待核。",
+        "preservedRole": "帆船横幅"
+      },
+      {
+        "elementId": "e03",
+        "targetType": "asset",
+        "assetIds": [
+          "asset_e8eac6fe-c25a-4d04-8616-bebb77c6665d"
+        ],
+        "sourceRanges": [
+          {
+            "assetId": "asset_e8eac6fe-c25a-4d04-8616-bebb77c6665d",
+            "startMs": 416,
+            "endMs": 4792
+          }
+        ],
+        "targetRange": {
+          "startFrame": 10,
+          "endFrame": 115
+        },
+        "adaptation": "试演取景，源时钟范围为约值，精确边界待核。",
+        "preservedRole": "桥梁内窗"
+      },
+      {
+        "elementId": "e04",
+        "targetType": "asset",
+        "assetIds": [
+          "asset_9d0da659-ad7f-46b9-9919-a382126d1593"
+        ],
+        "sourceRanges": [
+          {
+            "assetId": "asset_9d0da659-ad7f-46b9-9919-a382126d1593",
+            "startMs": 416,
+            "endMs": 6875
+          }
+        ],
+        "targetRange": {
+          "startFrame": 10,
+          "endFrame": 165
+        },
+        "adaptation": "试演取景，源时钟范围为约值，精确边界待核。",
+        "preservedRole": "月面内窗"
+      },
+      {
+        "elementId": "e05",
+        "targetType": "asset",
+        "assetIds": [
+          "asset_9a4c0918-67f4-48d7-b961-e683b9bbf76b"
+        ],
+        "sourceRanges": [
+          {
+            "assetId": "asset_9a4c0918-67f4-48d7-b961-e683b9bbf76b",
+            "startMs": 416,
+            "endMs": 13250
+          }
+        ],
+        "targetRange": {
+          "startFrame": 10,
+          "endFrame": 318
+        },
+        "adaptation": "试演取景，源时钟范围为约值，精确边界待核。",
+        "preservedRole": "星图内窗及同一末态图标"
+      },
+      {
+        "elementId": "e06",
+        "targetType": "retain",
+        "targetRange": {
+          "startFrame": 16,
+          "endFrame": 196
+        },
+        "adaptation": "目标范围按当前源码界定，原片精确起止待核。",
+        "preservedRole": "标签胶囊底"
+      },
+      {
+        "elementId": "e07",
+        "targetType": "text",
+        "replacementText": "开发／设备／器件／协作",
+        "targetRange": {
+          "startFrame": 16,
+          "endFrame": 196
+        },
+        "adaptation": "目标范围按当前源码界定，原片精确起止待核。",
+        "preservedRole": "标签左侧场景名"
+      },
+      {
+        "elementId": "e08",
+        "targetType": "text",
+        "replacementText": "画面 × 相对倍率",
+        "targetRange": {
+          "startFrame": 16,
+          "endFrame": 196
+        },
+        "adaptation": "目标范围按当前源码界定，原片精确起止待核。",
+        "preservedRole": "标签右侧倍率及蓝底"
+      },
+      {
+        "elementId": "e09",
+        "targetType": "text",
+        "replacementText": "人与 AI",
+        "targetRange": {
+          "startFrame": 215,
+          "endFrame": 318
+        },
+        "adaptation": "目标范围按当前源码界定，原片精确起止待核。",
+        "preservedRole": "缩图下小字"
+      },
+      {
+        "elementId": "e10",
+        "targetType": "text",
+        "replacementText": "从编写，",
+        "targetRange": {
+          "startFrame": 226,
+          "endFrame": 318
+        },
+        "adaptation": "目标范围按当前源码界定，原片精确起止待核。",
+        "preservedRole": "末态主标题黑字"
+      },
+      {
+        "elementId": "e11",
+        "targetType": "text",
+        "replacementText": "到指挥？",
+        "targetRange": {
+          "startFrame": 226,
+          "endFrame": 318
+        },
+        "adaptation": "目标范围按当前源码界定，原片精确起止待核。",
+        "preservedRole": "末态主标题蓝字"
+      },
+      {
+        "elementId": "e12",
+        "targetType": "retain",
+        "targetRange": {
+          "startFrame": 246,
+          "endFrame": 318
+        },
+        "adaptation": "目标范围按当前源码界定，原片精确起止待核。",
+        "preservedRole": "末态蓝色按钮底"
+      },
+      {
+        "elementId": "e13",
+        "targetType": "text",
+        "replacementText": "接着看算子",
+        "targetRange": {
+          "startFrame": 246,
+          "endFrame": 318
+        },
+        "adaptation": "目标范围按当前源码界定，原片精确起止待核。",
+        "preservedRole": "按钮文字和箭头"
+      }
+    ],
+    "relations": [
+      {
+        "relationId": "r01",
+        "elementIds": [
+          "e02",
+          "e03",
+          "e04",
+          "e05"
+        ],
+        "relationType": "overlap",
+        "sourceRange": null,
+        "targetRange": {
+          "startFrame": 10,
+          "endFrame": 70
+        },
+        "description": "外窗承载多级内窗，原片时间见 A3。"
+      },
+      {
+        "relationId": "r02",
+        "elementIds": [
+          "e02",
+          "e03",
+          "e04",
+          "e05"
+        ],
+        "relationType": "takeover",
+        "sourceRange": null,
+        "targetRange": {
+          "startFrame": 54,
+          "endFrame": 70
+        },
+        "description": "桥窗对应机柜扩大，旧图仍在外围。"
+      },
+      {
+        "relationId": "r03",
+        "elementIds": [
+          "e03",
+          "e04",
+          "e05"
+        ],
+        "relationType": "takeover",
+        "sourceRange": null,
+        "targetRange": {
+          "startFrame": 102,
+          "endFrame": 115
+        },
+        "description": "月面窗对应器件扩大并保留内窗。"
+      },
+      {
+        "relationId": "r04",
+        "elementIds": [
+          "e04",
+          "e05"
+        ],
+        "relationType": "takeover",
+        "sourceRange": null,
+        "targetRange": {
+          "startFrame": 152,
+          "endFrame": 165
+        },
+        "description": "星图窗对应双人窗扩大，旧底外围可见。"
+      },
+      {
+        "relationId": "r05",
+        "elementIds": [
+          "e06",
+          "e07",
+          "e08"
+        ],
+        "relationType": "move_together",
+        "sourceRange": null,
+        "targetRange": {
+          "startFrame": 16,
+          "endFrame": 196
+        },
+        "description": "胶囊与左右文字同场并换名。"
+      },
+      {
+        "relationId": "r06",
+        "elementIds": [
+          "e05",
+          "e09",
+          "e10",
+          "e11",
+          "e12",
+          "e13"
+        ],
+        "relationType": "overlap",
+        "sourceRange": null,
+        "targetRange": {
+          "startFrame": 215,
+          "endFrame": 318
+        },
+        "description": "末图缩为方形，依次叠加小字、双色标题和按钮。"
+      }
+    ],
+    "migrationReview": {
+      "preservedElementIds": [],
+      "unresolvedElements": [],
+      "trialEvidence": {
+        "path": "本机路径/ai/VideoCut/workspace/projects/project_837ac814d8026b3c6a8e1f2debef98a2/reports/unit-drafts/production_run_0840dfe5cdbca0dffffaac81f75d6bcb/material-trials/s01-130-v8.mp4",
+        "sha256": "97f89384b0b27123bf93e0bc9e7cef3f3cfe7bb571c8fed60e51b0e837e5b33a",
+        "coveredRange": {
+          "startFrame": 0,
+          "endFrame": 318
+        }
+      },
+      "authorConclusion": "blocked",
+      "conclusion": "本人仅见抽帧，未连续看原片与本片试演；不能确认运动、节奏及字幕声画接场。元素与关系的原片精确起止尚未逐项核定，不可冻结。"
+    }
+  }
+}

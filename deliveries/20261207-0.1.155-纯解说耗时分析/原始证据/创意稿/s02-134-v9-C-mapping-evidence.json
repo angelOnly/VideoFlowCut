@@ -1,0 +1,320 @@
+{
+  "kind": "C-object-mapping-stage",
+  "schemaVersion": 2,
+  "status": "blocked",
+  "primary": {
+    "referenceId": "134-c02",
+    "sourceSha256": "7149ad97990a4b0de348fde50918bdd58d78943093bc2e0cefd3120475a40ecd",
+    "sourceRange": {
+      "startMs": 18600,
+      "endMs": 28000
+    }
+  },
+  "targetRootFrames": [
+    318,
+    634
+  ],
+  "sourceTrial": "本机路径/ai/VideoCut/workspace/projects/project_837ac814d8026b3c6a8e1f2debef98a2/reports/unit-drafts/production_run_0840dfe5cdbca0dffffaac81f75d6bcb/material-trials/s02-134-v9.mp4",
+  "trialSha256": "c7133631bdeb1fc0fb2eca691a4bcdd4c0ccda43c49aae209fdcd06f2c06eeaf",
+  "sourceCode": "本机路径/ai/VideoCut/workspace/projects/project_837ac814d8026b3c6a8e1f2debef98a2/reports/unit-drafts/production_run_0840dfe5cdbca0dffffaac81f75d6bcb/material-trials/s02-134-v9-entry.js",
+  "referenceStructure": "本机路径/ai/VideoCut/workspace/projects/project_837ac814d8026b3c6a8e1f2debef98a2/reports/unit-drafts/production_run_0840dfe5cdbca0dffffaac81f75d6bcb/material-trials/s02-134-v9-adopted-end-structure.json",
+  "referenceBody": "本机路径/ai/VideoCut/workspace/projects/project_837ac814d8026b3c6a8e1f2debef98a2/reports/unit-drafts/production_run_0840dfe5cdbca0dffffaac81f75d6bcb/material-trials/s02-134-v9-adopted-end-ABCDE.md",
+  "substitutions": [
+    {
+      "elementId": "e01",
+      "targetType": "retain",
+      "targetFrames": [
+        318,
+        634
+      ],
+      "description": "AbsoluteFill 背景 #eee9da；米色视觉角色保留。",
+      "status": "已映射"
+    },
+    {
+      "elementId": "e02",
+      "targetType": "asset",
+      "targetFrames": [
+        318,
+        468
+      ],
+      "description": "DeepMind 文章长图 asset_4d6e7c29-2997-403e-86f6-cc1a4b25cec8 的 x[360,1120)、y[5270,5770) 裁块，略倾斜并放大；裁切与 snippet 逐像素一致。",
+      "status": "已映射",
+      "assetEvidence": {
+        "elementId": "e02",
+        "assetId": "asset_4d6e7c29-2997-403e-86f6-cc1a4b25cec8",
+        "rootRange": [
+          318,
+          468
+        ],
+        "source": "静帧；原图裁取 x360–1120、y5270–5770，与 s02-snippet.png 完全逐像素一致"
+      }
+    },
+    {
+      "elementId": "e03",
+      "targetType": "graphic",
+      "targetFrames": [
+        338,
+        468
+      ],
+      "description": "两条半透明红框标记 kernel 与 23%；局部 F19 无、F20 两条同时出现。原片从 F457 到 F465 逐步扫出，本版未复现渐进。",
+      "status": "有画面、动作差异"
+    },
+    {
+      "elementId": "e04",
+      "targetType": "graphic",
+      "targetFrames": [
+        338,
+        468
+      ],
+      "description": "红色数据卡 #ce261e，x504、y60、宽300、高340；F20 整卡出现。原片 F451 从右进入，本版不是同一入场动作。",
+      "status": "有画面、动作差异"
+    },
+    {
+      "elementId": "e05",
+      "targetType": "text",
+      "targetFrames": [
+        338,
+        468
+      ],
+      "description": "原黑色 4½ 数字替为黑色 23%；数字及百分号在同一个文字节点，不是独立数字与单位。",
+      "status": "共享节点"
+    },
+    {
+      "elementId": "e06",
+      "targetType": "asset",
+      "targetFrames": [
+        338,
+        468
+      ],
+      "description": "asset_e8eac6fe-c25a-4d04-8616-bebb77c6665d，机柜窄条；源请求 [0,5416.667)ms。原建筑条与本片机柜均为不同普通场景。",
+      "status": "已映射",
+      "assetEvidence": {
+        "elementId": "e06",
+        "assetId": "asset_e8eac6fe-c25a-4d04-8616-bebb77c6665d",
+        "rootRange": [
+          338,
+          468
+        ],
+        "sourceRequestMs": [
+          0,
+          5416.666666666667
+        ]
+      }
+    },
+    {
+      "elementId": "e07",
+      "targetType": "text",
+      "targetFrames": [
+        318,
+        634
+      ],
+      "description": "右下资料条“资料：Google DeepMind · AlphaEvolve（2025）”，替代第一版来源的证据身份；标识文章而非证明机柜来源。",
+      "status": "已映射"
+    },
+    {
+      "elementId": "e08",
+      "targetType": "text",
+      "targetFrames": [
+        468,
+        634
+      ],
+      "description": "左上红色 0→23 计数；v9 F213 已可见 23，F250–280 数字淡至 34%。原数是工时，本片只表示单项计算提速数字演示。",
+      "status": "有画面、时序需对看"
+    },
+    {
+      "elementId": "e09",
+      "targetType": "text",
+      "targetFrames": [
+        468,
+        634
+      ],
+      "description": "第二版数字右侧独立“%”节点替原“小时”；百分比只对应一项计算。",
+      "status": "已映射"
+    },
+    {
+      "elementId": "e10",
+      "targetType": "text",
+      "targetFrames": [
+        468,
+        634
+      ],
+      "description": "黑底白字“一项计算提速”；本片 F150 换版时直接出现，原片 F565 从左进入。",
+      "status": "有画面、动作差异"
+    },
+    {
+      "elementId": "e11",
+      "targetType": "text",
+      "targetFrames": [
+        468,
+        634
+      ],
+      "description": "黑条下中文“23%：仅一项训练计算（数字演示）”；承担说明小行位置但不再复述原英文工时句，语言、语义和入场有变化。",
+      "status": "功能部分对应"
+    },
+    {
+      "elementId": "e12",
+      "targetType": "asset",
+      "targetFrames": [
+        468,
+        634
+      ],
+      "description": "机柜 asset_e8eac6fe-c25a-4d04-8616-bebb77c6665d，源请求 [0,6916.667)ms；第二版独立从源 0 重启。",
+      "status": "已映射",
+      "assetEvidence": {
+        "elementId": "e12",
+        "assetId": "asset_e8eac6fe-c25a-4d04-8616-bebb77c6665d",
+        "rootRange": [
+          468,
+          634
+        ],
+        "sourceRequestMs": [
+          0,
+          6916.666666666667
+        ]
+      }
+    },
+    {
+      "elementId": "e13",
+      "targetType": "asset",
+      "targetFrames": [
+        497,
+        634
+      ],
+      "description": "器件 asset_9d0da659-ad7f-46b9-9919-a382126d1593，源请求 [0,5708.333)ms；F179 与三角同现，原片三角 F574 先于图 F577。",
+      "status": "有画面、先后差异",
+      "assetEvidence": {
+        "elementId": "e13",
+        "assetId": "asset_9d0da659-ad7f-46b9-9919-a382126d1593",
+        "rootRange": [
+          497,
+          634
+        ],
+        "sourceRequestMs": [
+          0,
+          5708.333333333333
+        ]
+      }
+    },
+    {
+      "elementId": "e14",
+      "targetType": "asset",
+      "targetFrames": [
+        523,
+        634
+      ],
+      "description": "人物 asset_d234233e-4778-4d5c-9e8c-1c82202931f7，源请求 [3000,7625)ms；人物与屏幕为普通工作情境。F205 与第二三角同现，原片三角 F592 先于第三图 F594。",
+      "status": "有画面、先后差异",
+      "assetEvidence": {
+        "elementId": "e14",
+        "assetId": "asset_d234233e-4778-4d5c-9e8c-1c82202931f7",
+        "rootRange": [
+          523,
+          634
+        ],
+        "sourceRequestMs": [
+          3000,
+          7625
+        ],
+        "lastRequestMs": 7583.333333333333
+      }
+    },
+    {
+      "elementId": "e15",
+      "targetType": "graphic",
+      "targetFrames": [
+        497,
+        634
+      ],
+      "description": "红色三角由 tri(303,250) 产生，与第二图同帧出现；原片该三角先于第二图。",
+      "status": "有画面、先后差异"
+    },
+    {
+      "elementId": "e16",
+      "targetType": "graphic",
+      "targetFrames": [
+        523,
+        634
+      ],
+      "description": "红色三角由 tri(608,130) 产生，与第三图同帧出现；原片该三角先于第三图。",
+      "status": "有画面、先后差异"
+    },
+    {
+      "elementId": "e17",
+      "targetType": "text",
+      "targetFrames": [
+        532,
+        634
+      ],
+      "description": "倾斜白底黑边引文“it sped up this vital kernel ... by 23%”；源码从局部 F214 开始进入，F215 边缘可见，F224 到位。省略号表示节选，不应称为原文连续整句。",
+      "status": "已映射"
+    },
+    {
+      "elementId": "e18",
+      "targetType": "graphic",
+      "targetFrames": [
+        536,
+        634
+      ],
+      "description": "引文“by 23%”所在 span 静态红底；F217 未见红标，F218 局部入画。原片 F611 起红标逐步扩展，本版红底随引文移入而非另行扫出。",
+      "status": "有画面、动作差异"
+    },
+    {
+      "elementId": "e19",
+      "targetType": "text",
+      "targetFrames": [
+        532,
+        634
+      ],
+      "description": "引文上方黑底白字“来源：Google DeepMind”，与引文同层入画；最初从画外滑入，F215 局部可见。",
+      "status": "已映射"
+    },
+    {
+      "elementId": "e20",
+      "targetType": "external_caption",
+      "targetFrames": null,
+      "description": "v9 净画不烘普通字幕；项目 Revision 101 用统一 captionFormat 与实际旁白字幕卡。已读取根 [322,385)、[389,407)、[407,458)、[460,507)、[511,568)、[568,592)、[593,631) 等卡；原片普通字幕有不同语言、分卡和淡化，未逐句定全原片边界。",
+      "status": "独立工程字幕、源边界待核"
+    },
+    {
+      "elementId": "e21",
+      "targetType": "unmapped",
+      "targetFrames": null,
+      "description": "原片第二版“FILM · EMPIRES OF STEEL · NEW YORK 1930–31”是影片来源标识；v9 “工作情境示意”是身份限定，DeepMind 资料条是文章出处，两者均不是素材来源署名，不能写成影片出处已映射。",
+      "status": "无直接映射"
+    },
+    {
+      "elementId": "e25",
+      "targetType": "text",
+      "targetFrames": [
+        338,
+        468
+      ],
+      "description": "原卡白字“每周”换为白字“单项计算”，保留卡内说明文字位置；时间单位改为被测范围而非等价翻译。",
+      "status": "位置对应、语义替换"
+    },
+    {
+      "elementId": "e26",
+      "targetType": "text",
+      "targetFrames": [
+        338,
+        468
+      ],
+      "description": "原卡白字单位“层”被并入黑色“23%”同一节点，颜色、位置和对象独立性改变。",
+      "status": "共享节点"
+    },
+    {
+      "elementId": "e27",
+      "targetType": "text",
+      "targetFrames": [
+        338,
+        468
+      ],
+      "description": "原卡下英文“4½ STORIES A WEEK”对应卡下中文“23% 仅指一项 Gemini 训练计算”；保留下方辅助说明位置，语言和说明作用有差异。",
+      "status": "功能部分对应"
+    }
+  ],
+  "migrationReview": {
+    "authorConclusion": "blocked",
+    "conclusion": "这是逐项对应证据，不是完整可冻结 V2 模板。原片与本片未连续对看，声音与实际字幕未完整看听；原片入场、扫红和字幕分卡，以及未映射影片来源等差异保留待导演和作者处理。"
+  }
+}

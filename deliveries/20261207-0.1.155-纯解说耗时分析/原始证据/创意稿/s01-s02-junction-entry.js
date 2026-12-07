@@ -1,0 +1,4 @@
+import React from 'react'; import {AbsoluteFill,Audio,Composition,OffthreadVideo,Sequence,registerRoot,staticFile,useCurrentFrame} from 'remotion';
+const h=React.createElement;
+function Shot(){const f=useCurrentFrame(), cap=f<36?'他的工作也许会从亲手写代码变成指挥AI':f>=42?'算子是模型进行计算时用到的底层程序':''; return h(AbsoluteFill,{style:{backgroundColor:'#fff'}},h(Sequence,{from:0,durationInFrames:38},h(OffthreadVideo,{src:staticFile('s01.mp4'),startFrom:280})),h(Sequence,{from:38,durationInFrames:37},h(OffthreadVideo,{src:staticFile('s02.mp4')})),h(Audio,{src:staticFile('speech.wav'),startFrom:280}),cap?h('div',{style:{position:'absolute',bottom:'7%',left:0,right:0,textAlign:'center',fontFamily:'Microsoft YaHei, sans-serif',fontSize:16,color:'white',WebkitTextStroke:'0.6px black',paintOrder:'stroke fill',textShadow:'0 1px 2px #000'}},cap):null)}
+registerRoot(()=>h(Composition,{id:'junction',component:Shot,durationInFrames:75,fps:24,width:960,height:540}));

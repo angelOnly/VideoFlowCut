@@ -1,10 +1,10 @@
 import { resolveCompositionReachability } from "@videocut/domain";
 import { applyEditorialReview, type EditorialReviewInput } from "./editorial-review.js";
-import { readProductionStatus, type ProductionStatusContext } from "./production-status.js";
+import { readProductionStatus, type ProductionReadFacts, type ProductionStatusContext } from "./production-status.js";
 import { referenceComparisonsForRevision } from "./reference-comparison.js";
 import { readCreativeCase } from "../../../references/motion-cases/skillry/tools/creative-library.mjs";
 import { readLibraryMechanism } from "../../../references/motion-cases/skillry/tools/library-store.mjs";
-import { resolveAssignmentOwnership, assignmentCoversObjects, assignmentCoversScope, assignmentScopesOverlap, evaluateProductionCoordination, productionMotionIssues, isCaptionTextOnlyChange, isSourceMaterialScope, normalizeProductionScope, referenceResearchIssues, referenceResearchOwnerAccepted, researchComplete, missingResearchLayers, requiresFullVisualCoordination, requiresWholeFilmReferenceAdoption, responsibilityAssignmentRanges, responsibilityDecisionRanges, visualReferenceUnitCoverage, wholeFilmProductionScenes, wholeFilmVisualReviewIssue } from "./production-coordination.js";
+import { resolveAssignmentOwnership, assignmentCoversObjects, assignmentCoversScope, assignmentScopesOverlap, evaluateProductionCoordination, productionMotionIssues, isCaptionTextOnlyChange, isSourceMaterialScope, normalizeProductionScope, referenceResearchIssues, referenceResearchOwnerAccepted, researchComplete, missingResearchLayers, requiresFullVisualCoordination, requiresWholeFilmReferenceAdoption, responsibilityAssignmentRanges, responsibilityDecisionRanges, visualReferenceUnitCoverage, wholeFilmProductionScenes, wholeFilmVisualLead, wholeFilmVisualReviewIssue } from "./production-coordination.js";
 import { responsibilityReviewFindings, validateResponsibilityReviews } from "./responsibility-review.js";
 import { MotionAuthoringCoordinationError, ProductionReferenceResearchError } from "./motion-coordination-error.js";
 import { assertVisualDesign, probe, readFrozenAuthorRequest, scopeReferenceManifest } from "./opendesign-reference-package.mjs";
@@ -2921,11 +2921,11 @@ export class EditingApplication {
   }
 
   /** 查询与收口使用相同的只读判断，实际写入仍由收口操作完成。 */
-  async evaluateProductionCompletion(input: { completionScope: ProductionCompletionScope; projectId: Id; runId: Id; revision: number }): Promise<ProductionCompletionEvaluation> {
-    const report = await this.readSkillExecutionReport({ projectId: input.projectId, runId: input.runId });
-    const current = this.readProject(input.projectId);
+  async evaluateProductionCompletion(input: { completionScope: ProductionCompletionScope; projectId: Id; runId: Id; revision: number }, facts?: ProductionReadFacts): Promise<ProductionCompletionEvaluation> {
+    const report = facts?.report ?? await this.readSkillExecutionReport({ projectId: input.projectId, runId: input.runId });
+    const current = facts?.state ?? this.readProject(input.projectId);
     const finalRevision = input.revision;
-    const target = this.repository.getRevision(input.projectId, finalRevision);
+    const target = finalRevision === current.revision.number ? current : this.repository.getRevision(input.projectId, finalRevision);
 
     const scope = input.completionScope;
     if (!scope || !["project", "beats", "objects", "frames"].includes(scope.kind)) throw new DomainError("收口必须明确 completionScope", "COMPLETION_SCOPE_REQUIRED");
@@ -3342,9 +3342,9 @@ export class EditingApplication {
   }
 
   /** 开工检查从项目现有采用记录和时间线派生，不另存一份状态。 */
-  async readDirectWholeFilmPreparation(projectId: Id, runId: Id) {
-    const state = this.readProject(projectId);
-    const report = await this.readSkillExecutionReport({ projectId, runId });
+  async readDirectWholeFilmPreparation(projectId: Id, runId: Id, facts?: ProductionReadFacts) {
+    const state = facts?.state ?? this.readProject(projectId);
+    const report = facts?.report ?? await this.readSkillExecutionReport({ projectId, runId });
     const scenes = wholeFilmProductionScenes(state.snapshot);
     const issues = await evaluateProductionCoordination({ report, snapshot: state.snapshot, scope: { kind: "project" }, phase: "authoring",
       readRevision: revision => this.repository.getRevision(projectId, revision).snapshot });
@@ -3422,7 +3422,8 @@ export class EditingApplication {
     const assignment = report.assignments.find(item => item.assignmentId === input.productionOrigin.assignmentId);
     const scenes = wholeFilmProductionScenes(state.snapshot);
     if (!assignment || report.status === "completed" || report.status === "abandoned"
-      || scenes.some(scene => missingReviewRanges(responsibilityAssignmentRanges(state.snapshot, report, assignment, "visual_design"), scene.startFrame, scene.endFrame).length)) {
+      || assignment.assignmentId !== wholeFilmVisualLead(state.snapshot, report)?.assignmentId
+      && scenes.some(scene => missingReviewRanges(responsibilityAssignmentRanges(state.snapshot, report, assignment, "visual_design"), scene.startFrame, scene.endFrame).length)) {
       throw new DomainError("整片范围须属于当前视觉作者分派", "PRODUCTION_ASSIGNMENT_INVALID");
     }
     if (input.work.width !== state.snapshot.timeline.width || input.work.height !== state.snapshot.timeline.height
@@ -9709,8 +9710,8 @@ export class EditingApplication {
   }
 
   /** Web和MCP只转发到这里；专用外部运行保留原来的检查点恢复。 */
-  readProductionStatus(projectId: Id, context?: ProductionStatusContext) {
-    return readProductionStatus(this, projectId, context);
+  readProductionStatus(projectId: Id, context?: ProductionStatusContext, facts?: ProductionReadFacts) {
+    return readProductionStatus(this, projectId, context, facts);
   }
 
   readRevisionReferenceComparisons(projectId: Id, revision: number, range: { startFrame: number; endFrame: number }) {

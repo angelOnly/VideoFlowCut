@@ -1,6 +1,6 @@
 import { basename, dirname, resolve } from "node:path";
 import type { createApplication } from "@videocut/application";
-import type { SkillExecutionReport } from "@videocut/contracts";
+import type { ProjectSnapshot, SkillExecutionReport } from "@videocut/contracts";
 import { readRuntimeConfig } from "@videocut/project-overview";
 import { readCreativeCase } from "../../../references/motion-cases/skillry/tools/creative-library.mjs";
 import { libraryOrigin } from "./library-origin.js";
@@ -17,8 +17,7 @@ export function productionSkillsRoot(distributionDirectory?: string) {
 type ProductionStatus = Awaited<ReturnType<ReturnType<typeof createApplication>["readProductionStatus"]>>;
 /** 待办摘要不打开原片、展开稿件或加载全片参考对照；出票时仍读取完整协调视图。 */
 export function productionCoordinationSummary(status: ProductionStatus, run: SkillExecutionReport,
-  app: ReturnType<typeof createApplication>) {
-  const project = app.readProject(status.projectId, status.revision).snapshot;
+  project: ProjectSnapshot) {
   const actions = (status.progress?.actionable ?? []).map(action => {
     const unit = status.unitHandoffs?.find(item => item.sceneId === action.sceneId && item.unitId === action.unitId);
     const scene = project.scenes.find(item => item.id === action.sceneId);

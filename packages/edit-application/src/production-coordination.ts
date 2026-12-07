@@ -123,24 +123,25 @@ export function wholeFilmVisualReviewIssue(report: SkillExecutionReport, snapsho
   const candidates = ownRecords.reverse().filter(entry => (entry.source === "workbench" || entry.source !== "artifact" && !!entry.previewJobId)
     && (entry.method === "continuous_video" || entry.method === "audiovisual") && evidenceSupportsPass(entry));
   const owners = report.assignments.filter(assignment => assignment.responsibilities.includes("visual_design"));
+  const lead = wholeFilmVisualLead(snapshot, report);
   const applies = (entry: typeof candidates[number]) => (review?.applicableEvidence ?? []).filter(part => part.evidenceId === entry.id);
   for (const [index, entry] of candidates.entries()) {
     if (entry.startFrame !== 0 || entry.endFrame !== endFrame || missingReviewRanges(applies(entry), 0, endFrame).length) continue;
     const confirmed = entry.responsibilityReviews?.find(item => item.responsibility === "visual_design" && item.outcome === "confirmed"
       && owners.some(owner => owner.assignmentId === item.assignmentId && owner.agentId === entry.observer)
       && !missingReviewRanges(report.creativeDecisions.filter(decision => decision.phase === "visual_design"
-        && decision.assignmentId === item.assignmentId && item.decisionIds.includes(decision.id))
+        && (item.assignmentId === lead?.assignmentId || decision.assignmentId === item.assignmentId) && item.decisionIds.includes(decision.id))
         .flatMap(decision => responsibilityDecisionRanges(snapshot, report, decision)), 0, endFrame).length);
     if (!confirmed) continue;
     const owner = owners.find(item => item.assignmentId === confirmed.assignmentId)!;
-    if (missingReviewRanges(responsibilityAssignmentRanges(snapshot, report, owner, "visual_design"), 0, endFrame).length) continue;
+    if (owner.assignmentId !== lead?.assignmentId && missingReviewRanges(responsibilityAssignmentRanges(snapshot, report, owner, "visual_design"), 0, endFrame).length) continue;
     if (candidates.slice(0, index).some(later => applies(later).length && later.observer === entry.observer
       && later.responsibilityReviews?.some(item => item.assignmentId === confirmed.assignmentId
         && item.responsibility === "visual_design" && item.outcome !== "confirmed"))) continue;
     return;
   }
   return { code: "VISUAL_AUTHOR_REVIEW_PENDING", scope, state: "pending",
-    assignmentId: [...owners].reverse().find(owner => !missingReviewRanges(responsibilityAssignmentRanges(snapshot, report, owner, "visual_design"), 0, endFrame).length)?.assignmentId,
+    assignmentId: lead?.assignmentId ?? [...owners].reverse().find(owner => !missingReviewRanges(responsibilityAssignmentRanges(snapshot, report, owner, "visual_design"), 0, endFrame).length)?.assignmentId,
     relatedDecisionIds: [], relatedObjectIds: [],
     message: "当前整片合成缺少原视觉作者一次全长连续观察及职责确认",
     nextAction: "续接原视觉作者，在工作台或同版预览连续审看整片并登记视觉职责确认" };
@@ -300,6 +301,14 @@ export function activeProductionAssignments(snapshot: ProjectSnapshot, assignmen
     }
   }
   return assignments.filter(assignment => active.has(assignment));
+}
+
+/** 整片编排保留明确的项目级视觉作者，各场创作与返修仍按实际范围归属。 */
+export function wholeFilmVisualLead(snapshot: ProjectSnapshot, report: SkillExecutionReport) {
+  if (!requiresWholeFilmReferenceAdoption(report, snapshot) || report.completionScope.kind !== "project") return;
+  const owners = report.assignments.filter(assignment => assignment.scope.kind === "project" && assignment.responsibilities.includes("visual_design"));
+  const current = owners.filter(owner => !owners.some(other => other.supersedesAssignmentId === owner.assignmentId));
+  return current.length === 1 ? current[0] : undefined;
 }
 
 /** 以实际时间线范围计算职责覆盖，字幕等对象不必伪装成场景。 */

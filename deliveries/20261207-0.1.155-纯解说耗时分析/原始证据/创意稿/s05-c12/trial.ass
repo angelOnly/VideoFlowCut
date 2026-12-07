@@ -1,0 +1,19 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+WrapStyle: 0
+[V4+ Styles]
+Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
+Style: Caption,Microsoft YaHei,30,&H00FFFFFF,&H00FFFFFF,&H00111111,&H99000000,-1,0,0,0,100,100,0,0,1,2,1,2,80,80,40,1
+Style: Label,Microsoft YaHei,32,&H00FFFFFF,&H00FFFFFF,&H00111111,&H99000000,-1,0,0,0,100,100,0,0,1,2,0,7,30,30,20,1
+Style: End,Microsoft YaHei,55,&H00111111,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1
+[Events]
+Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
+Dialogue: 0,0:00:00.12,0:00:01.62,Caption,,0,0,0,,技能被追上，是职业问题
+Dialogue: 0,0:00:01.62,0:00:02.92,Caption,,0,0,0,,行动越界，是控制问题
+Dialogue: 0,0:00:02.92,0:00:05.08,Caption,,0,0,0,,我们可以把更多工作交给 AI
+Dialogue: 0,0:00:05.25,0:00:07.08,Caption,,0,0,0,,但不能把决定权也一起交出去
+Dialogue: 0,0:00:00.20,0:00:02.66,Label,,0,0,0,,{\pos(48,130)}职业问题
+Dialogue: 0,0:00:01.55,0:00:02.66,Label,,0,0,0,,{\pos(940,440)}控制问题
+Dialogue: 0,0:00:05.00,0:00:07.20,End,,0,0,0,,{\pos(970,137)\fs42}决定权留给人

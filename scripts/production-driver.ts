@@ -5,7 +5,9 @@ import { ProductionConnectionError } from "../apps/server/src/production/connect
 type Queue = {
   cursor?: string; revision?: number;
   projectId: string; runId: string; runStatus: string; finalRevision?: number; deliveryArtifactId?: string;
-  dispatches: DispatchTicket[]; outstanding: DispatchTicket[]; unavailable: DispatchTicket[];
+  dispatches: DispatchTicket[]; outstanding: Array<DispatchTicket & {
+    authorWork?: { status: string; reason?: string; pendingUnits: Array<{ sceneId: string; unitId: string; startFrame: number; endFrame: number }> };
+  }>; unavailable: DispatchTicket[];
   progressDispatches?: Array<{ progressId: string; agentId: string; message: string; needsDecision: boolean }>;
   progress?: Array<{ id: string; decisionPending: boolean }>;
   pendingOrders: Array<{ sourceTicket: string; deliveryIndex: number }>;
@@ -114,12 +116,8 @@ export async function driveProduction(call: Call, task: Record<string, unknown>,
       }
     }
     const targetRun = { projectId: queue.projectId, runId: queue.runId };
-    if (queue.pendingReconciliations.length) {
-      for (const ticket of queue.pendingReconciliations) await coordinate({ action: "reconcile", ticket });
-      consumed(undefined);
-      continue;
-    }
-    for (const unit of queue.pendingUnitNotifications ?? []) await coordinate({ action: "notify", ...unit });
+    for (const { sourceTicket, unitReturnId } of queue.pendingUnitNotifications ?? [])
+      await coordinate({ action: "notify", sourceTicket, unitReturnId });
     for (const sourceTicket of queue.pendingNotifications) await coordinate({ action: "notify", sourceTicket });
     for (const order of queue.pendingOrders) {
       try { await coordinate({ action: "issue", ...order }); }
@@ -133,18 +131,31 @@ export async function driveProduction(call: Call, task: Record<string, unknown>,
       continue;
     }
     // 同一作者一次只领一张票。不同作者的可投递委托在同一批返回给原制作聊天。
-    const busy = new Map(queue.outstanding.map(t => [t.agentId, t.ticket]));
-    const deferredDispatches: Array<Pick<DispatchTicket, "ticket" | "responsibility" | "scope" | "inputRevision"> & { blockingTicket: string }> = [];
+    const busy = new Map<string | undefined, Queue["outstanding"][number]>(queue.outstanding.map(t => [t.agentId, t]));
+    const deferredDispatches: Array<Pick<DispatchTicket, "ticket" | "responsibility" | "scope" | "inputRevision" | "assignmentId" | "agentId"> & {
+      blockingTicket: string; blockingScope: DispatchTicket["scope"]; reason: string; pendingUnits?: NonNullable<Queue["outstanding"][number]["authorWork"]>["pendingUnits"];
+    }> = [];
     const dispatches = queue.dispatches.filter(t => {
       if (t.hostAction === "confirm_delivery" || !t.agentId) return true;
-      const blockingTicket = busy.get(t.agentId);
-      if (blockingTicket) {
-        deferredDispatches.push({ ticket: t.ticket, responsibility: t.responsibility, scope: t.scope, inputRevision: t.inputRevision, blockingTicket });
+      const blocking = busy.get(t.agentId);
+      if (blocking) {
+        const { ticket, responsibility, assignmentId, agentId, scope, inputRevision } = t;
+        deferredDispatches.push({ ticket, responsibility, assignmentId, agentId, scope, inputRevision, blockingTicket: blocking.ticket,
+          blockingScope: blocking.scope, reason: blocking.authorWork?.reason ?? "同一作者仍有在办委托", pendingUnits: blocking.authorWork?.pendingUnits });
         return false;
       }
-      busy.set(t.agentId, t.ticket);
+      busy.set(t.agentId, t);
       return true;
     });
+    if (dispatches.length || deferredDispatches.length) console.error(JSON.stringify({ event: "production_dispatch_batch", ...targetRun,
+      count: dispatches.length, available: dispatches.map(({ ticket, responsibility, assignmentId, agentId, scope, dispatchWaitMs, hostAction }) =>
+        ({ ticket, responsibility, assignmentId, agentId, scope, dispatchWaitMs, hostAction })), deferred: deferredDispatches }));
+    // 已登记单元与新签票可先送达。对账一张后重新领取新增通知。
+    if (!dispatches.length && queue.pendingReconciliations.length) {
+      await coordinate({ action: "reconcile", ticket: queue.pendingReconciliations[0] });
+      consumed(undefined);
+      continue;
+    }
     const progressDispatches = queue.progressDispatches ?? [];
     // 共享原件不占业务委托席位。待决事项才在导演空闲时续接一张决策票。
     const hostWork = { ...targetRun, dispatches, progressDispatches, outstanding: queue.outstanding, dispatchDiagnostics: { deferredCount: deferredDispatches.length, deferredDispatches }, waiting: [...jobs.values()] };

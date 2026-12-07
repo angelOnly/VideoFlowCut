@@ -1,0 +1,23 @@
+{
+  "口径": "按本项目、Run、票据和任务标识筛选，能解析时间则限制到制作区间；无法解析时间的匹配行保留。",
+  "results": [
+    {
+      "file": "server.log",
+      "retained": 0,
+      "dated": 0,
+      "outside": 0
+    },
+    {
+      "file": "server.log.part-01",
+      "retained": 0,
+      "dated": 0,
+      "outside": 0
+    },
+    {
+      "file": "server.log.part-02",
+      "retained": 0,
+      "dated": 0,
+      "outside": 0
+    }
+  ]
+}

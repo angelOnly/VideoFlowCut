@@ -1,0 +1,586 @@
+{
+  "schemaVersion": 2,
+  "kind": "structured-evidence-in-progress",
+  "status": "blocked",
+  "warning": "证据中间稿，不是 submit_draft 模板；sourceFrameBoundary 和 sourceFrames 是 24fps 原片帧，首尾仅表示裁切入出，null 是不在本段确认。非连续视觉/声音结论未通过，普通字幕 e20 多段进退暂未全部定界；黑底接管缺本片映射。",
+  "bodyPath": "本机路径/ai/VideoCut/workspace/projects/project_837ac814d8026b3c6a8e1f2debef98a2/reports/unit-drafts/production_run_0840dfe5cdbca0dffffaac81f75d6bcb/material-trials/s02-134-v9-precise-ABCDE.md",
+  "trialPath": "本机路径/ai/VideoCut/workspace/projects/project_837ac814d8026b3c6a8e1f2debef98a2/reports/unit-drafts/production_run_0840dfe5cdbca0dffffaac81f75d6bcb/material-trials/s02-134-v9.mp4",
+  "trialSha256": "c7133631bdeb1fc0fb2eca691a4bcdd4c0ccda43c49aae209fdcd06f2c06eeaf",
+  "primary": {
+    "referenceId": "134-c02",
+    "sourceSha256": "7149ad97990a4b0de348fde50918bdd58d78943093bc2e0cefd3120475a40ecd",
+    "sourceRange": {
+      "startMs": 18600,
+      "endMs": 28400
+    }
+  },
+  "templateElements": [
+    {
+      "elementId": "e01",
+      "kind": "background",
+      "sourceRange": {
+        "startMs": 18600,
+        "endMs": 28000
+      },
+      "sourceFrameBoundary": {
+        "start": null,
+        "end": 672,
+        "clippedStart": true,
+        "clippedEnd": false
+      },
+      "description": "米色底，入点已在"
+    },
+    {
+      "elementId": "e02",
+      "kind": "image_slot",
+      "sourceRange": {
+        "startMs": 18600,
+        "endMs": 23250
+      },
+      "sourceFrameBoundary": {
+        "start": null,
+        "end": 558,
+        "clippedStart": true,
+        "clippedEnd": false
+      },
+      "description": "左倾斜纸页，入点已在"
+    },
+    {
+      "elementId": "e03",
+      "kind": "graphic",
+      "sourceRange": {
+        "startMs": 19041.666666666668,
+        "endMs": 23250
+      },
+      "sourceFrameBoundary": {
+        "start": 457,
+        "end": 558,
+        "clippedStart": false,
+        "clippedEnd": false
+      },
+      "description": "纸页两行红色标记"
+    },
+    {
+      "elementId": "e04",
+      "kind": "graphic",
+      "sourceRange": {
+        "startMs": 18791.666666666668,
+        "endMs": 23250
+      },
+      "sourceFrameBoundary": {
+        "start": 451,
+        "end": 558,
+        "clippedStart": false,
+        "clippedEnd": false
+      },
+      "description": "红色数字卡"
+    },
+    {
+      "elementId": "e05",
+      "kind": "typography",
+      "sourceRange": {
+        "startMs": 18791.666666666668,
+        "endMs": 23250
+      },
+      "sourceFrameBoundary": {
+        "start": 451,
+        "end": 558,
+        "clippedStart": false,
+        "clippedEnd": false
+      },
+      "description": "卡内黑色 4½ 数字"
+    },
+    {
+      "elementId": "e06",
+      "kind": "video_slot",
+      "sourceRange": {
+        "startMs": 19041.666666666668,
+        "endMs": 23250
+      },
+      "sourceFrameBoundary": {
+        "start": 457,
+        "end": 558,
+        "clippedStart": false,
+        "clippedEnd": false
+      },
+      "description": "右侧建筑窄条"
+    },
+    {
+      "elementId": "e07",
+      "kind": "typography",
+      "sourceRange": {
+        "startMs": 18600,
+        "endMs": 23250
+      },
+      "sourceFrameBoundary": {
+        "start": null,
+        "end": 558,
+        "clippedStart": true,
+        "clippedEnd": false
+      },
+      "description": "第一版资料出处"
+    },
+    {
+      "elementId": "e08",
+      "kind": "typography",
+      "sourceRange": {
+        "startMs": 23250,
+        "endMs": 28000
+      },
+      "sourceFrameBoundary": {
+        "start": 558,
+        "end": 672,
+        "clippedStart": false,
+        "clippedEnd": false
+      },
+      "description": "第二版大计数"
+    },
+    {
+      "elementId": "e09",
+      "kind": "typography",
+      "sourceRange": {
+        "startMs": 23250,
+        "endMs": 28000
+      },
+      "sourceFrameBoundary": {
+        "start": 558,
+        "end": 672,
+        "clippedStart": false,
+        "clippedEnd": false
+      },
+      "description": "小时单位"
+    },
+    {
+      "elementId": "e10",
+      "kind": "typography",
+      "sourceRange": {
+        "startMs": 23541.666666666668,
+        "endMs": 28000
+      },
+      "sourceFrameBoundary": {
+        "start": 565,
+        "end": 672,
+        "clippedStart": false,
+        "clippedEnd": false
+      },
+      "description": "黑底白色说明"
+    },
+    {
+      "elementId": "e11",
+      "kind": "typography",
+      "sourceRange": {
+        "startMs": 23541.666666666668,
+        "endMs": 28000
+      },
+      "sourceFrameBoundary": {
+        "start": 565,
+        "end": 672,
+        "clippedStart": false,
+        "clippedEnd": false
+      },
+      "description": "下方英文小行"
+    },
+    {
+      "elementId": "e12",
+      "kind": "video_slot",
+      "sourceRange": {
+        "startMs": 23291.666666666668,
+        "endMs": 28000
+      },
+      "sourceFrameBoundary": {
+        "start": 559,
+        "end": 672,
+        "clippedStart": false,
+        "clippedEnd": false
+      },
+      "description": "第一图街道车辆"
+    },
+    {
+      "elementId": "e13",
+      "kind": "video_slot",
+      "sourceRange": {
+        "startMs": 24041.666666666668,
+        "endMs": 28000
+      },
+      "sourceFrameBoundary": {
+        "start": 577,
+        "end": 672,
+        "clippedStart": false,
+        "clippedEnd": false
+      },
+      "description": "第二图楼体吊装"
+    },
+    {
+      "elementId": "e14",
+      "kind": "video_slot",
+      "sourceRange": {
+        "startMs": 24750,
+        "endMs": 28000
+      },
+      "sourceFrameBoundary": {
+        "start": 594,
+        "end": 672,
+        "clippedStart": false,
+        "clippedEnd": false
+      },
+      "description": "第三图工人铆接"
+    },
+    {
+      "elementId": "e15",
+      "kind": "graphic",
+      "sourceRange": {
+        "startMs": 23916.666666666668,
+        "endMs": 28000
+      },
+      "sourceFrameBoundary": {
+        "start": 574,
+        "end": 672,
+        "clippedStart": false,
+        "clippedEnd": false
+      },
+      "description": "第一枚红三角"
+    },
+    {
+      "elementId": "e16",
+      "kind": "graphic",
+      "sourceRange": {
+        "startMs": 24666.666666666668,
+        "endMs": 28000
+      },
+      "sourceFrameBoundary": {
+        "start": 592,
+        "end": 672,
+        "clippedStart": false,
+        "clippedEnd": false
+      },
+      "description": "第二枚红三角"
+    },
+    {
+      "elementId": "e17",
+      "kind": "graphic",
+      "sourceRange": {
+        "startMs": 25250,
+        "endMs": 28000
+      },
+      "sourceFrameBoundary": {
+        "start": 606,
+        "end": 672,
+        "clippedStart": false,
+        "clippedEnd": false
+      },
+      "description": "斜引文框和文字"
+    },
+    {
+      "elementId": "e18",
+      "kind": "graphic",
+      "sourceRange": {
+        "startMs": 25458.333333333332,
+        "endMs": 28000
+      },
+      "sourceFrameBoundary": {
+        "start": 611,
+        "end": 672,
+        "clippedStart": false,
+        "clippedEnd": false
+      },
+      "description": "引文红标"
+    },
+    {
+      "elementId": "e19",
+      "kind": "typography",
+      "sourceRange": {
+        "startMs": 25250,
+        "endMs": 28000
+      },
+      "sourceFrameBoundary": {
+        "start": 606,
+        "end": 672,
+        "clippedStart": false,
+        "clippedEnd": false
+      },
+      "description": "引文来源"
+    },
+    {
+      "elementId": "e21",
+      "kind": "typography",
+      "sourceRange": {
+        "startMs": 23250,
+        "endMs": 28000
+      },
+      "sourceFrameBoundary": {
+        "start": 558,
+        "end": 672,
+        "clippedStart": false,
+        "clippedEnd": false
+      },
+      "description": "第二版影片来源"
+    },
+    {
+      "elementId": "e22",
+      "kind": "background",
+      "sourceRange": {
+        "startMs": 28000,
+        "endMs": 28400
+      },
+      "sourceFrameBoundary": {
+        "start": 672,
+        "end": null,
+        "clippedStart": false,
+        "clippedEnd": true
+      },
+      "description": "黑底新页"
+    },
+    {
+      "elementId": "e23",
+      "kind": "typography",
+      "sourceRange": {
+        "startMs": 28000,
+        "endMs": 28400
+      },
+      "sourceFrameBoundary": {
+        "start": 672,
+        "end": null,
+        "clippedStart": false,
+        "clippedEnd": true
+      },
+      "description": "倾斜白纸条及标题，首帧仅边缘"
+    },
+    {
+      "elementId": "e24",
+      "kind": "typography",
+      "sourceRange": {
+        "startMs": 28000,
+        "endMs": 28400
+      },
+      "sourceFrameBoundary": {
+        "start": 672,
+        "end": null,
+        "clippedStart": false,
+        "clippedEnd": true
+      },
+      "description": "黑底页出处"
+    },
+    {
+      "elementId": "e25",
+      "kind": "typography",
+      "sourceRange": {
+        "startMs": 18791.666666666668,
+        "endMs": 23250
+      },
+      "sourceFrameBoundary": {
+        "start": 451,
+        "end": 558,
+        "clippedStart": false,
+        "clippedEnd": false
+      },
+      "description": "卡内白字“每周”"
+    },
+    {
+      "elementId": "e26",
+      "kind": "typography",
+      "sourceRange": {
+        "startMs": 18791.666666666668,
+        "endMs": 23250
+      },
+      "sourceFrameBoundary": {
+        "start": 451,
+        "end": 558,
+        "clippedStart": false,
+        "clippedEnd": false
+      },
+      "description": "卡内白字“层”"
+    },
+    {
+      "elementId": "e27",
+      "kind": "typography",
+      "sourceRange": {
+        "startMs": 18791.666666666668,
+        "endMs": 23250
+      },
+      "sourceFrameBoundary": {
+        "start": 451,
+        "end": 558,
+        "clippedStart": false,
+        "clippedEnd": false
+      },
+      "description": "卡片下英文 4½ STORIES A WEEK"
+    }
+  ],
+  "substitutions": [
+    {
+      "elementId": "e02",
+      "assetId": "asset_4d6e7c29-2997-403e-86f6-cc1a4b25cec8",
+      "rootRange": [
+        318,
+        468
+      ],
+      "source": "静帧；原图裁取 x360–1120、y5270–5770，与 s02-snippet.png 完全逐像素一致"
+    },
+    {
+      "elementId": "e06",
+      "assetId": "asset_e8eac6fe-c25a-4d04-8616-bebb77c6665d",
+      "rootRange": [
+        338,
+        468
+      ],
+      "sourceRequestMs": [
+        0,
+        5416.666666666667
+      ]
+    },
+    {
+      "elementId": "e12",
+      "assetId": "asset_e8eac6fe-c25a-4d04-8616-bebb77c6665d",
+      "rootRange": [
+        468,
+        634
+      ],
+      "sourceRequestMs": [
+        0,
+        6916.666666666667
+      ]
+    },
+    {
+      "elementId": "e13",
+      "assetId": "asset_9d0da659-ad7f-46b9-9919-a382126d1593",
+      "rootRange": [
+        497,
+        634
+      ],
+      "sourceRequestMs": [
+        0,
+        5708.333333333333
+      ]
+    },
+    {
+      "elementId": "e14",
+      "assetId": "asset_d234233e-4778-4d5c-9e8c-1c82202931f7",
+      "rootRange": [
+        523,
+        634
+      ],
+      "sourceRequestMs": [
+        3000,
+        7625
+      ],
+      "lastRequestMs": 7583.333333333333
+    }
+  ],
+  "relations": [
+    {
+      "relationId": "r01",
+      "elementIds": [
+        "e02",
+        "e03",
+        "e04",
+        "e05",
+        "e06",
+        "e07",
+        "e25",
+        "e26",
+        "e27"
+      ],
+      "sourceFrames": [
+        457,
+        558
+      ],
+      "targetFrames": [
+        338,
+        468
+      ],
+      "description": "纸页、红标、红卡及建筑窄条共存。"
+    },
+    {
+      "relationId": "r02",
+      "elementIds": [
+        "e08",
+        "e09",
+        "e12"
+      ],
+      "sourceFrames": [
+        559,
+        672
+      ],
+      "targetFrames": [
+        468,
+        634
+      ],
+      "description": "计数及单位与第一图共存。"
+    },
+    {
+      "relationId": "r03",
+      "elementIds": [
+        "e12",
+        "e13",
+        "e15"
+      ],
+      "sourceFrames": [
+        577,
+        672
+      ],
+      "targetFrames": [
+        497,
+        634
+      ],
+      "description": "第一图保持，第二图及三角同场。"
+    },
+    {
+      "relationId": "r04",
+      "elementIds": [
+        "e12",
+        "e13",
+        "e14",
+        "e15",
+        "e16"
+      ],
+      "sourceFrames": [
+        594,
+        672
+      ],
+      "targetFrames": [
+        523,
+        634
+      ],
+      "description": "前两图保持，第三图由下入；两三角在。"
+    },
+    {
+      "relationId": "r05",
+      "elementIds": [
+        "e08",
+        "e12",
+        "e13",
+        "e14",
+        "e17",
+        "e18",
+        "e19"
+      ],
+      "sourceFrames": [
+        611,
+        672
+      ],
+      "targetFrames": [
+        533,
+        634
+      ],
+      "description": "结果、三图、引文及红标共存；目标引文局部 F215 已露出，红标需在完整引文可见后检查。"
+    },
+    {
+      "relationId": "r06",
+      "elementIds": [
+        "e22",
+        "e23",
+        "e24"
+      ],
+      "sourceFrames": [
+        672,
+        682
+      ],
+      "targetFrames": null,
+      "description": "黑底新页及斜标题，v9 无等价目标；主参考范围或改编待导演决定。 末尾在 28400ms 裁切，F681 为最后可见帧。"
+    }
+  ],
+  "migrationReview": {
+    "authorConclusion": "blocked",
+    "conclusion": "未连续看听原片与本片，且原片黑底纸条接管无对应；须导演决定主参考末段如何处理。"
+  }
+}

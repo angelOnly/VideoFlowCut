@@ -11,11 +11,13 @@ import { requireReferencePlayback } from "../../../../packages/edit-application/
 import { deviationDecisionSchema, deviationRequestSchema, referenceWatchModeSchema, playbackExcerptsSchema } from "../../../../packages/contracts/src/production-unit-handoff.js";
 import { freezeManuscript, manuscriptSchema } from "./manuscript.js";
 import type { ExportArtifact, JobRecord, RevisionRecord, ProductionResponsibility, ProjectSnapshot, SkillExecutionReport } from "@videocut/contracts";
-import { activeProductionAssignments, assignmentCoversScope, assignmentScopesOverlap, resolveAssignmentOwnership } from "../../../../packages/edit-application/src/production-coordination.js";
+import { activeProductionAssignments, assignmentCoversScope, assignmentScopesOverlap, resolveAssignmentOwnership, wholeFilmVisualLead } from "../../../../packages/edit-application/src/production-coordination.js";
 import { missingReviewRanges } from "../../../../packages/quality-system/src/editorial-review.js";
 import { unitDraftMatchesSnapshot } from "../../../../packages/edit-application/src/production-unit-handoff.js";
 import type { productionCoordinationSummary, productionCoordinationView } from "../production-briefs.js";
-import { HostDispatchLog, type AuthorProgress, type HostOrder, type HostTicket } from "./host-dispatch.js";
+import { HostDispatchConflict, HostDispatchLog, type AuthorProgress, type HostOrder, type HostTicket } from "./host-dispatch.js";
+import { observeProductionTarget, productionPhase } from "./diagnostics.js";
+import { classifyOrderRevisionCompatibility, type OrderRevisionCheck } from "./order-revision.js";
 import { directorOrderSchema, deliverySchema, handoffOrder, materialOrder, missingDraftObservation, preflightUnitDelivery, projectActionInput, recoverUnitDelivery, submitAuthorDelivery, type DirectorOrder } from "./author-deliveries.js";
 import { confirmMaterialInspection, InspectionChanged, MaterialInspectionError, prepareMaterialInspection, type HashOpenedMedia,
   type InspectionSnapshot, type PreparedInspection } from "./material-inspection.js";
@@ -25,6 +27,11 @@ type SummaryView = ReturnType<typeof productionCoordinationSummary>;
 export type Call = (<T>(name: string, args?: Record<string, unknown>, receiptKind?: "inspect_material") => Promise<T>) & {
   observeTarget?: (projectId: string, runId: string) => void;
   validateInput?: (name: string, args: Record<string, unknown>) => Promise<void>;
+  readProjectHead?: (projectId: string) => { profile: string; rootPath: string; snapshotRoot: string; revision: number; aspectRatio: string };
+  readRunReport?: (projectId: string, runId: string) => Promise<SkillExecutionReport>;
+  readCoordinationSummary?: (projectId: string, runId: string) => Promise<{ view: SummaryView; report: SkillExecutionReport; snapshot: ProjectSnapshot }>;
+  coordinationState?: (projectId: string) => { revision: number; fingerprint: string };
+  nextCheckpoints?: Map<string, { cursor: string; stamp: string }>;
 };
 const textField = z.string().trim().min(1);
 const originalText = z.string().refine(value => value.trim().length > 0, "需要非空原文");
@@ -119,7 +126,7 @@ async function optionalFile(path: string) {
   }
 }
 
-async function productionRun(task: Task, directory: string, call: Call, open: boolean) {
+async function resolveProductionTarget(task: Task, directory: string, call: Call, open: boolean) {
   if ((!task.projectId || !task.runId) && !task.operationId) throw new Error("提供项目和 Run，或提供开工操作编号");
   const pointer = join(directory, `${task.operationId}.project`);
   const savedId = task.operationId ? (await optionalFile(pointer)).trim() : "";
@@ -132,37 +139,64 @@ async function productionRun(task: Task, directory: string, call: Call, open: bo
       name: task.name, brief: task.brief, profile: "visual_explainer"
     });
     projectId = project.snapshot.project.id;
-    await appendFile(pointer, projectId, { flag: "wx" });
+    await appendFile(pointer, projectId, { flag: "wx" }).catch(async error => {
+      if (error.code !== "EEXIST" || (await optionalFile(pointer)).trim() !== projectId) throw error;
+    });
   }
-  const project = await call<InspectionSnapshot & { projectRoot: string }>(
-    "read_project", { project_id: projectId });
-  if (project.snapshot.project.profile !== "visual_explainer") throw new Error("本入口用于完整纯解说新片");
-  if (task.brief?.aspectRatio && task.brief.aspectRatio !== project.snapshot.project.brief.aspectRatio)
-    throw new Error("实际项目画幅与任务规格不符");
-  // SQLite 快照可能保留原项目的绝对路径。运行报告和素材都必须落在本次任务的项目目录。
-  const projectDirectory = join(resolve(task.workspace), "projects", projectId);
-  const [expected, reportRoot, assetRoot] = await Promise.all([projectDirectory, project.projectRoot, project.snapshot.project.rootPath].map(path => realpath(path)));
-  if (relative(expected, reportRoot) || relative(expected, assetRoot)) {
-    throw new Error(`项目受管目录与任务工作区不一致。预期 ${expected}，报告 ${reportRoot}，素材 ${assetRoot}。请先核对项目位置。`);
-  }
+  const id = projectId;
+  let loaded: Promise<InspectionSnapshot & { projectRoot: string }> | undefined;
+  const project = () => loaded ??= productionPhase("project.read", async () => {
+    const state = await call<InspectionSnapshot & { projectRoot: string }>("read_project", { project_id: id });
+    if (task.brief?.aspectRatio && task.brief.aspectRatio !== state.snapshot.project.brief.aspectRatio)
+      throw new Error("实际项目画幅与任务规格不符");
+    await verifyProjectRoot(state.snapshot.project.rootPath, id, task.workspace);
+    return state;
+  });
+  const head = await productionPhase("project.head", async () => {
+    const state = call.readProjectHead ? undefined : await project();
+    const result = state ? { rootPath: state.projectRoot, snapshotRoot: state.snapshot.project.rootPath,
+      profile: state.snapshot.project.profile, revision: state.revision.number, aspectRatio: state.snapshot.project.brief.aspectRatio }
+      : call.readProjectHead!(id);
+    if (result.profile !== "visual_explainer") throw new Error("本入口用于完整纯解说新片");
+    if (task.brief?.aspectRatio && task.brief.aspectRatio !== result.aspectRatio) throw new Error("实际项目画幅与任务规格不符");
+    await verifyProjectRoot(result.rootPath, id, task.workspace);
+    if (result.rootPath !== result.snapshotRoot) await verifyProjectRoot(result.snapshotRoot, id, task.workspace);
+    return result;
+  });
   const revisionPath = join(directory, `${task.operationId}.revision`);
   let runId = task.runId;
   if (!runId) {
     const initial = (await optionalFile(revisionPath)).trim();
     if (!open && !initial) throw new Error("请先用 open 建立制作任务");
-    if (!initial) await appendFile(revisionPath, String(project.revision.number), { flag: "wx" });
+    if (!initial) await appendFile(revisionPath, String(head.revision), { flag: "wx" });
     if (open) {
       const run = await call<SkillExecutionReport>("start_production_run", { project_id: projectId,
-        base_revision_id: initial ? Number(initial) : project.revision.number, intent: "full_creation", completion_scope: wholeProject,
+        base_revision_id: initial ? Number(initial) : head.revision, intent: "full_creation", completion_scope: wholeProject,
         operation_id: task.operationId, loaded_skills: ["project-basics", "production-coordinator"], delivery_review_required: true });
       runId = run.id;
     } else {
       runId = `production_run_${createHash("sha256").update(task.operationId!).digest("hex").slice(0, 32)}`;
     }
   }
-  const run = await call<SkillExecutionReport>("read_skill_execution_report", { project_id: projectId, run_id: runId });
+  call.observeTarget?.(id, runId);
+  observeProductionTarget({ projectId: id, runId, revision: head.revision });
+  const target = { project_id: id, run_id: runId };
+  const report = () => (call.readRunReport?.(id, runId) ?? call<SkillExecutionReport>("read_skill_execution_report", target)).then(run => {
+    requireFullProductionRun(run);
+    return run;
+  });
+  return { target, head, project, report };
+}
+
+function requireFullProductionRun(run: SkillExecutionReport) {
   if (run.intent !== "full_creation" || run.completionScope.kind !== "project") throw new Error("当前 Run 不是完整新制");
-  return { run, project };
+}
+
+async function verifyProjectRoot(path: string, projectId: string, workspace: string) {
+  const projectDirectory = join(resolve(workspace), "projects", projectId);
+  const [expected, actual] = await Promise.all([realpath(projectDirectory), resolve(path) === projectDirectory ? undefined : realpath(path)]);
+  if (!actual) return;
+  if (relative(expected, actual)) throw new Error(`项目受管目录与任务工作区不一致。预期 ${expected}，实际 ${actual}。`);
 }
 
 function saveAuthorReturn(cmd: Extract<Command, { action: "returned" }>, item: HostTicket, log: HostDispatchLog) {
@@ -305,15 +339,18 @@ async function freezeAuthorReturn(input: z.infer<typeof authorReturnSchema>, ite
   const order = item.context as (DirectorOrder & { manuscriptDirectory?: string }) | undefined;
   if (input.unitReturn) {
     const { sceneId, unitId, operationId } = input.unitReturn;
-    const target = order?.handoffUnits?.find(unit => unit.sceneId === sceneId && unit.unitId === unitId);
+    const targets = (order?.draftUnits ?? order?.handoffUnits)?.filter(unit => unit.sceneId === sceneId && unit.unitId === unitId);
+    const target = order?.handoffUnits && targets?.length === 1 ? order.handoffUnits.find(unit => unit.sceneId === sceneId && unit.unitId === unitId) : undefined;
     const entry = input.deliveries?.[0];
     const data = entry?.kind === "handoff" && "data" in entry ? entry.data : undefined;
     const creative = order?.expectedHandoff === "submit_draft";
-    if (item.sentTo !== input.agentId || !item.assignmentId || !order || (creative
+    if (item.sentTo !== input.agentId || !item.assignmentId || !order || targets?.length !== 1 || (creative
       ? !order.manuscriptDirectory || !input.manuscript || input.manuscript.units.length !== 1 || input.deliveries?.length
         || !order.draftUnits?.some(unit => unit.sceneId === sceneId && unit.unitId === unitId)
         || !input.manuscript.units.some(unit => unit.sceneId === sceneId && unit.unitId === unitId)
       : !target || input.manuscript || input.deliveries?.length !== 1 || !data
+        || !(data.action === order.expectedHandoff || data.action === "return_draft" && ["submit_comparison", "accept_draft"].includes(order.expectedHandoff!)
+          || data.action === "revise_comparison" && order.expectedHandoff === "accept_draft")
         || (order.expectedHandoff === "review_comparison" ? data.comparisonId !== target.comparisonId : data.draftId !== target.draftId)
         || (order as { inputs?: { units?: Array<{ draftId: string; error?: string }> } }).inputs?.units
           ?.some(unit => unit.draftId === target.draftId && unit.error))) {
@@ -478,21 +515,25 @@ export async function postAuthorReturn(workspace: string, input: z.infer<typeof 
   readFps?: (projectId: string, revision: number) => Promise<number>,
   onTarget?: (projectId: string, runId: string) => void, prepared?: PreparedUnitManuscript,
   loadReport?: (projectId: string, runId: string) => Promise<SkillExecutionReport>) {
-  const log = new HostDispatchLog(join(workspace, "production-dispatch"));
-  try {
-    const item = log.read(input.ticket);
-    if (!item) throw new Error("当前工作区没有这张委托");
-    const runKey = log.keyFor(item.ticket);
-    const projectId = runKey && (JSON.parse(runKey) as [string, string])[0];
-    if (projectId) onTarget?.(projectId, item.runId);
-    if (projectId && input.manuscript && !input.unitReturn && !item.reply && item.sentTo === input.agentId)
-      await verifyManuscriptPages(workspace, projectId, item, input.manuscript, loadReport);
-    const result = await freezeAuthorReturn(input, item, log,
-      projectId && readFacts ? () => readFacts(projectId, item.runId) : undefined,
-      projectId && readFps ? () => readFps(projectId, item.revision) : undefined, prepared);
-    log.commit();
-    return result;
-  } finally { log.close(); }
+  for (let attempt = 0; ; attempt++) {
+    const log = new HostDispatchLog(join(workspace, "production-dispatch"));
+    try {
+      const item = log.read(input.ticket);
+      if (!item) throw new Error("当前工作区没有这张委托");
+      const runKey = log.keyFor(item.ticket);
+      const projectId = runKey && (JSON.parse(runKey) as [string, string])[0];
+      if (projectId) onTarget?.(projectId, item.runId);
+      if (projectId && input.manuscript && !input.unitReturn && !item.reply && item.sentTo === input.agentId)
+        await verifyManuscriptPages(workspace, projectId, item, input.manuscript, loadReport);
+      const result = await productionPhase("author_return.validation", () => freezeAuthorReturn(input, item, log,
+        projectId && readFacts ? () => readFacts(projectId, item.runId) : undefined,
+        projectId && readFps ? () => readFps(projectId, item.revision) : undefined, prepared));
+      await productionPhase("host_dispatch.write", () => log.commit());
+      return result;
+    } catch (error) {
+      if (!(error instanceof HostDispatchConflict) || attempt >= 2) throw error;
+    } finally { log.close(); }
+  }
 }
 
 async function recordReceipt(cmd: Extract<Command, { action: "unavailable" | "sent" }>, item: HostTicket, log: HostDispatchLog, run: SkillExecutionReport, call: Call) {
@@ -608,6 +649,57 @@ function targetResults(item: HostTicket) {
   });
 }
 
+function deriveAuthorWorkState(item: HostTicket, transferred: (target: NonNullable<DirectorOrder["draftUnits"]>[number] | NonNullable<DirectorOrder["handoffUnits"]>[number]) => boolean = () => false) {
+  const deliveries = deliveryStatus(item) ?? [];
+  const reconciliation = deliveries.some(entry => entry.status === "pending") ? "pending" as const
+    : deliveries.some(entry => entry.status === "needs_attention") ? "failed" as const : "complete" as const;
+  const order = item.context as DirectorOrder | undefined;
+  const expected = order?.draftUnits ?? order?.handoffUnits;
+  const parts = Object.entries(item.unitReturns ?? {});
+  const result = { reconciliation, deliveries, parts: [] as typeof parts, reason: undefined as string | undefined,
+    pendingUnits: [] as Array<{ sceneId: string; unitId: string; startFrame: number; endFrame: number }> };
+  if (!expected) return { ...result, status: parts.length ? "unknown" as const : item.reply ? "released" as const
+    : item.completion ? "unknown" as const : "active" as const, reason: parts.length ? "原票缺少可对应的批次范围"
+      : item.completion && !item.reply ? "作者完成事件缺少正式回件" : undefined };
+  if (!expected.length || new Set(expected.map(unit => unit.unitId)).size !== expected.length)
+    return { ...result, status: "unknown" as const, reason: "原票缺少唯一的批次单元" };
+
+  const targets = expectedTargets(item);
+  const received = new Set<string>();
+  const validParts = parts.filter(([key, part]) => {
+    if (!Number.isInteger(part.start) || !Number.isInteger(part.end) || part.start < 0 || part.end > deliveries.length
+      || part.end <= part.start || part.operationId && key !== digest([part.operationId])) return false;
+    const indices = deliveries.slice(part.start, part.end).map(entry => entry.index);
+    const valid = targets.some(({ target, indexes }) => target.sceneId === part.sceneId && target.unitId === part.unitId
+      && indexes.some(index => indices.includes(index)));
+    if (valid) received.add(part.unitId);
+    return valid;
+  });
+  if (validParts.length !== parts.length)
+    return { ...result, parts: validParts, status: "unknown" as const, reason: "部分回件无法对应原票单元" };
+  const unavailable = (order as { inputs?: { units?: Array<{ draftId: string; error?: string }> } }).inputs?.units;
+  const pendingUnits = expected.filter(unit => !received.has(unit.unitId) && !transferred(unit)
+    && !("draftId" in unit && unavailable?.some(input => input.draftId === unit.draftId && input.error))
+    && !targets.some(entry => entry.target.unitId === unit.unitId && entry.indexes.length))
+    .map(({ sceneId, unitId, startFrame, endFrame }) => ({ sceneId, unitId, startFrame, endFrame }));
+  // 整票正式回件的欠项由导演续办。仅有宿主完成事件时，原票仍接受作者补交。
+  return { ...result, parts: validParts, pendingUnits, status: item.reply || !pendingUnits.length ? "released" as const : "active" as const };
+}
+
+function unitNotification(item: HostTicket, part: NonNullable<HostTicket["unitReturns"]>[string]) {
+  const entries = item.deliveryResults?.slice(part.start, part.end) ?? [];
+  const delivery = entries.find(result => result?.readback && typeof result.readback === "object" && "action" in result.readback);
+  const event = delivery?.readback as { operationId?: string; draft?: { id: string; path: string; sha256: string; materialTrial?: { path: string; sha256: string } }; draftId?: string } | undefined;
+  return { sceneId: part.sceneId, unitId: part.unitId, unitReturnId: part.operationId, operationId: event?.operationId ?? part.operationId,
+    revision: delivery?.revision ?? item.revision, draftId: event?.draft?.id ?? event?.draftId,
+    files: event?.draft ? { manuscript: { path: event.draft.path, sha256: event.draft.sha256 }, materialTrial: event.draft.materialTrial } : undefined };
+}
+
+function isWholeFilmVisualOrder(order: DirectorOrder | undefined) {
+  const task = order?.visualTask;
+  return order?.scope?.kind === "project" && (task?.kind === "produce" || task?.kind === "follow_work" && task.step === "inspect");
+}
+
 function notificationKey(item: HostTicket, directorAssignment: string) {
   return digest(["notify", item.ticket, directorAssignment, deliveryStatus(item), targetResults(item)]);
 }
@@ -636,12 +728,12 @@ async function submitPendingDeliveries(item: HostTicket, log: HostDispatchLog, p
     if (item.deliveryResults?.[index] || item.deliveryErrors?.[index]) continue;
     try {
       (item.deliveries ??= [])[index] ??= await readAuthorDelivery(input);
-      await preflightDelivery(item, index, projectId, call.validateInput, projectRoot);
+      await productionPhase("delivery.preflight", () => preflightDelivery(item, index, projectId, call.validateInput, projectRoot));
     }
     catch (error) { (item.deliveryErrors ??= {})[index] = error instanceof Error ? error.message : String(error); }
   }
   log.save(item);
-  log.checkpoint();
+  await productionPhase("host_dispatch.checkpoint", () => log.checkpoint());
   for (const [index, input] of (item.deliveryInputs ?? []).entries()) {
     if (item.deliveryResults?.[index] || input.kind === "director_order") continue;
     try {
@@ -651,7 +743,7 @@ async function submitPendingDeliveries(item: HostTicket, log: HostDispatchLog, p
           (item.deliveryResults ??= [])[index] = recovered;
           if (item.deliveryErrors) delete item.deliveryErrors[index];
           log.save(item);
-          log.checkpoint();
+          await productionPhase("host_dispatch.checkpoint", () => log.checkpoint());
           continue;
         }
       }
@@ -691,17 +783,17 @@ async function submitPendingDeliveries(item: HostTicket, log: HostDispatchLog, p
       if (scope && item.deliveryBaseRevisions?.[index] === undefined) {
         (item.deliveryBaseRevisions ??= {})[index] = effectiveRevision;
         log.save(item);
-        log.checkpoint();
+        await productionPhase("host_dispatch.checkpoint", () => log.checkpoint());
       }
-      (item.deliveryResults ??= [])[index] = await submitAuthorDelivery(call, projectId, item, index, effectiveRevision);
+      (item.deliveryResults ??= [])[index] = await productionPhase("delivery.register", () => submitAuthorDelivery(call, projectId, item, index, effectiveRevision));
       if (item.deliveryErrors) delete item.deliveryErrors[index];
     } catch (error) {
-      if (error instanceof ProductionConnectionError) throw error;
+      if (error instanceof ProductionConnectionError || error instanceof HostDispatchConflict) throw error;
       if (error instanceof Error && Reflect.get(error, "code") === "PRODUCTION_AUDIT_CONFLICT") continue;
       (item.deliveryErrors ??= {})[index] = error instanceof Error ? error.message : String(error);
     }
     log.save(item);
-    log.checkpoint();
+    await productionPhase("host_dispatch.checkpoint", () => log.checkpoint());
   }
 }
 
@@ -756,7 +848,9 @@ async function inspectBeforeIssue(task: Task, cmd: Extract<Command, { action: "i
     runKey = log.keyFor(item.ticket)!;
     if (log.list(runKey).some(issued => issued.key === digest([item.ticket, cmd.deliveryIndex]))) return;
   } finally { log.close(); }
-  const { run, project: latest } = await productionRun(task, directory, call, false);
+  const target = await resolveProductionTarget(task, directory, call, false);
+  const run = await target.report();
+  const latest = await target.project();
   if (runKey !== JSON.stringify([run.projectId, run.id])) throw new Error("当前制作没有这张派工回执");
   if (run.status === "completed" || run.status === "abandoned") throw new Error("该制作已结束");
   const data = signedOrder(source, cmd.deliveryIndex, projectDirector(latest.snapshot, run));
@@ -799,26 +893,62 @@ async function staleOrderReason(call: Call, projectId: string, source: HostTicke
 
 async function step(task: Task, cmd: Command, directory: string, log: HostDispatchLog, call: Call,
   inspection?: PreparedInspection | MaterialInspectionError) {
-  const { run, project: productionProject } = await productionRun(task, directory, call, cmd.action === "open");
-  call.observeTarget?.(run.projectId, run.id);
-  const context = { project_id: run.projectId, run_id: run.id };
-  const runKey = JSON.stringify([run.projectId, run.id]);
-  const tickets = log.list(runKey);
-  const managed = tickets.filter(item => !item.replacedByReviewTicketId
-    && ["DIRECTOR_START", "DIRECTOR_ORDER", "AUTHOR_RETURN", "DIRECTOR_RESUME"].includes(item.code));
+  const target = await resolveProductionTarget(task, directory, call, cmd.action === "open");
+  const context = target.target;
+  const runKey = JSON.stringify([context.project_id, context.run_id]);
+  const nextStamp = async () => {
+    if (!call.coordinationState) return;
+    try {
+      return await productionPhase("coordination.change_markers", () => {
+        const current = call.coordinationState!(context.project_id);
+        return { revision: current.revision, stamp: digest([current, log.fingerprint(runKey)]) };
+      });
+    } catch { return; }
+  };
+  const before = cmd.action === "next" ? await nextStamp() : undefined;
+  const checkpoint = call.nextCheckpoints?.get(runKey);
+  if (cmd.action === "next" && cmd.after && checkpoint?.cursor === cmd.after && before?.stamp === checkpoint.stamp) {
+    return { projectId: context.project_id, runId: context.run_id, revision: before.revision, cursor: checkpoint.cursor, unchanged: true as const };
+  }
+  const nextData = cmd.action === "next" ? await call.readCoordinationSummary?.(context.project_id, context.run_id) : undefined;
+  const run = nextData?.report ?? await target.report();
+  requireFullProductionRun(run);
+  if (nextData) await verifyProjectRoot(nextData.snapshot.project.rootPath, run.projectId, task.workspace);
+  const isManaged = (item: HostTicket) => !item.replacedByReviewTicketId
+    && ["DIRECTOR_START", "DIRECTOR_ORDER", "AUTHOR_RETURN", "DIRECTOR_RESUME"].includes(item.code);
+  const targeted = cmd.action === "read" || cmd.action === "sent" || cmd.action === "progress" || cmd.action === "reconcile"
+    || cmd.action === "unavailable" || cmd.action === "agent_completed" || cmd.action === "returned";
+  const addressed = targeted ? await productionPhase("host_dispatch.read_ticket", () =>
+    log.keyFor(cmd.ticket) === runKey ? log.read(cmd.ticket) : undefined) : undefined;
+  if (targeted && !addressed) throw new Error("当前制作没有这张派工回执");
+  const readOrder = addressed?.context as DirectorOrder | undefined;
+  const sharesProgress = cmd.action === "read" && addressed?.sentTo && readOrder?.stageReview?.purpose !== "visual_only";
+  const tickets = !targeted || cmd.action === "progress" && (cmd.replyToProgressId || cmd.assetId)
+    ? await productionPhase("host_dispatch.list", () => log.list(runKey)) : addressed ? [addressed] : [];
+  if (sharesProgress) tickets.push(...await productionPhase("host_dispatch.read_shared_progress", () =>
+    log.progressTickets(runKey).filter(item => item.ticket !== addressed?.ticket)));
+  const managed = tickets.filter(isManaged);
   const send = (item: HostTicket) => envelope(item, run.projectId, run.id, task);
-  const active = activeProductionAssignments(productionProject.snapshot, run.assignments);
-  const director = projectDirector(productionProject.snapshot, run);
+  const needsAssignmentView = !targeted || sharesProgress && tickets.some(item => item.progress?.length)
+    || cmd.action === "progress" && !!cmd.replyToProgressId;
+  const assignmentState = needsAssignmentView ? nextData?.snapshot ?? (await target.project()).snapshot : undefined;
+  const active = assignmentState ? activeProductionAssignments(assignmentState, run.assignments) : [];
+  const director = assignmentState ? projectDirector(assignmentState, run) : undefined;
   const ticketOwner = async (item: HostTicket, agentId: string) => {
     const responsibility = item.responsibility;
     if (!responsibility) return false;
     const report = item.runId === run.id ? run : await call<SkillExecutionReport>("read_skill_execution_report", {
       ...context, run_id: item.runId
     });
-    const owner = resolveAssignmentOwnership(productionProject.snapshot, report.assignments, responsibility, item.scope);
+    const snapshot = (await target.project()).snapshot;
+    if (isWholeFilmVisualOrder(item.context as DirectorOrder | undefined)) {
+      const lead = wholeFilmVisualLead(snapshot, report);
+      if (lead) return lead.assignmentId === item.assignmentId && lead.agentId === agentId;
+    }
+    const owner = resolveAssignmentOwnership(snapshot, report.assignments, responsibility, item.scope);
     const eligible = owner.status === "resolved" ? [owner.assignment]
       : owner.status === "unassigned" && (item.context as DirectorOrder | undefined)?.stageReview?.findingIds?.length
-        ? activeProductionAssignments(productionProject.snapshot, report.assignments) : [];
+        ? activeProductionAssignments(snapshot, report.assignments) : [];
     return eligible.some(entry => entry.assignmentId === item.assignmentId && entry.agentId === agentId
       && entry.responsibilities.includes(responsibility));
   };
@@ -842,8 +972,10 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
     .flatMap(ticket => ticket.decidedProgressIds ?? []));
   const sharedWith = (item: HostTicket) => {
     const sharing = item.context as { sourceTicket?: string; shareWithAssignmentIds?: string[]; shareWithOrderIndexes?: number[] } | undefined;
-    return [...(sharing?.shareWithAssignmentIds ?? []), ...(sharing?.shareWithOrderIndexes ?? []).map(index =>
-      tickets.find(ticket => ticket.key === digest([sharing?.sourceTicket, index]))?.assignmentId)];
+    return [...(sharing?.shareWithAssignmentIds ?? []), ...(sharing?.shareWithOrderIndexes ?? []).map(index => {
+      const key = digest([sharing?.sourceTicket, index]);
+      return sharesProgress ? log.assignmentForKey(runKey, key) : tickets.find(ticket => ticket.key === key)?.assignmentId;
+    })];
   };
   const recipients = (item: HostTicket, progress: AuthorProgress) => {
     const parent = entries.find(entry => entry.progress.id === progress.replyToProgressId)?.item;
@@ -857,7 +989,20 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
       notified: sentTo ?? [], decisionPending: !!record.needsDecision && !decided.has(record.id) };
   };
   if (cmd.action === "next") {
-    const view = await call<SummaryView>("read_production_status", { ...context, view: "coordination_summary" });
+    const view = nextData?.view ?? await call<SummaryView>("read_production_status", { ...context, view: "coordination_summary" });
+    const knownKeys = new Set(tickets.map(item => item.key));
+    const work = managed.map(item => ({ item, state: deriveAuthorWorkState(item, unit => {
+      if (!item.responsibility || !run.assignments.some(entry => entry.supersedesAssignmentId)) return false;
+      const owner = resolveAssignmentOwnership(assignmentState!, run.assignments, item.responsibility,
+        { kind: "frames", startFrame: unit.startFrame, endFrame: unit.endFrame });
+      if (owner.status !== "resolved" || owner.assignment.agentId === item.sentTo) return false;
+      let replaced = owner.assignment.supersedesAssignmentId;
+      while (replaced) {
+        if (replaced === item.assignmentId) return true;
+        replaced = run.assignments.find(assignment => assignment.assignmentId === replaced)?.supersedesAssignmentId;
+      }
+      return false;
+    }) }));
     const summary = { ...view, draftGaps: draftGaps(view), projectId: run.projectId, runId: run.id, runStatus: run.status, finalRevision: run.finalRevision,
       deliveryArtifactId: run.deliveryArtifactId, director, assignments: active,
       // 摘要仅保留变化索引；原话与附件仍从原票 read 获取。
@@ -874,14 +1019,15 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
             : `制作阶段进展 ${entry.progress.id}（原票 ${entry.item.ticket}）。请从当前制作票的 sharedProgress 查阅共享原件或回复。`
         }))),
       dispatches: managed.filter(item => !item.sentTo && !item.unavailableReason).map(send),
-      outstanding: managed.filter(item => item.sentTo && !item.reply && !item.unavailableReason).map(send),
+      outstanding: work.filter(({ item, state }) => item.sentTo && !item.unavailableReason && state.status !== "released")
+        .map(({ item, state }) => ({ ...send(item), authorWork: { status: state.status, reason: state.reason, pendingUnits: state.pendingUnits } })),
       unavailable: managed.filter(item => item.unavailableReason).map(send),
-      pendingReconciliations: managed.filter(item => item.sentTo && (item.reply || item.unitReturns) && deliveryStatus(item)?.some(d => d.status === "pending")).map(item => item.ticket),
-      pendingUnitNotifications: director ? managed.flatMap(item => Object.entries(item.unitReturns ?? {}).flatMap(([id, part]) => {
-        const entries = deliveryStatus(item)?.slice(part.start, part.end);
+      pendingReconciliations: work.filter(({ item, state }) => item.sentTo && (item.reply || item.unitReturns) && state.reconciliation === "pending").map(({ item }) => item.ticket),
+      pendingUnitNotifications: director ? work.flatMap(({ item, state }) => state.parts.flatMap(([id, part]) => {
+        const entries = state.deliveries.slice(part.start, part.end);
         const key = digest(["notify-unit", item.ticket, director.assignmentId, id]);
-        return entries?.length && entries.every(entry => entry.status !== "pending") && !tickets.some(ticket => ticket.key === key)
-          ? [{ sourceTicket: item.ticket, unitReturnId: part.operationId ?? id }] : [];
+        return entries.length && entries.every(entry => entry.status !== "pending") && !knownKeys.has(key)
+          ? [{ sourceTicket: item.ticket, ...unitNotification(item, part), unitReturnId: part.operationId ?? id }] : [];
       })) : [],
       pendingNotifications: managed.filter(item => director && item.sentTo && item.reply && item.responsibility !== "director"
         && !deliveryStatus(item)?.some(d => d.status === "pending")
@@ -901,15 +1047,27 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
         }, {}),
       pendingOrders: managed.filter(item => director && item.sentTo && item.assignmentId === director.assignmentId)
         .flatMap(item => (item.deliveries ?? []).flatMap((entry, index) => entry?.kind === "director_order"
-          && !item.orderErrors?.[index] && !tickets.some(issued => issued.key === digest([item.ticket, index]))
+          && !item.orderErrors?.[index] && !knownKeys.has(digest([item.ticket, index]))
           ? [{ sourceTicket: item.ticket, deliveryIndex: index }] : [])),
       returns: tickets.filter(item => item.reply || item.unitReturns).map(item => ({ ticket: item.ticket, responsibility: item.responsibility,
         inputRevision: item.revision, scope: item.scope, dispatchWaitMs: dispatchWaitMs(item),
         returnedBy: item.returnedBy, completion: item.completion, deliveries: deliverySummary(item),
         targetResults: targetResults(item) })) };
     // 游标只比较摘要；客户端持有完整快照时才可直接使用 unchanged。
-    const cursor = digest(summary);
-    if (cmd.after === cursor) return { projectId: run.projectId, runId: run.id, revision: view.revision, cursor, unchanged: true as const };
+    const after = await nextStamp();
+    const consistent = before && after?.stamp === before.stamp && before.revision === view.revision;
+    const cursor = digest([summary, after?.stamp]);
+    // 已进入校样、采用或审阅阶段的摘要可能依赖可在版本外失效的原件，继续实际读回。
+    const state = assignmentState!;
+    if (consistent && run.status === "active" && !run.unitHandoffs?.length && !run.deliveryArtifactId
+      && !run.editorialReview && !run.editorialReviewHistory?.length && !run.composedFrameEvidence?.length
+      && !state.timeline.items.length && !state.effectCues.length && !state.visualTreatments.length) {
+      call.nextCheckpoints?.delete(runKey);
+      if (call.nextCheckpoints && call.nextCheckpoints.size >= 32) call.nextCheckpoints.delete(call.nextCheckpoints.keys().next().value!);
+      call.nextCheckpoints?.set(runKey, { cursor, stamp: before.stamp });
+    } else call.nextCheckpoints?.delete(runKey);
+    if (cmd.after === cursor && (consistent || !call.coordinationState))
+      return { projectId: run.projectId, runId: run.id, revision: view.revision, cursor, unchanged: true as const };
     return { ...summary, cursor };
   }
   async function currentTrialAction(item: HostTicket, order: DirectorOrder) {
@@ -994,8 +1152,7 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
     return { progressId: cmd.progressId, agentId: cmd.agentId, recorded: "progress_sent" as const };
   }
   const findIssued = (key: string) => tickets.find(item => item.key === key);
-  const project = () => call<{ revision: { number: number }; snapshot: Parameters<typeof assignmentCoversScope>[0] }>(
-    "read_project", { project_id: run.projectId });
+  const project = target.project;
   if (cmd.action === "open") {
     if (!run.unitHandoffs?.length) await call("prepare_production_library", { project_id: run.projectId, library: "creative" })
       .catch(error => console.error("创意库索引准备未提交", error));
@@ -1028,7 +1185,8 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
     if (source.replacedByReviewTicketId) throw new Error("这张审片票已由新版接替");
     if (!director || (!source.reply && !source.unitReturns) || !source.sentTo)
       throw new Error("需要已送达的专业作者回件及现任导演");
-    const part = cmd.unitReturnId ? (source.unitReturns?.[digest([cmd.unitReturnId])] ?? source.unitReturns?.[cmd.unitReturnId]) : undefined;
+    const part = cmd.unitReturnId ? deriveAuthorWorkState(source).parts.find(([key, entry]) =>
+      entry.operationId === cmd.unitReturnId || key === cmd.unitReturnId)?.[1] : undefined;
     if (cmd.unitReturnId && !part || !part && !source.reply) throw new Error("未取得该票的正式回件");
     const deliveries = part ? deliveryStatus(source)?.slice(part.start, part.end) : deliveryStatus(source);
     if (deliveries?.some(item => item.status === "pending")) throw new Error("请先对账正式交件");
@@ -1039,7 +1197,8 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
       key, code: "AUTHOR_RETURN", runId: run.id, revision: (await project()).revision.number, scope: source.scope,
       responsibility: "director", skills: director.skillIds, assignmentId: director.assignmentId, agentId: director.agentId,
       needsAssignment: false, prompt: "请领取原作者回件，查看正式登记结果并决定下一步。",
-      context: { sourceTicket: source.ticket, assignmentId: source.assignmentId, materialObservation: source.materialObservation, deliveries, unitReturn: part, targetResults: part
+      context: { sourceTicket: source.ticket, assignmentId: source.assignmentId, materialObservation: source.materialObservation, deliveries,
+        unitReturn: part && { ...part, ...unitNotification(source, part) }, targetResults: part
         ? results.filter(result => result.target.sceneId === part.sceneId && result.target.unitId === part.unitId) : results }
     }));
   }
@@ -1101,24 +1260,38 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
     const latest = await project();
     const { revision, snapshot } = data.stageReview && data.inputRevision !== latest.revision.number
       ? await call<typeof latest>("read_project", { project_id: run.projectId, revision: data.inputRevision }) : latest;
+    let revisionCheck: OrderRevisionCheck | undefined;
     if (data.inputRevision !== revision.number && !inspection?.sourceOnly) {
-      const draftEvent = run.unitHandoffs?.find(event => event.action === "submit_draft" && event.draft.id === data.draftId);
-      if (!draftEvent || draftEvent.action !== "submit_draft" || !data.expectedHandoff || !unitDraftMatchesSnapshot(draftEvent.draft, snapshot)) {
-        throw new Error(await staleOrderReason(call, run.projectId, source, cmd.deliveryIndex, data, latest));
+      if (data.expectedHandoff === "submit_draft" && !data.draftId) {
+        try {
+          const signed = await call<InspectionSnapshot>("read_project", { project_id: run.projectId, revision: data.inputRevision });
+          const history = await call<Array<Pick<RevisionRecord, "number" | "impact">>>("list_revisions", { project_id: run.projectId });
+          revisionCheck = await productionPhase("revision.compare_inputs", () => classifyOrderRevisionCompatibility(data, signed, latest, history, run));
+        } catch (error) {
+          if (error instanceof ProductionConnectionError) throw error;
+          revisionCheck = { status: "unknown", signedRevision: data.inputRevision, checkedRevision: revision.number,
+            details: [error instanceof Error ? error.message : String(error)] };
+        }
+        if (revisionCheck.status !== "safe_to_continue") throw new Error(`导演票 ${source.ticket} 第 ${cmd.deliveryIndex + 1} 项 R${revisionCheck.signedRevision} → R${revisionCheck.checkedRevision} ${revisionCheck.status}，委托范围 ${JSON.stringify(data.scope)}。${revisionCheck.details.join("、")}。请导演核对。`);
+      } else {
+        const draftEvent = run.unitHandoffs?.find(event => event.action === "submit_draft" && event.draft.id === data.draftId);
+        if (!draftEvent || draftEvent.action !== "submit_draft" || !data.expectedHandoff || !unitDraftMatchesSnapshot(draftEvent.draft, snapshot)) {
+          throw new Error(await staleOrderReason(call, run.projectId, source, cmd.deliveryIndex, data, latest));
+        }
+        const old = (await call<{ snapshot: typeof snapshot }>("read_project", { project_id: run.projectId, revision: data.inputRevision })).snapshot;
+        const sceneId = draftEvent.draft.sceneId;
+        const scenes = (state: typeof snapshot) => {
+          const mains = state.scenes.filter(s => s.type === "ExplainerScene").sort((a, b) => a.startFrame - b.startFrame);
+          const index = mains.findIndex(s => s.id === sceneId);
+          return index < 0 ? [] : mains.slice(Math.max(0, index - 1), index + 2);
+        };
+        const changes: string[] = [];
+        if (!isDeepStrictEqual(scenes(old), scenes(snapshot))) changes.push(`场面 ${sceneId} 或相邻接点`);
+        if (!isDeepStrictEqual(old.speechAsset, snapshot.speechAsset)) changes.push("旁白声音");
+        if (old.timeline.fps !== snapshot.timeline.fps || old.timeline.width !== snapshot.timeline.width || old.timeline.height !== snapshot.timeline.height)
+          changes.push("画布或帧率");
+        if (changes.length) throw new Error(`导演票 ${source.ticket} 第 ${cmd.deliveryIndex + 1} 项的${changes.join("、")}已变化，R${data.inputRevision} → R${revision.number}。请导演核对后重新签发`);
       }
-      const old = (await call<{ snapshot: typeof snapshot }>("read_project", { project_id: run.projectId, revision: data.inputRevision })).snapshot;
-      const sceneId = draftEvent.draft.sceneId;
-      const scenes = (state: typeof snapshot) => {
-        const mains = state.scenes.filter(s => s.type === "ExplainerScene").sort((a, b) => a.startFrame - b.startFrame);
-        const index = mains.findIndex(s => s.id === sceneId);
-        return index < 0 ? [] : mains.slice(Math.max(0, index - 1), index + 2);
-      };
-      const changes: string[] = [];
-      if (!isDeepStrictEqual(scenes(old), scenes(snapshot))) changes.push(`场面 ${sceneId} 或相邻接点`);
-      if (!isDeepStrictEqual(old.speechAsset, snapshot.speechAsset)) changes.push("旁白声音");
-      if (old.timeline.fps !== snapshot.timeline.fps || old.timeline.width !== snapshot.timeline.width || old.timeline.height !== snapshot.timeline.height)
-        changes.push("画布或帧率");
-      if (changes.length) throw new Error(`导演票 ${source.ticket} 第 ${cmd.deliveryIndex + 1} 项的${changes.join("、")}已变化，R${data.inputRevision} → R${revision.number}。请导演核对后重新签发`);
     }
     if (!assignmentCoversScope(snapshot, run.completionScope, data.scope)) throw new Error("委托超出制作范围");
     let targetRun = run;
@@ -1159,7 +1332,9 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
     const recipient = candidates.find(item => item.assignmentId === data.assignmentId);
     // 问题复查的帧段可随新版接点移动，导演仍可把明确的新范围交给原质量作者。
     const stageRecheck = data.stageReview?.findingIds?.length;
-    const ownership = resolveAssignmentOwnership(snapshot, targetRun.assignments, data.responsibility, data.scope);
+    const lead = isWholeFilmVisualOrder(data) ? wholeFilmVisualLead(snapshot, targetRun) : undefined;
+    const ownership = lead ? { status: "resolved" as const, assignment: lead }
+      : resolveAssignmentOwnership(snapshot, targetRun.assignments, data.responsibility, data.scope);
     if (ownership.status === "mixed") throw new Error("委托涉及多个负责人或未分派范围，请导演按实际负责人拆分");
     if (data.assignmentId && (!recipient?.responsibilities.includes(data.responsibility)
       || (ownership.status === "resolved" ? ownership.assignment.assignmentId !== recipient.assignmentId : !stageRecheck))) {
@@ -1344,8 +1519,11 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
         ...(data.skillIds ?? recipient?.skillIds ?? [])])],
       assignmentId: recipient && !data.replacementReason ? recipient.assignmentId : `author-${key}`,
       agentId: data.replacementReason ? undefined : recipient?.agentId ?? namedAgent, needsAssignment: !recipient || !!data.replacementReason,
-      prompt: look ? "核看本票素材，按检查项交观察、取景和补材需求。" : data.body!, context: { ...data, body: undefined, sourceTicket: source.ticket, deliveryIndex: cmd.deliveryIndex, inputs, manuscriptDirectory, draftBaselines }
+      prompt: look ? "核看本票素材，按检查项交观察、取景和补材需求。" : data.body!, context: { ...data, body: undefined, sourceTicket: source.ticket, deliveryIndex: cmd.deliveryIndex, inputs, manuscriptDirectory, draftBaselines, revisionCheck }
     };
+    // 出票前重新核对核验期间可能由其他正式入口推进的版本和接替分派。
+    if (revisionCheck && (await target.report()).auditVersion !== run.auditVersion) throw new InspectionChanged("核验期间制作记录已变化");
+    if (call.readProjectHead && call.readProjectHead(run.projectId).revision !== latest.revision.number) throw new InspectionChanged("核验期间项目版本已变化");
     const item = previousReview ? log.replaceReview(runKey, hostOrder, previousReview)
       : log.issue(runKey, hostOrder, data.replacementReason ? recipient?.assignmentId : undefined);
     return send(item);
@@ -1391,7 +1569,7 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
     }
     const preparation = item.trialPreparations?.[cmd.prepareJobId];
     if (!preparation || ticketOrder?.handoffUnits && preparation.draftId !== order.draftId) throw new Error("固定源码须来自本票的当前单元");
-    const original = await call<JobRecord>("track_job", { job_id: cmd.prepareJobId });
+    const original = await productionPhase("proof.read_source_receipt", () => call<JobRecord>("track_job", { job_id: cmd.prepareJobId }));
     if (original.status !== "succeeded" || original.result?.kind !== "motion_work")
       throw new Error("固定源码尚未就绪，先读取原任务");
     const range = cmd.proofRange ?? preparation;
@@ -1404,6 +1582,7 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
         endFrame: preparation.rootStartFrame + range.endFrame - preparation.startFrame
       }
     });
+    observeProductionTarget({ jobId: job.id, revision: view.revision });
     (item.trialProofs ??= {})[job.id] = original.id;
     log.save(item);
     const { editorUrl } = await call<{ editorUrl: string }>("get_editor_url", {
@@ -1520,15 +1699,17 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
     if (item.completion && item.completion.eventId !== cmd.eventId) throw new Error("原票已登记另一完成事件");
     const completion = item.completion ?? { eventId: cmd.eventId, completedAt: new Date().toISOString() };
     if (cmd.finalMessageReceived) completion.finalMessageReceivedAt ??= new Date().toISOString();
-    if (item.reply && !deliveryStatus(item)?.some(delivery => delivery.status === "pending")) completion.reconciledAt ??= new Date().toISOString();
+    const work = deriveAuthorWorkState(item);
+    if (work.status === "released" && work.reconciliation !== "pending") completion.reconciledAt ??= new Date().toISOString();
     log.save({ ...item, completion });
     // 宿主消息只记录送达。正式原件仍由作者提交，再由原对账流程登记。
-    return { ticket: item.ticket, completion, awaitingAuthorReturn: !item.reply };
+    return { ticket: item.ticket, completion, awaitingAuthorReturn: work.status !== "released" };
   }
   if (cmd.action === "reconcile") {
     if (!item.sentTo || (!item.reply && !item.unitReturns)) throw new Error("先确认实际送达与作者回件");
-    await submitPendingDeliveries(item, log, run.projectId, call, productionProject.projectRoot);
-    if (item.reply && item.completion && !deliveryStatus(item)?.some(delivery => delivery.status === "pending")) {
+    await productionPhase("submit_pending_deliveries", () => submitPendingDeliveries(item, log, run.projectId, call, target.head.rootPath));
+    const work = deriveAuthorWorkState(item);
+    if (item.completion && work.status === "released" && work.reconciliation !== "pending") {
       item.completion.reconciledAt ??= new Date().toISOString();
       log.save(item);
     }
@@ -1538,7 +1719,7 @@ async function step(task: Task, cmd: Command, directory: string, log: HostDispat
     const view = await call<View>("read_production_status", { ...context, view: "coordination" });
     const ids = cmd.handling?.flatMap(entry => entry.resolution.kind === "job" ? [entry.resolution.jobId] : []) ?? [];
     const jobs = await Promise.all(ids.map(id => call<JobRecord>("track_job", { job_id: id })));
-    return { scenes: view.sceneHandoffs, jobs: jobs.filter(job => job.projectId === run.projectId), director };
+    return { scenes: view.sceneHandoffs, jobs: jobs.filter(job => job.projectId === run.projectId), director: projectDirector((await project()).snapshot, run) };
   }, async () => (await call<{ snapshot: ProjectSnapshot }>("read_project", {
     project_id: run.projectId, revision: item.revision
   })).snapshot.timeline.fps);
@@ -1562,11 +1743,12 @@ export async function advanceProduction(task: Task, command: Command, call: Call
       const log = new HostDispatchLog(directory, command.action === "next" || command.action === "read");
       try {
         const result = await step(task, command, directory, log, call, inspection);
-        log.commit();
+        if (command.action !== "next" && command.action !== "read") await productionPhase("host_dispatch.write", () => log.commit());
         return result;
       } finally { log.close(); }
     } catch (error) {
       if (!attempt && error instanceof InspectionChanged) continue;
+      if (attempt < 2 && error instanceof HostDispatchConflict) continue;
       if (command.action === "issue" && error instanceof MaterialInspectionError)
         throw new Error(`导演票 ${command.sourceTicket} 第 ${command.deliveryIndex + 1} 项。${error.message}`, { cause: error });
       throw error;

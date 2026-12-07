@@ -29,6 +29,10 @@
 
 主导演在自己的票用 `post_production_author_return` 提交 `deliveries`。专业委托共用 `kind:"director_order"` 及 `data` 中的 `responsibility、inputRevision、scope`。普通委托另填 `body、expected`。续派填原 `assignmentId`，指定相容岗位作者填 `recipientAgentId`，接替填 `replacementReason`。`inputRefs` 给可打开的原件或回执。创意和整片视觉由不同作者承担。迟加入的创意作者用新票的 `inputRefs` 领取已有素材或进展。
 
+### 过期照排票的安全续接
+
+读取 `revisionCheck` 中的原签发版、核对版和比较事实。`safe_to_continue` 表示本票场面、接点、旁白、画布、素材及签发输入一致，且中间版本无相交影响。可沿同一票继续，`inputRevision` 保留签发版本。`conflict` 或 `unknown` 时由导演核对提示的范围、变化或缺失字段，决定重新签发、缩小范围或调整任务。
+
 ### 视觉看料票
 
 每项单独放入 `deliveries`。看料票省略 `body、expected、expectedHandoff` 等正式交接字段。显式填 `assetIds`，检查项至少选一项，可选取景 `framing`、可辨性 `readability`、源内动作 `source_action`、相邻实料 `adjacent_material`。待料和点名各一例，签票时换成本项目的版本和 ID。
@@ -79,7 +83,7 @@ A 写在正式正文中，`template.research` 保存结构化观察索引。
 
 已登记研究只引用当前研究决定编号，不重复创建研究记录。
 
-多场票正式交其中一场时，在 post_production_author_return 增加 unitReturn，给出本票的 sceneId、unitId 和本次操作的 operationId。manuscript.units 只放这一个单元，research 引用已有决定或本次对应的研究项。received 表示宿主已收原件。用 coordinate_production 的 read 读到登记的 submit_draft 事件和 draftId 后，该场才有正式稿。余下场面沿当前票继续。整票收尾时交剩余成果和 remaining。
+多场票逐单元交件时，在 post_production_author_return 增加 unitReturn，给出本票的 sceneId、unitId 和本次操作的 operationId。manuscript.units 只放这一个单元，research 引用已有决定或本次对应的研究项。received 表示宿主已收原件。用 coordinate_production 的 read 读到登记的 submit_draft 事件和 draftId 后，该单元有正式稿，导演可签视觉独立接件票。余下单元沿当前票继续。交齐可释放作者，登记失败的单元仍随原票交导演办理。
 
 ### 视觉作者正式试剪票
 

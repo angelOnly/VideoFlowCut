@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "format": "commonjs",
-  "releaseId": "release-7897b563443ca56d7321e7b68249d75ffc7802f9f9d61b2367009689b3e6023e",
-  "pluginVersion": "0.1.154",
+  "releaseId": "release-90ec5cf55c491a52ca00f9c6d92591fe034353a43b26750a92cf2b005c8b1b00",
+  "pluginVersion": "0.1.155",
   "runtimeEntry": "runtime.cjs",
   "mcpEntry": "mcp.cjs",
   "remotionEntry": "remotion/render-entry.cjs",

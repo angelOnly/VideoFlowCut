@@ -208,13 +208,14 @@ export function registerReviewTools(groups: McpToolGroups, context: McpContext) 
       if (view && (!project_id || !run_id)) throw new DomainError("协调视图需要 project_id 和 run_id", "PRODUCTION_STATUS_CONTEXT_REQUIRED");
       if (draft_id && view !== "coordination") throw new DomainError("draft_id 需要 coordination 视图", "PRODUCTION_STATUS_CONTEXT_REQUIRED");
       const projectId = projectIdFrom(project_id);
-      const status = await application.readProductionStatus(projectId, context);
       if (view && run_id) {
         const report = await application.readSkillExecutionReport({ projectId, runId: run_id });
-        return asText(view === "coordination_summary" ? productionCoordinationSummary(status, report, application)
+        const state = application.readProject(projectId);
+        const status = await application.readProductionStatus(projectId, context, { report, state });
+        return asText(view === "coordination_summary" ? productionCoordinationSummary(status, report, state.snapshot)
           : await productionCoordinationView(status, report, skillsRoot, application, draft_id));
       }
-      return asText(status);
+      return asText(await application.readProductionStatus(projectId, context));
     } catch (error) { return asError(error); }
   });
 

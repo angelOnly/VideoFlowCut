@@ -15,6 +15,7 @@ export type PreparedInspection = {
 export class MaterialInspectionError extends Error {}
 // 预检依据在出票前又变了。调用方释放派工锁后可补核一次。
 export class InspectionChanged extends MaterialInspectionError {}
+export class MaterialFingerprintMismatch extends Error {}
 
 function sameFile(a: BigIntStats, b: BigIntStats) {
   return a.isFile() && b.isFile() && a.dev === b.dev && a.ino === b.ino && a.size === b.size
@@ -90,12 +91,16 @@ async function readFileIdentity(root: string, managedPath: string, expected: str
       sha256 = cached?.sha256 ?? await hash(file);
       if (!sameFile(state, await file.stat({ bigint: true }))) throw new InspectionChanged("流式读取期间文件已改写");
       await checkPath();
-      if (sha256 !== expected) throw new Error("受管文件实测 SHA-256 与登记指纹不同");
+      if (sha256 !== expected) throw new MaterialFingerprintMismatch("受管文件实测 SHA-256 与登记指纹不同");
     }
     const checked = { path, state, sha256 };
     cache.set(key, checked);
     return checked;
   } finally { await file.close(); }
+}
+
+export async function verifyManagedMediaFingerprint(root: string, managedPath: string, expected: string) {
+  await readFileIdentity(root, managedPath, expected, new Map(), hashMediaFile);
 }
 
 /** 签发快照决定授权对象的类型。只有点名的源文件需要在派工写事务外读字节。 */

@@ -7,6 +7,7 @@ import type { Asset, ProjectSnapshot, TimelineItem, VlogShotAnalysis, SourceRevi
 import { assetById, DomainError, millisecondsToFrames, resolveCompositionReachability } from "@videocut/domain";
 import { probeMedia, runProcess } from "@videocut/speech";
 import { classifySourceReviewFailure, createSourceReviewDiagnostics, finishSourceReviewDiagnostics, SourceReviewOutputEmptyError } from "./source-review-diagnostics.js";
+import { observeProductionTarget, productionPhase } from "./production/diagnostics.js";
 
 /**
  * 原素材审阅的三种证据密度。它们只读取、解码和缓存原素材，不会写入项目 Revision。
@@ -782,11 +783,14 @@ export async function inspectAsset(application: EditingApplication, input: Inspe
   // 进程依赖仅供隔离回归注入；HTTP/MCP 不接受命令或路径参数。
   const process = dependencies.runProcess ?? runProcess;
   const diagnostics = createSourceReviewDiagnostics();
-  const state = application.readProject(input.projectId);
+  const state = await productionPhase("asset.project_metadata", () => application.readProject(input.projectId));
   const snapshot = state.snapshot;
+  observeProductionTarget({ revision: state.revision.number });
   const asset = assetById(snapshot, input.assetId);
-  const managedSourcePath = sourcePath(snapshot, asset);
-  const sourceMedia = mediaFile(snapshot, toRelativePath(snapshot, managedSourcePath));
+  const { managedSourcePath, sourceMedia } = await productionPhase("asset.managed_path", () => {
+    const managedSourcePath = sourcePath(snapshot, asset);
+    return { managedSourcePath, sourceMedia: mediaFile(snapshot, toRelativePath(snapshot, managedSourcePath)) };
+  });
   const transcript = transcriptFor(snapshot, asset.id);
   // 素材尚未 ready 时没有可信源范围，只返回整个 Asset 已登记的使用事实。
   const assetUsage = sourceUsage(snapshot, asset.id);
@@ -835,11 +839,11 @@ export async function inspectAsset(application: EditingApplication, input: Inspe
   }
   if (asset.motion) {
     const expectedHash = asset.motion.preview?.hash ?? asset.sourceHash;
-    if (!expectedHash || await hashFile(managedSourcePath) !== expectedHash) throw new DomainError("作品审阅表示已改变，不能复用旧版本证据", "MOTION_REVIEW_MEDIA_CHANGED");
+    if (!expectedHash || await productionPhase("asset.hash", () => hashFile(managedSourcePath)) !== expectedHash) throw new DomainError("作品审阅表示已改变，不能复用旧版本证据", "MOTION_REVIEW_MEDIA_CHANGED");
   }
   let reviewDuration = durationFrames(snapshot, asset);
   if (reviewDuration && isReviewableVideo(asset) && existsSync(managedSourcePath)) {
-    const visualDuration = await visualDurationFrames(snapshot, asset, managedSourcePath, process, diagnostics);
+    const visualDuration = await productionPhase("asset.probe", () => visualDurationFrames(snapshot, asset, managedSourcePath, process, diagnostics));
     if (visualDuration) reviewDuration = Math.min(reviewDuration, visualDuration);
   }
   const range = sourceReviewRange(snapshot, asset, input, reviewDuration);
@@ -857,7 +861,7 @@ export async function inspectAsset(application: EditingApplication, input: Inspe
       asset,
       sourceMedia,
       contactSheet: { frames: [], density: "low" },
-      audio: await inspectAudio({ process, diagnostics, snapshot, asset, sourcePath: managedSourcePath, key: "metadata-only" }),
+      audio: await productionPhase("asset.audio", () => inspectAudio({ process, diagnostics, snapshot, asset, sourcePath: managedSourcePath, key: "metadata-only" })),
       transcript,
       shots: reviewShots(snapshot, asset.id),
       usage: assetUsage,
@@ -868,21 +872,21 @@ export async function inspectAsset(application: EditingApplication, input: Inspe
 
   const path = managedSourcePath;
   let contentHash = asset.motion?.preview?.hash ?? asset.sourceHash;
-  if (!contentHash) try { contentHash = await hashFile(path); }
+  if (!contentHash) try { contentHash = await productionPhase("asset.hash", () => hashFile(path)); }
   catch (error) { diagnostics.issues.push(classifySourceReviewFailure(error, "metadata")); }
   const contactSheetFrames = frameCountFor(input, range);
   // 身份读取失败只用于生成诊断；平台故障时不会使用这个占位身份写缓存。
   const key = cacheKey({ contentHash: contentHash ?? "unavailable", mode: input.mode, range, contactSheetFrames });
   const isVideo = isReviewableVideo(asset);
   const platformFailed = () => diagnostics.issues.some(issue => issue.owner === "platform");
-  const frames = isVideo && !platformFailed() ? await createContactSheet({
+  const frames = isVideo && !platformFailed() ? await productionPhase("asset.decode_contact_sheet", () => createContactSheet({
     process, diagnostics,
     snapshot,
     sourcePath: path,
     range,
     frames: sampleFrames(range.startFrame, range.endFrame, contactSheetFrames),
     key
-  }) : [];
+  })) : [];
   if (isVideo && platformFailed() && diagnostics.components.contactSheet === "not_requested") {
     diagnostics.requestedFrames = sampleFrames(range.startFrame, range.endFrame, contactSheetFrames).length;
     diagnostics.components.contactSheet = "skipped";
@@ -892,7 +896,7 @@ export async function inspectAsset(application: EditingApplication, input: Inspe
     diagnostics.continuousReview = "unavailable";
     if (platformFailed()) diagnostics.components.proxy = "skipped";
     else try {
-      proxy = await createRangeProxy({ process, snapshot, asset, sourcePath: path, range, key });
+      proxy = await productionPhase("asset.decode_proxy", () => createRangeProxy({ process, snapshot, asset, sourcePath: path, range, key }));
       diagnostics.components.proxy = "complete";
       diagnostics.continuousReview = "available";
     } catch (error) {
@@ -902,7 +906,7 @@ export async function inspectAsset(application: EditingApplication, input: Inspe
   }
   const audio: SourceReviewResponse["audio"] = platformFailed()
     ? { hasAudio: Boolean(asset.metadata.hasAudio), silenceRanges: [], onsetFrames: [], limitations: ["平台故障后停止剩余声音处理；没有声音审阅证据。"] }
-    : await inspectAudio({ process, diagnostics, snapshot, asset, sourcePath: path, range: input.mode === "overview" ? undefined : range, key });
+    : await productionPhase("asset.audio", () => inspectAudio({ process, diagnostics, snapshot, asset, sourcePath: path, range: input.mode === "overview" ? undefined : range, key }));
   if (platformFailed() && input.mode !== "overview" && asset.metadata.hasAudio) {
     if (diagnostics.components.waveform === "not_requested") diagnostics.components.waveform = "skipped";
     if (diagnostics.components.audioAnalysis === "not_requested") diagnostics.components.audioAnalysis = "skipped";

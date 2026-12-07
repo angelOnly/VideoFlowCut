@@ -1,0 +1,49 @@
+{
+  "owner": {
+    "ticket": "f2675e27-c046-443b-a280-149b375e686f",
+    "agentId": "/root/creative_research_f6ae7327b6aa",
+    "sceneId": "scene_3a9832bbb59f7c032a1f3eb6c27fb64a",
+    "unitId": "developer-craft",
+    "pass": "first",
+    "projectId": "project_837ac814d8026b3c6a8e1f2debef98a2",
+    "runId": "production_run_0840dfe5cdbca0dffffaac81f75d6bcb",
+    "revision": 67,
+    "assignmentId": "author-f6ae7327b6aae6354e29f9f0cbcf4606"
+  },
+  "sourceId": "130-c01",
+  "sourceVersion": "54d953924a5933425d02ccc6b879e35bdfb4a452d4e8f6a20bb0ac3308065965",
+  "sourceHash": "e5575f7f14cf1972b486e07d90ac1f00a5fd43cce36863e7831d98a1f5fdd4f4",
+  "range": {
+    "start": 5000,
+    "end": 5600
+  },
+  "sampleFps": 10,
+  "offset": 0,
+  "total": 6,
+  "frames": [
+    {
+      "frame": 150,
+      "pts": 76800
+    },
+    {
+      "frame": 153,
+      "pts": 78336
+    },
+    {
+      "frame": 156,
+      "pts": 79872
+    },
+    {
+      "frame": 159,
+      "pts": 81408
+    },
+    {
+      "frame": 162,
+      "pts": 82944
+    },
+    {
+      "frame": 165,
+      "pts": 84480
+    }
+  ]
+}

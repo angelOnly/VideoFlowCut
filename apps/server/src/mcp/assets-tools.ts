@@ -13,6 +13,7 @@ import { browseLocalSoundEffects, inspectLocalSoundEffect, resolveLocalSoundEffe
 import type { McpContext } from "./context.js";
 import type { McpToolGroups } from "./tool-groups.js";
 import { asText, asError } from "./results.js";
+import { productionPhase, traceProductionCall } from "../production/diagnostics.js";
 
 const kindFromPath = (path: string) => {
   const extension = extname(path).toLowerCase();
@@ -107,14 +108,19 @@ export function registerAssetsTools(groups: McpToolGroups, context: McpContext) 
     annotations: { readOnlyHint: true }
   }, async ({ project_id, asset_id, mode, source_start_frame, source_end_frame, contact_sheet_frames }) => {
     try {
-      return asText(await inspectAsset(application, {
-        projectId: projectIdFrom(project_id),
+      const target = { projectId: project_id };
+      return await traceProductionCall("inspect_asset", target, Date.now(), async () => {
+      target.projectId = await productionPhase("asset.parse_target", () => projectIdFrom(project_id));
+      const result = await inspectAsset(application, {
+        projectId: target.projectId,
         assetId: asset_id,
         mode,
         sourceStartFrame: source_start_frame,
         sourceEndFrame: source_end_frame,
         contactSheetFrames: contact_sheet_frames
-      }));
+      });
+      return productionPhase("asset.readback", () => asText(result));
+      });
     } catch (error) { return asError(error); }
   });
 

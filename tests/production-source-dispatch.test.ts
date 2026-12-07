@@ -20,7 +20,177 @@ import { submitAuthorDelivery } from "../apps/server/src/production/author-deliv
 import { driveProduction, type DriverCheckpoint, type DriverSync } from "../scripts/production-driver.js";
 import { ProductionConnectionError } from "../scripts/production-source-mcp.js";
 import { advanceProduction, commandSchema, type Call, type DispatchTicket } from "../apps/server/src/production/coordination.js";
+import { resolveAssignmentOwnership, wholeFilmVisualLead } from "../packages/edit-application/src/production-coordination.js";
+import { classifyOrderRevisionCompatibility } from "../apps/server/src/production/order-revision.js";
+import { directorOrderSchema } from "../apps/server/src/production/author-deliveries.js";
 import { startProduction, withSourceMcp } from "../scripts/production-host.mjs";
+
+test("同项目写入串行，独立项目继续执行，失败后原队列可继续", async () => {
+  const workspace = await mkdtemp(join(tmpdir(), "vfc-project-queues-"));
+  let intercept: ((reply: import("node:http").ServerResponse) => void) | undefined;
+  const runtime = createServer((_, response) => {
+    if (intercept) {
+      const take = intercept;
+      intercept = undefined;
+      take(response);
+      return;
+    }
+    response.end(JSON.stringify({ status: "ready", runtimeId: "isolated", releaseId: process.env.VIDEOFLOWCUT_RELEASE_ID ?? "manual",
+      workers: { media: true, render: true } }));
+  });
+  try {
+    await new Promise<void>(done => runtime.listen(0, "127.0.0.1", done));
+    const address = runtime.address();
+    assert.ok(address && typeof address !== "string");
+    const base = { workspace, runtimeOrigin: `http://127.0.0.1:${address.port}`, authorInput: "隔离调度验证" };
+    const first = { ...base, operationId: "queue-a", name: "项目甲" };
+    const second = { ...base, operationId: "queue-b", name: "项目乙" };
+    await withProductionMcp(first, async call => {
+      const cmd = <T>(task: typeof first, command: Record<string, unknown>) => call<T>("coordinate_production", { task, command });
+      const openedA = await cmd<{ dispatches: DispatchTicket[] }>(first, { action: "open" });
+      const openedB = await cmd<{ dispatches: DispatchTicket[] }>(second, { action: "open" });
+      const a = openedA.dispatches[0]!, b = openedB.dispatches[0]!;
+      const send = (task: typeof first, item: DispatchTicket, agentId: string) => cmd(task, { action: "sent", ticket: item.ticket, agentId });
+      const entered = new Promise<import("node:http").ServerResponse>(resolve => { intercept = resolve; });
+      const fail = assert.rejects(send(first, a, "/root/a"), /503/);
+      const held = await entered;
+      let sameProjectFinished = false;
+      const retry = send(first, a, "/root/a").then(() => { sameProjectFinished = true; });
+      try {
+        await send(second, b, "/root/b");
+        assert.equal(sameProjectFinished, false);
+      } finally { held.writeHead(503).end(); }
+      await fail;
+      await retry;
+      const after = await cmd<{ cursor: string }>(first, { action: "next" });
+      const same = await cmd<{ unchanged?: boolean }>(first, { action: "next", after: after.cursor });
+      assert.equal(same.unchanged, true);
+      const app = createApplication(workspace);
+      try { app.repository.createJob({ projectId: a.projectId, kind: "preview", idempotencyKey: "cursor-change", payload: {} }); }
+      finally { app.repository.close(); }
+      const changed = await cmd<{ unchanged?: boolean; cursor: string }>(first, { action: "next", after: after.cursor });
+      assert.equal(changed.unchanged, undefined);
+      assert.notEqual(changed.cursor, after.cursor);
+    });
+  } finally {
+    runtime.closeAllConnections();
+    await new Promise<void>(done => runtime.close(() => done()));
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
+
+test("两个独立场面各派作者，照排新稿沿用无相交变化的签发版", async () => {
+  const workspace = await mkdtemp(join(tmpdir(), "vfc-scoped-drafts-"));
+  const app = createApplication(workspace);
+  const runtime = createServer((_, response) => response.end(JSON.stringify({ status: "ready", runtimeId: "isolated",
+    releaseId: process.env.VIDEOFLOWCUT_RELEASE_ID ?? "manual", workers: { media: true, render: true } })));
+  try {
+    await new Promise<void>(done => runtime.listen(0, "127.0.0.1", done));
+    const address = runtime.address();
+    assert.ok(address && typeof address !== "string");
+    const task = { workspace, runtimeOrigin: `http://127.0.0.1:${address.port}`, operationId: "scoped-draft", name: "场面照排",
+      authorInput: "验证两个独立场面接件" };
+    await withProductionMcp(task, async call => {
+      const invoke = <T>(command: Record<string, unknown>) => call<T>("coordinate_production", { task, command });
+      const { dispatches: [director] } = await invoke<{ dispatches: DispatchTicket[] }>({ action: "open" });
+      const { projectId } = director!;
+      const send = (ticket: string, agentId: string) => invoke({ action: "sent", ticket, agentId });
+      const directorId = "/root/lead";
+      await send(director!.ticket, directorId);
+      const scenes = [0, 24].map((startFrame, index) => createScene({ type: "ExplainerScene", title: `${index + 1} 场`,
+        purpose: "验证各场分派", startFrame, endFrame: startFrame + 24 }));
+      const setup = app.repository.commit(projectId, 1, "建立两个场面", snapshot => { snapshot.scenes.push(...scenes); });
+      const managedPath = "assets/source/reference.png";
+      const file = join(app.getProjectRoot(projectId), managedPath);
+      await mkdir(dirname(file), { recursive: true });
+      const media = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+nmZkAAAAASUVORK5CYII=", "base64");
+      await writeFile(file, media);
+      const asset = app.registerImportedAsset({ projectId, baseRevision: setup.revision.number, name: "实料",
+        kind: "image", managedPath, sourceHash: createHash("sha256").update(media).digest("hex") }).asset;
+      app.applyMediaAnalysis({ projectId, assetId: asset.id, metadata: { width: 1, height: 1, durationMs: 1000, hasAudio: false } });
+      const signed = app.readProject(projectId).revision.number;
+      const orders = scenes.map(scene => ({ kind: "director_order", data: { responsibility: "creative_research", inputRevision: signed,
+        scope: { kind: "objects", objectIds: [scene.id] }, body: "按本场实料研究", expected: "原段观察" } }));
+      const post = (ticket: string, agentId: string, deliveries?: unknown[]) => call("post_production_author_return", { ticket, agentId, reply: "本轮交件", deliveries });
+      await post(director!.ticket, directorId, orders);
+      const state = await driveProduction(call, task);
+      assert.ok(state.status === "awaiting_host");
+      assert.deepEqual(state.dispatches.map(item => item.scope), orders.map(order => order.data.scope));
+      assert.equal(new Set(state.dispatches.map(item => item.assignmentId)).size, 2);
+      for (const [index, item] of state.dispatches.entries()) await send(item.ticket, `/root/creative-${index}`);
+      const pending = await invoke<{ outstanding: DispatchTicket[] }>({ action: "next" });
+      assert.deepEqual(pending.outstanding.map(item => item.agentId), ["/root/creative-0", "/root/creative-1"]);
+      for (const item of pending.outstanding) await post(item.ticket, item.agentId!);
+      const resumed = await invoke<DispatchTicket>({ action: "resume_director", operationId: "sign-draft" });
+      await send(resumed.ticket, directorId);
+      const first = state.dispatches[0]!, [scene, other] = scenes;
+      const draft = { ...orders[0]!.data, assignmentId: first.assignmentId, expectedHandoff: "submit_draft", referenceRequirement: "visual",
+        draftUnits: [{ sceneId: scene!.id, unitId: "intro", startFrame: 0, endFrame: 24, assetIds: [asset.id] }] };
+      const mixed = { ...orders[0]!.data, assignmentId: first.assignmentId, scope: { kind: "objects", objectIds: scenes.map(entry => entry.id) } };
+      await post(resumed.ticket, directorId, [{ kind: "director_order", data: draft }, { kind: "director_order", data: draft },
+        { kind: "director_order", data: mixed }, { kind: "director_order", data: draft }]);
+      await assert.rejects(invoke({ action: "issue", sourceTicket: resumed.ticket, deliveryIndex: 2 }), /多个负责人/);
+      const unrelated = app.repository.commit(projectId, signed, "只改另一场内部标题", (snapshot, impact) => {
+        snapshot.scenes.find(entry => entry.id === other!.id)!.title = "后场新标题";
+        impact.changed.push(other!.id);
+        impact.dirtyRanges.push({ startFrame: 24, endFrame: 48, reason: "后场标题" });
+      });
+      const issue = { action: "issue", sourceTicket: resumed.ticket, deliveryIndex: 0 };
+      const allowed = await invoke<DispatchTicket>(issue);
+      assert.equal(allowed.inputRevision, signed);
+      assert.deepEqual(await invoke(issue), allowed);
+      const received = await invoke<{ context: { revisionCheck: { status: string; checkedRevision: number } } }>({ action: "read", ticket: allowed.ticket });
+      assert.equal(received.context.revisionCheck.status, "safe_to_continue");
+      assert.equal(received.context.revisionCheck.checkedRevision, unrelated.revision.number);
+      const reportAtIssue = await app.readSkillExecutionReport({ projectId, runId: director!.runId });
+      const reviewedReference = { id: "isolated-reference-decision", category: "visual" as const, decision: "核对原片", rationale: "已确定试演依据",
+        objectIds: [scene!.id], evidence: [], inputRevision: signed, createdAt: new Date().toISOString(), researchReferences: [{ kind: "creative" as const,
+          id: "002-c01", sourceSha256: loadCreativeIndex(resolve("references/motion-cases/skillry")).source_sha256, startMs: 100, endMs: 900 }] };
+      const withReference = directorOrderSchema.parse({ kind: "director_order", data: { ...draft, inputRefs: [reviewedReference.id] } }).data;
+      const before = app.readProject(projectId, signed);
+      const reportWithReference = { ...reportAtIssue, creativeDecisions: [...reportAtIssue.creativeDecisions, reviewedReference] };
+      const history = app.repository.listRevisions(projectId);
+      assert.equal((await classifyOrderRevisionCompatibility(withReference, before, unrelated, history, reportWithReference)).status, "safe_to_continue");
+      assert.equal((await classifyOrderRevisionCompatibility(withReference, before, unrelated, [], reportWithReference)).status, "unknown");
+      const assetChange = app.repository.commit(projectId, unrelated.revision.number, "素材指纹变化", snapshot => {
+        snapshot.assets.find(entry => entry.id === asset.id)!.sourceHash = "a".repeat(64);
+      });
+      await assert.rejects(invoke({ ...issue, deliveryIndex: 1 }), /conflict.*素材/);
+      app.repository.commit(projectId, assetChange.revision.number, "本场接点变化", snapshot => {
+        snapshot.scenes.find(entry => entry.id === scene!.id)!.endFrame = 23;
+      });
+      await assert.rejects(invoke({ ...issue, deliveryIndex: 3 }), /conflict.*相邻接点/);
+
+      const latest = app.readProject(projectId);
+      const signVisual = async (operationId: string, deliveries: unknown[]) => {
+        const ticket = await invoke<DispatchTicket>({ action: "resume_director", operationId });
+        await send(ticket.ticket, directorId);
+        await post(ticket.ticket, directorId, deliveries);
+        return Promise.all(deliveries.map((_, deliveryIndex) => invoke<DispatchTicket>({ action: "issue", sourceTicket: ticket.ticket, deliveryIndex })));
+      };
+      const look = { responsibility: "visual_design", inputRevision: latest.revision.number,
+        visualTask: { kind: "inspect_material", assetIds: [], checks: ["framing"] } };
+      const [lead] = await signVisual("whole-film-visual", [{ kind: "director_order", data: { ...look, scope: { kind: "project" } } }]);
+      await send(lead!.ticket, "/root/visual-lead");
+      await call("post_production_author_return", { ticket: lead!.ticket, agentId: "/root/visual-lead", reply: "整片看料结果",
+        materialObservation: { items: [], needs: ["分别核对两个场面"] } });
+      const localVisual = await signVisual("local-visuals", scenes.map(entry => ({ kind: "director_order", data: { ...look,
+        assignmentId: lead!.assignmentId, replacementReason: "场面可独立试剪", scope: { kind: "objects", objectIds: [entry.id] } } })));
+      for (const [index, item] of localVisual.entries()) await send(item.ticket, `/root/visual-${index}`);
+      const report = await app.readSkillExecutionReport({ projectId, runId: director!.runId });
+      assert.equal(wholeFilmVisualLead(latest.snapshot, report)?.assignmentId, lead!.assignmentId);
+      for (const item of localVisual) {
+        const owner = resolveAssignmentOwnership(latest.snapshot, report.assignments, "visual_design", item.scope);
+        assert.equal(owner.status === "resolved" && owner.assignment.assignmentId, item.assignmentId);
+      }
+    });
+  } finally {
+    app.repository.close();
+    runtime.closeAllConnections();
+    await new Promise<void>(done => runtime.close(() => done()));
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
 
 test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办理", async () => {
   const workspace = await mkdtemp(join(tmpdir(), "vfc-director-orders-"));
@@ -352,11 +522,23 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
         manuscript: { research, units: [manuscript.units[0]] } };
       const received = await post(partial);
       assert.deepEqual(await post(partial), received);
+      const partialQueue = await coordinate<{ outstanding: Array<{ ticket: string; authorWork?: { pendingUnits: Array<{ unitId: string }> } }> }>({ action: "next" });
+      assert.deepEqual(partialQueue.outstanding.find(item => item.ticket === approvalDraft.ticket)?.authorWork?.pendingUnits.map(item => item.unitId), [second.unitId]);
       const ongoing = await coordinate<{ targetResults: Array<{ status: string }> }>({ action: "reconcile", ticket: approvalDraft.ticket });
       assert.deepEqual(ongoing.targetResults.map(row => row.status), ["fulfilled", "in_progress"]);
+      const unitQueue = await coordinate<{ pendingUnitNotifications: Array<{ sourceTicket: string; unitReturnId: string; draftId: string; files: { manuscript: { sha256: string } } }> }>({ action: "next" });
+      const earlyUnit = unitQueue.pendingUnitNotifications.find(item => item.sourceTicket === approvalDraft.ticket);
+      assert.equal(earlyUnit?.unitReturnId, "first-unit");
+      assert.match(earlyUnit!.draftId, /^unit_draft_/);
+      assert.equal(earlyUnit!.files.manuscript.sha256, createHash("sha256").update(body).digest("hex"));
+      const notified = await coordinate({ action: "notify", sourceTicket: approvalDraft.ticket, unitReturnId: earlyUnit!.unitReturnId });
+      assert.deepEqual(await coordinate({ action: "notify", sourceTicket: approvalDraft.ticket, unitReturnId: earlyUnit!.unitReturnId }), notified);
       const secondReturn = { ...authorReturn, unitReturn: { sceneId, unitId: second.unitId, operationId: "second-unit" },
         manuscript: { research: [], units: [{ ...manuscript.units[1], research: { decisionId: "not-needed-for-failing-proof" } }] } };
       await post(secondReturn);
+      const released = await coordinate<{ outstanding: Array<{ ticket: string }>; pendingReconciliations: string[] }>({ action: "next" });
+      assert.ok(!released.outstanding.some(item => item.ticket === approvalDraft.ticket));
+      assert.ok(released.pendingReconciliations.includes(approvalDraft.ticket));
       const approved = await coordinate<{ targetResults: Array<{ status: string }> }>({ action: "reconcile", ticket: approvalDraft.ticket });
       assert.ok("targetResults" in approved);
       assert.deepEqual(approved.targetResults.map(row => row.status), ["fulfilled", "registration_failed"], JSON.stringify(approved));
@@ -808,7 +990,8 @@ test("一张多场票被原作者未交回的票暂缓，其他作者照常领�
   assert.ok("dispatchDiagnostics" in result);
   assert.deepEqual(result.dispatches, [next]);
   assert.deepEqual(result.dispatchDiagnostics, { deferredCount: 1, deferredDispatches: [
-    { ticket: batch.ticket, responsibility: batch.responsibility, scope, inputRevision: 9, blockingTicket: running.ticket }
+    { ticket: batch.ticket, responsibility: batch.responsibility, scope, inputRevision: 9, agentId: author,
+      assignmentId: undefined, blockingTicket: running.ticket, blockingScope: scope, reason: "同一作者仍有在办委托", pendingUnits: undefined }
   ] });
 });
 

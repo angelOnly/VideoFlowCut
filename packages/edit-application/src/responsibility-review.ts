@@ -1,7 +1,7 @@
 import { createId, DomainError } from "@videocut/domain";
 import type { EditorialReviewFinding, EditorialReviewPass, ProjectSnapshot, ResponsibilityReview, SkillExecutionReport } from "@videocut/contracts";
 import { missingReviewRanges } from "../../quality-system/src/editorial-review.js";
-import { responsibilityAssignmentRanges, responsibilityDecisionRanges } from "./production-coordination.js";
+import { responsibilityAssignmentRanges, responsibilityDecisionRanges, wholeFilmVisualLead } from "./production-coordination.js";
 
 /** 校验职责结论和当前分派、实际决定及观察范围的对应关系。 */
 export function validateResponsibilityReviews(input: {
@@ -12,10 +12,13 @@ export function validateResponsibilityReviews(input: {
     const report = input.report;
     const assignment = report?.assignments.find(item => item.assignmentId === review.assignmentId);
     const range = { startFrame: input.startFrame, endFrame: input.endFrame };
+    const leadReview = report && review.responsibility === "visual_design" && range.startFrame === 0
+      && range.endFrame === input.snapshot.timeline.durationInFrames && ["continuous_video", "audiovisual"].includes(input.method)
+      && wholeFilmVisualLead(input.snapshot, report)?.assignmentId === review.assignmentId;
     if (!report || !assignment || !review.observation.trim() || !review.decisionIds.length
       || !["confirmed", "issue", "inconclusive"].includes(review.outcome)
       || review.outcome === "issue" && !review.impact?.trim()
-      || missingReviewRanges(responsibilityAssignmentRanges(input.snapshot, report, assignment, review.responsibility), range.startFrame, range.endFrame).length) {
+      || !leadReview && missingReviewRanges(responsibilityAssignmentRanges(input.snapshot, report, assignment, review.responsibility), range.startFrame, range.endFrame).length) {
       throw new DomainError("职责复核需要有效负责人、实际观察、结论和覆盖范围；发现问题时须说明影响", "RESPONSIBILITY_REVIEW_INVALID");
     }
     const decisions = review.decisionIds.map(id => report.creativeDecisions.find(item => item.id === id && item.phase === review.responsibility));

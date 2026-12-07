@@ -1,0 +1,670 @@
+[
+  {
+    "file": "article-2200.png",
+    "size": 148604
+  },
+  {
+    "file": "article-2700.png",
+    "size": 164813
+  },
+  {
+    "file": "article-3200.png",
+    "size": 133688
+  },
+  {
+    "file": "article-3600.png",
+    "size": 134482
+  },
+  {
+    "file": "article-4300.png",
+    "size": 121383
+  },
+  {
+    "file": "article-5000.png",
+    "size": 158466
+  },
+  {
+    "file": "article-5700.png",
+    "size": 130024
+  },
+  {
+    "file": "s01-130-first.md",
+    "size": 1840
+  },
+  {
+    "file": "s01-130-v2-entry.js",
+    "size": 3331
+  },
+  {
+    "file": "s01-130-v3-entry.js",
+    "size": 3331
+  },
+  {
+    "file": "s01-130-v4-entry.js",
+    "size": 3470
+  },
+  {
+    "file": "s01-130-v5-entry.js",
+    "size": 3535
+  },
+  {
+    "file": "s01-130-v6-entry.js",
+    "size": 3538
+  },
+  {
+    "file": "s01-130-v7-entry.js",
+    "size": 3647
+  },
+  {
+    "file": "s01-130-v8-entry.js",
+    "size": 3841
+  },
+  {
+    "file": "s01-130-v8-revision-ABCDE.md",
+    "size": 11276
+  },
+  {
+    "file": "s01-130-v8-structured-in-progress.json",
+    "size": 15642
+  },
+  {
+    "file": "s01-130-v9-caption-safe-entry.js",
+    "size": 3841
+  },
+  {
+    "file": "s01-130-working-ABCDE.md",
+    "size": 9323
+  },
+  {
+    "file": "s01-s02-junction-entry.js",
+    "size": 1010
+  },
+  {
+    "file": "s01-s02-junction-render.log",
+    "size": 5
+  },
+  {
+    "file": "s01-trial.log",
+    "size": 5
+  },
+  {
+    "file": "s01-v2.log",
+    "size": 5
+  },
+  {
+    "file": "s01-v3.log",
+    "size": 5
+  },
+  {
+    "file": "s01-v4.log",
+    "size": 5
+  },
+  {
+    "file": "s01-v5.log",
+    "size": 5
+  },
+  {
+    "file": "s01-v6.log",
+    "size": 5
+  },
+  {
+    "file": "s01-v7.log",
+    "size": 5
+  },
+  {
+    "file": "s01-v8.log",
+    "size": 5
+  },
+  {
+    "file": "s01-v9-caption-safe-evidence/F110.png",
+    "size": 281373
+  },
+  {
+    "file": "s01-v9-caption-safe-evidence/F150.png",
+    "size": 454736
+  },
+  {
+    "file": "s01-v9-caption-safe-evidence/F195.png",
+    "size": 464331
+  },
+  {
+    "file": "s01-v9-caption-safe-evidence/F196.png",
+    "size": 469626
+  },
+  {
+    "file": "s01-v9-caption-safe-evidence/F228.png",
+    "size": 56613
+  },
+  {
+    "file": "s01-v9-caption-safe-evidence/F276.png",
+    "size": 82032
+  },
+  {
+    "file": "s01-v9-caption-safe-evidence/F45.png",
+    "size": 179656
+  },
+  {
+    "file": "s01-v9-caption-safe-evidence/F80.png",
+    "size": 326194
+  },
+  {
+    "file": "s01-v9-caption-safe-evidence/preview-F110.png",
+    "size": 761579
+  },
+  {
+    "file": "s01-v9-caption-safe-evidence/preview-F150.png",
+    "size": 1333903
+  },
+  {
+    "file": "s01-v9-caption-safe-evidence/preview-F195.png",
+    "size": 1394052
+  },
+  {
+    "file": "s01-v9-caption-safe-evidence/preview-F196.png",
+    "size": 1372297
+  },
+  {
+    "file": "s01-v9-caption-safe-evidence/preview-F228.png",
+    "size": 163120
+  },
+  {
+    "file": "s01-v9-caption-safe-evidence/preview-F276.png",
+    "size": 275853
+  },
+  {
+    "file": "s01-v9-caption-safe-evidence/preview-F45.png",
+    "size": 522450
+  },
+  {
+    "file": "s01-v9-caption-safe-evidence/preview-F80.png",
+    "size": 885593
+  },
+  {
+    "file": "s01-v9-caption-safe-render.log",
+    "size": 5
+  },
+  {
+    "file": "s02-134-first.md",
+    "size": 1768
+  },
+  {
+    "file": "s02-134-v4-entry.js",
+    "size": 4467
+  },
+  {
+    "file": "s02-134-v5-entry.js",
+    "size": 4716
+  },
+  {
+    "file": "s02-134-v6-entry.js",
+    "size": 4887
+  },
+  {
+    "file": "s02-134-v7-entry.js",
+    "size": 5158
+  },
+  {
+    "file": "s02-134-v8-entry.js",
+    "size": 5158
+  },
+  {
+    "file": "s02-134-v9-adopted-end-ABCDE.md",
+    "size": 16722
+  },
+  {
+    "file": "s02-134-v9-adopted-end-structure.json",
+    "size": 13590
+  },
+  {
+    "file": "s02-134-v9-C-mapping-evidence.json",
+    "size": 10978
+  },
+  {
+    "file": "s02-134-v9-C-mapping.md",
+    "size": 6390
+  },
+  {
+    "file": "s02-134-v9-entry.js",
+    "size": 5846
+  },
+  {
+    "file": "s02-134-v9-precise-ABCDE.md",
+    "size": 15087
+  },
+  {
+    "file": "s02-134-v9-structured-evidence.json",
+    "size": 13539
+  },
+  {
+    "file": "s02-134-working-ABCDE-v8.md",
+    "size": 8570
+  },
+  {
+    "file": "s02-134-working-ABCDE-v9.md",
+    "size": 10683
+  },
+  {
+    "file": "s02-134-working.md",
+    "size": 3905
+  },
+  {
+    "file": "s02-diagram.png",
+    "size": 173877
+  },
+  {
+    "file": "s02-snippet.png",
+    "size": 64535
+  },
+  {
+    "file": "s02-trial.log",
+    "size": 5
+  },
+  {
+    "file": "s02-v2.log",
+    "size": 5
+  },
+  {
+    "file": "s02-v3.log",
+    "size": 5
+  },
+  {
+    "file": "s02-v4-tail-review.jpg",
+    "size": 33634
+  },
+  {
+    "file": "s02-v4.log",
+    "size": 5
+  },
+  {
+    "file": "s02-v5.log",
+    "size": 5
+  },
+  {
+    "file": "s02-v6.log",
+    "size": 5
+  },
+  {
+    "file": "s02-v7.log",
+    "size": 5
+  },
+  {
+    "file": "s02-v8-tail-review.jpg",
+    "size": 35506
+  },
+  {
+    "file": "s02-v8.log",
+    "size": 5
+  },
+  {
+    "file": "s02-v9-public/reports/unit-drafts/production_run_0840dfe5cdbca0dffffaac81f75d6bcb/material-trials/s02-snippet.png",
+    "size": 64535
+  },
+  {
+    "file": "s02-v9-render.log",
+    "size": 20
+  },
+  {
+    "file": "s02-v9-tail-last.jpg",
+    "size": 35705
+  },
+  {
+    "file": "s03-131-working-ABCDE.md",
+    "size": 14052
+  },
+  {
+    "file": "s03-entry-634-670-v10-clean.py",
+    "size": 3828
+  },
+  {
+    "file": "s03-entry-634-670-v11-clean.py",
+    "size": 3799
+  },
+  {
+    "file": "s03-entry-634-670-v2.log",
+    "size": 8
+  },
+  {
+    "file": "s03-entry-634-670-v2.py",
+    "size": 2949
+  },
+  {
+    "file": "s03-entry-634-670-v3-clean.py",
+    "size": 3151
+  },
+  {
+    "file": "s03-entry-634-670-v3.log",
+    "size": 8
+  },
+  {
+    "file": "s03-entry-634-670-v3.py",
+    "size": 3151
+  },
+  {
+    "file": "s03-entry-634-670.log",
+    "size": 8
+  },
+  {
+    "file": "s03-entry-634-670.py",
+    "size": 2680
+  },
+  {
+    "file": "s03-entry-v10.log",
+    "size": 8
+  },
+  {
+    "file": "s03-entry-v11.log",
+    "size": 8
+  },
+  {
+    "file": "s03-entry-v3-clean.log",
+    "size": 8
+  },
+  {
+    "file": "s03-full-v10-clean.log",
+    "size": 10
+  },
+  {
+    "file": "s03-full-v10-clean.py",
+    "size": 5700
+  },
+  {
+    "file": "s03-full-v11-clean.log",
+    "size": 10
+  },
+  {
+    "file": "s03-full-v11-clean.py",
+    "size": 5700
+  },
+  {
+    "file": "s03-full-v4.log",
+    "size": 6
+  },
+  {
+    "file": "s03-full-v4.py",
+    "size": 5753
+  },
+  {
+    "file": "s03-full-v5.log",
+    "size": 6
+  },
+  {
+    "file": "s03-full-v5.py",
+    "size": 5989
+  },
+  {
+    "file": "s03-full-v6.log",
+    "size": 6
+  },
+  {
+    "file": "s03-full-v6.py",
+    "size": 6204
+  },
+  {
+    "file": "s03-full-v7.log",
+    "size": 6
+  },
+  {
+    "file": "s03-full-v7.py",
+    "size": 6408
+  },
+  {
+    "file": "s03-full-v8.log",
+    "size": 6
+  },
+  {
+    "file": "s03-full-v8.py",
+    "size": 6407
+  },
+  {
+    "file": "s03-full-v9.log",
+    "size": 6
+  },
+  {
+    "file": "s03-full-v9.py",
+    "size": 6479
+  },
+  {
+    "file": "s03-grid-study-v2.log",
+    "size": 194
+  },
+  {
+    "file": "s03-grid-study-v2.py",
+    "size": 3845
+  },
+  {
+    "file": "s03-grid-study-v3.log",
+    "size": 194
+  },
+  {
+    "file": "s03-grid-study-v3.py",
+    "size": 4024
+  },
+  {
+    "file": "s03-grid-study.log",
+    "size": 194
+  },
+  {
+    "file": "s03-grid-study.py",
+    "size": 3564
+  },
+  {
+    "file": "s03-source-7_58.jpg",
+    "size": 76409
+  },
+  {
+    "file": "s03-v11-evidence-F1085.png",
+    "size": 314164
+  },
+  {
+    "file": "s03-v11-evidence-F633.png",
+    "size": 381257
+  },
+  {
+    "file": "s03-v11-evidence-F634.png",
+    "size": 354347
+  },
+  {
+    "file": "s03-v11-evidence-F635.png",
+    "size": 352908
+  },
+  {
+    "file": "s03-v11-evidence-F636.png",
+    "size": 345377
+  },
+  {
+    "file": "s03-v11-evidence-F849.png",
+    "size": 308770
+  },
+  {
+    "file": "s03-v11-evidence-F850.png",
+    "size": 336877
+  },
+  {
+    "file": "s03-v11-evidence-F855.png",
+    "size": 336871
+  },
+  {
+    "file": "s03-v11-evidence-F860.png",
+    "size": 341538
+  },
+  {
+    "file": "s03-v11-evidence-F864.png",
+    "size": 365504
+  },
+  {
+    "file": "s03-v11-evidence-F874.png",
+    "size": 401800
+  },
+  {
+    "file": "s03-v11-evidence-F894.png",
+    "size": 600717
+  },
+  {
+    "file": "s04-134-working-return.md",
+    "size": 10658
+  },
+  {
+    "file": "s04-full-v4.log",
+    "size": 6
+  },
+  {
+    "file": "s04-full-v4.py",
+    "size": 5924
+  },
+  {
+    "file": "s04-full-v5-clean.log",
+    "size": 6
+  },
+  {
+    "file": "s04-full-v5-clean.py",
+    "size": 4745
+  },
+  {
+    "file": "s04-full-v6-clean.log",
+    "size": 6
+  },
+  {
+    "file": "s04-full-v6-clean.py",
+    "size": 5194
+  },
+  {
+    "file": "s04-v5-F1085.png",
+    "size": 314164
+  },
+  {
+    "file": "s04-v5-F1086.png",
+    "size": 291265
+  },
+  {
+    "file": "s04-v5-F1134.png",
+    "size": 437704
+  },
+  {
+    "file": "s04-v5-F1182.png",
+    "size": 452743
+  },
+  {
+    "file": "s04-v5-F1230.png",
+    "size": 472407
+  },
+  {
+    "file": "s04-v5-F1236.png",
+    "size": 476357
+  },
+  {
+    "file": "s04-v5-F1284.png",
+    "size": 445200
+  },
+  {
+    "file": "s04-v5-F1296.png",
+    "size": 435943
+  },
+  {
+    "file": "s04-v5-F1343.png",
+    "size": 400227
+  },
+  {
+    "file": "s04-v6-F1085.png",
+    "size": 314164
+  },
+  {
+    "file": "s04-v6-F1086.png",
+    "size": 291265
+  },
+  {
+    "file": "s04-v6-F1134.png",
+    "size": 439010
+  },
+  {
+    "file": "s04-v6-F1182.png",
+    "size": 462879
+  },
+  {
+    "file": "s04-v6-F1230.png",
+    "size": 483648
+  },
+  {
+    "file": "s04-v6-F1236.png",
+    "size": 491137
+  },
+  {
+    "file": "s04-v6-F1260.png",
+    "size": 470714
+  },
+  {
+    "file": "s04-v6-F1284.png",
+    "size": 452725
+  },
+  {
+    "file": "s04-v6-F1296.png",
+    "size": 439243
+  },
+  {
+    "file": "s04-v6-F1343.png",
+    "size": 394877
+  },
+  {
+    "file": "s05-c12/s05-研究与阶段试演.md",
+    "size": 4298
+  },
+  {
+    "file": "s05-c12/trial-clean.ass",
+    "size": 965
+  },
+  {
+    "file": "s05-c12/trial.ass",
+    "size": 1307
+  },
+  {
+    "file": "s05-research-in-progress.md",
+    "size": 4452
+  },
+  {
+    "file": "s05-status-1.png",
+    "size": 7057
+  },
+  {
+    "file": "s05-status-2.png",
+    "size": 7216
+  },
+  {
+    "file": "s05-status-3.png",
+    "size": 7262
+  },
+  {
+    "file": "s05-status-4.png",
+    "size": 7684
+  },
+  {
+    "file": "s05-status.py",
+    "size": 706
+  },
+  {
+    "file": "s05-worker/worker-v2.ass",
+    "size": 844
+  },
+  {
+    "file": "s05-worker/worker-v3.ass",
+    "size": 844
+  },
+  {
+    "file": "s05-worker/worker.ass",
+    "size": 844
+  },
+  {
+    "file": "trial130-entry.js",
+    "size": 2485
+  },
+  {
+    "file": "trial134-entry.js",
+    "size": 3379
+  },
+  {
+    "file": "trial134-v2-entry.js",
+    "size": 3890
+  },
+  {
+    "file": "trial134-v3-entry.js",
+    "size": 4063
+  }
+]

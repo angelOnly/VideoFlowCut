@@ -1,6 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
+import { createHash } from "node:crypto";
 import type { ProductionCompletionScope, ProductionResponsibility, SkillExecutionReport } from "@videocut/contracts";
 import type { AuthorDelivery, DeliveryResult } from "./author-deliveries.js";
 
@@ -77,29 +78,60 @@ export type HostTicket = HostOrder & {
   deviationDecisions?: z.infer<typeof deviationDecisionSchema>[];
 };
 
-/** 事务只跨一次短命令。进程退出即释放锁，等作者期间没有持锁进程。 */
+export class HostDispatchConflict extends Error {
+  constructor() { super("制作票据已变化，请从原票读回并重试"); }
+}
+
 export class HostDispatchLog {
   private readonly db: DatabaseSync;
+  private readonly observed = new Map<string, string>();
+  private readonly runs = new Map<string, string>();
+  private readonly changes = new Map<string, { runKey?: string; data: string }>();
   constructor(directory: string, private readonly readOnly = false) {
     this.db = new DatabaseSync(join(directory, "host-dispatch.sqlite"), { readOnly });
     try {
       if (!readOnly) this.db.exec(`PRAGMA busy_timeout=10000;
         CREATE TABLE IF NOT EXISTS dispatches (
           run_id TEXT NOT NULL, ticket TEXT PRIMARY KEY, data TEXT NOT NULL
-        );
-        BEGIN IMMEDIATE`);
+        )`);
     } catch (error) {
       this.db.close();
       throw error;
     }
   }
+  private rows(runKey: string) {
+    return this.db.prepare("SELECT ticket,data FROM dispatches WHERE run_id=? ORDER BY rowid")
+      .all(runKey) as Array<{ ticket: string; data: string }>;
+  }
+  fingerprint(runKey: string) {
+    return createHash("sha256").update(JSON.stringify(this.rows(runKey))).digest("hex");
+  }
   read(ticket: string): HostTicket | undefined {
+    const saved = this.changes.get(ticket)?.data;
+    if (saved) return JSON.parse(saved) as HostTicket;
     const row = this.db.prepare("SELECT data FROM dispatches WHERE ticket=?").get(ticket);
-    return row ? JSON.parse(String(row.data)) as HostTicket : undefined;
+    if (!row) return;
+    const data = String(row.data);
+    this.observed.set(ticket, data);
+    return JSON.parse(data) as HostTicket;
   }
   list(runKey: string): HostTicket[] {
-    return this.db.prepare("SELECT data FROM dispatches WHERE run_id=? ORDER BY rowid")
+    const rows = this.rows(runKey);
+    this.runs.set(runKey, JSON.stringify(rows));
+    for (const row of rows) this.observed.set(row.ticket, row.data);
+    return [...rows.map(row => this.changes.get(row.ticket)?.data ?? row.data),
+      ...[...this.changes.values()].filter(change => change.runKey === runKey).map(change => change.data)]
+      .map(data => JSON.parse(data) as HostTicket);
+  }
+  progressTickets(runKey: string): HostTicket[] {
+    return this.db.prepare(`SELECT data FROM dispatches WHERE run_id=?
+      AND (json_array_length(data, '$.progress')>0 OR json_array_length(data, '$.decidedProgressIds')>0) ORDER BY rowid`)
       .all(runKey).map(row => JSON.parse(String(row.data)) as HostTicket);
+  }
+  assignmentForKey(runKey: string, key: string): string | undefined {
+    const row = this.db.prepare(`SELECT json_extract(data, '$.assignmentId') AS assignmentId FROM dispatches
+      WHERE run_id=? AND json_extract(data, '$.key')=?`).get(runKey, key);
+    return typeof row?.assignmentId === "string" ? row.assignmentId : undefined;
   }
   keyFor(ticket: string): string | undefined {
     const row = this.db.prepare("SELECT run_id FROM dispatches WHERE ticket=?").get(ticket);
@@ -112,11 +144,11 @@ export class HostDispatchLog {
   issue(runKey: string, order: HostOrder, supersedes?: string): HostTicket {
     const ticket = randomUUID();
     const item: HostTicket = { ...order, ticket, supersedes, createdAt: new Date().toISOString() };
-    this.db.prepare("INSERT INTO dispatches(run_id,ticket,data) VALUES (?,?,?)").run(runKey, ticket, JSON.stringify(item));
+    this.changes.set(ticket, { runKey, data: JSON.stringify(item) });
     return item;
   }
   save(item: HostTicket) {
-    this.db.prepare("UPDATE dispatches SET data=? WHERE ticket=?").run(JSON.stringify(item), item.ticket);
+    this.changes.set(item.ticket, { runKey: this.changes.get(item.ticket)?.runKey, data: JSON.stringify(item) });
   }
   replaceReview(runKey: string, order: HostOrder, previous: HostTicket): HostTicket {
     const next = this.issue(runKey, order);
@@ -126,8 +158,29 @@ export class HostDispatchLog {
     this.save({ ...previous, replacedByReviewTicketId: next.ticket, reviewReplacedAt: new Date().toISOString() });
     return next;
   }
-  commit() { if (!this.readOnly) this.db.exec("COMMIT"); }
-  checkpoint() { this.db.exec("COMMIT; BEGIN IMMEDIATE"); }
+  commit() {
+    if (this.readOnly || !this.changes.size) return;
+    // 仅在提交票据时持有 SQLite 写锁。文件和外部工具在事务外运行。
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      for (const [key, observed] of this.runs) {
+        if (JSON.stringify(this.rows(key)) !== observed) throw new HostDispatchConflict();
+      }
+      for (const [ticket, { runKey, data }] of this.changes) {
+        if (runKey) this.db.prepare("INSERT INTO dispatches(run_id,ticket,data) VALUES (?,?,?)").run(runKey, ticket, data);
+        else if (!this.db.prepare("UPDATE dispatches SET data=? WHERE ticket=? AND data=?")
+          .run(data, ticket, this.observed.get(ticket) ?? null).changes) throw new HostDispatchConflict();
+      }
+      for (const key of this.runs.keys()) this.runs.set(key, JSON.stringify(this.rows(key)));
+      for (const [ticket, { data }] of this.changes) this.observed.set(ticket, data);
+      this.db.exec("COMMIT");
+      this.changes.clear();
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+  checkpoint() { this.commit(); }
   close() { this.db.close(); }
 }
 
