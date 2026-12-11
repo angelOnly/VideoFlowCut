@@ -11,7 +11,7 @@ test("协调摘要保留单元状态和欠稿范围，不展开固定稿正文",
   const project = { cutaways: [], scenes: [{ id: "scene-1", startFrame: 0, endFrame: 100, assetIds: ["asset-1"] }],
     assets: [{ id: "asset-1" }] };
   const result = productionCoordinationSummary(status as never, { id: "run-1", auditVersion: 2, assignments: [] } as never,
-    { readProject: () => ({ snapshot: project }) } as never);
+    project as never);
   assert.equal(result.actions[0]?.hasAvailableAssets, true);
   assert.equal(result.sceneHandoffs[0]?.units[0]?.draftId, "draft-1");
   assert.deepEqual(result.sceneHandoffs[0]?.missingDraftRanges, [{ startFrame: 40, endFrame: 100 }]);

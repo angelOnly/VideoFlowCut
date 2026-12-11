@@ -95,9 +95,17 @@ export function WorkbenchReviewPanel({ projectId, productionRunId, onRunChange, 
     return () => { active = false; };
   }, [projectId, productionRunId, revision, startFrame, endFrame]);
   useEffect(() => { runId.current = undefined; pending.current = undefined; }, [projectId]);
+  useEffect(() => { setStageOutcome("inconclusive"); }, [projectId, revision, stageTicket, findingId]);
 
   const resolved = new Set(review?.resolutions?.map(entry => entry.findingId) ?? []);
   const open = (review?.findings ?? []).filter(entry => !resolved.has(entry.id));
+  const openRecheck = open.some(finding => finding.id === findingId);
+  const savedRechecks = (review?.evidenceRecords ?? []).filter(entry => stageTicket && openRecheck
+    && entry.revision === revision && entry.observer === stageAuthor && entry.pass === pass
+    && entry.startFrame <= startFrame && endFrame <= entry.endFrame
+    && entry.workbenchCapture?.stageVisual?.ticket === stageTicket
+    && entry.workbenchCapture?.stageVisual?.findingId === findingId
+    && entry.workbenchCapture?.stageVisual?.outcome === "confirmed");
   const referenceBasis = new Map<string, typeof comparisons>();
   for (const entry of comparisons) {
     const key = referenceKey(entry.identity);
@@ -120,6 +128,13 @@ export function WorkbenchReviewPanel({ projectId, productionRunId, onRunChange, 
     if (mode === "finding" && !impact.trim()) { setMessage("记录问题时请说明影响。"); return; }
     if (mode === "resolution" && !findingId) { setMessage("请先选择要复查的问题。"); return; }
     const selected = visibleReferences.filter(ref => selectedReferences.includes(referenceKey(ref)));
+    const stageFrameReview = stageTicket && method === "frames" && pass === "mute_visual";
+    const reviewOutcomes = [...selected.map(ref => referenceDetails[referenceKey(ref)]?.outcome),
+      ...Object.values(responsibilityDetails).filter(detail => detail?.selection).map(detail => detail?.outcome)];
+    if (mode === "resolution" && stageFrameReview && (stageOutcome !== "confirmed" || reviewOutcomes.some(outcome => outcome !== "confirmed"))) {
+      setMessage("请在确认原问题已解决后选择“本范围已确认”。仍待核对时可保存观察。");
+      return;
+    }
     if (selected.some(ref => {
       const key = referenceKey(ref), details = referenceDetails[key];
       return !(basisText(key) || details?.originalRelation.trim()) || !details?.actualImplementation.trim()
@@ -144,10 +159,11 @@ export function WorkbenchReviewPanel({ projectId, productionRunId, onRunChange, 
         ? { sourceId: manualStageSource.trim(), sourceHash: manualStageHash.trim(), pageRefs: manualRefs, unitProof: undefined } : undefined;
       const page = stagePages.at(-1);
       const pageSource = manual || (page && { ...page, pageRefs: stagePages.map(item => item.pageRef) });
-      const stageVisual = stageTicket && method === "frames" && pass === "mute_visual" && pageSource ? {
+      const stageVisual = stageFrameReview && pageSource ? {
         ticket: stageTicket, sourceId: pageSource.sourceId, sourceHash: pageSource.sourceHash, pageRefs: pageSource.pageRefs, unitProof: pageSource.unitProof,
-        outcome: mode === "finding" || selected.some(ref => referenceDetails[referenceKey(ref)]?.outcome === "issue")
-          || Object.values(responsibilityDetails).some(detail => detail?.outcome === "issue") ? "issue" as const : mode === "resolution" ? "confirmed" as const : stageOutcome
+        ...(findingId && mode !== "finding" ? { findingId } : {}),
+        outcome: mode === "finding" || reviewOutcomes.includes("issue") ? "issue" as const
+          : reviewOutcomes.some(outcome => outcome !== "confirmed") ? "inconclusive" as const : stageOutcome
       } : undefined;
       if (stageTicket && method === "frames" && !stageVisual) throw new Error("请先抽取本人本票的同版帧页。");
       const fields = {
@@ -189,11 +205,12 @@ export function WorkbenchReviewPanel({ projectId, productionRunId, onRunChange, 
           await api.resolveEditorialFinding(projectId, { runId: result.runId, operationId: submission.resolutionOperationId, revision, pass, findingId, evidenceIds: [result.evidenceId], note: observation, ...(captionOnly ? { scope: "caption_text" } : stageVisual ? { scope: "stage_visual" } : {}) });
         } catch (error) {
           await refresh(result.runId);
-          throw new Error(`观察已保存，问题尚未关闭：${error instanceof Error ? error.message : String(error)}`);
+          throw new Error(`观察 ${result.evidenceId} 已保存，问题尚未关闭。${error instanceof Error ? error.message : String(error)}`);
         }
       }
       await refresh(result.runId);
       pending.current = undefined;
+      if (mode === "resolution") setFindingId("");
       const outcome = mode === "resolution" ? "已保存观察并复查该问题。"
         : mode === "finding" ? "已记录问题，可交原负责人处理。"
         : result.findingIds.length ? "已保存参考审阅并登记必修问题。" : "已保存实际观察。";
@@ -203,11 +220,25 @@ export function WorkbenchReviewPanel({ projectId, productionRunId, onRunChange, 
     finally { setBusy(false); }
   };
 
+  const closeFromSavedRecheck = async (evidence: NonNullable<EditorialQualityReview["evidenceRecords"]>[number]) => {
+    if (!productionRunId) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      await api.resolveEditorialFinding(projectId, { runId: productionRunId, operationId: `recheck_${evidence.id}`,
+        revision, pass, findingId, evidenceIds: [evidence.id], note: evidence.observation, scope: "stage_visual" });
+      await refresh(productionRunId);
+      setFindingId("");
+      setMessage(`已保存观察并复查该问题。观察编号 ${evidence.id}。`);
+    } catch (error) { setMessage(error instanceof Error ? error.message : String(error)); }
+    finally { setBusy(false); }
+  };
+
   return <details className="workbench-review" data-testid="workbench-review">
     <summary>审阅与返修 · R{revision} · F{startFrame}–{endFrame}（结束帧不含）</summary>
     <p>只记录实际看见或听见的内容；播放与抽帧不会自动表示审阅通过。</p>
     <div className="workbench-review-fields">
-      {stageTicket && method === "frames" && <label>画面结论 <select value={stageOutcome} onChange={event => setStageOutcome(event.target.value as typeof stageOutcome)}>
+      {stageTicket && method === "frames" && <label>画面结论 <select aria-label="画面结论" value={stageOutcome} onChange={event => setStageOutcome(event.target.value as typeof stageOutcome)}>
         <option value="inconclusive">仍待核对</option><option value="confirmed">本范围已确认</option>
       </select></label>}
       {stageTicket && method === "frames" && <details><summary>引用本人 MCP 帧页</summary>
@@ -317,6 +348,10 @@ export function WorkbenchReviewPanel({ projectId, productionRunId, onRunChange, 
       <label>复查问题 <select aria-label="复查问题" value={findingId} onChange={event => { setFindingId(event.target.value); const finding = open.find(item => item.id === event.target.value); if (finding) prepareReferenceRecheck(finding); }}><option value="">选择问题</option>{open.map(finding => <option key={finding.id} value={finding.id}>R{finding.revision} · {finding.summary}</option>)}</select></label>
       <label><input type="checkbox" checked={captionOnly} onChange={event => setCaptionOnly(event.target.checked)} />仅复查字幕文字单帧</label>
       <button disabled={busy || !findingId} onClick={() => void save("resolution")}>保存观察并关闭已解决问题</button>
+      {savedRechecks.map(evidence => <div key={evidence.id}>
+        <p>{evidence.observation} · {evidence.id}</p>
+        <button disabled={busy || stageOutcome !== "confirmed"} onClick={() => void closeFromSavedRecheck(evidence)}>使用此观察关闭问题</button>
+      </div>)}
     </>}
     {message && <p role="status">{message}</p>}
     {open.map(finding => <article className="workbench-finding" key={finding.id}><strong>R{finding.revision} · {finding.summary}</strong><span>{finding.impact}</span><div><button onClick={() => onLocate(finding)}>定位原问题</button><button onClick={() => void (async () => {

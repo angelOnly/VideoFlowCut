@@ -8,11 +8,48 @@ import { promisify } from "node:util";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { runDeploymentSmoke } from "../scripts/plugin-deployment-smoke.mjs";
-import { assertProductionSmoke, assertRuntimeReady, verifyDeploymentPreview } from "../scripts/verify-plugin-deployment.mjs";
+import { assertProductionSmoke, assertRuntimeReady, readDesktopHookStates, verifyDeploymentPreview, verifyNativeWakeTimeline } from "../scripts/verify-plugin-deployment.mjs";
+
+test("原生验收核对真实新回合及同稿办理，拒绝手动开轮和缺少卸载证据", () => {
+  const row = (seconds, type, payload, metadata) => ({ timestamp: new Date(Date.UTC(2026, 0, 1, 0, 0, seconds)).toISOString(), type, payload, metadata });
+  const root = [row(1, "event_msg", { type: "task_started", turn_id: "one", root_turn_id: "one" }),
+    row(2, "event_msg", { type: "task_complete", turn_id: "one" }),
+    row(5, "event_msg", { type: "task_started", turn_id: "two", turn_attribution: { turn_trigger: null, root_turn_id: "one" } }),
+    row(6, "response_item", { type: "agent_message", id: "native-receipt", author: "/root/writer", recipient: "/root",
+      internal_chat_message_metadata_passthrough: { turn_id: "two" }, content: [{ type: "input_text", text: "Message Type: FINAL_ANSWER\nPayload:\n交稿完成" }] },
+    { client_authored: false })];
+  const author = [row(2, "session_meta", { id: "child", session_id: "parent", parent_thread_id: "parent",
+    source: { subagent: { thread_spawn: { agent_path: "/root/writer" } } } }),
+    row(4, "event_msg", { type: "task_complete", turn_id: "child-turn", last_agent_message: "交稿完成" })];
+  const time = seconds => row(seconds).timestamp;
+  const input = { root, author, threadId: "parent", queueReads: [{ turnId: "two", callId: "full-next", readAt: time(7) }],
+    delivery: { sourceAgentId: "/root/writer", draftIds: ["frozen-draft"], receivedAt: time(3), sentAt: time(8), readAt: time(9), handledAt: time(10) },
+    scenario: "resident" };
+  assert.equal(verifyNativeWakeTimeline(input).wakeDelayMs, 2000);
+  assert.throws(() => verifyNativeWakeTimeline({ ...input, root: root.slice(0, -1) }), /原生消息/u);
+  assert.throws(() => verifyNativeWakeTimeline({ ...input, root: [...root, row(5, "event_msg",
+    { type: "item_completed", item: { type: "UserMessage" } })] }), /原生消息/u);
+  assert.throws(() => verifyNativeWakeTimeline({ ...input, scenario: "unloaded" }), /原生消息/u);
+});
 
 const releaseId = "release-current";
 const projectId = "isolated-project";
 const switchedAt = Date.parse("2026-01-01T00:00:00Z");
+
+test("只认本次正式安装的四条可信钩子", () => {
+  const sourcePath = "/codex/plugin/current/hooks/hooks.json";
+  const hooks = ["postToolUse", "subagentStop", "stop", "interrupt"].map(eventName => ({
+    eventName, enabled: true, trustStatus: "trusted", pluginId: "videoflowcut@videoflowcut", sourcePath
+  }));
+  const inventory = { data: [{ hooks }] };
+  assert.deepEqual(readDesktopHookStates(inventory, sourcePath).map(item => item.status), Array(4).fill("trusted"));
+  hooks[0].trustStatus = "modified";
+  hooks[1].sourcePath = "/codex/plugin/stale/hooks/hooks.json";
+  hooks[2].enabled = false;
+  hooks.pop();
+  assert.deepEqual(readDesktopHookStates(inventory, sourcePath).map(item => item.status),
+    ["modified", "wrong_release", "disabled", "missing"]);
+});
 
 test("VideoFlowCut 与 Worker 就绪时，OD 旧版仍阻断部署", () => {
   const report = {

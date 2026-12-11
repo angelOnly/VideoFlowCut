@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { createApplication } from "@videocut/application";
 import { ComfyUIBridgeClient, type BridgeWorkflow } from "@videocut/bridge";
 import { readRuntimeConfig } from "@videocut/project-overview";
@@ -150,6 +150,18 @@ test("同一参考原片按声画与静音模式分开缓存，并把真实音�
     assert.deepEqual(projected.result.sampling.model_source_timestamps_ms, [firstSourceMs]);
     assert.match(String(prompts[2]), /画面如何接管/);
     assert.equal((observed.input as { has_audio: boolean }).has_audio, (observed.input as { source_has_audio: boolean }).source_has_audio);
+    const preparedPath = uploadedPaths[2]!;
+    const preparedHash = await hashMediaFile(preparedPath);
+    const original = { id: "002-c01", version: creative.source_sha256, hash: String(observed.source_hash) };
+    const sourceRange = { startMs: 100, endMs: 900 };
+    const prepared = app.repository.createJob({ projectId, kind: "motion_reference_analysis", idempotencyKey: "prepared-clip", payload: {
+      ...app.trackJob(receipt.id).payload, id: "creative-input-isolated", source_sha256: preparedHash, range: { startMs: 0, endMs: 800 },
+      preparedMedia: { path: relative(app.getProjectRoot(projectId), preparedPath), source: original, sourceRange }
+    } });
+    const assisted = await runMotionReferenceAnalysis(app, prepared, bridge);
+    assert.equal(assisted.channel, "backend_model");
+    assert.deepEqual(assisted.parentSource, { ...original, range: sourceRange });
+    assert.equal((assisted.sampling as { model_frame_count: number }).model_frame_count, 1);
     plainOutput = true;
     const legacyReceipt = await client.callTool({ name: "analyze_motion_reference", arguments: { project_id: projectId,
       id: "002-c01", source_sha256: creative.source_sha256, range: { startMs: 100, endMs: 900 }, observation_questions: ["旧节点回执"] } });

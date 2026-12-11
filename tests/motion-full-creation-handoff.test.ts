@@ -21,6 +21,7 @@ import { motionBundleHash } from "../packages/edit-application/src/motion-input.
 import { HostDispatchLog } from "../apps/server/src/production/host-dispatch.js";
 import { freezeManuscript, manuscriptSchema } from "../apps/server/src/production/manuscript.js";
 import { withMcpClient } from "../scripts/production-source-mcp.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { runMotionJob } from "../apps/render-worker/src/motion-job.js";
 import { RevisionRenderer, runExportJob, runPreviewJob } from "../apps/render-worker/src/exporter.js";
 import { runMotionAuthoringJob } from "../apps/runtime/src/motion-authoring.js";
@@ -363,9 +364,11 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
           }
           await assert.rejects(coordinate("render_unit_proof", { operationId: "outside", prepareJobId,
             proofRange: { startFrame: draft.startFrame, endFrame: draft.endFrame + 1 } }), /原票范围/u);
+          let localProofJobId: string | undefined;
           if (draft.sceneId === scene.id) {
             const local = await coordinate("render_unit_proof", { operationId: "local-proof", prepareJobId,
               proofRange: { startFrame: draft.startFrame + 1, endFrame: draft.startFrame + 3 } });
+            localProofJobId = local.proofJobId;
             const job = app.claimNextJob(["motion_generation"], 60_000);
             assert.ok(job && job.id === local.proofJobId);
             assert.deepEqual(job.payload.frameRange, { startFrame: 1, endFrame: 3 });
@@ -377,6 +380,34 @@ for (const scenario of ["direct", "takeover", "general", "whole_film", "zero_ado
             const job = app.claimNextJob(["motion_generation"], 60_000);
             assert.ok(job && job.id === proofJobId);
             await processClaimedJob(app, job, claimed => runMotionJob(app, claimed));
+          }
+          if (localProofJobId) {
+            const { proofJobId: sameRangeProofId } = await coordinate("render_unit_proof", { operationId: "same-range-proof", prepareJobId });
+            assert.notEqual(sameRangeProofId, proofJobId);
+            const repeatedProof = app.claimNextJob(["motion_generation"], 60_000);
+            assert.ok(repeatedProof && repeatedProof.id === sameRangeProofId);
+            await processClaimedJob(app, repeatedProof, claimed => runMotionJob(app, claimed));
+            assert.deepEqual(app.trackJob(sameRangeProofId).result?.frameRange, app.trackJob(proofJobId).result?.frameRange);
+            const pending = await coordinate("next", { ticket: undefined, agentId: undefined });
+            assert.deepEqual(new Set(pending.authorReadbacks.map((entry: { jobId: string }) => entry.jobId)),
+              new Set([localProofJobId, proofJobId, sameRangeProofId]));
+            const readResult = async (agentPath: string) => {
+              const result = await client.callTool({ name: "coordinate_production", arguments: { task,
+                command: { action: "read_trial_result", ticket: ticket.ticket, draftId: draft.id, jobId: sameRangeProofId } },
+                _meta: { "x-codex-turn-metadata": { session_id: "fixture-main", thread_id: "visual", turn_id: "read-proof", agent_path: agentPath } }
+              });
+              assert.ok(!result.isError, JSON.stringify(result.content));
+              const content = (result as CallToolResult).content.find(item => item.type === "text");
+              assert.ok(content && content.type === "text");
+              return JSON.parse(content.text);
+            };
+            assert.equal((await readResult("/fixture/other")).receiptStatus, "unconfirmed");
+            const received = await readResult(agentId);
+            assert.equal(received.receiptStatus, "recorded");
+            assert.equal((await readResult(agentId)).readAt, received.readAt);
+            const remaining = await coordinate("next", { ticket: undefined, agentId: undefined, after: pending.cursor });
+            assert.deepEqual(new Set(remaining.authorReadbacks.map((entry: { jobId: string }) => entry.jobId)),
+              new Set([localProofJobId, proofJobId]));
           }
           const anchors = comparisonInput(draft).timeMapping.map(({ sourceMs, projectFrame }) => ({ sourceMs, projectFrame }));
           const receipt = await call("render_reference_comparison", { ticket: ticket.ticket, agentId, operationId: "compare",

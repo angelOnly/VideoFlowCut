@@ -1684,7 +1684,7 @@ export interface EditorialReviewObservation {
   /** 观察端自报环境，仅用于复现；不据此授予审阅资格。 */
   clientEnvironment?: string;
   /** 由工作台观察入口登记；连续观察同时保留本版实际播放范围。 */
-  workbenchCapture?: { playedRange?: { startFrame: number; endFrame: number }; stageVisual?: { ticket: string; pageRefs: string[]; outcome: "confirmed" | "issue" | "inconclusive" } };
+  workbenchCapture?: { playedRange?: { startFrame: number; endFrame: number }; stageVisual?: { ticket: string; pageRefs: string[]; findingId?: Id; outcome: "confirmed" | "issue" | "inconclusive" } };
   startFrame: number;
   endFrame: number;
   method: "frames" | "continuous_video" | "audio" | "audiovisual";

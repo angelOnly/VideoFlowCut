@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -8,6 +7,7 @@ import { createApplication } from "@videocut/application";
 import { runOneJob } from "../apps/job-worker/src/index.js";
 import { runOneRenderJob } from "../apps/render-worker/src/index.js";
 import { runProcess } from "@videocut/speech";
+import { createValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
 const liveSkills = [
   "project-basics",
@@ -62,11 +62,9 @@ async function main(): Promise<void> {
   }
   const sourcePath = sourcePaths[0]!;
 
-  const workspaceParent = join(process.cwd(), "workspace");
-  await mkdir(workspaceParent, { recursive: true });
   const workspaceRoot = process.env.VIDEOCUT_LIVE_WORKSPACE
     ? resolve(process.env.VIDEOCUT_LIVE_WORKSPACE)
-    : await mkdtemp(join(workspaceParent, "stage1-live-"));
+    : join(await createValidationRun("presenter-stage1"), "workspace");
   const application = createApplication(workspaceRoot);
   const environment = Object.fromEntries(
     Object.entries(process.env).filter((entry): entry is [string, string] => typeof entry[1] === "string")

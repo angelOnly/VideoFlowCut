@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { copyFile, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { DatabaseSync } from "node:sqlite";
@@ -10,6 +10,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport, getDefaultEnvironment } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { resolveRenderBrowser } from "../packages/remotion-runtime/src/browser.js";
 import { runProcess } from "@videocut/speech";
+import { createValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
 // 生产仅作只读身份对账；导入、故障夹具、审阅缓存全部在独立候选工作区。
 const require = createRequire(import.meta.url);
@@ -33,8 +34,10 @@ function formalFacts() {
   } finally { db.close(); }
 }
 const before = formalFacts(), sourceHash = await hashFile(sourceFile);
-await mkdir(join(repo, ".repair-validation"), { recursive: true });
-const root = await mkdtemp(join(repo, ".repair-validation/source-review-")), port = await findAvailablePort();
+const run = await createValidationRun("source-review", repo);
+const root = join(run, "workspace"), evidence = join(run, "evidence"), port = await findAvailablePort();
+await mkdir(root);
+await mkdir(evidence);
 const copied = join(root, "原问题视频.mp4");
 await copyFile(sourceFile, copied);
 assert.equal(await hashFile(copied), sourceHash);
@@ -108,7 +111,7 @@ try {
   assert.match(message, /部分预览可用.*19\/20.*缺失位置尚未核验/u);
   assert.equal(await page.$$eval(".source-review-contact-sheet img", images => images.length), 19);
   await page.waitForFunction(() => Array.from(document.querySelectorAll(".source-review-contact-sheet img")).every(image => (image as HTMLImageElement).naturalWidth > 0));
-  await (await page.$('[data-testid="source-review-diagnostics"]'))!.screenshot({ path: join(root, "部分预览正常展示.png") });
+  await (await page.$('[data-testid="source-review-diagnostics"]'))!.screenshot({ path: join(evidence, "部分预览正常展示.png") });
   const goodFile = join(root, "正常候选.mp4");
   await runProcess("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=96x72:rate=30:duration=1", "-c:v", "libx264", "-pix_fmt", "yuv420p", goodFile]);
   const broken = await importFixture(goodFile, "坏文件分类隔离夹具");
@@ -125,7 +128,7 @@ try {
   await page.waitForSelector(".source-review-actions"); await page.click(".source-review-actions button:first-child");
   await page.waitForSelector('[data-testid="source-review-diagnostics"]');
   assert.match(await page.$eval('[data-testid="source-review-diagnostics"]', element => element.textContent!), /当前素材暂不采用.*其他候选/u);
-  await (await page.$('[data-testid="source-review-diagnostics"]'))!.screenshot({ path: join(root, "不可用候选提示.png") });
+  await (await page.$('[data-testid="source-review-diagnostics"]'))!.screenshot({ path: join(evidence, "不可用候选提示.png") });
   assert.deepEqual(await call("read_project", { project_id: broken.projectId }), broken.state);
   const alternative = await importFixture(goodFile, "替代候选隔离夹具");
   const usable = await call("inspect_asset", { project_id: alternative.projectId, asset_id: alternative.assetId, contact_sheet_frames: 3 });
@@ -134,7 +137,7 @@ try {
   assert.deepEqual(pageErrors, []);
   assert.equal(await hashFile(sourceFile), sourceHash);
   assert.deepEqual(formalFacts(), before, "正式视频 Revision 及其持久化内容保持不变");
-  await writeFile(join(root, "素材审阅容错候选验证.json"), JSON.stringify({ 已验证: true, root, port, release, 原件哈希: sourceHash,
+  await writeFile(join(evidence, "素材审阅容错候选验证.json"), JSON.stringify({ 已验证: true, root, port, release, 原件哈希: sourceHash,
     原问题: overview.diagnostics, 局部连续审阅: range.diagnostics, 坏文件: unusable.diagnostics, 替代候选: usable.diagnostics,
     浏览器提示: message, 正式版本数量: before.length, 正式内容未修改: true, 原件未修改: true, 浏览器错误: pageErrors }, null, 2));
   console.log(JSON.stringify({ 已验证: true, root, port, releaseId: release.runtime.releaseId }));

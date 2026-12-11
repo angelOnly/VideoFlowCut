@@ -8,12 +8,14 @@ import { probeMedia, runProcess } from "@videocut/speech";
 import { readRuntimeConfig } from "@videocut/project-overview";
 import { createMediaJobProcessor, runOneJob } from "../apps/job-worker/src/index.js";
 import { hashMediaFile } from "../packages/edit-application/src/media-intelligence.js";
+import { createValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
 const source = process.argv[process.argv.indexOf("--source") + 1];
 if (!process.argv.includes("--source") || !source) throw new Error("提供获准的测试源文件 --source；仅写新建隔离工作区");
-const output = resolve(".candidate/media-intelligence-20260908", `speech-${Date.now()}`);
+const run = await createValidationRun("media-speech-live");
+const output = join(run, "evidence");
 await mkdir(output, { recursive: true });
-const app = createApplication(join(output, "workspace"));
+const app = createApplication(join(run, "workspace"));
 try {
   let state = app.createProject({ name: "真实原声与 ASR 隔离联调", profile: "presenter_motion" });
   const id = state.snapshot.project.id, path = join(state.snapshot.project.rootPath, "assets/source.wav");

@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { createApplication } from "@videocut/application";
 import { createMediaAsset } from "@videocut/domain";
 import { createDefaultAssetProviderRegistry } from "@videocut/acquisition";
@@ -9,11 +9,13 @@ import { readRuntimeConfig } from "@videocut/project-overview";
 import { createMediaJobProcessor, runOneJob } from "../apps/job-worker/src/index.js";
 import { hashMediaFile } from "../packages/edit-application/src/media-intelligence.js";
 import type { Asset, MediaModality } from "@videocut/contracts";
+import { createValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
 // 只允许每次新建的隔离测试工作区，不接入用户正式项目或生产队列。
-const output = resolve(".candidate", "media-intelligence-20260908", `live-${Date.now()}`);
+const run = await createValidationRun("media-intelligence-live");
+const output = join(run, "evidence");
 await mkdir(output, { recursive: true });
-const app = createApplication(join(output, "workspace"));
+const app = createApplication(join(run, "workspace"));
 const created = app.createProject({ name: "公共声画理解隔离验收", profile: "presenter_motion" });
 const projectId = created.snapshot.project.id;
 const assetsRoot = join(created.snapshot.project.rootPath, "assets", "source");

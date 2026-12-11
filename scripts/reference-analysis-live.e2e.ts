@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import puppeteer from "puppeteer-core";
@@ -8,19 +8,23 @@ import type { Page } from "puppeteer-core";
 import { createServer } from "../apps/server/src/app.js";
 import { runWorkerForever } from "../apps/job-worker/src/index.js";
 import { resolveRenderBrowser } from "../packages/remotion-runtime/src/browser.js";
+import { resolveValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
 /** 独立真实链路：工作区和 ComfyUI 队列必须由调用者提供，失败保留原 Job 与日志。 */
 const [workspaceArgument, bridgeArgument, runtimeArgument, distributionArgument] = process.argv.slice(2);
-assert.ok(workspaceArgument && bridgeArgument, "用法：tsx scripts/reference-analysis-live.e2e.ts <隔离目录> <隔离 Bridge v2 地址> [候选 Runtime 地址 候选 dist]");
+assert.ok(workspaceArgument && bridgeArgument, "用法：tsx scripts/reference-analysis-live.e2e.ts validation/<本次任务>/workspace <隔离 Bridge v2 地址> [候选 Runtime 地址 候选 dist]");
 assert.equal(Boolean(runtimeArgument), Boolean(distributionArgument), "候选 Runtime 地址和发行目录必须同时提供");
 const workspace = resolve(workspaceArgument), bridgeUrl = new URL(bridgeArgument);
 assert.notEqual(bridgeUrl.port, "8188", "不能使用生产 ComfyUI 队列");
 assert.ok(["127.0.0.1", "localhost"].includes(bridgeUrl.hostname), "验收使用本机独立 Bridge");
-assert.ok(workspace.includes(".candidate") || workspace.toLowerCase().includes("temp"), "验收工作区必须位于候选或临时目录");
-await mkdir(workspace, { recursive: true });
-const tracePath = join(workspace, "reference-analysis-trace.json");
+assert.equal(basename(workspace), "workspace", "请指定本次验证目录下的 workspace");
+const run = await resolveValidationRun(dirname(workspace));
+const evidence = join(run, "evidence");
+await mkdir(evidence, { recursive: true });
+const tracePath = join(evidence, "reference-analysis-trace.json");
 // 每次验收使用新的隔离目录；保留原请求与回执供未知状态对账。
 await writeFile(tracePath, "{}\n", { flag: "wx" });
+await mkdir(workspace, { recursive: true });
 process.env.COMFYUI_BRIDGE_URL = bridgeUrl.href.replace(/\/$/u, "");
 const health = await fetch(`${process.env.COMFYUI_BRIDGE_URL}/health`).then(response => response.json()) as { status?: string; workflowCount?: number };
 assert.equal(health.status, "ready");

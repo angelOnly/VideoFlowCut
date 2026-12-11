@@ -3,7 +3,7 @@ import "../../plugins/videoflowcut/scripts/background-processes.mjs";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
-import { copyFile, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { Worker } from "node:worker_threads";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -14,15 +14,15 @@ import { createProjectSnapshot } from "@videocut/domain";
 import { probeMedia, runProcess } from "@videocut/speech";
 import { ThreadedRevisionRenderer } from "../../apps/render-worker/src/threaded-renderer.js";
 import { inspectComposedFrames } from "../../apps/server/src/preview-inspection.js";
+import { createValidationRun, resolveValidationRun } from "../../plugins/videoflowcut/scripts/validation-paths.mjs";
 
-const temporaryRoot = resolve(".tmp");
-await mkdir(temporaryRoot, { recursive: true });
-const root = await mkdtemp(join(temporaryRoot, "background-desktop-"));
+const run = await createValidationRun("background-desktop");
+const root = join(run, "workspace");
 const app = createApplication(root);
 
 try {
   // 使用与发行构建相同的 Node 打包方式，在隔离目录生成本次源码的 MCP 和渲染线程。
-  const candidate = join(root, "candidate");
+  const candidate = join(run, "build");
   await build({ entryPoints: { mcp: "apps/server/src/mcp.ts", "render-thread": "apps/render-worker/src/render-thread.ts" },
     outdir: candidate, outExtension: { ".js": ".cjs" }, bundle: true, format: "cjs", platform: "node",
     packages: "external", target: "node22", logLevel: "silent" });
@@ -111,5 +111,5 @@ try {
   console.log("素材审阅、参考包、渲染、成片抽帧与后台命令验证通过");
 } finally {
   app.close();
-  await rm(root, { recursive: true, force: true });
+  await rm(await resolveValidationRun(run), { recursive: true, force: true });
 }

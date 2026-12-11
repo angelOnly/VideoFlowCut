@@ -33,5 +33,5 @@ export async function readSourceFramePage(path: string, request: {
     sample_fps: sample_fps ?? null, total_frames: page.total, offset: page.offset, next_offset: page.nextOffset,
     first_source_ms: frames[0]!.source_ms, last_source_ms: frames.at(-1)!.source_ms, frame_rate: clock.frameRate,
     time_base: clock.timeBase, frame_times: frames.map(({ source_ms, source_frame, source_pts }) => ({ source_ms, source_frame, source_pts })),
-    observation: "按原片时钟返回画面。起点落在一帧中间时，第一张保留该帧的原始时码。声音与原速节奏可在播放器核对。", frames };
+    observation: "按原片时钟返回画面。起点落在一帧中间时，第一张保留该帧的原始时码。", frames };
 }

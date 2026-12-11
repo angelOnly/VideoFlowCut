@@ -8,8 +8,12 @@ import { processClaimedJob } from "@videocut/job-runtime";
 import { loadLibraryIndex } from "../references/motion-cases/skillry/tools/library-store.mjs";
 import { runMotionLibrarySearch } from "../apps/job-worker/src/motion-library.js";
 import { digest } from "../packages/media-intelligence/src/index.js";
+import { createValidationRun, resolveValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
-const root=resolve(process.argv[2]??".repair-validation/continuous-semantic"),app=createApplication(root);
+const run = process.argv[2] ? await resolveValidationRun(process.argv[2]) : await createValidationRun("motion-semantic");
+const evidence = join(run, "evidence");
+await mkdir(evidence, { recursive: true });
+const root = join(run, "workspace"), app = createApplication(root);
 const config=readRuntimeConfig(),bridge=new ComfyUIBridgeClient(config.bridge.apiBaseUrl);
 try{
   const index=loadLibraryIndex(resolve("references/motion-cases/skillry"));
@@ -22,7 +26,7 @@ try{
   const job=app.claimNextJob(["motion_library_search"],60000)!;
   await processClaimedJob(app,job,(value)=>runMotionLibrarySearch(app,value,bridge));
   const completed=app.trackJob(job.id);
-  await mkdir(root,{recursive:true});await writeFile(join(root,"semantic-live.json"),JSON.stringify(completed,null,2));
+  await writeFile(join(evidence,"semantic-live.json"),JSON.stringify(completed,null,2));
   console.log(JSON.stringify({status:completed.status,error:completed.error,diagnostics:completed.result?.diagnostics,revision:app.readProject(projectId).revision.number}));
   if(completed.status!=="succeeded")process.exitCode=1;
 }finally{app.close();}

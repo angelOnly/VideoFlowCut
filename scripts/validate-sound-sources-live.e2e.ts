@@ -1,13 +1,16 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { join } from "node:path";
 import type { AssetRequest } from "@videocut/contracts";
 import { MixkitMusicProvider, MixkitSoundProvider } from "../packages/asset-acquisition/src/mixkit.js";
 import { MIXKIT_MUSIC_CATEGORIES, MIXKIT_SOUND_CATEGORIES } from "../packages/asset-acquisition/src/sound-catalog.js";
+import { createValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
 // 只核验已声明分类的公开页面；不下载试听、原文件或递归遍历链接。
 const report: Array<Record<string, unknown>> = [];
-const output = resolve(".candidate/media-intelligence-20260908/mixkit-catalog-live.json");
-await mkdir(resolve(".candidate/media-intelligence-20260908"), { recursive: true });
+const evidence = join(await createValidationRun("sound-sources-live"), "evidence");
+await mkdir(evidence);
+const output = join(evidence, "mixkit-catalog-live.json");
+console.log(`验收报告：${output}`);
 for (const music of [false, true]) {
   const provider = music ? new MixkitMusicProvider() : new MixkitSoundProvider();
   for (const query of music ? MIXKIT_MUSIC_CATEGORIES : MIXKIT_SOUND_CATEGORIES) {

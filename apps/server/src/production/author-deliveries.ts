@@ -42,6 +42,7 @@ export const directorOrderSchema = z.object({
     assignmentId: text.optional(),
     recipientAgentId: text.optional(),
     replacementReason: text.optional(),
+    dispatchBefore: z.object({ ticket: text, reason: text }).strict().optional(),
     replacesReviewTicketId: text.optional(),
     inputRevision: z.number().int().positive(),
     scope: z.discriminatedUnion("kind", [
@@ -71,6 +72,7 @@ export const directorOrderSchema = z.object({
     ]).optional(),
     draftId: text.optional(), comparisonId: text.optional(), reviewId: text.optional(),
     artifactId: text.optional(), inputRefs: z.array(text).optional(),
+    resumeResearchFrom: text.optional(),
     shareWithAssignmentIds: z.array(text).optional(),
     shareWithOrderIndexes: z.array(z.number().int().nonnegative()).optional(),
     stageReview: z.object({ workbench: z.literal(true), purpose: stageReviewPurpose.optional(), findingIds: z.array(text).optional() }).strict()
@@ -80,7 +82,7 @@ export const directorOrderSchema = z.object({
 
 // 传输层接住同批原件，办理层只退回格式有误的那一项。
 const inspectionOrderSchema = directorOrderSchema.shape.data.pick({
-  assignmentId: true, recipientAgentId: true, replacementReason: true, inputRevision: true, scope: true,
+  assignmentId: true, recipientAgentId: true, replacementReason: true, dispatchBefore: true, inputRevision: true, scope: true,
   skillIds: true, inputRefs: true, shareWithAssignmentIds: true, shareWithOrderIndexes: true
 }).extend({
   responsibility: z.literal("visual_design"),

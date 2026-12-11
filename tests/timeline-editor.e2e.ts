@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { extname, resolve, sep } from "node:path";
+import { extname, join, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import puppeteer from "puppeteer-core";
 import { createProjectSnapshot } from "@videocut/domain";
+import { createValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
 // 验证真实发行 Web + Player；快照只在浏览器请求拦截中提供，绝不写入任何项目或队列。
-const evidenceRoot = resolve(".candidate/timeline-dev");
+const evidenceRoot = join(await createValidationRun("timeline-editor"), "evidence");
 await mkdir(evidenceRoot, { recursive: true });
 let frames = 2400;
 function fixture() {

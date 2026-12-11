@@ -20,7 +20,7 @@ test("工作台固定版本、按范围循环时不创建预览文件或切换�
   let vite: Awaited<ReturnType<typeof createViteServer>> | undefined;
   let browser: Awaited<ReturnType<typeof puppeteer.launch>> | undefined;
   try {
-    const created = application.createProject({ name: "工作台范围审阅" });
+    const created = application.createProject({ name: "工作台范围审阅", profile: "visual_explainer" });
     const projectId = created.snapshot.project.id;
     const mediaPath = join(created.snapshot.project.rootPath, "assets/source/review.mp4");
     await mkdir(dirname(mediaPath), { recursive: true });
@@ -60,10 +60,24 @@ test("工作台固定版本、按范围循环时不创建预览文件或切换�
     const port = (vite.httpServer!.address() as { port: number }).port;
     browser = await puppeteer.launch({ executablePath: await resolveRenderBrowser(), headless: true, pipe: true });
     const page = await browser.newPage();
-    await page.evaluateOnNewDocument((runId, decisionId) => {
+    await page.evaluateOnNewDocument((runId, decisionId, sceneId) => {
       const originalFetch = window.fetch.bind(window);
       window.fetch = async (...args) => {
         const response = await originalFetch(...args);
+        if (String(args[0]).includes("view=continuation")) {
+          const now = new Date().toISOString();
+          return Response.json({ runState: "active", hostWait: "work", host: { controlStatus: "associated", authorWake: "native",
+              checkedAt: now, turnId: "native-turn", queueRead: { readAt: now, callId: "next-original", turnId: "native-turn" } },
+            pending: [...Array.from({ length: 6 }, (_, index) => ({
+              key: `old-${index}`, ticket: `old-${index}`, step: "deliver_order", since: "2020-01-01T00:00:00Z"
+            })), { key: "new-draft", ticket: "same-original-ticket", sceneId, unitId: "scene-unit",
+              unitReturnId: "稿件-当前", step: "deliver_director", since: new Date().toISOString() }],
+            receipts: [{ key: "delivered-draft", ticket: "notice", sourceTicket: "earlier-source",
+              agentId: "/root/director", sceneId, unitReturnId: "稿件-已送达", sentAt: new Date().toISOString() },
+            { key: "proof-read", kind: "trial_read", ticket: "visual", sceneId, jobId: "具体校样号",
+              agentId: "/root/visual", readAt: new Date().toISOString() }]
+          });
+        }
         if (String(args[0]).includes("/production-status") && response.ok) {
           const body = await response.clone().json();
           body.completion.coordinationIssues.push({ code: "REFERENCE_REVIEW_PENDING", scope: { kind: "frames", startFrame: 5, endFrame: 12 },
@@ -73,7 +87,7 @@ test("工作台固定版本、按范围循环时不创建预览文件或切换�
         }
         return response;
       };
-    }, run.id, adoption.id);
+    }, run.id, adoption.id, sceneId);
     await page.setViewport({ width: 1440, height: 900 });
     const errors: string[] = [];
     const projectReads: string[] = [];
@@ -82,6 +96,15 @@ test("工作台固定版本、按范围循环时不创建预览文件或切换�
     const itemId = timed.snapshot.timeline.items[0]!.id;
     await page.goto(`http://127.0.0.1:${port}/?projectId=${encodeURIComponent(projectId)}&productionRunId=${encodeURIComponent(run.id)}&revision=${timed.revision.number}&itemId=${encodeURIComponent(itemId)}&fromFrame=5&toFrame=12`, { waitUntil: "networkidle2" });
     await page.waitForSelector('[data-testid="workbench"]');
+    await page.waitForFunction(() => document.querySelector("#production-delivery")?.textContent?.includes("稿件-当前"));
+    assert.match(await page.$eval("#production-delivery", element => element.textContent ?? ""), /已关联原制作任务.*原聊天已查原票/u);
+    const latestReturn = await page.$eval("#production-delivery > ul li:first-child", el => el.textContent ?? "");
+    assert.match(latestReturn, /稿件-当前/u);
+    const receipts = await page.$$eval('#production-delivery [aria-label="最近接件回执"] li', rows => rows.map(row => row.textContent));
+    assert.ok(receipts.some(row => row?.includes("稿件-已送达") && row.includes("已送达导演")));
+    assert.ok(receipts.some(row => row?.includes("具体校样号") && row.includes("原作者已读作业")));
+    await page.click("#production-delivery details summary");
+    assert.equal(await page.$eval("#production-delivery details", el => (el as HTMLDetailsElement).open), true);
     assert.equal(await page.$eval('[data-testid="revision"]', el => el.textContent), `R${timed.revision.number}`);
     assert.equal(await page.$eval(`[data-testid="timeline-item-${itemId}"]`, el => el.classList.contains("selected")), true);
     await page.waitForFunction(() => document.querySelector(".preview-toolbar span:last-child")?.textContent?.endsWith("F5"));
@@ -430,11 +453,29 @@ test("工作台固定版本、按范围循环时不创建预览文件或切换�
     await page.waitForFunction(id => (document.querySelector('[aria-label="复查问题"]') as HTMLSelectElement)?.value === id, {}, finding.id);
     await page.type('[aria-label="实际观察"]', "新版 F4 到 F22 的主体底部都可见。");
     await page.$$eval("button", buttons => buttons.find(button => button.textContent === "保存观察并关闭已解决问题")!.click());
-    await page.waitForFunction(() => Boolean(document.querySelector('[data-testid="workbench-review"] [role="status"]')?.textContent));
+    await page.waitForFunction(() => document.querySelector('[data-testid="workbench-review"] [role="status"]')?.textContent?.includes("仍待核对"));
+    assert.equal((await application.readSkillExecutionReport({ projectId, runId: stageRun.id })).editorialReview?.resolutions?.length ?? 0, 0);
+    await page.select('[aria-label="画面结论"]', "confirmed");
+    await page.$$eval("button", buttons => buttons.find(button => button.textContent === "保存观察")!.click());
+    await page.waitForFunction(() => document.querySelector('[data-testid="workbench-review"] [role="status"]')?.textContent?.includes("已保存实际观察"));
+    const savedObservation = (await application.readSkillExecutionReport({ projectId, runId: stageRun.id })).editorialReview!.evidenceRecords!.at(-1)!;
+    await page.reload();
+    await page.waitForSelector('[data-testid="workbench-review"] > summary');
+    await page.click('[data-testid="workbench-review"] > summary');
+    await page.waitForFunction(summary => [...document.querySelectorAll(".workbench-finding")].some(row => row.textContent?.includes(summary)), {}, finding.summary);
+    await page.$$eval(".workbench-finding", (rows, summary) => {
+      const row = rows.find(element => element.textContent?.includes(summary))!;
+      [...row.querySelectorAll("button")].find(button => button.textContent === "在本版复查")!.click();
+    }, finding.summary);
+    await page.waitForFunction(() => [...document.querySelectorAll("button")].some(button => button.textContent === "使用此观察关闭问题"));
+    await page.select('[aria-label="画面结论"]', "confirmed");
+    await page.$$eval("button", buttons => buttons.find(button => button.textContent === "使用此观察关闭问题")!.click());
+    await page.waitForFunction(() => document.querySelector('[data-testid="workbench-review"] [role="status"]')?.textContent?.includes("已保存观察并复查该问题"));
     assert.match(await page.$eval('[data-testid="workbench-review"] [role="status"]', el => el.textContent ?? ""), /已保存观察并复查该问题/);
     const secondStage = await application.readSkillExecutionReport({ projectId, runId: stageRun.id });
     assert.equal(secondStage.editorialReview?.resolutions?.at(-1)?.findingId, finding.id);
     assert.equal(secondStage.editorialReview?.resolutions?.at(-1)?.scope, "stage_visual");
+    assert.deepEqual(secondStage.editorialReview?.resolutions?.at(-1)?.evidenceIds, [savedObservation.id]);
     for (const issue of audioIssue.editorialReview!.findings.slice(-2)) {
       await assert.rejects(application.recordEditorialQualityReview({
         projectId, runId: stageRun.id, revision: repaired, operationId: `stage-reject-${issue.id}`,

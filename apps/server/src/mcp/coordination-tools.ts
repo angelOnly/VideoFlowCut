@@ -3,9 +3,9 @@ import { prepareMotionLibraryIndex } from "../motion-library-tools.js";
 import { handoffOrder, type DirectorOrder } from "../production/author-deliveries.js";
 import { createHash } from "node:crypto";
 import { comparisonInputSchema, renderReferenceComparison } from "../render-reference-comparison.js";
-import { HostDispatchLog } from "../production/host-dispatch.js";
+import { completionEventsDirectory, HostDispatchConflict, HostDispatchLog } from "../production/host-dispatch.js";
 import { productionPhase, traceProductionCall } from "../production/diagnostics.js";
-import { advanceProduction, authorReturnSchema, commandSchema, postAuthorReturn, preparePartialManuscript, taskSchema } from "../production/coordination.js";
+import { advanceProduction, authorReturnSchema, commandSchema, postAuthorReturn, preparePartialManuscript, productionHostTurn, taskSchema } from "../production/coordination.js";
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { z } from "zod";
@@ -19,6 +19,7 @@ import { asText, asError } from "./results.js";
 import type { RegisteredTool } from "@modelcontextprotocol/sdk/server/mcp.js";
 
 import { hostAssignmentReceipt } from "./production-input.js";
+import { creativeMediaInputSchema, prepareCreativeMediaInput } from "../creative-media-input.js";
 
 export function registerCoordinationTools(groups: McpToolGroups, context: McpContext, productionTools: Readonly<Record<string, RegisteredTool>>, operations: { createProject: RegisteredTool; trackJob: () => RegisteredTool }) {
   const { application, skillsRoot, workspaceRoot, requireAlignedRuntimeRelease } = context;
@@ -26,6 +27,23 @@ export function registerCoordinationTools(groups: McpToolGroups, context: McpCon
   const productionQueues = new Map<string, Promise<unknown>>();
   const nextCheckpoints = new Map<string, { cursor: string; stamp: string }>();
   const dispatchDirectory = join(workspaceRoot, "production-dispatch");
+
+  async function continuationBinding(projectId: string, runId: string, known?: {
+    report: Awaited<ReturnType<typeof application.readSkillExecutionReport>>;
+    project: Pick<ReturnType<typeof application.repository.readCoordinationProjectHead>, "profile" | "revision">;
+  }, automatic = false) {
+    const report = known?.report ?? await application.readSkillExecutionReport({ projectId, runId });
+    const project = known?.project ?? application.repository.readCoordinationProjectHead(projectId);
+    if (report.intent !== "full_creation" || report.completionScope.kind !== "project"
+      || project.profile !== "visual_explainer" || !report.deliveryReviewRequired || ["completed", "abandoned"].includes(report.status)) {
+      if (automatic) return;
+      throw new DomainError("回合内续办需要进行中的整片解说制作任务", "PRODUCTION_CONTINUATION_INVALID");
+    }
+    const runtimeOrigin = process.env.VIDEOFLOWCUT_RUNTIME_ORIGIN;
+    if (!runtimeOrigin) throw new DomainError("当前 MCP 没有已连接的 Runtime 地址", "PRODUCTION_CONTINUATION_RUNTIME_MISSING");
+    return { projectId, runId, runtimeOrigin, revision: project.revision,
+      eventDirectory: completionEventsDirectory(workspaceRoot, projectId, runId), status: "awaiting_trusted_hook" as const };
+  }
 
   const ticketTarget = (ticket: string) => {
     const log = new HostDispatchLog(dispatchDirectory, true);
@@ -61,7 +79,7 @@ export function registerCoordinationTools(groups: McpToolGroups, context: McpCon
 
   groups.production_quality.registerTool("coordinate_production", {
     title: "推进整片解说制作",
-    description: "open 建立或恢复制作，next 查询派工及阶段消息待办摘要，使用 after 传上次 cursor 可检测无变化，原话和原件通过 read 领取。outstanding 列仍在办的作者及未交单元，pendingReconciliations 列待登记原件，pendingUnitNotifications 列可接回单元；issue 按主导演原件出票。视觉试剪首读使用 original_only，按本稿的 referenceRequirement 独立观察指定原段。普通正式研究签 visual，顺序帧覆盖采用段，疑点局部加密或短播。original_speed 用于明确的整段原速票。用 progress.referenceCheck 的 observed 保存本人所见，再读冻结稿 A–D。创意复核票从 context.inputs.draft 打开同份正文及 A 节。progress 在原票记录在办原件与回复；视觉作者独立观看原片并核对 A、B、C、D 后，用原视觉票的 referenceCheck 记录 confirmed 及本人依据，再用 prepare_unit_trial 固定当前稿的试剪源码。发现原稿缺口时在当前视觉票提交 return_draft。progress_sent 登记阶段送达，sent 登记实际收件人，unavailable 记录无法接续的原因。agent_completed 按原票及事件 ID 登记作者完成和最终消息送达。render_unit_proof 输出指定范围校样。reconcile 办理正式回件登记，包括将 manuscript 交 submit_draft 冻结，返回对象编号和处理状态，完整回件从原票读取。notify 生成交回主导演的通知票。批次试剪用 draftId 领取和定位本次单元，校样返回固定版本工作台链接。",
+    description: "open 建立或恢复制作，next 查询派工及阶段消息待办摘要，hostWait 说明宿主当前等待原因。原生消息开启新回合后首读省略 after。后续使用 after 传上次 cursor 可检测无变化，原话和原件通过 read 领取。outstanding 列仍在办的作者及未交单元，pendingReconciliations 列待登记原件，pendingUnitNotifications 列可接回单元；issue 按主导演原件出票，实际投递取全 Run 的 dispatchNext。claim_dispatch 领取本次投递，dispatch_result 记录名额或结果未知，sent 记录真实送达。read 带通知票及 unitReturnId 领取同一份正式原稿。authorReadbacks 列原作者待领试剪结果，read_trial_result 按原票、稿号及 Job 返回结果并核实作者回合。readback_reminded 登记真实提醒送达。视觉试剪首读使用 original_only，按本稿的 referenceRequirement 独立观察指定原段。普通正式研究签 visual，首遍、反查和视觉接件各用本人顺序帧页覆盖采用段，疑点局部加密。original_speed 用于明确要求整段原速的单独票。用 progress.referenceCheck 的 observed 保存本人所见，再读冻结稿 A–D。创意复核票从 context.inputs.draft 打开同份正文及 A 节。progress 在原票记录在办原件与回复；视觉作者独立观看原片并核对 A、B、C、D 后，用原视觉票的 referenceCheck 记录 confirmed 及本人依据，再用 prepare_unit_trial 固定当前稿的试剪源码。发现原稿缺口时在当前视觉票提交 return_draft。progress_sent 登记阶段送达，sent 登记实际收件人，unavailable 记录无法接续的原因。agent_completed 按原票及事件 ID 登记作者完成和最终消息送达。render_unit_proof 输出指定范围校样。reconcile 办理正式回件登记，包括将 manuscript 交 submit_draft 冻结，返回对象编号和处理状态，完整回件从原票读取。notify 生成交回主导演的通知票。批次试剪用 draftId 领取和定位本次单元，校样返回固定版本工作台链接。",
     inputSchema: { task: taskSchema, command: commandSchema.default({ action: "next" }) }
   }, async ({ task, command }, extra) => {
     const impliedProject = task.operationId && `project_${createHash("sha256").update(`production:${task.operationId}`).digest("hex").slice(0, 32)}`;
@@ -109,17 +127,27 @@ export function registerCoordinationTools(groups: McpToolGroups, context: McpCon
         }
         return JSON.parse(item.text) as T;
       };
+      let continuationContext: Parameters<typeof continuationBinding>[2];
+      const bindOnNext = command.action === "next" && command.after === undefined;
       const call = Object.assign(<T>(name: string, args: Record<string, unknown> = {}, receiptKind?: "inspect_material") =>
         productionPhase(name === "render_trial_motion_proof" ? "proof.queue_job" : name, () => invoke<T>(name, args, receiptKind)), {
         observeTarget: (projectId: string, runId: string) => Object.assign(context, { projectId, runId }),
         readProjectHead: (projectId: string) => application.repository.readCoordinationProjectHead(projectId),
         readRunReport: (projectId: string, runId: string) => productionPhase("read_skill_execution_report", () => application.readSkillExecutionReport({ projectId, runId })),
         nextCheckpoints,
+        hostTurn: productionHostTurn(extra._meta),
+        installedPluginRoot: process.env.VIDEOFLOWCUT_INSTALLED_PLUGIN_ROOT,
+        readJob: (id: string) => {
+          try { return application.trackJob(id); } catch { return undefined; }
+        },
         coordinationState: (projectId: string) => application.repository.productionCoordinationState(projectId),
         readCoordinationSummary: async (projectId: string, runId: string) => {
           const state = await productionPhase("project.read", () => application.readProject(projectId));
           const report = await productionPhase("read_skill_execution_report", () => application.readSkillExecutionReport({ projectId, runId }));
           const status = await productionPhase("read_production_status", () => application.readProductionStatus(projectId, { runId }, { state, report }));
+          if (bindOnNext) continuationContext = {
+            report, project: { profile: state.snapshot.project.profile, revision: state.revision.number }
+          };
           return { view: productionCoordinationSummary(status, report, state.snapshot), report, snapshot: state.snapshot };
         },
         validateInput: async (name: string, args: Record<string, unknown>) => {
@@ -127,15 +155,24 @@ export function registerCoordinationTools(groups: McpToolGroups, context: McpCon
           if (tool?.inputSchema) await (tool.inputSchema as z.ZodType).parseAsync(args);
         }
       });
-      return advanceProduction({ ...task, workspace: workspaceRoot,
+      const result = await advanceProduction({ ...task, workspace: workspaceRoot,
         runtimeOrigin: process.env.VIDEOFLOWCUT_RUNTIME_ORIGIN ?? task.runtimeOrigin, skillsRoot }, command, call);
+      if ((command.action === "open" || bindOnNext) && "projectId" in result && typeof result.projectId === "string"
+        && "runId" in result && typeof result.runId === "string") {
+        // 受信任的宿主钩子核对当前聊天后才完成绑定。
+        const continuation = await continuationBinding(result.projectId, result.runId, continuationContext, bindOnNext).catch(error => ({
+          status: "unavailable", reason: error instanceof Error ? error.message : String(error)
+        }));
+        if (continuation) return { continuation: { ...continuation, fullQueue: bindOnNext }, ...result };
+      }
+      return result;
     }, command.action === "read" && isFixedReviewRead(command.ticket));
     try { return asText(await work); } catch (error) { return asError(error); }
   });
 
   groups.production_quality.registerTool("post_production_author_return", {
     title: "保存本票作者回件",
-    description: "将作者原话、原件与实际缺口保存到原委托。导演的看料项显式给 assetIds 和非空 checks，省略 body、expected 及正式交接字段。完整纯解说创意票用 manuscript 交稿。units[].bodyPath 指向含 A 原片逐拍观察的 ABCDE 正文，units[].template.research.watchEvidence.reverseAudit 记录创意作者独立复看并回写 A 的证据，units[].research 关联研究决定。作者核看本单元可播放的实料试演后，逐单元填写 E。按问题核对结构或实际动态、声音短段，所需输入缺失时记录待核。首遍和反查各引本遍帧页或对应的浏览器播放回执，局部 playbackExcerpts 只补充实际区间。多单元票用 unitReturn 各交一项，未交单元沿原票继续。交齐后可领取新票，待登记的原件仍用 reconcile 办理。未就绪用原票 progress。导演通过 deviationDecisions 登记改编决定。宿主办理登记并将回件送达导演。",
+    description: "将作者原话、原件与实际缺口保存到原委托。导演的看料项显式给 assetIds 和非空 checks，省略 body、expected 及正式交接字段。完整纯解说创意票用 manuscript 交稿。units[].bodyPath 指向含 A 原片逐拍观察的 ABCDE 正文，units[].template.research.watchEvidence.reverseAudit 记录创意作者独立复看并回写 A 的证据，units[].research 关联研究决定。作者从本单元可播放的同版实料试演取顺序帧核对视觉演出后，逐单元填写 E。普通 visual 票的首遍和反查各引本人帧页，按需局部加密。明确原速的单独票按各遍实际播放回执提交。多单元票用 unitReturn 各交一项，未交单元沿原票继续。已开启原生阶段提醒时，按派工信封用正式收到的 ticket、unitReturnId、sceneId、unitId 提醒原父聊天。交齐后可领取新票，待登记的原件仍用 reconcile 办理。未就绪用原票 progress。导演通过 deviationDecisions 登记改编决定。宿主办理登记并将回件送达导演。",
     inputSchema: authorReturnSchema.omit({ action: true })
   }, async input => {
     let context: { projectId: string; runId: string; ticket: string };
@@ -231,7 +268,29 @@ export function registerCoordinationTools(groups: McpToolGroups, context: McpCon
         return saved;
       };
       const saved = await existing();
-      if (saved) return asText(saved);
+      const recordProofUse = (receipt: { comparisonReceiptId: string; draftId: string; trialSource: { previewHash?: unknown } }) => {
+        const { previewHash } = receipt.trialSource;
+        if (typeof previewHash !== "string") return;
+        for (let attempt = 0; ; attempt++) {
+          const log = new HostDispatchLog(dispatchDirectory);
+          try {
+            const current = log.read(ticket);
+            if (!current || current.sentTo !== agentId || current.trialProofs?.[proofJobId] !== prepareJobId) return;
+            if (current.trialComparisons?.[proofJobId]) return;
+            (current.trialComparisons ??= {})[proofJobId] = { comparisonReceiptId: receipt.comparisonReceiptId,
+              draftId: receipt.draftId, previewHash };
+            log.save(current);
+            log.commit();
+            return;
+          } catch (error) {
+            if (attempt >= 2 || !(error instanceof HostDispatchConflict)) throw error;
+          } finally { log.close(); }
+        }
+      };
+      if (saved) {
+        recordProofUse(saved);
+        return asText(saved);
+      }
       await mkdir(parent, { recursive: true });
       const temporary = await mkdtemp(join(parent, ".encoding-"));
       try {
@@ -249,30 +308,34 @@ export function registerCoordinationTools(groups: McpToolGroups, context: McpCon
         try { await rename(temporary, destination); }
         catch (error) {
           const concurrent = await existing();
-          if (concurrent) return asText(concurrent);
+          if (concurrent) {
+            recordProofUse(concurrent);
+            return asText(concurrent);
+          }
           throw error;
         }
+        recordProofUse(receipt);
         return asText(receipt);
       } finally { await rm(temporary, { recursive: true, force: true }); }
     } catch (error) { return asError(error); }
   });
 
+  groups.production_quality.registerTool("prepare_creative_media_input", {
+    title: "准备创意参考或试演的真实媒体输入",
+    description: "按原片 ID 和资料库指纹，或本票实料试演和范围校样，提取最多 15 秒。返回原范围、源时钟、文件指纹及资源链接。audio 另返回标准 WAV 内容块，服务端将作者输入标为 unconfirmed。作者核对本人回合的实际模态和宿主收件证据。缺少模态时在原票保留待核。auxiliary_questions 仅提交后台辅助观察，track_job 可读回实际采样。",
+    inputSchema: creativeMediaInputSchema
+  }, async input => {
+    try {
+      return await prepareCreativeMediaInput(application, workspaceRoot, resolve(process.cwd(), "references/motion-cases/skillry"), input);
+    } catch (error) { return asError(error); }
+  });
+
   groups.production_quality.registerTool("enable_production_continuation", {
     title: "启用完整成片的回合内续办",
-    description: "为当前明确要求交付的完整解说制作提供收尾检查。需要受信任的插件 Stop 钩子；程序终止或宿主重启后的自动唤醒尚未接入。",
+    description: "诊断当前完整解说 Run 的续办绑定。coordinate_production 的 open 和无游标 next 会自动申请，受信任的宿主钩子确认后才完成绑定。",
     inputSchema: { project_id: z.string().min(1), run_id: z.string().min(1) }
   }, async ({ project_id, run_id }) => {
-    try {
-      const report = await application.readSkillExecutionReport({ projectId: project_id, runId: run_id });
-      const project = application.readProject(project_id);
-      if (report.intent !== "full_creation" || report.completionScope.kind !== "project" || project.snapshot.project.profile !== "visual_explainer"
-        || !report.deliveryReviewRequired || ["completed", "abandoned"].includes(report.status)) {
-        throw new DomainError("回合内续办需要进行中的整片解说制作任务", "PRODUCTION_CONTINUATION_INVALID");
-      }
-      const origin = process.env.VIDEOFLOWCUT_RUNTIME_ORIGIN;
-      if (!origin) throw new DomainError("当前 MCP 没有已连接的 Runtime 地址", "PRODUCTION_CONTINUATION_RUNTIME_MISSING");
-      return asText({ projectId: project_id, runId: run_id, runtimeOrigin: origin, revision: project.revision.number,
-        message: "请确认插件钩子已受信任；当前机制覆盖本次回合，宿主重启后的自动唤醒尚未接入。" });
-    } catch (error) { return asError(error); }
+    try { return asText(await continuationBinding(project_id, run_id)); }
+    catch (error) { return asError(error); }
   });
 }

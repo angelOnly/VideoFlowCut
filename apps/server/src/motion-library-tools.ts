@@ -115,7 +115,7 @@ export function registerMotionLibraryTools(server: ToolRegistrar, root = resolve
   });
   server.registerTool("inspect_motion_reference_frames", {
     title:"按区间和帧率抽取创意或动效原片",
-    description:"传卡号、读卡顶层资料库指纹、原片毫秒半开区间和可选 sample_fps，直接返回一批带原片帧号和时码的 JPEG。可用小数帧率粗看，再缩小范围加密，省略帧率逐帧查看。超过源密度时只取实际不同源帧。按 next_offset 原参数续页。仅含画面。正式观察传 capture 记录本票帧页的身份、范围与时码。作者在本人回件说明实际所见。节奏或声音疑点用读卡工具定位短段播放。试演与正式对照通过 file_source 按文件毫秒取图。",
+    description:"传卡号、读卡顶层资料库指纹、原片毫秒半开区间和可选 sample_fps，直接返回一批带原片帧号和时码的 JPEG。可用小数帧率粗看，再缩小范围加密，省略帧率逐帧查看。超过源密度时只取实际不同源帧。按 next_offset 原参数续页。仅含画面。正式观察传 capture 记录本票帧页的身份、范围与时码。作者在本人回件说明实际所见。普通创意照排用同一源时码缩小疑点区间并加密取帧。试演与正式对照通过 file_source 按文件毫秒取图。",
     annotations:{readOnlyHint:false,destructiveHint:false,openWorldHint:false},
     inputSchema:{id:z.string().regex(/^\d{3}-[mc]\d{2}$/u).optional(),source_sha256:fingerprint.optional(),range:timeRangeSchema,
       file_source:z.discriminatedUnion("kind", [

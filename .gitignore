@@ -30,6 +30,8 @@ cache/
 plugins/videoflowcut/runtime/repo-root.json
 
 .candidate/
+/validation/
+/archive/
 
 # 正式参考库的视频、拆解和检索入口均提交；研究过程只在本地归档。
 .local-archives/

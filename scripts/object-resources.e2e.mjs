@@ -3,18 +3,20 @@ import { mkdir, writeFile, readFile, copyFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { createHash } from "node:crypto";
 import puppeteer from "puppeteer-core";
 import { ensureBrowser } from "@remotion/renderer";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { ensureRuntime, findAvailablePort, stopRuntime } from "../plugins/videoflowcut/scripts/runtime-launcher.mjs";
+import { createValidationRun, resolveValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
 // 验收只启动独立目录、端口和队列；素材导入到作品提交全部经过发行 MCP。
-const repoRoot = resolve("."), pluginRoot = join(repoRoot, "plugins/videoflowcut");
-const output = resolve(process.argv[2] ?? "docs/development/object-resources-20261018");
-const workspaceRoot = join(repoRoot, ".candidate", `object-resources-${createHash("sha256").update(output).digest("hex").slice(0, 12)}`);
+const repoRoot = resolve(import.meta.dirname, ".."), pluginRoot = join(repoRoot, "plugins/videoflowcut");
+const run = process.argv[2] ? await resolveValidationRun(process.argv[2], repoRoot) : await createValidationRun("object-resources", repoRoot);
+const output = join(run, "evidence");
+const workspaceRoot = join(run, "workspace");
 await mkdir(output, { recursive: true });
+console.log(`隔离验收目录：${run}`);
 const options = { pluginRoot, repoRoot, workspaceRoot, port: await findAvailablePort(), bridgeUrl: "http://127.0.0.1:18199" };
 const audit = await readFile(join(output, "mcp-audit.json"), "utf8").then(JSON.parse).catch(error => { if (error.code === "ENOENT") return []; throw error; });
 const previousResult = name => {

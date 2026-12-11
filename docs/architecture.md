@@ -4,6 +4,8 @@
 
 ## 目录与职责
 
+日常查找项目、交付、验证与归档，请看 [目录说明](目录说明.md)。
+
 | 位置 | 职责与公开入口 |
 | --- | --- |
 | `apps/web/src/` | 工作台显示和交互。页面从 URL 定位项目、Run、对象和 Revision，通过 [api.ts](../apps/web/src/api.ts) 使用 HTTP。 |
@@ -18,10 +20,10 @@
 
 ## 主要调用链
 
-- **创意参考。** `search_creative_cases` 提交或读取检索 Job。Job 成功后用原查询读回候选，再用 `read_creative_case` 的 `preview_url` 打开带来源指纹和原片区间的播放器。播放器和取证接口随同一 Release 发行，视频仍由案例库提供。纯视觉正式 ABCDE 稿由两遍帧页覆盖采用区间。视觉先获原片定位并写独立所见，再读冻结稿。短段播放沿案例播放器，明确整段原速任务使用原有回执。作者交回实际判断，程序校验依据和范围。
+- **创意参考。** `search_creative_cases` 提交或读取检索 Job。Job 成功后用原查询读回候选，再用 `read_creative_case` 的 `preview_url` 打开带来源指纹和原片区间的播放器。播放器和取证接口随同一 Release 发行，视频仍由案例库提供。普通照排的正式 ABCDE 稿由两遍顺序帧页覆盖采用区间，关键中途难辨时局部加密。视觉作者先取本人帧页、写独立所见，再读冻结稿。明确整段原速的单独任务使用原有播放回执。作者交回实际判断，程序校验依据和范围。
 - **阶段审片与返修。** 宿主按导演票打开固定版本工作台。审片人在“审阅与返修”保存实际观察，程序登记 Run、Revision、范围和观察编号。纯视觉票可凭本票帧页保存结论及复查 Finding，节奏和声音按实际区间播放。作品内部问题回到原作者的工程。新版从原 Finding 进入“在本版复查”。应用核对同版观察、实际范围和原问题。最终独立审片打开导演选定的 Artifact。
 - **导出交付。** 通过渲染预检后提交导出 Job。读取成功 Job 的实际 Artifact，并比对同一次 Run 的最终 Revision 和文件校验信息。工作台“查看本次正式成片”从 `readRunDelivery` 获取本次正式文件。
-- **中断恢复。** 定位原 Project、Run、委托、Job 或操作号并读回回执，从首个待办继续。输入过期时回到主责人核对现版。已提交、实际送达、执行完成、可读回产物分别以各自记录为准。
+- **中断恢复。** 定位原 Project、Run、委托、Job 或操作号并读回回执，从首个待办继续。输入过期时回到主责人核对现版。原生续办的宿主绑定固定唤醒归属，新回合首读全量队列。制作 MCP 和续办状态共用 `hostWait` 计算。阶段提醒及卸载后唤醒能力按实际内核验收。已提交、实际送达、导演读稿、后续办理和最终交付分别以各自回执为准。
 
 ## MCP 契约
 
@@ -45,6 +47,18 @@
 
 ## 验证入口
 
+开发验证统一使用仓库内的 `validation/<任务名>-<日期>-<编号>/`，该目录不提交。验证脚本通过 [validation-paths.mjs](../plugins/videoflowcut/scripts/validation-paths.mjs) 分配任务目录。
+
+| 位置 | 用途 |
+| --- | --- |
+| `validation/<任务>/workspace/` | 本次测试数据库、队列、临时素材和 Runtime 状态。候选命令显式传入该路径，使用独立端口和队列。 |
+| `validation/<任务>/build/` | 仅用于本次测试的 Web 产物、测试组件和插件快照。 |
+| `validation/<任务>/evidence/` | 需要读回或复查的报告、截图、日志和样片。脚本输出实际位置。 |
+
+续办验证使用原任务目录或原报告。ASR 验收用 `scripts/resume-media-live.e2e.ts <任务>/evidence/report.json`。人物声音链验收通过 `--motion-work` 指定所选案例同次生成的 `evidence/selected-cases/product-fan/motion/work.json`，之后用 `--resume <任务>` 接回。需要证明插件可在仓库外独立安装的专门用例，保留它的系统临时安装槽。
+
+脚本路径整理限于开发验证输入、输出及其调用方。正式工作区、插件安装、发行目录、运行配置默认值和制作流程沿现有入口管理。验证通过并停止本次实例后，保留需要查阅的证据及其原件，清理不再需要的测试数据和构建。中断或结果未知时先保留任务目录和回执，再从原编号恢复。
+
 正式部署完成并读回新版发行 ID、通过部署验收后，保留当前正式版和上一份可回退版，再清理 `plugins/videoflowcut/runtime/candidates/` 内已被替代的旧候选包。清理前逐项核对运行实例、未完成的部署与验收记录所需的发行物，只删除确认无引用的包，保留回执和验证证据。部署失败或结果未知时，保留旧包并沿原部署回执恢复。清理范围限于候选发行目录，正式安装槽、项目数据和作品产物由各自主责流程管理。
 
 | 检查 | 实际入口与证据 |
@@ -52,6 +66,6 @@
 | 配置、SQLite 与 MCP 目录 | `node --import tsx --test tests/project-overview.test.ts`。对照真实 MCP 目录、项目总览、创作表结构与运行配置。 |
 | 创意案例检索到原片 | `node --import tsx --test tests/creative-library.test.ts tests/creative-reference-player.test.ts`。对照 Job、分页、实际播放、原片时间、库指纹和观看编号。 |
 | 审片、返修、续办 | `node --import tsx --test tests/workbench-review-web.test.ts tests/editorial-review-loop.test.ts tests/production-source-dispatch.test.ts`。从浏览器实际保存，读回对照、原问题、新版观察与派工。 |
-| 候选发行 | Web 产物用 `npm run build:web -- --outDir <独立目录>`。候选插件目录建在 `plugins/videoflowcut/runtime/candidates/`，复制插件的启动脚本、清单和已同步的制作 Skill。Runtime 用 `npm run plugin:build-runtime -- --web-dir <Web产物> --out-dir <候选插件目录>/runtime/dist`。按 [项目验证 Skill](../.agents/skills/verify-videoflowcut/SKILL.md) 启动。 |
+| 候选发行 | 待部署的候选沿用 `plugins/videoflowcut/runtime/candidates/`。仅用于本次验证时，用 `npm run build:web -- --outDir <任务>/build/web` 构建 Web。在 `<任务>/build/plugin` 准备插件快照，包含启动脚本、清单、钩子及所需的制作 Skill。设置 `VIDEOFLOWCUT_REPO_ROOT` 为源码的绝对路径，执行 `node <快照>/scripts/build-runtime.mjs --web-dir <任务>/build/web --out-dir <快照>/runtime/dist`。按 [项目验证 Skill](../.agents/skills/verify-videoflowcut/SKILL.md) 启动。 |
 
-正常使用验证保留原请求、实际加载的版本和引用、输入位置、工具调用、复查时间码、真实文件及未验证范围。工程回归核对确定结果。创作对照给前后版本相同请求和素材，由独立评审原速看听并记录行为与作品差异。
+正常使用验证保留原请求、实际加载的版本和引用、输入位置、工具调用、复查时间码、真实文件及未验证范围。工程回归核对确定结果。创作对照给前后版本相同请求和素材，由独立评审按对应委托的观察方式核对并记录行为与作品差异。

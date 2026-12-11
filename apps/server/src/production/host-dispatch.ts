@@ -8,6 +8,11 @@ import type { AuthorDelivery, DeliveryResult } from "./author-deliveries.js";
 import { deviationDecisionSchema, deviationRequestSchema, type DeviationApproval } from "../../../../packages/contracts/src/production-unit-handoff.js";
 import type { z } from "zod";
 
+export function completionEventsDirectory(workspace: string, projectId: string, runId: string) {
+  const key = createHash("sha256").update(JSON.stringify([projectId, runId])).digest("hex");
+  return join(workspace, "production-dispatch", `completion-events-${key}`);
+}
+
 export type AuthorProgress = {
   id: string;
   operationId: string;
@@ -20,6 +25,8 @@ export type AuthorProgress = {
   assetId?: string;
   replyToProgressId?: string;
   findingId?: string;
+  researchOutcome?: { status: "ready" | "rejected" | "blocked" | "adaptation_pending";
+    referenceId: string; sourceSha256: string; range: { startMs: number; endMs: number } };
   needsDecision?: boolean;
   deviationRequest?: z.infer<typeof deviationRequestSchema>;
   sentTo?: string[];
@@ -54,9 +61,12 @@ export type HostTicket = HostOrder & {
   createdAt?: string;
   sentAt?: string;
   sentTo?: string;
-  completion?: { eventId: string; completedAt: string; finalMessageReceivedAt?: string; reconciledAt?: string };
+  completion?: { eventId: string; completedAt: string; finalMessageReceivedAt?: string; reconciledAt?: string;
+    outcome?: "completed" | "failed"; reason?: string; notifiedAt?: string;
+    nativeTurn?: { sessionId: string; childId: string; turnId: string; at: string } };
   orderErrors?: Record<number, string>;
   reply?: string;
+  returnedAt?: string;
   returnedBy?: string;
   attachments?: string[];
   materialObservation?: { items: Array<{ assetId: string; sourceRangeMs?: { startMs: number; endMs: number };
@@ -71,6 +81,15 @@ export type HostTicket = HostOrder & {
     { kind: "order"; index: number } | { kind: "ticket"; ticket: string } | { kind: "job"; jobId: string } | { kind: "external"; need: string; attempted: string } }>;
   trialPreparations?: Record<string, { rootStartFrame: number; startFrame: number; endFrame: number; draftId?: string }>;
   trialProofs?: Record<string, string>;
+  trialReadbacks?: Record<string, { agentId: string; readAt: string }>;
+  trialReminders?: Record<string, string>;
+  trialComparisons?: Record<string, { comparisonReceiptId: string; draftId: string; previewHash: string }>;
+  sourceRead?: { agentId: string; childId: string; turnId: string; readAt: string; draftIds: string[] };
+  dispatchOwner?: { sessionId: string; generation: string };
+  nativeRecipient?: import("../../../../plugins/videoflowcut/scripts/codex-native-history.mjs").NativeDispatchIdentity;
+  dispatchAttempt?: { id: string; sessionId: string; generation: string; at: string;
+    turnId?: string;
+    state: "claimed" | "unknown" | "capacity" | "not_sent"; reason?: string };
   watchedJobs?: string[];
   unavailableReason?: string;
   progress?: AuthorProgress[];

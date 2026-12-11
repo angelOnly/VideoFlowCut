@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdtemp } from "node:fs/promises";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { createApplication } from "@videocut/application";
 import { createDefaultAssetProviderRegistry } from "@videocut/acquisition";
 import { createMediaJobProcessor, runOneJob } from "../apps/job-worker/src/index.js";
+import { createValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
 // 公网验证只取一个正式原文件；独立临时工程不接触生产数据库与用户视频。
-const root = await mkdtemp(resolve(".candidate/sound-acquisition-"));
+const root = join(await createValidationRun("sound-acquisition-live"), "workspace");
 const app = createApplication(root);
 try {
   const project = app.createProject({ name: "在线音效隔离验证", profile: "presenter_motion" });

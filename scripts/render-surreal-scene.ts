@@ -1,18 +1,20 @@
 /** 隔离案例验证，复用现有受管渲染器；不连接生产项目或任务队列。 */
-import {readFile,writeFile,mkdir,mkdtemp,copyFile} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,copyFile} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {motionSubmissionSchema} from '../packages/motion-work/src/schema.js';
 import {renderManagedMotion,motionFrameName} from '../apps/render-worker/src/motion-renderer.js';
 import {bindMotionFonts,prepareMotionFonts} from '../packages/motion-work/src/fonts.js';
+import {createValidationRun} from '../plugins/videoflowcut/scripts/validation-paths.mjs';
 const root=resolve('.agents/skills/visual-treatment-planning/references/object-drawing/full-scenes/surreal-collage-token/managed');
 const source=await readFile(join(root,'source.tsx'),'utf8'),params=await readFile(join(root,'demo-props.json'),'utf8');
 const manifest=JSON.parse(await readFile(join(root,'resources.json'),'utf8')),assets:Record<string,string>={};
 const hash=(b:Buffer|string)=>createHash('sha256').update(b).digest('hex');
 for(const r of manifest.resources){const bytes=await readFile(join(root,r.path));if(hash(bytes)!==r.sha256)throw new Error('材料哈希不匹配：'+r.path);assets[r.slot]='data:image/png;base64,'+bytes.toString('base64');}
 const inputHash=hash(source+params+JSON.stringify(manifest)),work=motionSubmissionSchema.parse({...JSON.parse(params),source});
-const base=resolve('.repair-validation/surreal-scene',inputHash);await mkdir(base,{recursive:true});const run=await mkdtemp(join(base,'run-'));
+const run = join(await createValidationRun("surreal-scene"), "build");
+await mkdir(run);
 await writeFile(join(run,'submission.json'),JSON.stringify(work,null,2));
 await writeFile(join(run,'resources.json'),JSON.stringify(manifest,null,2));
 const result=await renderManagedMotion(work,run,assets,undefined,undefined,prepareMotionFonts(work,bindMotionFonts(work)));

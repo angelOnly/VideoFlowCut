@@ -1,17 +1,20 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport, getDefaultEnvironment } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { PNG } from "pngjs";
+import { createValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
 const repoRoot = resolve(import.meta.dirname, "..");
 const require = createRequire(import.meta.url);
 const { findAvailablePort } = require("../plugins/videoflowcut/scripts/runtime-launcher.mjs");
 const { runCandidateRuntime } = require("../plugins/videoflowcut/scripts/candidate-runtime.mjs");
-await mkdir(join(repoRoot, ".candidate"), { recursive: true });
-const root = await mkdtemp(join(repoRoot, ".candidate", "motion-bindings-"));
+const run = await createValidationRun("motion-bindings", repoRoot);
+const root = join(run, "workspace");
+const evidence = join(run, "evidence");
+await mkdir(evidence);
 const port = await findAvailablePort();
 const bridgeUrl = "http://127.0.0.1:18199/comfyui-bridge/v2";
 const args = ["--repo-root", repoRoot, "--workspace", root, "--port", String(port), "--comfyui-bridge-url", bridgeUrl];
@@ -63,7 +66,7 @@ try {
   assert.equal(alpha(first, 100, 200), 255);
   assert.equal(alpha(last, 100, 200), 255);
   const report = { verified: true, root, port, release, projectId, jobId: job.id, frames: 12, firstFrame: framePath(0), lastFrame: framePath(11), globalAccessRejected: true, localGeometryRendered: true };
-  await writeFile(join(root, "report.json"), JSON.stringify(report, null, 2));
+  await writeFile(join(evidence, "report.json"), JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report));
 } finally {
   await client.close().catch(() => undefined);

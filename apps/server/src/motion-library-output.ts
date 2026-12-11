@@ -64,7 +64,7 @@ export function projectMotionMechanismResult(value: unknown): Data {
 function projectMotionAnalysisResult(value: unknown): Data {
   const source = object(value), input = object(source.input);
   return {
-    ...pick(source, ["id", "source_sha256", "source_hash", "description", "model", "schema", "run_id"]),
+    ...pick(source, ["id", "source_sha256", "source_hash", "description", "model", "schema", "run_id", "channel", "parentSource"]),
     ...(source.range ? { range: pick(source.range, ["startMs", "endMs"]) } : {}),
     ...(source.sampling ? { sampling: { ...pick(source.sampling, ["model_visual_input", "model_frame_density", "version", "model_frame_count", "model_source_timestamps_ms", "limitation"]),
       ...(object(source.sampling).audio ? { audio: pick(object(source.sampling).audio, ["included", "sample_rate", "input_start_ms", "input_end_ms", "decoded_intervals_ms"]) } : {}) } } : {}),

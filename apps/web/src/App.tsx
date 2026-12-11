@@ -1043,6 +1043,8 @@ function PanelContent(props: PanelContentProps) {
 
 function ProductionDelivery({ snapshot, runId }: { snapshot: ProjectSnapshot; runId: string }) {
   const [delivery, setDelivery] = useState<Awaited<ReturnType<typeof api.productionDelivery>>>();
+  const [continuation, setContinuation] = useState<Awaited<ReturnType<typeof api.productionContinuation>>>();
+  const [continuationUnavailable, setContinuationUnavailable] = useState(false);
   const [error, setError] = useState("");
   const load = useCallback(async () => {
     setError("");
@@ -1054,17 +1056,113 @@ function ProductionDelivery({ snapshot, runId }: { snapshot: ProjectSnapshot; ru
     }
   }, [snapshot.project.id, runId]);
   useEffect(() => {
+    const controller = new AbortController();
+    let timer: number | undefined;
+    const refresh = async () => {
+      try {
+        const result = await api.productionContinuation(snapshot.project.id, runId, controller.signal);
+        if (controller.signal.aborted) return;
+        setContinuation(result);
+        setContinuationUnavailable(false);
+        if (["completed", "abandoned"].includes(result.runState)) return;
+      } catch (error) {
+        if (controller.signal.aborted || (error as { code?: string }).code === "PRODUCTION_CONTINUATION_INVALID") return;
+        setContinuationUnavailable(true);
+      }
+      timer = window.setTimeout(() => void refresh(), 15_000);
+    };
+    void refresh();
+    return () => { controller.abort(); window.clearTimeout(timer); };
+  }, [snapshot.project.id, runId]);
+  useEffect(() => {
     if (window.location.hash !== "#production-delivery") return;
     document.getElementById("production-delivery")?.scrollIntoView();
     void load();
   }, [load]);
   return <section id="production-delivery" aria-label="本次正式成片">
+    {continuationUnavailable && <p role="status">暂时读不到原聊天和待办状态</p>}
+    {!continuationUnavailable && continuation && !["completed", "abandoned"].includes(continuation.runState)
+      && <ProductionContinuationStatus status={continuation} scenes={snapshot.scenes} />}
     <button onClick={() => void load()}>查看本次正式成片</button>
     {error && <span role="alert">{error}</span>}
     {delivery && (delivery.status === "completed" && delivery.relativePath
       ? <a href={mediaUrl(snapshot, API_BASE, delivery.relativePath)} target="_blank" rel="noreferrer">打开正式成片 R{delivery.finalRevision}</a>
       : <span>{delivery.status === "active" ? "制作中，可查看阶段样片" : "当前制作已终止"}</span>)}
   </section>;
+}
+
+function ProductionContinuationStatus({ status, scenes }: {
+  status: Awaited<ReturnType<typeof api.productionContinuation>>;
+  scenes: ProjectSnapshot["scenes"];
+}) {
+  const host = status.host;
+  const now = Date.now();
+  const stale = host && host.authorWake !== "native" && host.controlStatus !== "paused" && now - Date.parse(host.checkedAt) > 65_000;
+  const labels: Record<string, string> = {
+    verified: "已识别原制作聊天",
+    active: "等原聊天接回待办",
+    stalled: "原聊天暂无可确认进展",
+    waiting_for_user: "原聊天在等待用户操作",
+    unavailable: host?.reasonCode === "connection_refused" ? "连接原聊天失败（连接被拒绝）"
+      : host?.reasonCode === "runtime_unavailable" || host?.reasonCode === "status_unavailable" ? "暂时无法核对原制作待办"
+      : "暂时无法确认原聊天可以续办",
+    wake_accepted: "原聊天已启动续办，等待原票办理结果",
+    recovery_failed: "自动续办未能接回原票",
+    paused: "原制作聊天已暂停",
+    associated: "已关联原制作任务",
+    waiting_for_authors: status.hostWait === "native_authors" ? "等待作者回信" : "已关联原制作任务"
+  };
+  const steps: Record<string, string> = {
+    register_return: "已交回，待登记",
+    deliver_director: "已交稿，等待送给导演",
+    read_director: "已送达，等待导演读原稿",
+    director_handover: "前任导演收到过，等待现任核对",
+    deliver_order: "等原聊天投递",
+    read_job: "后台任务已结束，待读回",
+    read_trial_preparation: "试剪准备待读回",
+    read_trial_proof: "校样待读回",
+    report_completion: "作者已结束，待核对回件或欠项"
+  };
+  const elapsed = (since?: string) => since ? `，已等 ${Math.max(0, Math.floor((now - Date.parse(since)) / 60_000))} 分钟` : "";
+  const timestamp = (value?: string) => (value ? Date.parse(value) : 0) || 0;
+  const hasOriginal = (item: (typeof status.pending)[number]) => Number(!!(item.unitReturnId || item.jobId));
+  const pending = [...status.pending].sort((a, b) => hasOriginal(b) - hasOriginal(a)
+    || (timestamp(a.since) || Infinity) - (timestamp(b.since) || Infinity));
+  const delivered = status.receipts.filter(item => item.kind || item.sourceTicket && item.agentId)
+    .sort((a, b) => timestamp(b.readAt ?? b.sentAt) - timestamp(a.readAt ?? a.sentAt));
+  const receiptLabels: Record<string, string> = { director_delivery: "已送达导演", director_read: "导演已读原稿", previous_director: "前任导演已办理",
+    trial_read: "原作者已读作业", trial_used: "该校样已用于对照" };
+  const jobLabels: Record<string, string> = { queued: "排队中", running: "生成中", succeeded: "已完成", failed: "失败", cancelled: "已取消", unknown: "结果待核" };
+  const label = (item: { sceneId?: string; unitId?: string; unitReturnId?: string; jobId?: string; ticket?: string }) =>
+    scenes.find(scene => scene.id === item.sceneId || scene.id === item.unitId)?.title
+      ?? (item.unitId ? `单元 ${item.unitId}` : item.jobId ? `任务 ${item.jobId}` : `制作票 ${item.ticket}`);
+  const renderPending = (item: typeof pending[number]) => <li key={item.key}>
+    {label(item)} · {item.jobStatus === "running" || item.jobStatus === "queued" ? jobLabels[item.jobStatus] : steps[item.step]}{elapsed(item.since)}
+    {item.jobStatus && !["queued", "running"].includes(item.jobStatus) && <small> · {jobLabels[item.jobStatus]}</small>}
+    {item.jobId && <small> · Job {item.jobId}</small>}
+    {item.agentId && <small> · {item.agentId}</small>}
+    {item.reason && <small> · {item.reason}</small>}
+    {item.unitReturnId && <small> · 交稿 {item.unitReturnId}</small>}
+  </li>;
+  const renderDelivery = (item: typeof delivered[number]) => <li key={item.key}>
+    {label({ ...item, ticket: item.sourceTicket ?? item.ticket })} · {receiptLabels[item.kind ?? "director_delivery"]}
+    {item.jobId && <small> · Job {item.jobId}</small>}
+    {item.unitReturnId && <small> · 交稿 {item.unitReturnId}</small>}
+  </li>;
+  return <>
+    <p role="status">{!host ? "尚未取得原聊天绑定回执"
+      : stale ? `上次核查于 ${new Date(host.checkedAt).toLocaleTimeString()}`
+      : labels[host.controlStatus]}{host?.controlStatus === "stalled" && !stale ? elapsed(host.since) : ""}</p>
+    {!stale && host?.lastParentActionAt && <p>上次确认主聊天有动作于 {new Date(host.lastParentActionAt).toLocaleTimeString()}</p>}
+    {host?.authorWake === "native" && host.queueRead && host.queueRead.turnId === host.turnId
+      && <p>原聊天已查原票，时间 {new Date(host.queueRead.readAt).toLocaleTimeString()}</p>}
+    {pending.length > 0 && <ul>{pending.slice(0, 5).map(renderPending)}</ul>}
+    {pending.length > 5 && <details><summary>另有 {pending.length - 5} 项待办</summary>
+      <ul>{pending.slice(5).map(renderPending)}</ul></details>}
+    {!stale && host?.waitingTickets?.filter(ticket => !status.pending.some(item => item.ticket === ticket)).map(ticket =>
+      <p key={ticket}>制作票 {ticket} · 作者已结束，等原聊天核对交件</p>)}
+    {delivered.length > 0 && <ul aria-label="最近接件回执">{delivered.slice(0, 3).map(renderDelivery)}</ul>}
+  </>;
 }
 
 const dialogueProcessingIssueLabels: Record<DialogueProcessingIssue, string> = {

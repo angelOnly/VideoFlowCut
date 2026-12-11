@@ -5,9 +5,12 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport, getDefaultEnvironment } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { createApplication } from "@videocut/application";
 import { runProcess, probeMedia } from "@videocut/speech";
+import { createValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
 // 仅创建独立候选工作区，禁止将验证指向正式 workspace。
-const root = resolve(".repair-validation/audio-mix-gain-20260916");
+const root = await createValidationRun("audio-mix-gain");
+const evidence = join(root, "evidence");
+await mkdir(evidence);
 const workspace = join(root, "workspace");
 assert.notEqual(workspace, resolve("workspace"));
 const plugin = join(root, "candidate/plugins/videoflowcut");
@@ -69,6 +72,6 @@ try {
   const finalAudio = await inspectFinalAudio(exportPath);
   assert.ok(Math.abs(finalAudio.integratedLufs! - baseline.result.audio.integratedLufs - 9.5) < 0.3, JSON.stringify(finalAudio));
   const manifest = JSON.parse(await readFile(join(plugin, "runtime/dist/manifest.json"), "utf8"));
-  await writeFile(join(root, "result.json"), JSON.stringify({ schema, release, manifest, projectId, baseline, changed, preview, partial, output, finalAudio }, null, 2));
+  await writeFile(join(evidence, "result.json"), JSON.stringify({ schema, release, manifest, projectId, baseline, changed, preview, partial, output, finalAudio }, null, 2));
   console.log(JSON.stringify({ stage: "complete", releaseId: release.mcpReleaseId, baseline: baseline.result.audio, preview: preview.result.audio, partial: partial.result.audio, export: finalAudio }));
 } finally { await client.close(); }

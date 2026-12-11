@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
+import { observeTicketRead, productionReadMetadata } from "../plugins/videoflowcut/scripts/production-ticket.mjs";
 
 const repository = fileURLToPath(new URL("../", import.meta.url));
 
@@ -50,16 +51,46 @@ function startProgram(args) {
   return { request, stdout: child.stdout, stderr: child.stderr, finished, cancel, close };
 }
 
-export function startProduction(taskFile) {
-  const { request, stdout, stderr, finished, cancel } = startProgram(["scripts/run-explainer-production.ts", resolve(taskFile)]);
-  const next = () => request({ action: "next" });
+export function startProduction(taskFile, { notifyCompletion } = {}) {
+  const taskPath = resolve(taskFile);
+  const { request, stdout, stderr, finished, cancel } = startProgram(["scripts/run-explainer-production.ts", taskPath]);
+  const readState = async command => {
+    const state = await request(command);
+    if (state.continuation) state.continuation = { ...state.continuation, taskFile: taskPath };
+    return state;
+  };
+  let tail = Promise.resolve();
+  function advance(command) {
+    // 通知成功后逐条确认。连接或通知失败时，原票仍保留待通知事件。
+    const work = tail.then(async () => {
+      let state = await readState(command);
+      if (!notifyCompletion) return state;
+      const notificationFailures = [];
+      for (const event of state.completionNotifications ?? []) {
+        try { await notifyCompletion(event); }
+        catch (error) {
+          notificationFailures.push({ ticket: event.ticket, eventId: event.eventId, reason: String(error) });
+          continue;
+        }
+        if (state.status === "awaiting_host" || state.status === "waiting") {
+          state = await readState({ action: "completion_notified", ticket: event.ticket, eventId: event.eventId,
+            finalMessageReceived: event.finalMessageReceived });
+        }
+      }
+      return notificationFailures.length ? { ...state, notificationFailures } : state;
+    });
+    tail = work.catch(() => {});
+    return work;
+  }
+  const next = ({ fresh = false } = {}) => advance({ action: "next", fresh });
   async function waitForWork({ timeoutMs = 30_000, signal } = {}) {
     if (!Number.isInteger(timeoutMs) || timeoutMs < 0 || timeoutMs > 60_000) throw new Error("制作等待须在 0–60000 毫秒内");
     const deadline = Date.now() + timeoutMs;
     for (;;) {
       signal?.throwIfAborted();
       const state = await next();
-      if (state.status !== "waiting" || state.outstanding.length) return state;
+      if (state.status !== "waiting" || state.outstanding.length || state.completionNotifications.length
+        || !state.waiting.some(job => ["queued", "running", "pending"].includes(job.status))) return state;
       const remaining = deadline - Date.now();
       if (remaining <= 0) return state;
       // 只有工程 Job 在办时由脚本有界等候，作者状态仍由原生协作工具接收。
@@ -67,11 +98,18 @@ export function startProduction(taskFile) {
     }
   }
   return { next, waitForWork,
-    sent: (ticket, agentId) => request({ action: "sent", ticket, agentId }),
-    progressSent: (progressId, agentId) => request({ action: "progress_sent", progressId, agentId }),
-    onAgentCompleted: (ticket, agentId, eventId, finalMessageReceived = false) =>
-      request({ action: "agent_completed", ticket, agentId, eventId, finalMessageReceived }),
-    unavailable: (ticket, reason) => request({ action: "unavailable", ticket, reason }),
+    sent: (ticket, agentId, attemptId) => advance({ action: "sent", ticket, agentId, attemptId }),
+    claimDispatch: (ticket, attemptId, requestMeta, replacesGeneration) =>
+      request({ action: "claim_dispatch", ticket, attemptId, replacesGeneration, requestMeta }).then(state => state.receipt),
+    dispatchResult: (ticket, attemptId, outcome, requestMeta, reason) =>
+      advance({ action: "dispatch_result", ticket, attemptId, outcome, requestMeta, reason }),
+    readbackReminded: (ticket, key, agentId) => advance({ action: "readback_reminded", ticket, key, agentId }),
+    progressSent: (progressId, agentId) => advance({ action: "progress_sent", progressId, agentId }),
+    onAgentCompleted: (ticket, agentId, eventId, finalMessageReceived = false, failureReason) =>
+      advance({ action: "agent_completed", ticket, agentId, eventId, finalMessageReceived, failureReason }),
+    completionNotified: ({ ticket, eventId, finalMessageReceived }) =>
+      advance({ action: "completion_notified", ticket, eventId, finalMessageReceived }),
+    unavailable: (ticket, reason) => advance({ action: "unavailable", ticket, reason }),
     stdout, stderr, finished, cancel };
 }
 
@@ -84,4 +122,18 @@ export async function withSourceMcp(task, work) {
   } finally {
     await peer.close();
   }
+}
+
+/** 以实际读票回执关联作者回合，供原生结束事件精确找到本票。 */
+export async function readProductionTicket(task, ticket, requestMeta, options = {}) {
+  return callProductionTicket(task, { ...options, action: "read", ticket }, requestMeta);
+}
+
+export async function callProductionTicket(task, command, requestMeta) {
+  return withSourceMcp(task, async client => {
+    const meta = await productionReadMetadata(requestMeta, task);
+    const result = await client.callTool({ name: "coordinate_production",
+      arguments: { task, command }, _meta: meta });
+    return observeTicketRead(task, command, result, meta);
+  });
 }

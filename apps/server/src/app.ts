@@ -1,7 +1,9 @@
 import { registerWorkbenchReviewRoutes } from "./workbench-review-routes.js";
 import { runProcess } from "@videocut/speech";
 import { motionJobReceipt } from "./command-receipt.js";
-import { productionCoordinationView, productionSkillsRoot } from "./production-briefs.js";
+import { productionCoordinationSummary, productionCoordinationView, productionSkillsRoot } from "./production-briefs.js";
+import { readContinuationWork } from "./production/coordination.js";
+import { completionEventsDirectory } from "./production/host-dispatch.js";
 import { registerMotionWorkbenchRoutes } from "./motion-workbench.js";
 import { motionOnSuccessSchema } from "../../../packages/contracts/src/motion-continuation.js";
 import { motionAuthoringRequestSchema, motionAuthoringTargetSchema } from "../../../packages/contracts/src/motion-authoring.js";
@@ -1544,8 +1546,35 @@ export async function createServer(options: ServerOptions = {}): Promise<{ app: 
   app.get("/api/projects/:projectId/production-status", async request => {
     const { projectId } = z.object({ projectId: idSchema }).parse(request.params);
     const { completionScope: scopeText, view, ...context } = z.object({ runId: idSchema.optional(), completionScope: z.string().optional(),
-      view: z.literal("coordination").optional(),
+      view: z.enum(["coordination", "continuation"]).optional(),
       referenceDecisionId: idSchema.optional(), referenceArtifactId: idSchema.optional() }).parse(request.query);
+    if (view === "continuation") {
+      if (!context.runId || scopeText || context.referenceDecisionId || context.referenceArtifactId)
+        throw new DomainError("制作续办视图需要原制作 Run", "PRODUCTION_STATUS_CONTEXT_REQUIRED");
+      const run = await application.readSkillExecutionReport({ projectId, runId: context.runId });
+      const head = await application.readProject(projectId);
+      if (run.intent !== "full_creation" || run.completionScope.kind !== "project" || !run.deliveryReviewRequired
+        || head.snapshot.project.profile !== "visual_explainer")
+        throw new DomainError("该制作范围未启用整片续办", "PRODUCTION_CONTINUATION_INVALID");
+      const status = await application.readProductionStatus(projectId, { runId: run.id }, { state: head, report: run });
+      const work = await readContinuationWork(workspaceRoot, run, head.snapshot, productionCoordinationSummary(status, run, head.snapshot), id => {
+        try { return application.trackJob(id); } catch (error) {
+          if (error instanceof NotFoundError) return undefined;
+          throw error;
+        }
+      });
+      const file = join(completionEventsDirectory(workspaceRoot, projectId, run.id), "host", "status.json");
+      const body = await readFile(file, "utf8").catch(error => { if (error.code !== "ENOENT") throw error; });
+      const host = body && z.object({ projectId: idSchema, runId: idSchema, controlStatus: z.enum([
+        "verified", "active", "stalled", "waiting_for_user", "unavailable", "wake_accepted", "recovery_failed", "paused",
+        "associated", "waiting_for_authors"
+      ]), checkedAt: z.string().datetime(), since: z.string().datetime().optional(), turnId: z.string().optional(),
+      authorWake: z.enum(["native", "external", "in_turn"]).optional(), externalStarts: z.number().int().nonnegative().optional(),
+      queueRead: z.object({ turnId: idSchema, callId: idSchema, readAt: z.string().datetime() }).optional(),
+      lastParentActionAt: z.string().datetime().optional(), waitingTickets: z.array(idSchema).max(8).optional(),
+      reasonCode: z.string().optional(), controlStage: z.string().optional() }).parse(JSON.parse(body));
+      return { ...work, host: host && host.projectId === projectId && host.runId === run.id ? host : null };
+    }
     if ((scopeText || context.referenceDecisionId) && !context.runId) throw new DomainError("completionScope 和 referenceDecisionId 需要 runId", "PRODUCTION_STATUS_CONTEXT_REQUIRED");
     if (context.referenceDecisionId && context.referenceArtifactId) throw new DomainError("请指定一个参考对照目标", "PRODUCTION_STATUS_CONTEXT_REQUIRED");
     const readStatus = async (completionScope?: NonNullable<Parameters<typeof application.readProductionStatus>[1]>["completionScope"]) => {

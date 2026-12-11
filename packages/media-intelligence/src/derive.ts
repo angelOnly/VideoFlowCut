@@ -48,6 +48,8 @@ export async function deriveMediaInput(source: Pick<MediaSource, "id" | "hash" |
       await runProcess("ffmpeg", ["-hide_banner", "-nostdin", "-y", "-copyts", "-i", source.path, "-filter_complex", filters, "-map", "[v]", ...(source.hasAudio ? ["-map", "[a]", "-ac", "1", "-ar", "16000", "-c:a", "aac"] : ["-an"]), "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", ...(leading ? ["-enc_time_base:v", "1:90000"] : []), "-fps_mode", "vfr", ...(!boundary ? ["-t", String(duration)] : []), path], 180_000);
     }
   }
-  return { path, kind, mapping: { parentSourceId: source.id, parentHash: source.hash, offsetMs: range?.startMs, region, rate: 1, coordinateSpace: "display_after_rotation",
+  return { path, kind, mapping: { parentSourceId: source.id, parentHash: source.hash, offsetMs: range?.startMs, sourceRangeMs: range,
+    derivedRangeMs: range && { startMs: 0, endMs: range.endMs - range.startMs }, sourceOriginSeconds: source.startSeconds ?? 0,
+    audioClock: kind === "audio" || kind === "video" && source.hasAudio ? "shared_source_pts" : undefined, region, rate: 1, coordinateSpace: "display_after_rotation",
     preprocessing: reference !== undefined ? REFERENCE_PREPROCESSING_VERSION : videoLeadingFrameSeconds === undefined ? PREPROCESSING_VERSION : "reference-source-pts-v1" } };
 }

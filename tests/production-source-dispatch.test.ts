@@ -150,7 +150,10 @@ test("两个独立场面各派作者，照排新稿沿用无相交变化的签�
       const before = app.readProject(projectId, signed);
       const reportWithReference = { ...reportAtIssue, creativeDecisions: [...reportAtIssue.creativeDecisions, reviewedReference] };
       const history = app.repository.listRevisions(projectId);
-      assert.equal((await classifyOrderRevisionCompatibility(withReference, before, unrelated, history, reportWithReference)).status, "safe_to_continue");
+      const compatible = await classifyOrderRevisionCompatibility(withReference, before, unrelated, history, reportWithReference);
+      assert.equal(compatible.status, "safe_to_continue");
+      assert.deepEqual(compatible.affectedUnits, []);
+      assert.ok(compatible.reusableInputs.includes(reviewedReference.id));
       assert.equal((await classifyOrderRevisionCompatibility(withReference, before, unrelated, [], reportWithReference)).status, "unknown");
       const assetChange = app.repository.commit(projectId, unrelated.revision.number, "素材指纹变化", snapshot => {
         snapshot.assets.find(entry => entry.id === asset.id)!.sourceHash = "a".repeat(64);
@@ -162,6 +165,10 @@ test("两个独立场面各派作者，照排新稿沿用无相交变化的签�
       await assert.rejects(invoke({ ...issue, deliveryIndex: 3 }), /conflict.*相邻接点/);
 
       const latest = app.readProject(projectId);
+      const affected = await classifyOrderRevisionCompatibility(withReference, before, latest, app.repository.listRevisions(projectId), reportWithReference);
+      assert.deepEqual(affected.affectedUnits, [{ sceneId: scene!.id, unitId: "intro" }]);
+      assert.ok(affected.affectedDependencies.includes(other!.id));
+      assert.ok(affected.reusableInputs.includes(reviewedReference.id));
       const signVisual = async (operationId: string, deliveries: unknown[]) => {
         const ticket = await invoke<DispatchTicket>({ action: "resume_director", operationId });
         await send(ticket.ticket, directorId);
@@ -462,7 +469,7 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       await post({ ticket: approvalOrder.ticket, agentId: directorAgent, reply: "续派原作者",
         deliveries: [{ kind: "director_order", data: { responsibility: "creative_research", inputRevision: draftRevision,
           scope: { kind: "objects", objectIds: [sceneId] }, assignmentId: researchTicket.assignmentId,
-          body: "交两段完整照排", expected: "两份正式稿", expectedHandoff: "submit_draft", referenceRequirement: "original_speed", draftUnits: units } }] });
+          body: "按顺序帧核对画面变化，交两段完整照排", expected: "两份正式稿", expectedHandoff: "submit_draft", referenceRequirement: "visual", draftUnits: units } }] });
       const approvalDraft = await coordinate({ action: "issue", sourceTicket: approvalOrder.ticket, deliveryIndex: 0 });
       assert.ok("ticket" in approvalDraft);
       await coordinate({ action: "sent", ticket: approvalDraft.ticket, agentId: creative });
@@ -490,13 +497,21 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       await runProcess("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=s=64x64:r=25:d=1", "-c:v", "libx264", trialPath]);
       const trialSha = createHash("sha256").update(await readFile(trialPath)).digest("hex");
       const sourceRange = { startMs: 0, endMs: 480 };
-      const playback = { referenceId: reference.id, sourceSha256: reference.sourceSha256, range: sourceRange };
-      const [firstWatch, reverseWatch] = await Promise.all([recordReferencePlayback(workspace, playback), recordReferencePlayback(workspace, playback)]);
+      const frameSource = { id: reference.id, source_sha256: reference.sourceSha256, range: sourceRange };
+      const capture = { ticket: approvalDraft.ticket, agentId: creative, sceneId, unitId: unit.unitId };
+      const researchPage = (unitId: string, pass: "first" | "reverse", sample_fps: number) =>
+        call<{ page_ref: string; frame_count: number }>("inspect_motion_reference_frames", {
+          ...frameSource, sample_fps, capture: { ...capture, unitId, pass }
+        });
+      const firstPage = await researchPage(unit.unitId, "first", 5);
+      const reversePage = await researchPage(unit.unitId, "reverse", 12);
+      assert.ok(firstPage.frame_count > 1 && reversePage.frame_count > firstPage.frame_count);
+      assert.notEqual(firstPage.page_ref, reversePage.page_ref);
       const template = { schemaVersion: 2 as const, relations: [],
         research: { referenceId: reference.id, sourceSha256: reference.sourceSha256, sourceRange,
-          watchEvidence: { mode: "original_speed" as const, watchedRanges: [sourceRange],
-            observations: [{ sourceMs: 120, observation: "全幅暗色面" }], evidenceRefs: [firstWatch, reverseWatch, "原片 120 ms"],
-            reverseAudit: { watchedRanges: [sourceRange], evidenceRefs: [reverseWatch], reconciled: true,
+          watchEvidence: { mode: "sampled_frames" as const, watchedRanges: [sourceRange],
+            observations: [{ sourceMs: 120, observation: "全幅暗色面" }], evidenceRefs: [firstPage.page_ref, reversePage.page_ref, "原片 120 ms"],
+            reverseAudit: { mode: "sampled_frames" as const, watchedRanges: [sourceRange], evidenceRefs: [reversePage.page_ref], reconciled: true,
               observations: [{ sourceMs: 320, observation: "测试作者复看暗色面的持续范围", finding: "no_change" as const }] } }, researchConclusion: "暗色面全程保持" },
         migrationReview: { authorConclusion: "ready" as const, conclusion: "批准后试用通过", preservedElementIds: [request.elementId],
           unresolvedElements: [], trialEvidence: { path: trialPath, sha256: trialSha, coveredRange: targetRange } },
@@ -522,10 +537,19 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
         manuscript: { research, units: [manuscript.units[0]] } };
       const received = await post(partial);
       assert.deepEqual(await post(partial), received);
+      const continuationServer = reviewServer = await createVideoServer({ workspaceRoot: workspace });
+      const continuation = async () => {
+        const response = await continuationServer.app.inject(`/api/projects/${projectId}/production-status?runId=${runId}&view=continuation`);
+        assert.equal(response.statusCode, 200, response.body);
+        return response.json() as { pending: Array<{ key: string; ticket?: string; unitReturnId?: string; step: string }>;
+          receipts: Array<{ key: string; ticket?: string; agentId?: string; sentAt?: string; receivedAt?: string }> };
+      };
+      assert.ok((await continuation()).pending.some(item => item.ticket === approvalDraft.ticket
+        && item.unitReturnId === "first-unit" && item.step === "register_return"));
       const partialQueue = await coordinate<{ outstanding: Array<{ ticket: string; authorWork?: { pendingUnits: Array<{ unitId: string }> } }> }>({ action: "next" });
       assert.deepEqual(partialQueue.outstanding.find(item => item.ticket === approvalDraft.ticket)?.authorWork?.pendingUnits.map(item => item.unitId), [second.unitId]);
       const ongoing = await coordinate<{ targetResults: Array<{ status: string }> }>({ action: "reconcile", ticket: approvalDraft.ticket });
-      assert.deepEqual(ongoing.targetResults.map(row => row.status), ["fulfilled", "in_progress"]);
+      assert.deepEqual(ongoing.targetResults.map(row => row.status), ["fulfilled", "in_progress"], JSON.stringify(ongoing));
       const unitQueue = await coordinate<{ pendingUnitNotifications: Array<{ sourceTicket: string; unitReturnId: string; draftId: string; files: { manuscript: { sha256: string } } }> }>({ action: "next" });
       const earlyUnit = unitQueue.pendingUnitNotifications.find(item => item.sourceTicket === approvalDraft.ticket);
       assert.equal(earlyUnit?.unitReturnId, "first-unit");
@@ -533,8 +557,38 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       assert.equal(earlyUnit!.files.manuscript.sha256, createHash("sha256").update(body).digest("hex"));
       const notified = await coordinate({ action: "notify", sourceTicket: approvalDraft.ticket, unitReturnId: earlyUnit!.unitReturnId });
       assert.deepEqual(await coordinate({ action: "notify", sourceTicket: approvalDraft.ticket, unitReturnId: earlyUnit!.unitReturnId }), notified);
+      const waitingToDeliver = (await continuation()).pending.find(item => item.ticket === approvalDraft.ticket
+        && item.unitReturnId === "first-unit" && item.step === "deliver_director");
+      assert.ok(waitingToDeliver);
+      assert.ok(!(await continuation()).receipts.some(item => item.ticket === notified.ticket));
+      await coordinate({ action: "sent", ticket: notified.ticket, agentId: directorAgent });
+      const delivered = await continuation();
+      const receipt = delivered.receipts.find(item => item.ticket === notified.ticket && item.agentId === directorAgent);
+      assert.ok(receipt);
+      assert.ok(receipt.receivedAt && Number.isFinite(Date.parse(receipt.receivedAt)));
+      assert.deepEqual({ ...receipt, sentAt: undefined, receivedAt: undefined }, { key: waitingToDeliver.key, ticket: notified.ticket,
+        kind: "director_delivery", agentId: directorAgent, sourceTicket: approvalDraft.ticket, sourceAgentId: creative,
+        unitReturnId: "first-unit", unitId: unit.unitId, sceneId, sentAt: undefined, receivedAt: undefined });
+      assert.ok(receipt.sentAt && Number.isFinite(Date.parse(receipt.sentAt)));
+      assert.ok(!delivered.pending.some(item => item.ticket === approvalDraft.ticket && item.unitReturnId === "first-unit"));
+      assert.ok(delivered.pending.some(item => item.ticket === notified.ticket && item.step === "read_director"));
+      const readDraft = { action: "read", ticket: notified.ticket, unitReturnId: "first-unit" };
+      const draftWithoutIdentity = await coordinate<{ receiptStatus: string }>(readDraft);
+      assert.equal(draftWithoutIdentity.receiptStatus, "unconfirmed");
+      const readback = await call.fromHost("coordinate_production", { task: resume, command: readDraft }, {
+        "x-codex-turn-metadata": { session_id: "fixture-main", thread_id: "director-thread",
+          turn_id: "director-read", agent_path: directorAgent }
+      }) as { receiptStatus: string; sourceDelivery: { manuscripts: Array<{ body: string }> } };
+      assert.equal(readback.receiptStatus, "recorded");
+      assert.equal(readback.sourceDelivery.manuscripts[0].body, body);
+      assert.ok(!(await continuation()).pending.some(item => item.ticket === notified.ticket && item.step === "read_director"));
+      const secondFirst = await researchPage(second.unitId, "first", 5);
+      const secondReverse = await researchPage(second.unitId, "reverse", 12);
+      const secondWatch = { ...failedTemplate.research.watchEvidence, evidenceRefs: [secondFirst.page_ref, secondReverse.page_ref],
+        reverseAudit: { ...failedTemplate.research.watchEvidence.reverseAudit, evidenceRefs: [secondReverse.page_ref] } };
       const secondReturn = { ...authorReturn, unitReturn: { sceneId, unitId: second.unitId, operationId: "second-unit" },
-        manuscript: { research: [], units: [{ ...manuscript.units[1], research: { decisionId: "not-needed-for-failing-proof" } }] } };
+        manuscript: { research: [], units: [{ ...manuscript.units[1], research: { decisionId: "not-needed-for-failing-proof" },
+          template: { ...failedTemplate, research: { ...failedTemplate.research, watchEvidence: secondWatch } } }] } };
       await post(secondReturn);
       const released = await coordinate<{ outstanding: Array<{ ticket: string }>; pendingReconciliations: string[] }>({ action: "next" });
       assert.ok(!released.outstanding.some(item => item.ticket === approvalDraft.ticket));
@@ -545,6 +599,14 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       const approvalReport = await app.readSkillExecutionReport({ projectId, runId });
       const frozen = approvalReport.unitHandoffs?.find(event => event.action === "submit_draft" && event.draft.unitId === unit.unitId);
       assert.ok(frozen?.action === "submit_draft");
+      assert.equal(frozen.draft.referenceRequirement, "visual");
+      const frozenTrial = frozen.draft.materialTrial!;
+      const trialPage = await call<{ source_hash: string; frame_count: number }>("inspect_motion_reference_frames", {
+        file_source: { kind: "trial", ...capture, path: frozenTrial.path, sha256: frozenTrial.sha256 },
+        range: { startMs: 100, endMs: 480 }, sample_fps: 12
+      });
+      assert.equal(trialPage.source_hash, trialSha);
+      assert.ok(trialPage.frame_count > 1);
       assert.notEqual(frozen.draft.path, bodyPath);
       const frozenBody = await readFile(frozen.draft.path);
       assert.deepEqual(frozenBody, Buffer.from(body));
@@ -582,12 +644,16 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       await coordinate({ action: "sent", ticket: trial.ticket, agentId: visual.agentId });
       const originalOnly = await coordinate<{ context: { referenceRequirement: string; inputs: { draft: { path?: string } } } }>(
         { action: "read", ticket: trial.ticket, draftId: frozen.draft.id });
-      assert.equal(originalOnly.context.referenceRequirement, "original_speed");
+      assert.equal(originalOnly.context.referenceRequirement, "visual");
       assert.equal(originalOnly.context.inputs.draft.path, undefined);
-      const visualWatch = await recordReferencePlayback(workspace, playback);
+      const visualPage = await call<typeof firstPage>("inspect_motion_reference_frames", {
+        ...frameSource, sample_fps: 5, capture: { ...capture, ticket: trial.ticket, agentId: visual.agentId, pass: "visual", draftId: frozen.draft.id }
+      });
+      assert.ok(visualPage.frame_count > 1);
+      assert.notEqual(visualPage.page_ref, firstPage.page_ref);
       await coordinate({ action: "progress", ticket: trial.ticket, agentId: visual.agentId, revision: draftRevision,
-        operationId: "visual-observed", body: "独立看过原片暗色面", refs: [visualWatch],
-        referenceCheck: { draftId: frozen.draft.id, mode: "original_speed", outcome: "observed" } });
+        operationId: "visual-observed", body: "独立看过原片暗色面", refs: [visualPage.page_ref],
+        referenceCheck: { draftId: frozen.draft.id, mode: "sampled_frames", outcome: "observed" } });
       const view = await coordinate<{ context: { inputs: { draft: ProductionUnitDraft } } }>({ action: "read", ticket: trial.ticket, draftId: frozen.draft.id });
       assert.equal(view.context.inputs.draft.id, frozen.draft.id);
       assert.equal(view.context.inputs.draft.path, frozen.draft.path);
@@ -608,7 +674,12 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
       assert.equal(returnedEvent.assignmentId, visual.assignmentId);
       await post({ ticket: trial.ticket, agentId: visual.agentId, reply: "本票已办，另一单元待补原稿。" });
       const amendedBody = body.replace(originalObservation, originalObservation.replace("暗色面持续保持", "暗色面从入口到出口保持全幅"));
+      // 直接写入无原票方式的旧稿，用旧播放回执覆盖既有恢复分支。
+      const playback = { referenceId: reference.id, sourceSha256: reference.sourceSha256, range: sourceRange };
+      const [legacyFirst, legacyReverse] = await Promise.all([recordReferencePlayback(workspace, playback), recordReferencePlayback(workspace, playback)]);
       const amendedResearch = { ...template.research, watchEvidence: { ...template.research.watchEvidence,
+        mode: "original_speed" as const, evidenceRefs: [legacyFirst, legacyReverse],
+        reverseAudit: { ...template.research.watchEvidence.reverseAudit, mode: "original_speed" as const, evidenceRefs: [legacyReverse] },
         observations: [{ sourceMs: 120, observation: "暗色面持续覆盖整个画幅" }] } };
       const replacement = await app.updateProductionRun({ projectId, runId, expectedAuditVersion: (await app.readSkillExecutionReport({ projectId, runId })).auditVersion,
         operationId: "replace-approved-draft", action: "record_unit_handoff", handoff: { action: "submit_draft", mode: "full_reference",
@@ -648,7 +719,7 @@ test("源码 MCP 只按导演原件出票，状态查询与正式交件各自办
         revision: draftRevision, operationId: "legacy-progress", body: "已定位原片，等待导演续签" };
       await coordinate(legacyProgress);
       await assert.rejects(coordinate({ ...legacyProgress, operationId: "legacy-observed",
-        referenceCheck: { draftId: next.draft.id, mode: "original_speed", outcome: "observed" }, refs: [visualWatch] }), /原单元续签/u);
+        referenceCheck: { draftId: next.draft.id, mode: "original_speed", outcome: "observed" }, refs: [legacyFirst] }), /原单元续签/u);
       await assert.rejects(coordinate({ action: "prepare_unit_trial", ticket: amendedTrial.ticket, agentId: visual.agentId,
         operationId: "legacy-trial", rootStartFrame: 0, work: {} }), /原单元续签/u);
 
@@ -811,8 +882,25 @@ test("默认制作入口给原生子代理出票，中断后补登真实收件�
     const [director] = initial.dispatches;
     assert.equal(director.ticket, cli.dispatches[0].ticket);
     assert.deepEqual(readCheckpoint(), checkpoint, "重启读回原检查点，并从正式 Run 重新领取尚未送达的原票");
+    assert.equal((await host.next()).continuation?.fullQueue, false);
+    const fresh = await host.next({ fresh: true });
+    assert.equal(fresh.status, "awaiting_host");
+    assert.equal(fresh.continuation?.fullQueue, true, "新回合沿原驱动清除内存摘要，首次读不带游标");
+    assert.equal(fresh.dispatches[0].ticket, director.ticket);
     assert.equal(director.hostAction, "spawn_agent");
     assert.equal(director.responsibility, "director");
+    const hostMetaFor = (sessionId: string) => ({ "x-codex-turn-metadata": { session_id: sessionId, thread_id: sessionId, turn_id: "start" } });
+    const mainMeta = hostMetaFor("fixture-main");
+    const otherMeta = hostMetaFor("fixture-other");
+    const starts = await withProductionMcp(task, async call => Promise.all([
+      host!.claimDispatch(director.ticket, "shared-attempt", mainMeta),
+      call.fromHost("coordinate_production", { task, command: { action: "claim_dispatch", ticket: director.ticket,
+        attemptId: "other-attempt" } }, otherMeta)
+    ])) as Array<{ result: string }>;
+    assert.deepEqual(starts.map(value => value.result).sort(), ["claimed", "host_replaced"]);
+    const hostMeta = starts[0].result === "claimed" ? mainMeta : otherMeta;
+    const repeated = await host.claimDispatch(director.ticket, starts[0].result === "claimed" ? "shared-attempt" : "other-attempt", hostMeta) as { result: string };
+    assert.equal(repeated.result, "reconcile_attempt");
     const directorId = `/root/${director.taskName}`;
     const scope = { kind: "project" };
     const order = (responsibility: string) => ({ kind: "director_order", data: {
@@ -847,20 +935,56 @@ test("默认制作入口给原生子代理出票，中断后补登真实收件�
     assert.equal(creative.hostAction, "spawn_agent");
     assert.equal(visual.hostAction, "spawn_agent");
     assert.notEqual(creative.taskName, visual.taskName);
+    const rejected = await host.claimDispatch(visual.ticket, "later-first", hostMeta) as { result: string; dispatchNext: DispatchTicket };
+    assert.equal(rejected.result, "reselect");
+    assert.equal(rejected.dispatchNext.ticket, creative.ticket);
     const creativeId = `/root/${creative.taskName}`;
     const visualId = `/root/${visual.taskName}`;
-    await host.sent(creative.ticket, creativeId);
-    const working = await host.sent(visual.ticket, visualId);
+    await host.claimDispatch(creative.ticket, "native-creative", hostMeta);
+    await host.sent(creative.ticket, creativeId, "native-creative");
+    await host.claimDispatch(visual.ticket, "native-visual", hostMeta);
+    const working = await host.sent(visual.ticket, visualId, "native-visual");
     assert.equal(working.status, "waiting");
     assert.deepEqual(working.outstanding.map(t => t.agentId), [creativeId, visualId]);
     const waiting = await host.waitForWork({ timeoutMs: 0 });
     assert.equal(waiting.status, "waiting");
     assert.deepEqual(waiting.outstanding.map(t => t.agentId), [creativeId, visualId]);
+    const sessionId = hostMeta["x-codex-turn-metadata"].session_id;
+    const binding = { projectId: working.projectId, runId: working.runId, sessionId, generation: "native-test",
+      authorWake: "native", stageSignal: true, dataRoot: workspace };
+    const hookFolder = join(working.continuation!.eventDirectory!, "host");
+    await mkdir(hookFolder, { recursive: true });
+    await mkdir(join(workspace, "production-continuation"), { recursive: true });
+    await writeFile(join(hookFolder, "status.json"), JSON.stringify(binding));
+    await writeFile(join(workspace, "production-continuation", createHash("sha256").update(sessionId).digest("hex") + ".json"), JSON.stringify(binding));
+    const authorOnly = await host.next({ fresh: true });
+    assert.equal(authorOnly.status, "waiting");
+    assert.equal(authorOnly.hostWait, "native_authors");
+    const isolatedApp = createApplication(workspace);
+    try {
+      const report = await isolatedApp.readSkillExecutionReport({ projectId: working.projectId, runId: working.runId });
+      const job = isolatedApp.repository.createJob({ projectId: working.projectId, kind: "motion_reference_analysis",
+        idempotencyKey: "native-wait-mixed", payload: {} });
+      await withProductionMcp(task, call => call("update_production_run", { action: "watch_job",
+        project_id: working.projectId, run_id: working.runId, expected_audit_version: report.auditVersion,
+        operation_id: "native-wait-mixed", job_id: job.id, job_scope: scope, required: false, next_action: "接回作业" }));
+      const mixed = await host.next();
+      assert.equal(mixed.status, "waiting");
+      assert.equal(mixed.hostWait, "mixed");
+      isolatedApp.updateJob(job.id, { status: "cancelled" });
+    } finally { isolatedApp.repository.close(); }
     const commandForCompletion = { action: "agent_completed", ticket: creative.ticket, agentId: creativeId, eventId: "creative-completed" };
     const completed = await coordinateProduction(task, commandForCompletion);
     assert.ok("awaitingAuthorReturn" in completed && completed.awaitingAuthorReturn);
     assert.deepEqual(await coordinateProduction(task, commandForCompletion), completed);
+    const eventQueue = await coordinateProduction(task, { action: "next" });
+    assert.ok("pendingCompletionNotifications" in eventQueue);
+    const [creativeCompletion] = eventQueue.pendingCompletionNotifications!;
+    assert.equal(creativeCompletion.ticket, creative.ticket);
+    assert.equal(creativeCompletion.hasAuthorReturn, false);
+    assert.equal(creativeCompletion.finalMessageReceived, false);
     await assert.rejects(coordinateProduction(task, { ...commandForCompletion, agentId: visualId }), /原票收件人/);
+    await assert.rejects(coordinateProduction(task, { ...commandForCompletion, eventId: "other" }), /另一完成事件/);
     const received = await coordinateProduction(task, { ...commandForCompletion, finalMessageReceived: true });
     assert.ok("completion" in received && received.completion?.finalMessageReceivedAt);
     assert.ok("awaitingAuthorReturn" in received && received.awaitingAuthorReturn);
@@ -869,6 +993,11 @@ test("默认制作入口给原生子代理出票，中断后补登真实收件�
     });
     const back = await host.next();
     assert.equal(back.status, "awaiting_host");
+    const completion = back.completionNotifications.find(event => event.ticket === creative.ticket);
+    assert.ok(completion?.finalMessageReceived && completion.hasAuthorReturn);
+    await host.completionNotified(completion);
+    const acknowledged = await coordinateProduction(task, { action: "next" });
+    assert.ok("pendingCompletionNotifications" in acknowledged && !acknowledged.pendingCompletionNotifications?.some(event => event.ticket === creative.ticket));
     const notice = back.dispatches[0];
     assert.equal(notice.hostAction, "followup_task");
     assert.equal(notice.agentId, directorId);
@@ -979,20 +1108,18 @@ test("一张多场票被原作者未交回的票暂缓，其他作者照常领�
   const batch = { ticket: "batch", agentId: author, responsibility: "creative_research", scope, inputRevision: 9, hostAction: "followup_task" };
   const next = { ...batch, ticket: "another-author", agentId: "/root/visual" };
   const running = { ...batch, ticket: "previous", inputRevision: 8 };
+  const deferred = [{ ticket: batch.ticket, blockingTicket: running.ticket, reason: "同一作者仍有在办委托或待核投递" }];
   const call: Call = async <T>(name: string) => {
     assert.equal(name, "coordinate_production");
     return { projectId: "project", runId: "run", runStatus: "running",
-      dispatches: [batch, next], outstanding: [running], unavailable: [], jobReceipts: [], waiting: [],
+      dispatches: [next], deferred, outstanding: [running], unavailable: [], jobReceipts: [], waiting: [],
       pendingReconciliations: [], pendingNotifications: [], pendingOrders: [] } as T;
   };
   const result = await driveProduction(call, {});
   assert.equal(result.status, "awaiting_host");
   assert.ok("dispatchDiagnostics" in result);
   assert.deepEqual(result.dispatches, [next]);
-  assert.deepEqual(result.dispatchDiagnostics, { deferredCount: 1, deferredDispatches: [
-    { ticket: batch.ticket, responsibility: batch.responsibility, scope, inputRevision: 9, agentId: author,
-      assignmentId: undefined, blockingTicket: running.ticket, blockingScope: scope, reason: "同一作者仍有在办委托", pendingUnits: undefined }
-  ] });
+  assert.deepEqual(result.dispatchDiagnostics, { deferredCount: 1, deferredDispatches: deferred });
 });
 
 test("驱动只在成功处理后推进游标，重启先读取完整制作摘要", async () => {

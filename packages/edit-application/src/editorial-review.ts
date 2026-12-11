@@ -102,9 +102,13 @@ export async function applyEditorialReview(application: EditingApplication, repo
     const evidence = resolution.evidenceIds.map((id) => availableEvidence.find((entry) => entry.id === id));
     const validRanges = applicableRanges.filter(entry => resolution.evidenceIds.includes(entry.evidenceId));
     const originalEvidenceId = finding.workbenchEvidenceId ?? finding.referenceEvidenceId ?? finding.responsibilityEvidenceId;
+    const originalObservation = availableEvidence.find(entry => entry.id === originalEvidenceId);
     const originalWorkbench = finding.workbenchEvidenceId || availableEvidence.some(entry => entry.id === originalEvidenceId && entry.workbenchCapture);
     if (originalWorkbench && evidence.some(entry => !entry?.workbenchCapture)) {
       throw new DomainError("请在本版工作台复查原问题并保存观察", "WORKBENCH_RECHECK_REQUIRED");
+    }
+    if (originalObservation?.workbenchCapture && evidence.some(entry => entry?.observer !== originalObservation.observer)) {
+      throw new DomainError("请由原审片人在本版保存本人复查结论", "WORKBENCH_RECHECK_AUTHOR_MISMATCH");
     }
     if (finding.referenceReview && evidence.some(entry => !entry?.referenceReviews?.some(reference =>
       reference.outcome === "confirmed" && reference.findingId === finding.id && sameReferenceReview(finding.referenceReview!, reference)))) {
@@ -117,9 +121,15 @@ export async function applyEditorialReview(application: EditingApplication, repo
     if (resolution.scope === "stage_visual") {
       if (!originalWorkbench || finding.pass !== "mute_visual" || finding.category === "audio" || !evidence.length || evidence.some(entry =>
         !entry || entry.revision !== input.revision || entry.pass !== finding.pass || entry.workbenchCapture?.stageVisual?.outcome !== "confirmed"
-        || finding.recordedAt && entry.recordedAt < finding.recordedAt)
-        || missingReviewRanges(validRanges, range.startFrame, range.endFrame).length)
+        || entry.workbenchCapture.stageVisual.findingId && entry.workbenchCapture.stageVisual.findingId !== finding.id
+        || finding.recordedAt && entry.recordedAt < finding.recordedAt))
         throw new DomainError("阶段复查需要本版帧页及原审片人的明确确认", "EDITORIAL_RESOLUTION_EVIDENCE_REQUIRED");
+      const gaps = missingReviewRanges(validRanges, range.startFrame, range.endFrame);
+      if (gaps.length) {
+        const format = (part: typeof range) => `[${part.startFrame},${part.endFrame})`;
+        throw new DomainError(`需复查 ${format(range)}。已保存观察 ${validRanges.map(format).join("、") || "无覆盖"}。缺少 ${gaps.map(format).join("、")}`,
+          "EDITORIAL_RESOLUTION_RANGE_INCOMPLETE");
+      }
       return { findingId: finding.id, revision: input.revision, evidenceIds: [...new Set(resolution.evidenceIds)],
         note: resolution.note.trim(), resolvedAt: now(), scope: "stage_visual", frameRange: range };
     }

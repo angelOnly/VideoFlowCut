@@ -8,10 +8,10 @@ import { dirname, isAbsolute, join, resolve } from "node:path";
 import { parseArgs, promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import { verifyInstalledRelease } from "../plugins/videoflowcut/scripts/verify-installed-release.mjs";
-import { resolveWorkspaceRoot } from "../plugins/videoflowcut/scripts/repo-root.mjs";
+import { readRepoPointer, resolveWorkspaceRoot } from "../plugins/videoflowcut/scripts/repo-root.mjs";
 import { withRuntimeOperationLock } from "../plugins/videoflowcut/scripts/runtime-launcher.mjs";
 import { assertRuntimeReady, callDeploymentTool, connectDeploymentServer,
-  verifyDeploymentPreview, verifyDeploymentTools } from "./verify-plugin-deployment.mjs";
+  verifyDeploymentPreview, verifyDeploymentTools, verifyDesktopContinuation } from "./verify-plugin-deployment.mjs";
 import { runDeploymentSmoke } from "./plugin-deployment-smoke.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -54,14 +54,26 @@ async function runJson(command, args, options = {}) {
   }
 }
 
-async function build() {
+async function build(receipt) {
   assert.ok(process.env.npm_execpath, "请通过 npm run plugin:deploy 启动");
   await new Promise((pass, fail) => {
     const child = spawn(process.execPath, [process.env.npm_execpath, "run", "plugin:build"],
-      { cwd: root, windowsHide: true, stdio: "inherit" });
+      { cwd: root, windowsHide: true, stdio: "inherit", env: { ...process.env,
+        VIDEOFLOWCUT_BUILD_CONTINUATION_ROOT: receipt.continuationDataRoot,
+        VIDEOFLOWCUT_BUILD_AUTHOR_WAKE: receipt.authorWake ?? "",
+        VIDEOFLOWCUT_BUILD_STAGE_SIGNAL: receipt.desktopCheck?.stageSignal === "send_message" ? "send_message" : "",
+        VIDEOFLOWCUT_BUILD_NATIVE_DISABLED: String(receipt.codex?.features.wake_on_agent_messages === false) } });
     child.once("error", fail);
     child.once("exit", (code, signal) => code === 0 ? pass() : fail(new Error(`构建失败（${signal ?? code}）`)));
   });
+}
+
+async function readCodexFeatures(cli, cwd) {
+  const opts = { cwd, windowsHide: true, timeout: 30_000 };
+  const [{ stdout: version }, { stdout: list }] = await Promise.all([exec(cli, ["--version"], opts), exec(cli, ["features", "list"], opts)]);
+  const features = Object.fromEntries([...list.matchAll(/^(multi_agent_v2|wake_on_agent_messages)\s+[^\r\n]*?\s+(true|false)\s*$/gmu)]
+    .map(([, key, value]) => [key, value === "true"]));
+  return { cliVersion: version.trim().replace(/^codex-cli\s+/u, ""), cwd, features };
 }
 
 /** 同卷更名归档目录，官方安装源只送本轮发行内容。 */
@@ -212,7 +224,7 @@ async function switchRuntime(installedRoot, releaseId, env, checkpoint, resuming
 
 async function main() {
   const { values } = parseArgs({ options: Object.fromEntries(
-    ["codex-cli", "version", "receipt", "resume"].map(name => [name, { type: "string" }])) });
+    ["codex-cli", "version", "receipt", "resume", "desktop-check", "author-wake"].map(name => [name, { type: "string" }])) });
   const cli = values["codex-cli"];
   assert.ok(cli && isAbsolute(cli), "需要 --codex-cli <Codex 可执行文件绝对路径>");
   assert.ok(Boolean(values.receipt) !== Boolean(values.resume), "指定 --receipt <新回执路径> 或 --resume <已有回执路径>");
@@ -220,6 +232,7 @@ async function main() {
   assert.ok(isAbsolute(path), "回执需要绝对路径");
   assert.ok(!values.version || /^\d+\.\d+\.\d+$/u.test(values.version), "插件版本必须为 x.y.z");
   assert.ok(!values.resume || !values.version, "续接沿用原回执版本");
+  assert.ok(!values["author-wake"] || ["native", "external"].includes(values["author-wake"]), "--author-wake 需要 native 或 external");
   const lock = join(root, ".vfc-plugin-deploy-lock");
   await mkdir(lock);
   const clients = new Map();
@@ -231,8 +244,28 @@ async function main() {
     const save = () => writeAtomic(path, json(receipt));
     try {
       delete receipt.failure;
+      if (values["desktop-check"]) {
+        step = "读取桌面验收输入";
+        assert.ok(isAbsolute(values["desktop-check"]), "桌面验收输入需要绝对路径");
+        const input = await readJson(values["desktop-check"]);
+        const keys = ["cwd", "threadId", "projectId", "runId", "sourceTicket", "unitReturnId"];
+        assert.ok(input && keys.every(key => typeof input[key] === "string" && input[key].trim()) && isAbsolute(input.cwd),
+          "桌面验收输入需要绝对工作目录以及原聊天、项目、Run、原票、交稿编号");
+        if (input.wakeMode !== undefined) assert.ok(["native", "external"].includes(input.wakeMode), "桌面验收的唤醒归属无效");
+        if (input.wakeMode === "native") {
+          assert.ok(["resident", "unloaded", "partial"].includes(input.scenario) && isAbsolute(input.evidencePath ?? ""),
+            "原生验收需要明确场景和本地被动证据路径");
+          assert.ok(input.stageSignal === undefined || input.scenario === "partial" && input.stageSignal === "send_message",
+            "阶段提醒须由分场收件场景实测");
+          keys.push("scenario", "evidencePath", "stageSignal");
+        }
+        keys.push("wakeMode");
+        receipt.desktopCheck = Object.fromEntries(keys.map(key => [key, input[key]]));
+        await save();
+      }
       if (!receipt.installedRoot) {
         step = "构建发行";
+        assert.ok(process.env.npm_execpath, "请通过 npm run plugin:deploy 启动");
         const manifest = await readJson(manifestPath);
         receipt.version ??= values.version ?? manifest.version;
         if (manifest.version !== receipt.version) {
@@ -240,13 +273,26 @@ async function main() {
         }
         await save();
         console.log(`构建 VideoFlowCut ${receipt.version}`);
-        await build();
+        const current = await readRegistration(cli, "videoflowcut");
+        const installed = dirname(dirname(resolve(current.transport.cwd || root, current.transport.args[0])));
+        const pointer = readRepoPointer(installed);
+        receipt.authorWake ??= values["author-wake"] ?? pointer?.continuationControl?.authorWake;
+        assert.ok(!receipt.desktopCheck?.wakeMode || receipt.desktopCheck.wakeMode === (receipt.authorWake ?? "external"),
+          "待安装策略与桌面验收路线不一致");
+        receipt.codex = await readCodexFeatures(cli, receipt.desktopCheck?.cwd ?? root);
+        if (receipt.authorWake === "native")
+          assert.ok(receipt.desktopCheck?.wakeMode === "native" && receipt.codex.features.multi_agent_v2
+            && receipt.codex.features.wake_on_agent_messages, "原生部署需要有效的项目开关和原生验收输入");
+        if (receipt.authorWake === "external")
+          assert.equal(receipt.codex.features.wake_on_agent_messages, false, "外接启动需要确认 Codex 原生唤醒已关闭");
+        receipt.continuationDataRoot = pointer?.continuationDataRoot
+          ?? join(dirname(configPath), "plugins", "data", "videoflowcut-videoflowcut");
+        await save();
+        await build(receipt);
         const built = await readJson(join(runtime, "dist", "manifest.json"));
         assert.equal(built.pluginVersion, receipt.version);
         step = "安装并检查原运行环境";
-        const current = await readRegistration(cli, "videoflowcut");
         const env = { ...process.env, ...current.transport.env };
-        const installed = dirname(dirname(resolve(current.transport.cwd || root, current.transport.args[0])));
         const previous = await readJson(join(installed, "runtime", "dist", "manifest.json"));
         if (previous.pluginVersion === built.pluginVersion) {
           assert.equal(previous.releaseId, built.releaseId, "发行内容已变化，请用 --version 指定新的安装版本");
@@ -269,6 +315,13 @@ async function main() {
       step = "校验安装版和宿主登记";
       const release = verifyInstalledRelease(["--installed-plugin-root", receipt.installedRoot]);
       assert.equal(release.installed.releaseId, receipt.releaseId, "发行已变化，无法沿旧回执续接");
+      if (receipt.continuationDataRoot)
+        assert.equal(readRepoPointer(receipt.installedRoot)?.continuationDataRoot, receipt.continuationDataRoot, "安装槽的续办数据目录与部署输入不同");
+      if (receipt.authorWake) {
+        assert.equal(values["author-wake"] ?? receipt.authorWake, receipt.authorWake, "续接沿用原部署唤醒归属");
+        assert.equal(readRepoPointer(receipt.installedRoot)?.continuationControl?.authorWake, receipt.authorWake, "安装槽的唤醒归属与原回执不同");
+        assert.deepEqual(await readCodexFeatures(cli, receipt.desktopCheck?.cwd ?? root), receipt.codex, "当前内核版本或项目功能已变化，需要重新验证");
+      }
       const original = {};
       if (!receipt.switchedAt) {
         original.videoflowcut = await readRegistration(cli, "videoflowcut");
@@ -290,8 +343,8 @@ async function main() {
             await save();
           }
         }, Boolean(receipt.switchedAt));
-      step = "启动并校验两端 MCP";
-      for (const name of ["open_design", "videoflowcut"]) {
+      step = "启动并校验插件 MCP";
+      for (const name of ["open_design", "videoflowcut", "videoflowcut_continuation"]) {
         const server = servers[name];
         assert.ok(server, `缺少 ${name} 安装登记`);
         const client = await connectDeploymentServer(server);
@@ -309,6 +362,17 @@ async function main() {
       step = "回件与文件摘要校验";
       receipt.checks.production = await verifyDeploymentPreview(authoring, bake, preview, renderRevision, projectId, Date.parse(receipt.switchedAt), receipt.releaseId);
       assertRuntimeReady(await callDeploymentTool(vfc, "read_runtime_release"), receipt.releaseId);
+      if (process.platform === "win32" || receipt.desktopCheck) {
+        step = "核验日常桌面自动续办";
+        const check = receipt.checks.continuation = { releaseId: receipt.releaseId, status: "pending", step: "读取发行钩子" };
+        try {
+          await verifyDesktopContinuation({ cli, cwd: root, receipt, client: vfc, check });
+        } catch (error) {
+          check.reasonCode = error.reasonCode;
+          check.controlStage = error.stage;
+          throw new Error(`自动续办待验证（${check.step}）。${error.message}`, { cause: error });
+        }
+      }
       receipt.success = true;
       await save();
       console.log(`部署验收通过：${receipt.version}；回执：${path}`);

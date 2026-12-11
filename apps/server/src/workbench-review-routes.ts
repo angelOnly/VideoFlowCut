@@ -33,7 +33,7 @@ function coveringPreview(application: EditingApplication, projectId: string, sel
 }
 
 export function stageFrameOwner(workspace: string, projectId: string, revision: number, start: number, end: number,
-  capture: { ticket: string; agentId: string }) {
+  capture: { ticket: string; agentId: string }, findingId?: string) {
   const log = new HostDispatchLog(join(workspace, "production-dispatch"), true);
   try {
     const item = log.read(capture.ticket);
@@ -41,6 +41,7 @@ export function stageFrameOwner(workspace: string, projectId: string, revision: 
     if (!item?.assignmentId || item.sentTo !== capture.agentId || item.revision !== revision || item.replacedByReviewTicketId
       || item.unavailableReason || item.responsibility !== "review" || order?.stageReview?.purpose !== "visual_only"
       || item.scope.kind !== "frames" || start < item.scope.startFrame || end > item.scope.endFrame
+      || findingId && !order.stageReview.findingIds?.includes(findingId)
       || log.keyFor(item.ticket) !== JSON.stringify([projectId, item.runId]))
       throw new DomainError("阶段取帧须使用本版原审片票、作者及范围", "STAGE_FRAME_TICKET_INVALID");
     return { ...capture, projectId, revision, runId: item.runId, assignmentId: item.assignmentId, pass: "stage" as const };
@@ -123,7 +124,7 @@ export function registerWorkbenchReviewRoutes(app: FastifyInstance, application:
       startFrame: z.number().int().nonnegative(), endFrame: z.number().int().positive(),
       playedRange: z.object({ startFrame: z.number().int().nonnegative(), endFrame: z.number().int().positive() }).strict().optional(),
       stageVisual: z.object({ ticket: idSchema, pageRefs: z.array(idSchema).min(1), sourceId: idSchema, sourceHash: idSchema,
-        unitProof: unitProofSchema.optional(), outcome: z.enum(["confirmed", "issue", "inconclusive"]) }).strict().optional(),
+        unitProof: unitProofSchema.optional(), findingId: idSchema.optional(), outcome: z.enum(["confirmed", "issue", "inconclusive"]) }).strict().optional(),
       adoptionRefs: z.array(z.object({ productionRunId: idSchema, decisionId: idSchema }).strict()).optional(),
       referenceReviews: z.array(referenceReviewInputSchema).optional(),
       responsibilityReviews: z.array(responsibilityReviewInputSchema).optional(),
@@ -139,7 +140,7 @@ export function registerWorkbenchReviewRoutes(app: FastifyInstance, application:
     const stage = body.stageVisual;
     if (stage) {
       const owner = stageFrameOwner(workspaceRoot, projectId, body.revision, body.startFrame, body.endFrame,
-        { ticket: stage.ticket, agentId: body.observer });
+        { ticket: stage.ticket, agentId: body.observer }, stage.findingId);
       if (owner.runId !== body.runId || body.method !== "frames" || body.pass !== "mute_visual"
         || (stage.outcome === "issue") !== (!!body.finding || [...body.referenceReviews ?? [], ...body.responsibilityReviews ?? []].some(review => review.outcome === "issue"))
         || stage.outcome === "confirmed" && [...body.referenceReviews ?? [], ...body.responsibilityReviews ?? []]
@@ -156,7 +157,8 @@ export function registerWorkbenchReviewRoutes(app: FastifyInstance, application:
         stage.outcome === "confirmed" ? { start: body.startFrame, end: body.endFrame } : undefined);
     }
     const workbenchCapture = body.method === "frames" || playedRange
-      ? { playedRange, stageVisual: stage && { ticket: stage.ticket, pageRefs: stage.pageRefs, outcome: stage.outcome } } : undefined;
+      ? { playedRange, stageVisual: stage && { ticket: stage.ticket, pageRefs: stage.pageRefs,
+        ...(stage.findingId ? { findingId: stage.findingId } : {}), outcome: stage.outcome } } : undefined;
     if (body.referenceReviews?.some(item => item.outcome === "issue" && !item.impact?.trim())) {
       throw new DomainError("参考需要修复时请说明影响", "REFERENCE_REVIEW_DETAILS_REQUIRED");
     }
@@ -188,7 +190,8 @@ export function registerWorkbenchReviewRoutes(app: FastifyInstance, application:
           const ticket = stage && log.read(stage.ticket);
           const order = ticket?.context as DirectorOrder | undefined;
           if (!entry || !ticket || ticket.runId !== body.runId || ticket.sentTo !== entry.observer
-            || ticket.revision !== body.revision || ticket.replacedByReviewTicketId
+            || ticket.revision !== body.revision || ticket.replacedByReviewTicketId || ticket.unavailableReason
+            || stage?.findingId && stage.findingId !== body.findingId
             || !order?.stageReview?.findingIds?.includes(body.findingId))
             throw new Error("请通过导演签发的本版复查票核对原问题");
         }

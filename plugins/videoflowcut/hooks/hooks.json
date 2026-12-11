@@ -3,12 +3,29 @@
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "enable_production_continuation$",
+        "matcher": "(?:coordinate_production|enable_production_continuation|mcp__node_repl__js)$",
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"import(process.env.PLUGIN_ROOT + '/hooks/production-continuation.mjs')\"",
+            "command": "node -e \"import(require('node:url').pathToFileURL(process.env.PLUGIN_ROOT + '/hooks/production-continuation.mjs').href)\"",
             "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "videoflowcut_continuation",
+            "tool": "author_stopped",
+            "input": {
+              "session_id": "${session_id}",
+              "turn_id": "${turn_id}",
+              "agent_id": "${agent_id}"
+            },
+            "timeout": 12
           }
         ]
       }
@@ -18,7 +35,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"import(process.env.PLUGIN_ROOT + '/hooks/production-continuation.mjs')\"",
+            "command": "node -e \"import(require('node:url').pathToFileURL(process.env.PLUGIN_ROOT + '/hooks/production-continuation.mjs').href)\"",
             "timeout": 15
           }
         ]
@@ -29,7 +46,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"import(process.env.PLUGIN_ROOT + '/hooks/production-continuation.mjs')\"",
+            "command": "node -e \"import(require('node:url').pathToFileURL(process.env.PLUGIN_ROOT + '/hooks/production-continuation.mjs').href)\"",
             "timeout": 3
           }
         ]

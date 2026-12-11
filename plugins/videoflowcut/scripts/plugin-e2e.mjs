@@ -19,6 +19,9 @@ await cp(sourcePluginRoot, pluginRoot, { recursive: true, filter: path => path !
 await cp(process.env.VFC_TEST_RELEASE_DIR ?? join(sourcePluginRoot, "runtime/dist"), join(pluginRoot, "runtime/dist"), { recursive: true });
 const release = resolveReleaseRuntime(pluginRoot);
 const workspaceRoot = await mkdtemp(join(tmpdir(), "videoflowcut-plugin-e2e-"));
+await writeFile(join(pluginRoot, "runtime", "repo-root.json"), JSON.stringify({
+  schemaVersion: 1, repoRoot, continuationDataRoot: join(installationRoot, "continuation-data")
+}));
 const runtimePort = await findAvailablePort();
 const candidateBridgePort = await findAvailablePort();
 assert.notEqual(candidateBridgePort, runtimePort);
@@ -41,6 +44,20 @@ async function fetchWithTimeout(url) {
 
 let transport;
 let untrustedProcess;
+
+async function closeTransport() {
+  if (!transport) return;
+  let timeout;
+  try {
+    // SDK 的关闭超时不保持进程活动。测试等待退出后才能清理隔离 Runtime。
+    await Promise.race([transport.close(), new Promise((_, reject) => {
+      timeout = setTimeout(() => reject(new Error("隔离 MCP 未在时限内关闭")), 5_000);
+    })]);
+  } finally {
+    clearTimeout(timeout);
+    transport = undefined;
+  }
+}
 
 function processIsAlive(pid) {
   try {
@@ -141,8 +158,8 @@ try {
     if (result?.isError || typeof first?.text !== "string") throw new Error(first?.text ?? "MCP 未返回标准文本结果");
     return first.text;
   };
-  const call = async (name, args) => {
-    try { return JSON.parse(textFromResult(await client.callTool({ name, arguments: args }))); }
+  const call = async (name, args, meta) => {
+    try { return JSON.parse(textFromResult(await client.callTool({ name, arguments: args, _meta: meta }))); }
     catch (error) { throw new Error(`E2E 调用 ${name} 失败：${error.message}`, { cause: error }); }
   };
   const callState = async (name, args) => {
@@ -164,6 +181,38 @@ try {
   assert.ok(tools.tools.some(tool => tool.name === "search_motion_mechanisms"), "发行 MCP 必须公开混合机制检索");
   assert.ok(tools.tools.some(tool => tool.name === "analyze_motion_reference"), "发行 MCP 必须公开按需原片理解");
   assert.ok(tools.tools.some(tool => tool.name === "inspect_motion_reference_frames"), "发行 MCP 必须公开参考连续帧核查");
+  const production = { workspace: workspaceRoot, operationId: "installed-dispatch-fairness",
+    authorInput: "隔离验证制作派工", name: "安装版派工回归" };
+  const hostMeta = { "x-codex-turn-metadata": { session_id: "fixture-host", thread_id: "fixture-host", turn_id: "fixture-turn" } };
+  const coordinate = (command, meta) => call("coordinate_production", { task: production, command }, meta);
+  const { dispatchNext: initialTicket } = await coordinate({ action: "open" });
+  assert.ok(initialTicket.message.includes("production-ticket.mjs") && !initialTicket.message.includes("withSourceMcp"));
+  const claim = (ticket, attemptId) => coordinate({ action: "claim_dispatch", ticket, attemptId }, hostMeta);
+  assert.equal((await claim(initialTicket.ticket, "director-start")).result, "claimed");
+  const directorId = "/fixture/director";
+  await coordinate({ action: "sent", ticket: initialTicket.ticket, agentId: directorId, attemptId: "director-start" });
+  const order = (responsibility, dispatchBefore) => ({ kind: "director_order", data: { responsibility,
+    inputRevision: initialTicket.inputRevision, scope: { kind: "project" }, body: "按原范围办理", expected: "隔离回件", dispatchBefore } });
+  await call("post_production_author_return", { ticket: initialTicket.ticket, agentId: directorId, reply: "先发双题委托",
+    deliveries: [order("narration")] });
+  const first = await coordinate({ action: "issue", sourceTicket: initialTicket.ticket, deliveryIndex: 0 });
+  assert.equal(first.dispatchNext.ticket, first.issuedTicket);
+  const later = await coordinate({ action: "resume_director", operationId: "signed-reorder" });
+  await coordinate({ action: "sent", ticket: later.ticket, agentId: directorId });
+  await call("post_production_author_return", { ticket: later.ticket, agentId: directorId, reply: "签治理并明确排序",
+    deliveries: [order("asset_sourcing"), order("creative_research", { ticket: first.ticket, reason: "导演先看治理的参考" })] });
+  const ordinary = await coordinate({ action: "issue", sourceTicket: later.ticket, deliveryIndex: 0 });
+  assert.equal(ordinary.dispatchNext.ticket, first.ticket);
+  const preferred = await coordinate({ action: "issue", sourceTicket: later.ticket, deliveryIndex: 1 });
+  assert.equal(preferred.dispatchNext.ticket, preferred.issuedTicket);
+  assert.equal((await claim(preferred.ticket, "governance")).result, "claimed");
+  await coordinate({ action: "dispatch_result", ticket: preferred.ticket, attemptId: "governance",
+    outcome: "capacity", reason: "隔离验证模拟宿主的满员回执" }, hostMeta);
+  const full = await coordinate({ action: "next" });
+  assert.equal(full.dispatchNext, null);
+  assert.ok(full.deferred.some(item => item.ticket === first.ticket && item.retryAt));
+  await coordinate({ action: "agent_completed", ticket: later.ticket, agentId: directorId, eventId: "fixture-slot-freed" });
+  assert.equal((await coordinate({ action: "next" })).dispatchNext.ticket, preferred.ticket);
   const reference = await call("read_motion_mechanism", { id: "001-m03", include_storyboard: false });
   assert.equal(new URL(reference.preview_url).origin, runtime.apiUrl, "参考链接必须指向本次隔离 Runtime");
   assert.deepEqual(reference.range, { startMs: 3850, endMs: 5200 });
@@ -513,8 +562,7 @@ try {
   assert.equal((await call("complete_production_run", confirm)).status, "completed");
   await assert.rejects(() => call("complete_production_run", { ...confirm, quality_review: ["不同内容"] }), /操作编号已用于不同内容/u);
   assert.equal((await call("read_project", { project_id: project.snapshot.project.id })).revision.number, projectState.revision.number, "审片不得创建视频 Revision");
-  await transport.close();
-  transport = undefined;
+  await closeTransport();
 
   const beforeStop = await getRuntimeStatus(runtimeOptions);
   assert.equal(beforeStop.ready, true, "MCP 关闭后 Runtime 必须仍可复用");
@@ -530,7 +578,7 @@ try {
   console.error(log.slice(-6_000));
   throw error;
 } finally {
-  if (transport) await transport.close().catch(() => undefined);
+  await closeTransport().catch(() => undefined);
   await stopRuntime(runtimeOptions, { force: true }).catch(() => undefined);
   if (untrustedProcess?.pid && processIsAlive(untrustedProcess.pid)) untrustedProcess.kill();
   await rm(workspaceRoot, { recursive: true, force: true });

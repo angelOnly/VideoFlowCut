@@ -10,7 +10,7 @@ import { digest, timeRangeSchema } from "../../../packages/media-intelligence/sr
 import { mechanismChunks, motionCacheKey, MOTION_TEXT_VERSION, LEGACY_MOTION_VIDEO_PROMPT } from "../../../packages/media-intelligence/src/motion-library.js";
 import { deriveMediaInput, PREPROCESSING_VERSION, REFERENCE_PREPROCESSING_VERSION } from "../../../packages/media-intelligence/src/derive.js";
 import { referenceFrameTimes } from "../../../packages/media-intelligence/src/reference-frame-times.js";
-import { hashMediaFile } from "../../../packages/edit-application/src/media-intelligence.js";
+import { hashMediaFile, managedSourcePath } from "../../../packages/edit-application/src/media-intelligence.js";
 import { runLibrarySemanticSearch } from "./library-semantic.js";
 import { semanticConfig, modelText, rejectModelOutput } from "./model-http.js";
 
@@ -42,14 +42,18 @@ export async function runMotionLibrarySearch(app: EditingApplication, job: JobRe
 /** 只允许库编号和源范围；不接收任意文件路径，不创建项目素材或观察。 */
 export async function runMotionReferenceAnalysis(app: EditingApplication, job: JobRecord, bridge: ComfyUIBridgeClient): Promise<Record<string, unknown>> {
   const id = String(job.payload.id), fingerprint = String(job.payload.source_sha256);
-  const creative = id.includes("-c") ? readCreativeCase(libraryRoot(), { id, source_sha256: fingerprint, include_storyboard: false }) : undefined;
+  const prepared = job.payload.preparedMedia as { path: string; source: { id: string; version: string; hash: string };
+    sourceRange: { startMs: number; endMs: number } } | undefined;
+  const creative = !prepared && id.includes("-c") ? readCreativeCase(libraryRoot(), { id, source_sha256: fingerprint, include_storyboard: false }) : undefined;
   const video = creative?.result.resources as { video?: { absolute_path?: string } } | undefined;
-  const path = creative ? video?.video?.absolute_path : libraryVideo(libraryRoot(), id, fingerprint);
+  const path = prepared ? await managedSourcePath(app.getProjectRoot(job.projectId), prepared.path)
+    : creative ? video?.video?.absolute_path : libraryVideo(libraryRoot(), id, fingerprint);
   if (!path) throw new DomainError("参考原片不可读取", "MOTION_REFERENCE_VIDEO_MISSING");
   const range = timeRangeSchema.parse(job.payload.range);
   const metadata = await probeMedia(path);
   if (range.endMs > metadata.durationMs || range.endMs - range.startMs > 15000) throw new DomainError("原片分析范围必须在文件内且不超过15秒", "MOTION_REFERENCE_RANGE_INVALID");
   const hash = await hashMediaFile(path), config = semanticConfig(job);
+  if (prepared && hash !== fingerprint) throw new DomainError("待分析的实料片段已变化", "MEDIA_SOURCE_CHANGED");
   if (bridge.apiBaseUrl !== config.apiBaseUrl) bridge = new ComfyUIBridgeClient(config.apiBaseUrl);
   const schema = await bridge.getWorkflow(config.videoWorkflowId);
   const prompt = typeof job.payload.videoPrompt === "string" ? job.payload.videoPrompt : LEGACY_MOTION_VIDEO_PROMPT;
@@ -159,7 +163,10 @@ export async function runMotionReferenceAnalysis(app: EditingApplication, job: J
       }
     }
   }
-  const result = { id, source_sha256: fingerprint, source_hash: hash, range, description, model: config.modelRevision, schema: response.schemaVersion, run_id: response.runId, input: { path: derived.path, mapping: derived.mapping, source_has_audio: Boolean(metadata.hasAudio), has_audio: derivedHasAudio, streams: inputFrames.streams, video_coverage: videoCoverage, source_audio_coverage: audioCoverage }, sampling, cache_hit: false };
+  const result = { id, source_sha256: fingerprint, source_hash: hash, range, description, model: config.modelRevision, schema: response.schemaVersion,
+    run_id: response.runId, channel: "backend_model", parentSource: prepared && { ...prepared.source, range: prepared.sourceRange },
+    input: { path: derived.path, mapping: derived.mapping, source_has_audio: Boolean(metadata.hasAudio), has_audio: derivedHasAudio,
+      streams: inputFrames.streams, video_coverage: videoCoverage, source_audio_coverage: audioCoverage }, sampling, cache_hit: false };
   app.intelligence.store.saveLibraryCache(`motion-video:${key}`, result);
   return result;
 }

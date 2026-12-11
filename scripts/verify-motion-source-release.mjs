@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { runCandidateRuntime, resolveCandidateRuntimeOptions } from "../plugins/videoflowcut/scripts/candidate-runtime.mjs";
+import { resolveValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
 // 仅接受候选工具已验证的独立边界，禁止此验收脚本连接生产队列。
 const args = process.argv.slice(2);
 const options = resolveCandidateRuntimeOptions(args);
+assert.equal(basename(options.workspaceRoot), "workspace", "请指定本次验证目录下的 workspace");
+const run = await resolveValidationRun(dirname(options.workspaceRoot), options.repoRoot);
 const manifest = JSON.parse(await readFile(join(options.pluginRoot, "runtime/dist/manifest.json"), "utf8"));
 await runCandidateRuntime("ensure", args);
 const transport = new StdioClientTransport({ command: process.execPath, args: [join(options.pluginRoot, "scripts/mcp-launcher.mjs")],
@@ -76,7 +79,7 @@ try {
   evidence.verified = true;
   console.log(JSON.stringify({ verified: true, releaseId: manifest.releaseId, projectId, frameCount: 4, failedJobRetained: true }));
 } finally {
-  const directory = resolve(options.repoRoot, ".repair-validation");
+  const directory = join(run, "evidence");
   await mkdir(directory, { recursive: true });
   await writeFile(join(directory, "motion-source-candidate.json"), JSON.stringify(evidence, null, 2));
   await client.close(); await transport.close();

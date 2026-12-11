@@ -1,7 +1,8 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { delimiter, dirname, join, relative, resolve } from "node:path";
+import { delimiter, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { homedir } from "node:os";
 
 export function pluginRootFromModule(metaUrl) {
   return resolve(dirname(fileURLToPath(metaUrl)), "..");
@@ -18,15 +19,58 @@ function isVideoFlowCutRepo(candidate) {
   }
 }
 
-function pointerRoot(pluginRoot) {
+export function readRepoPointer(pluginRoot) {
   const pointerPath = join(pluginRoot, "runtime", "repo-root.json");
   if (!existsSync(pointerPath)) return undefined;
   try {
-    const value = JSON.parse(readFileSync(pointerPath, "utf8"));
-    return typeof value?.repoRoot === "string" ? value.repoRoot : undefined;
+    return JSON.parse(readFileSync(pointerPath, "utf8"));
   } catch {
     return undefined;
   }
+}
+
+export function resolveContinuationDataRoot(pluginRoot) {
+  const configured = readRepoPointer(pluginRoot)?.continuationDataRoot;
+  const supplied = process.env.PLUGIN_DATA?.trim();
+  if (!configured && !supplied) throw new Error("缺少 VideoFlowCut 续办数据目录");
+  if ((configured && !isAbsolute(configured)) || (supplied && !isAbsolute(supplied)))
+    throw new Error("VideoFlowCut 续办数据目录必须为绝对路径");
+  const canonical = path => process.platform === "win32" ? resolve(path).toLowerCase() : resolve(path);
+  if (configured && supplied && canonical(configured) !== canonical(supplied))
+    throw new Error(`VideoFlowCut 安装数据目录 ${configured} 与宿主数据目录 ${supplied} 不一致`);
+  return resolve(configured ?? supplied);
+}
+
+// 旧安装沿用原外接设置。显式策略不可识别时只在当前回合办理。
+function configuredWakeFeatures(path) {
+  const features = {};
+  try {
+    let section = "";
+    for (const raw of readFileSync(path, "utf8").split(/\r?\n/u)) {
+      const line = raw.replace(/#.*$/u, "").trim();
+      if (line.startsWith("[")) section = line;
+      const match = section === "[features]" ? /^(wake_on_agent_messages|multi_agent_v2)\s*=\s*(true|false)$/u.exec(line)
+        : section === "" ? /^features\.(wake_on_agent_messages|multi_agent_v2)\s*=\s*(true|false)$/u.exec(line) : undefined;
+      if (match) features[match[1]] = match[2] === "true";
+    }
+  } catch { /* 无项目覆盖，继续使用安装策略。 */ }
+  return features;
+}
+
+export function continuationPolicy(pluginRoot, cwd) {
+  const pointer = readRepoPointer(pluginRoot);
+  if (!pointer && existsSync(join(pluginRoot, "runtime", "repo-root.json"))) return { authorWake: "in_turn" };
+  const control = pointer?.continuationControl;
+  const project = cwd ?? pointer?.repoRoot;
+  const features = { ...configuredWakeFeatures(join(process.env.CODEX_HOME || join(homedir(), ".codex"), "config.toml")),
+    ...(project ? configuredWakeFeatures(join(project, ".codex", "config.toml")) : {}) };
+  const nativeWakeReady = features.wake_on_agent_messages === true && features.multi_agent_v2 === true;
+  if (control?.authorWake === "native") return { authorWake: "native", nativeWakeReady,
+    stageSignal: control.stageSignal === "send_message" && nativeWakeReady };
+  if (features.wake_on_agent_messages === true) return { authorWake: "in_turn" };
+  if (control?.authorWake === undefined) return { authorWake: "external" };
+  if (control.authorWake === "external" && control.nativeWakeDisabled === true) return { authorWake: "external" };
+  return { authorWake: "in_turn" };
 }
 
 /**
@@ -35,7 +79,7 @@ function pointerRoot(pluginRoot) {
  */
 export function resolveRepoRoot({ pluginRoot, explicitRoot } = {}) {
   const root = pluginRoot ?? pluginRootFromModule(import.meta.url);
-  const candidates = [explicitRoot, process.env.VIDEOFLOWCUT_REPO_ROOT, pointerRoot(root), resolve(root, "..", "..")]
+  const candidates = [explicitRoot, process.env.VIDEOFLOWCUT_REPO_ROOT, readRepoPointer(root)?.repoRoot, resolve(root, "..", "..")]
     .filter((candidate) => typeof candidate === "string" && candidate.trim().length > 0);
   for (const candidate of candidates) {
     const resolved = resolve(candidate);

@@ -7,9 +7,12 @@ import { createApplication } from "@videocut/application";
 import { createTimelineItem } from "@videocut/domain";
 import { runProcess, probeMedia } from "@videocut/speech";
 import { inspectFinalAudio } from "../packages/media-intelligence/src/acoustics.js";
+import { createValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
 // 技术夹具只存在于独立数据库，禁止连接正式项目与 Worker 队列。
-const root = resolve(".repair-validation/dialogue-muted");
+const root = await createValidationRun("dialogue-muted");
+const evidence = join(root, "evidence");
+await mkdir(evidence);
 const workspace = join(root, "workspace");
 const app = createApplication(workspace);
 const created = app.createProject({ name: "Dialogue 静音候选技术验证" });
@@ -71,6 +74,6 @@ try {
   await call("set_dialogue_muted", { project_id: projectId, base_revision_id: state.revision.number, muted: false });
   const restored = await preview();
   assert.ok(Math.abs(restored.result.audio.truePeakDbfs - baseline.result.audio.truePeakDbfs) < 0.2);
-  await writeFile(join(root, "validation.json"), JSON.stringify({ candidateOnly: true, release, schema, projectId, baseline, silent, exported, measured, restored }, null, 2));
+  await writeFile(join(evidence, "validation.json"), JSON.stringify({ candidateOnly: true, release, schema, projectId, baseline, silent, exported, measured, restored }, null, 2));
   console.log(JSON.stringify({ verified: true, release: release.mcpReleaseId, baseline: baseline.result.audio, silent: silent.result.audio, export: measured, restored: restored.result.audio }));
 } finally { await client.close(); }

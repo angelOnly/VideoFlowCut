@@ -8,8 +8,12 @@ import { motionSubmissionSchema } from "../packages/motion-work/src/schema.js";
 import { bindMotionFonts, prepareMotionFonts } from "../packages/motion-work/src/fonts.js";
 import { prepareMotionVideos, hashMotionFile } from "../apps/render-worker/src/motion-video.js";
 import { renderManagedMotion } from "../apps/render-worker/src/motion-renderer.js";
+import { createValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
-const fixture = resolve("tests/fixtures/continuous-overlap"), output = resolve(process.argv[2] ?? ".repair-validation/continuous-semantic/overlap");
+const fixture = resolve("tests/fixtures/continuous-overlap");
+const outputArgument = process.argv.slice(2).find(arg => !arg.startsWith("--"));
+const output = outputArgument ? resolve(outputArgument) : join(await createValidationRun("continuous-motion"), "evidence");
+console.log(`验证产物：${output}`);
 const parameters = JSON.parse(await readFile(join(fixture, "overlap-parameters.json"), "utf8"));
 const root = resolve("."), hash = await hashMotionFile(join(root, parameters.managedPath));
 assert.equal(hash, parameters.sourceHashFromCatalogue);

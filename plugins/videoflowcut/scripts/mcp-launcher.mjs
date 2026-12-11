@@ -6,10 +6,13 @@ import { pluginRootFromModule, releaseNodePath, resolveReleaseRuntime, resolveRe
 import { recoverMcpDeployment, withRuntimeOperationLock } from "./runtime-launcher.mjs";
 import { createReloadingMcpSession } from "./mcp-session.mjs";
 import { readOpenDesignStatus } from "./open-design-release.mjs";
+import { observeTicketRead, productionReadMetadata } from "./production-ticket.mjs";
 
 const pluginRoot = pluginRootFromModule(import.meta.url);
-const launcherCodeHash = createHash("sha256").update(["mcp-launcher.mjs", "mcp-session.mjs", "runtime-launcher.mjs"]
-  .map(name => `${name}\n${readFileSync(join(pluginRoot, "scripts", name), "utf8")}`).join("\n")).digest("hex");
+const launcherFiles = ["scripts/mcp-launcher.mjs", "scripts/mcp-session.mjs", "scripts/runtime-launcher.mjs",
+  "scripts/production-ticket.mjs", "hooks/production-events.mjs", "hooks/codex-production-session.mjs"];
+const launcherCodeHash = createHash("sha256").update(launcherFiles
+  .map(name => `${name}\n${readFileSync(join(pluginRoot, name), "utf8")}`).join("\n")).digest("hex");
 const repoRoot = resolveRepoRoot({ pluginRoot });
 const workspaceRoot = resolveWorkspaceRoot(repoRoot);
 // Windows 会锁住进程的工作目录。完成绝对路径定位后离开安装槽，让官方插件更新可清理旧版本。
@@ -42,7 +45,7 @@ try {
       const transport = new StdioClientTransport({
         command: process.execPath, args: [release.mcpEntry], cwd: repoRoot, stderr: "pipe",
         env: {
-          ...process.env, NODE_PATH: releaseNodePath(repoRoot),
+          ...process.env, NODE_PATH: releaseNodePath(repoRoot), VIDEOFLOWCUT_INSTALLED_PLUGIN_ROOT: pluginRoot,
           VIDEOFLOWCUT_NODE_MODULES: join(repoRoot, "node_modules"), VIDEOCUT_WORKSPACE: workspaceRoot,
           // 单场校样批量合成使用这个 Runtime 就绪时已经验证的浏览器与组合入口。
           VIDEOFLOWCUT_BROWSER_EXECUTABLE: release.browserExecutable, VIDEOFLOWCUT_REMOTION_ENTRY: release.remotionEntry,
@@ -71,7 +74,14 @@ try {
   });
   server.setRequestHandler(ListToolsRequestSchema, () => session.listTools());
   server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
-    const result = await session.callTool(request.params, { signal: extra.signal, timeout: 180_000 });
+    const params = request.params;
+    const command = params.name === "coordinate_production" ? params.arguments?.command : undefined;
+    const sourceRead = command?.action === "read" && command.unitReturnId;
+    const meta = sourceRead || command?.action === "read_trial_result"
+      ? await productionReadMetadata(params._meta, { ...params.arguments.task, workspace: workspaceRoot }) : params._meta;
+    const result = await session.callTool({ ...params, _meta: meta }, { signal: extra.signal, timeout: 180_000 });
+    if (command?.action === "read" || command?.action === "read_trial_result")
+      return observeTicketRead({ ...params.arguments.task, workspace: workspaceRoot }, command, result, meta);
     if (request.params.name !== "read_runtime_release" || result.isError) return result;
     // 内层 MCP 可热切，外壳代码不会自动重载；部署核验必须能区分这两个版本。
     const openDesign = await readOpenDesignStatus(repoRoot, workspaceRoot, activeDeployment?.releaseId ?? initialRelease.releaseId);

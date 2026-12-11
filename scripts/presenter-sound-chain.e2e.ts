@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { createApplication } from "@videocut/application";
 import { createMediaAsset, createScene, createTimelineItem } from "@videocut/domain";
 import { createDefaultAssetProviderRegistry } from "@videocut/acquisition";
@@ -15,15 +15,24 @@ import { manageSoundPlan } from "../packages/edit-application/src/sound-design.j
 import { soundComparisonSchema, soundComparisonSignature } from "../packages/edit-application/src/sound-review.js";
 import { hashMediaFile } from "../packages/edit-application/src/media-intelligence.js";
 import { motionSubmissionSchema } from "../packages/motion-work/src/schema.js";
+import { createValidationRun, resolveValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
 const presenter = process.argv[process.argv.indexOf("--presenter") + 1];
 if (!process.argv.includes("--presenter")) throw new Error("提供已有、获准用于隔离测试的人物素材 --presenter");
-const candidateRoot = resolve(".candidate/media-intelligence-20260908");
-const output = process.argv.includes("--resume") ? resolve(process.argv[process.argv.indexOf("--resume") + 1]) : join(candidateRoot, `presenter-sound-${Date.now()}`);
-const relativeOutput = relative(candidateRoot, output);
-if (!relativeOutput || relativeOutput.startsWith("..") || isAbsolute(relativeOutput)) throw new Error("只能恢复本轮独立候选目录");
+const resumeIndex = process.argv.indexOf("--resume");
+const resumePath = resumeIndex >= 0 ? process.argv[resumeIndex + 1] : undefined;
+if (resumeIndex >= 0 && !resumePath) throw new Error("--resume 必须提供本次验证任务目录");
+const workIndex = process.argv.indexOf("--motion-work");
+const workPath = workIndex >= 0 ? process.argv[workIndex + 1] : undefined;
+if (!resumePath && !workPath) throw new Error("用 --motion-work 指定所选案例验收生成的 product-fan/motion/work.json");
+const run = resumePath ? await resolveValidationRun(resumePath) : await createValidationRun("presenter-sound");
+const output = join(run, "evidence");
 await mkdir(output, { recursive: true });
-const app = createApplication(join(output, "workspace"));
+// 新任务冻结测试输入，续办时读回本次提交的同一份动效。
+const inputWork = join(output, "motion-work.json");
+const work = motionSubmissionSchema.parse(JSON.parse(await readFile(resumePath ? inputWork : resolve(workPath!), "utf8")));
+if (!resumePath) await writeFile(inputWork, JSON.stringify(work, null, 2));
+const app = createApplication(join(run, "workspace"));
 const reports: Record<string, unknown> = { ...JSON.parse(await readFile(join(output, "report.json"), "utf8").catch(() => "{}")), scope: "人物原声唯一 → 最新产品扇开 v2 全屏 → 返回人物的结构回归；沿用既有人物文案，未宣称产品文案适配、口型重生成或实际听审通过" };
 delete reports.error;
 try {
@@ -43,7 +52,6 @@ try {
   });
   }
   const scene = state.snapshot.scenes[0];
-  const work = motionSubmissionSchema.parse(JSON.parse(await readFile(resolve(".candidate/media-intelligence-20260908/selected-cases/product-fan/motion/work.json"), "utf8")));
   const motionJob = app.submitManagedMotion({ projectId: id, baseRevision: rev(), idempotencyKey: "selected-product-fan-v2", work });
   let motionResult = motionJob.result;
   if (motionJob.status !== "succeeded") {

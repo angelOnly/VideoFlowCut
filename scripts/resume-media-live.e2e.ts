@@ -1,16 +1,18 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile, realpath } from "node:fs/promises";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { createApplication } from "@videocut/application";
 import { ComfyUIBridgeClient } from "@videocut/bridge";
 import { readRuntimeConfig } from "@videocut/project-overview";
 import { createMediaJobProcessor, runOneJob } from "../apps/job-worker/src/index.js";
+import { resolveValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
-const reportPath = await realpath(resolve(process.argv[2] ?? ""));
-const allowed = await realpath(resolve(".candidate/media-intelligence-20260908"));
-if (relative(allowed, reportPath).startsWith("..")) throw new Error("只恢复本轮隔离验收报告的任务");
+assert.ok(process.argv[2], "请提供本次 ASR 验收生成的 evidence/report.json");
+const reportPath = await realpath(resolve(process.argv[2]));
+const run = await resolveValidationRun(dirname(dirname(reportPath)));
+assert.equal(reportPath, join(run, "evidence", "report.json"), "只恢复本轮隔离验收报告的任务");
 const prior = JSON.parse(await readFile(reportPath, "utf8"));
-const app = createApplication(join(dirname(reportPath), "workspace"));
+const app = createApplication(join(run, "workspace"));
 try {
   const bridge = new ComfyUIBridgeClient(readRuntimeConfig().bridge.apiBaseUrl);
   let postCount = 0; const submit = bridge.createRunWithWorkflow.bind(bridge);

@@ -47,7 +47,13 @@ await run(process.execPath, [join(pluginRoot, "scripts", "verify-plugin.mjs"), "
 for (const test of ["plugin-e2e.mjs", "open-design-e2e.mjs"]) {
   await run(process.execPath, [join(pluginRoot, "scripts", test)], { VFC_TEST_RELEASE_DIR: candidate });
 }
-await run(process.execPath, [join(pluginRoot, "scripts", "configure-repo.mjs")]);
+const continuationRoot = process.env.VIDEOFLOWCUT_BUILD_CONTINUATION_ROOT;
+const authorWake = process.env.VIDEOFLOWCUT_BUILD_AUTHOR_WAKE;
+await run(process.execPath, [join(pluginRoot, "scripts", "configure-repo.mjs"),
+  ...(continuationRoot ? ["--continuation-data-root", continuationRoot] : []),
+  ...(authorWake ? ["--author-wake", authorWake] : []),
+  ...(process.env.VIDEOFLOWCUT_BUILD_STAGE_SIGNAL === "send_message" ? ["--verified-stage-signal"] : []),
+  ...(process.env.VIDEOFLOWCUT_BUILD_NATIVE_DISABLED === "true" ? ["--native-wake-disabled"] : [])]);
 
 // 候选构建和校验成功后才替换发行目录；失败时保留原发行物。
 let movedPrevious = false;

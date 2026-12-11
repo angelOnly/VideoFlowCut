@@ -5,10 +5,14 @@ import { createApplication } from "@videocut/application";
 import { runProcess } from "@videocut/speech";
 import { runOneRenderJob } from "../apps/render-worker/src/index.js";
 import { RevisionRenderer, runPreviewJob, runExportJob, validateOutputFrameRate } from "../apps/render-worker/src/exporter.js";
+import { createValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
 // 用可从导出像素读回的二进制帧号验证真实取帧，技术fixture不代表创作审片。
-const root = resolve(".repair-validation/frame-rate-20261006/render-workspace");
+const run = await createValidationRun("project-frame-rate");
+const root = join(run, "workspace");
+const evidence = join(run, "evidence");
 await mkdir(root, { recursive: true });
+await mkdir(evidence);
 const app = createApplication(root);
 try {
   const created = app.createProject({ name: "跨帧率像素回归", profile: "visual_explainer", fps: 30, brief: { captionMode: "none" } });
@@ -54,6 +58,6 @@ try {
     app.updateJob(exportJob.id, { status: "succeeded", result: exported });
     results.push({ ...spec, indices, preview: previewResult, export: exported });
   }
-  await writeFile(join(root, "report.json"), JSON.stringify({ projectId, sourceFps: 24, results }, null, 2));
+  await writeFile(join(evidence, "report.json"), JSON.stringify({ projectId, sourceFps: 24, results }, null, 2));
   console.log(JSON.stringify({ root, projectId, rates: [30, 15, 60], status: "passed" }));
 } finally { app.close(); }

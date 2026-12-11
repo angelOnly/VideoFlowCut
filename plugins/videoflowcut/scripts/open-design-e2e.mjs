@@ -32,9 +32,12 @@ delete env.OD_DAEMON_URL;
 
 try {
   await cp(join(sourcePlugin, "scripts"), join(pluginRoot, "scripts"), { recursive: true });
+  await cp(join(sourcePlugin, "hooks"), join(pluginRoot, "hooks"), { recursive: true });
   await cp(join(sourcePlugin, ".codex-plugin"), join(pluginRoot, ".codex-plugin"), { recursive: true });
   await mkdir(join(pluginRoot, "runtime"), { recursive: true });
   await cp(sourceRelease, join(pluginRoot, "runtime", "dist"), { recursive: true });
+  await writeFile(join(pluginRoot, "runtime", "repo-root.json"), JSON.stringify({ schemaVersion: 1, repoRoot,
+    continuationDataRoot: join(root, "continuation-test-data"), openDesignDataRoot: dataRoot }));
   // 真实启动时注入一次目录占用，验证启动器能恢复而不是只检查重试代码。
   const renameMarker = join(root, "rename-retry.marker");
   if (process.platform === "win32") {
@@ -124,7 +127,7 @@ fs.rename=async function(from,to){
   assert.equal((await readOpenDesignStatus(repoRoot, workspace, expected)).status, "release_mismatch");
   await client.close().catch(() => {}); await transport.close().catch(() => {});
   const oldInfo = await (await fetch(`${retained.url}/api/mcp/install-info`)).json();
-  await writeFile(join(pluginRoot, "runtime", "repo-root.json"), JSON.stringify({ schemaVersion: 1, repoRoot,
+  await writeFile(join(pluginRoot, "runtime", "repo-root.json"), JSON.stringify({ schemaVersion: 1, repoRoot, continuationDataRoot: join(root, "continuation-test-data"),
     openDesignDataRoot: dataRoot, previousOpenDesignEndpoint: oldInfo.env.OD_SIDECAR_CLIENT_ENDPOINT }));
   transport = new StdioClientTransport({ command: process.execPath, args: [join(pluginRoot, "scripts", "open-design-mcp-launcher.mjs")], cwd: pluginRoot, env, stderr: "pipe" });
   client = new Client({ name: "videoflowcut-open-design-previous-e2e", version: "1.0.0" });

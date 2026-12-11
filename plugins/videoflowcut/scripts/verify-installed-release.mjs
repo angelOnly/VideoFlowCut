@@ -88,6 +88,9 @@ function inspectMcpStartupChain(pluginRoot) {
     openDesignRelease: "scripts/open-design-release.mjs",
     mcpLauncher: "scripts/mcp-launcher.mjs",
     mcpSession: "scripts/mcp-session.mjs",
+    productionTicket: "scripts/production-ticket.mjs",
+    productionEvents: "hooks/production-events.mjs",
+    productionControl: "hooks/codex-production-session.mjs",
     renderBrowser: "scripts/prepare-render-browser.mjs",
     repoRoot: "scripts/repo-root.mjs",
     runtimeLauncher: "scripts/runtime-launcher.mjs"
@@ -104,6 +107,8 @@ function inspectRuntimeRepoPointer(pluginRoot) {
   if (pointer?.schemaVersion !== 1 || typeof pointer.repoRoot !== "string" || !pointer.repoRoot.trim()) {
     fail("发行仓库定位指针缺少合法 repoRoot。");
   }
+  if (pointer.continuationDataRoot !== undefined && (typeof pointer.continuationDataRoot !== "string" || !isAbsolute(pointer.continuationDataRoot)))
+    fail("发行续办数据目录必须为绝对路径。");
   return digestFile(pointerPath, "发行仓库定位指针");
 }
 

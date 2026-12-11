@@ -10,6 +10,11 @@
       "startup_timeout_sec": 45,
       "tool_timeout_sec": 180
     },
+    "videoflowcut_continuation": {
+      "command": "node",
+      "args": ["./hooks/production-hook-mcp.mjs"],
+      "cwd": "."
+    },
     "open_design": {
       "command": "node",
       "args": ["./scripts/open-design-mcp-launcher.mjs"],

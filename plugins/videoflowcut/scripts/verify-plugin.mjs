@@ -129,6 +129,7 @@ await Promise.all([
   "repo-root.mjs",
   "runtime-launcher.mjs",
   "mcp-launcher.mjs",
+  "production-ticket.mjs",
   "candidate-runtime.mjs"
 ].map((file) => assertNoSourceRuntimeLaunch(join(pluginRoot, "scripts", file))));
 await Promise.all(releaseFiles.slice(0, 3).map(([, path]) => assertNoSourceRuntimeLaunch(path)));

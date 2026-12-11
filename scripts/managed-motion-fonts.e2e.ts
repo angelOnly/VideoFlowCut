@@ -1,7 +1,7 @@
 import {sizeMotionFixture} from "../tests/fixtures/hyperframes.js";
 import {motionHtml,frameHtml} from "../tests/fixtures/hyperframes.js";
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -12,15 +12,16 @@ import { serifFontFixture } from "../tests/fixtures/managed-serif-fonts.js";
 import { PNG } from "pngjs";
 import { createHash } from "node:crypto";
 import { userFontIds } from "../tests/fixtures/managed-user-fonts.js";
+import { createValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
 // 只使用独立候选端口和数据库，正式项目及工单不作为生成输入。
 const require = createRequire(import.meta.url);
 const { runCandidateRuntime } = require("../plugins/videoflowcut/scripts/candidate-runtime.mjs");
 const { findAvailablePort } = require("../plugins/videoflowcut/scripts/runtime-launcher.mjs");
 const repoRoot = resolve(import.meta.dirname, ".."), pluginRoot = join(repoRoot, "plugins/videoflowcut");
-const validationRoot = join(repoRoot, ".repair-validation");
-await mkdir(validationRoot, { recursive: true });
-const root = await mkdtemp(join(validationRoot, "managed-fonts-")), port = await findAvailablePort();
+const run = await createValidationRun("managed-fonts", repoRoot);
+const root = join(run, "workspace"), evidence = join(run, "evidence"), port = await findAvailablePort();
+await mkdir(evidence);
 const args = ["--repo-root", repoRoot, "--workspace", root, "--port", String(port), "--comfyui-bridge-url", "http://127.0.0.1:18199"];
 const runtime = await runCandidateRuntime("ensure", args);
 const spec = JSON.parse(await readFile(join(pluginRoot, ".mcp.json"), "utf8")).mcpServers.videoflowcut;
@@ -138,8 +139,8 @@ try {
     字体记录: rendered.asset.motion.fontSources, 新增字体逐份验证: expanded, 重复帧检查: manifest.determinism, preview,
     首帧: join(directory, "frames/frame-00000.png"), 未登记字体错误: unknown, 导入限制提示: rejectedHook,
     衬线字样: { jobId: serif.id, 字体记录: serifAsset.motion.fontSources, 首帧: join(serifDirectory, "frames/frame-00000.png"), preview: join(projectRoot, serifAsset.managedPath), 重复帧检查: serifManifest.determinism } };
-  await writeFile(join(root, "字体候选验证.json"), JSON.stringify(report, null, 2));
-  console.log(JSON.stringify({ 阶段: "候选验证完成", reportPath: join(root, "字体候选验证.json"), preview, releaseId: runtime.releaseId }));
+  await writeFile(join(evidence, "字体候选验证.json"), JSON.stringify(report, null, 2));
+  console.log(JSON.stringify({ 阶段: "候选验证完成", reportPath: join(evidence, "字体候选验证.json"), preview, releaseId: runtime.releaseId }));
 } finally {
   await client.close().catch(() => undefined);
   await transport.close().catch(() => undefined);

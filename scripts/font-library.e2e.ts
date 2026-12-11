@@ -2,7 +2,7 @@ import {sizeMotionFixture} from "../tests/fixtures/hyperframes.js";
 import {motionHtml,frameHtml} from "../tests/fixtures/hyperframes.js";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { DatabaseSync } from "node:sqlite";
@@ -11,14 +11,16 @@ import { resolveRenderBrowser } from "../packages/remotion-runtime/src/browser.j
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport, getDefaultEnvironment } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { motionFixture } from "../tests/fixtures/managed-motion.js";
+import { createValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
 // 真实接口与浏览器验证只创建独立候选数据；模拟选择是技术夹具，不冒称用户批准。
 const require = createRequire(import.meta.url);
 const { runCandidateRuntime } = require("../plugins/videoflowcut/scripts/candidate-runtime.mjs");
 const { findAvailablePort } = require("../plugins/videoflowcut/scripts/runtime-launcher.mjs");
 const repoRoot = resolve(import.meta.dirname, ".."), pluginRoot = join(repoRoot, "plugins/videoflowcut");
-await mkdir(join(repoRoot, ".repair-validation"), { recursive: true });
-const root = await mkdtemp(join(repoRoot, ".repair-validation/font-library-")), port = await findAvailablePort();
+const run = await createValidationRun("font-library", repoRoot);
+const root = join(run, "workspace"), evidence = join(run, "evidence"), port = await findAvailablePort();
+await mkdir(evidence);
 const origin = `http://127.0.0.1:${port}`;
 const runtimeArgs = ["--repo-root", repoRoot, "--workspace", root, "--port", String(port), "--comfyui-bridge-url", "http://127.0.0.1:18199"];
 const runtime = await runCandidateRuntime("ensure", runtimeArgs);
@@ -98,7 +100,7 @@ try {
   await page.click(".font-library-actions button:last-child");
   await page.waitForSelector("dialog[open]");
   await page.waitForFunction(() => document.querySelectorAll('dialog .font-sample[data-font-status="loaded"]').length === 3);
-  const screenshot = join(root, "字体放大对比.png");
+  const screenshot = join(evidence, "字体放大对比.png");
   await page.screenshot({ path: screenshot });
   await page.click(".font-comparison-heading button");
   await page.click('[data-testid="font-card-aa-houdi-hei"] .font-card-actions button');
@@ -134,7 +136,7 @@ try {
   assert.equal(cardLayout[0]!.y, cardLayout[1]!.y, "每行两张字体卡片");
   assert.ok(cardLayout[1]!.x > cardLayout[0]!.x && cardLayout[2]!.y > cardLayout[0]!.y);
   assert.ok(cardLayout.every(card => !card.overflow), "按钮和字样不能撑破卡片");
-  const compactScreenshot = join(root, "字体列表紧凑预览.png"); await page.screenshot({ path: compactScreenshot });
+  const compactScreenshot = join(evidence, "字体列表紧凑预览.png"); await page.screenshot({ path: compactScreenshot });
   await page.click('[data-testid="panel-assets"]');
   await page.select(".topbar select", other.snapshot.project.id);
   await page.waitForFunction(id => new URL(location.href).searchParams.get("projectId") === id, {}, other.snapshot.project.id);
@@ -155,8 +157,8 @@ try {
     字体目录: capabilities.fonts, 原件接口逐份校验: downloaded, 未登记字体拒绝: unknown, 字体预览链接: editor,
     浏览器: { 实际字样: glyphs, 最大字体并发: maxConcurrent, 三款对比: true, 复制不写项目: true, 单字款失败无回退: true, 关闭面板字体清理: true, 切项目清除推荐上下文: true, 紧凑默认字样: compact, 两列卡片布局: cardLayout, compactScreenshot, 页面异常: browserErrors, screenshot },
     无修复工单: true, 选择纠正后实际生成: { jobId: submitted.id, assetId: rendered.asset.id, fontSources: rendered.asset.motion.fontSources } };
-  await writeFile(join(root, "字体工作台候选验证.json"), JSON.stringify(report, null, 2));
-  console.log(JSON.stringify({ 阶段: "字体工作台候选验证完成", reportPath: join(root, "字体工作台候选验证.json"), screenshot, releaseId: runtime.releaseId }));
+  await writeFile(join(evidence, "字体工作台候选验证.json"), JSON.stringify(report, null, 2));
+  console.log(JSON.stringify({ 阶段: "字体工作台候选验证完成", reportPath: join(evidence, "字体工作台候选验证.json"), screenshot, releaseId: runtime.releaseId }));
 } finally {
   await browser?.close().catch(() => undefined);
   await client.close().catch(() => undefined); await transport.close().catch(() => undefined);

@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import test from "node:test";
+import { validationRoot } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
 const repositoryRoot = process.cwd();
 const launcherPath = join(repositoryRoot, "plugins", "videoflowcut", "scripts", "candidate-runtime.mjs");
 const productionWorkspace = resolve(repositoryRoot, "workspace");
+const candidateWorkspace = join(validationRoot(repositoryRoot), "candidate-runtime-test", "workspace");
 
 function validateCandidate(arguments_: string[], environment: NodeJS.ProcessEnv = process.env) {
   return spawnSync(process.execPath, [launcherPath, "validate", ...arguments_], {
@@ -16,10 +18,9 @@ function validateCandidate(arguments_: string[], environment: NodeJS.ProcessEnv 
 }
 
 test("候选 Runtime 必须显式隔离工作区、端口和 ComfyUI Bridge，且不会读取生产环境回退", () => {
-  const workspaceRoot = resolve(repositoryRoot, ".candidate-validation", "workspace");
   const result = validateCandidate([
     "--repo-root", repositoryRoot,
-    "--workspace", workspaceRoot,
+    "--workspace", candidateWorkspace,
     "--port", "3111",
     "--comfyui-bridge-url", "http://127.0.0.1:8199/comfyui-bridge/v2"
   ], {
@@ -40,13 +41,12 @@ test("候选 Runtime 必须显式隔离工作区、端口和 ComfyUI Bridge，�
   };
   assert.equal(configuration.candidate, true);
   assert.equal(configuration.validated, true);
-  assert.equal(configuration.workspaceRoot, workspaceRoot);
+  assert.equal(configuration.workspaceRoot, candidateWorkspace);
   assert.equal(configuration.port, 3111);
   assert.equal(configuration.bridgeUrl, "http://127.0.0.1:8199/comfyui-bridge/v2");
 });
 
 test("候选 Runtime 对缺失或生产边界一律 fail closed", () => {
-  const candidateWorkspace = resolve(repositoryRoot, ".candidate-validation", "workspace");
   const baseline = ["--repo-root", repositoryRoot];
   const cases: Array<{ name: string; arguments_: string[]; expected: RegExp }> = [
     {
@@ -80,7 +80,6 @@ test("候选 Runtime 对缺失或生产边界一律 fail closed", () => {
 
 test("候选 Runtime 将当前环境的自定义生产边界仅作为 denylist", () => {
   const customProductionWorkspace = resolve(repositoryRoot, ".custom-production", "workspace");
-  const candidateWorkspace = resolve(repositoryRoot, ".candidate-validation", "workspace");
   const productionEnvironment = {
     ...process.env,
     VIDEOCUT_WORKSPACE: customProductionWorkspace,

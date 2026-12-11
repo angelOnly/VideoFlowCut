@@ -3155,7 +3155,7 @@ export class EditingApplication {
       if (!["blocking", "major"].includes(finding.severity)
         || finding.deliveryProductionRunId && finding.deliveryProductionRunId !== (reviewProduction ?? report).id) return false;
       if (scope.kind === "project" || scope.kind === "objects" && finding.objectId && scope.objectIds.includes(finding.objectId)) return true;
-      const findingRange = finding.objectId && finding.revision !== undefined && finding.revision !== finalRevision
+      const findingRange = (finding.objectId || finding.workbenchEvidenceId) && finding.revision !== undefined && finding.revision !== finalRevision
         ? editorialResolutionRange(finding, this.repository.getRevision(input.projectId, finding.revision).snapshot, target.snapshot)
         : finding.frameRange;
       return Boolean(findingRange && ranges.some(range => range.startFrame < findingRange.endFrame && range.endFrame > findingRange.startFrame));

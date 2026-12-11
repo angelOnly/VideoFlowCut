@@ -25,23 +25,31 @@ async function callProductionTool<T>(task: ReturnType<typeof taskSchema.parse>, 
   return withProductionMcp(task, call => call<T>(name, args));
 }
 
-export async function withProductionMcp<T>(task: ReturnType<typeof taskSchema.parse>, body: (call: Call) => Promise<T>) {
-  return withMcpClient(task, async mcp => body(async <R>(name: string, args: Record<string, unknown> = {}) => {
-    const response = await mcp.callTool({ name, arguments: args }, CallToolResultSchema).catch(error => {
-      throw new ProductionConnectionError(`源码 MCP 通信失败 ${name}`, { cause: error });
-    });
-    const item = (response as CallToolResult).content.find(entry => entry.type === "text");
-    if (response.isError) {
-      let code: string | undefined;
-      try { code = JSON.parse(item?.text ?? "").code; } catch { /* 协议错误可能只有文本。 */ }
-      throw Object.assign(new Error(`${name} ${item?.text ?? "缺少回执"}`), { code });
-    }
-    try { return JSON.parse(item?.text ?? "") as R; }
-    catch (error) { throw new ProductionConnectionError(`源码 MCP 回执无法读取 ${name}`, { cause: error }); }
-  }));
+type SourceCall = Call & { fromHost: (name: string, args: Record<string, unknown>, meta?: Record<string, unknown>) => Promise<unknown> };
+
+export async function withProductionMcp<T>(task: ReturnType<typeof taskSchema.parse>, body: (call: SourceCall) => Promise<T>) {
+  return withMcpClient(task, async mcp => {
+    const invoke = async <R>(name: string, args: Record<string, unknown> = {}, meta?: Record<string, unknown>) => {
+      const response = await mcp.callTool({ name, arguments: args, _meta: meta }, CallToolResultSchema).catch(error => {
+        throw new ProductionConnectionError(`源码 MCP 通信失败 ${name}`, { cause: error });
+      });
+      const item = (response as CallToolResult).content.find(entry => entry.type === "text");
+      if (response.isError) {
+        let code: string | undefined;
+        try { code = JSON.parse(item?.text ?? "").code; } catch { /* 协议错误可能只有文本。 */ }
+        throw Object.assign(new Error(`${name} ${item?.text ?? "缺少回执"}`), { code });
+      }
+      try { return JSON.parse(item?.text ?? "") as R; }
+      catch (error) { throw new ProductionConnectionError(`源码 MCP 回执无法读取 ${name}`, { cause: error }); }
+    };
+    return body(Object.assign(<R>(name: string, args?: Record<string, unknown>) => invoke<R>(name, args), { fromHost: invoke }));
+  });
 }
 
-type Advance = (receipt?: unknown) => Promise<ProductionState>;
+type ContinuationBinding = { status: string; reason?: string; projectId?: string; runId?: string; runtimeOrigin?: string; eventDirectory?: string; taskFile?: string; fullQueue?: boolean };
+export type HostProductionState = ProductionState & { continuation?: ContinuationBinding };
+type DispatchClaim = { status: "control_receipt"; receipt: unknown };
+type Advance = (receipt?: unknown) => Promise<HostProductionState | DispatchClaim>;
 
 function readDriverCheckpoint(database: DatabaseSync, runId: string): DriverCheckpoint | undefined {
   const row = database.prepare("SELECT state_value FROM driver_state WHERE state_key = 'next'").get();
@@ -63,7 +71,9 @@ export async function runProduction(input: unknown, signal?: AbortSignal, serveH
   return withProductionMcp(task, async call => {
     await call("read_runtime_release");
     // 占用单独的数据库，只限制同一任务的驱动。作者回件仍走派工库。
-    const start = await call<{ projectId: string; runId: string }>("coordinate_production", { task, command: { action: "open" } });
+    const start = await call<{ projectId: string; runId: string; continuation?: ContinuationBinding }>(
+      "coordinate_production", { task, command: { action: "open" } });
+    if (start.continuation) console.error(JSON.stringify({ event: "production_continuation", ...start.continuation }));
     const key = createHash("sha256").update(JSON.stringify([start.projectId, start.runId])).digest("hex");
     const lock = new DatabaseSync(join(directory, `driver-${key}.sqlite`));
     let stateDatabase: DatabaseSync | undefined;
@@ -80,25 +90,35 @@ export async function runProduction(input: unknown, signal?: AbortSignal, serveH
         save: checkpoint => { save.run(JSON.stringify(checkpoint), checkpoint.lastSuccessfulSyncAt); } };
       const current = { workspace: task.workspace, runtimeOrigin: task.runtimeOrigin, projectId: start.projectId, runId: start.runId };
       const advance: Advance = async (receipt = { action: "next" }) => {
-        const command = commandSchema.parse(receipt);
+        const { requestMeta, fresh, ...input } = receipt as Record<string, unknown>;
+        const command = commandSchema.parse(input);
         if (command.action !== "next" && command.action !== "sent" && command.action !== "progress_sent"
-          && command.action !== "unavailable" && command.action !== "agent_completed")
+          && command.action !== "unavailable" && command.action !== "agent_completed" && command.action !== "completion_notified"
+          && command.action !== "claim_dispatch" && command.action !== "dispatch_result" && command.action !== "readback_reminded")
           throw new Error("制作宿主只领取待办、确认子代理送达或报告无法接续");
-        async function processReceipt(connected: Call) {
-          if (command.action !== "next") await connected("coordinate_production", { task: current, command });
-          return driveProduction(connected, current, signal, sync);
+        async function processReceipt(connected: SourceCall) {
+          if (command.action === "claim_dispatch" || command.action === "dispatch_result") {
+            const recorded = await connected.fromHost("coordinate_production", { task: current, command },
+              requestMeta as Record<string, unknown> | undefined);
+            if (command.action === "claim_dispatch") return { status: "control_receipt" as const, receipt: recorded };
+          } else if (command.action !== "next") await connected("coordinate_production", { task: current, command });
+          if (command.action === "agent_completed" || command.action === "next" && fresh === true) sync.snapshot = undefined;
+          const fullQueue = !sync.snapshot;
+          return { ...await driveProduction(connected, current, signal, sync),
+            continuation: start.continuation && { ...start.continuation, fullQueue } };
         }
         try { return await processReceipt(call); }
         catch (error) {
           if (!(error instanceof ProductionConnectionError)) throw error;
           signal?.throwIfAborted();
+          sync.snapshot = undefined;
           return withProductionMcp(current, async reconnect => {
             await reconnect("read_runtime_release");
             return processReceipt(reconnect);
           });
         }
       };
-      return await (serveHost ? serveHost(advance) : advance());
+      return serveHost ? await serveHost(advance) : { ...await driveProduction(call, current, signal, sync), continuation: start.continuation };
     } finally {
       stateDatabase?.close();
       lock.close();
@@ -125,7 +145,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         try {
           const state = await advance(request.command);
           process.send!({ id: request.id, state });
-          if (state.status !== "awaiting_host" && state.status !== "waiting") return state;
+          if (state.status !== "awaiting_host" && state.status !== "waiting" && state.status !== "control_receipt") return state;
         } catch (error) {
           process.send!({ id: request.id, error: error instanceof Error ? error.message : String(error) });
         }

@@ -1,13 +1,13 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { delimiter, join, relative, resolve } from "node:path";
+import { rm, writeFile } from "node:fs/promises";
+import { delimiter, join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { createValidationRun, resolveValidationRun } from "./validation-paths.mjs";
 
 /** 从刚构建的 MCP 导出真实 Schema；临时数据库与生产目录、Worker 队列完全隔离。 */
 export async function buildMcpCatalog({ repoRoot, distRoot }) {
-  const candidateRoot = resolve(repoRoot, ".candidate");
-  await mkdir(candidateRoot, { recursive: true });
-  const workspaceRoot = await mkdtemp(join(candidateRoot, "mcp-catalog-"));
+  const run = await createValidationRun("mcp-catalog", repoRoot);
+  const workspaceRoot = join(run, "workspace");
   const transport = new StdioClientTransport({
     command: process.execPath, args: [join(distRoot, "mcp.cjs")], cwd: repoRoot, stderr: "pipe",
     env: { ...process.env, NODE_PATH: [join(repoRoot, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(delimiter),
@@ -31,13 +31,12 @@ export async function buildMcpCatalog({ repoRoot, distRoot }) {
   } catch (error) {
     throw new Error(`MCP 发行目录生成失败：${error.message}\n${stderr}`);
   } finally {
-    await client.close();
-    await transport.close();
-    // Windows 递归清理前核对绝对目标，只删除本次 mkdtemp 产生的候选目录。
-    const pathInCandidate = relative(candidateRoot, resolve(workspaceRoot));
-    if (!pathInCandidate.startsWith("mcp-catalog-") || pathInCandidate.includes("..") || /[\\/]/u.test(pathInCandidate)) {
-      throw new Error("拒绝清理候选根目录之外的路径");
+    try {
+      await client.close();
+    } finally {
+      await transport.close();
+      // 进程退出后，只清理本次 mkdtemp 生成的验证目录。
+      await rm(await resolveValidationRun(run, repoRoot), { recursive: true, force: true });
     }
-    await rm(workspaceRoot, { recursive: true, force: true });
   }
 }

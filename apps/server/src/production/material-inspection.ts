@@ -100,7 +100,7 @@ async function readFileIdentity(root: string, managedPath: string, expected: str
 }
 
 export async function verifyManagedMediaFingerprint(root: string, managedPath: string, expected: string) {
-  await readFileIdentity(root, managedPath, expected, new Map(), hashMediaFile);
+  return (await readFileIdentity(root, managedPath, expected, new Map(), hashMediaFile)).path;
 }
 
 /** 签发快照决定授权对象的类型。只有点名的源文件需要在派工写事务外读字节。 */

@@ -1,5 +1,5 @@
 /** 固定开发样本对照；只写隔离工作区，不把有限标注当作全库召回率。 */
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
@@ -12,9 +12,14 @@ import { loadLibraryIndex, searchLibraryIndex } from "../references/motion-cases
 import { mechanismChunks, motionCacheKey } from "../packages/media-intelligence/src/motion-library.js";
 import { cosine } from "../packages/media-intelligence/src/index.js";
 import { runMotionLibrarySearch, runMotionReferenceAnalysis } from "../apps/job-worker/src/motion-library.js";
+import { createValidationRun, resolveValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
-const directory = resolve(process.argv[2] ?? ".repair-validation/continuous-semantic");
-const app = createApplication(directory), config = readRuntimeConfig();
+const runArgument = process.argv.slice(2).find(arg => !arg.startsWith("--"));
+const run = runArgument ? await resolveValidationRun(runArgument) : await createValidationRun("motion-retrieval");
+const directory = join(run, "evidence");
+await mkdir(directory, { recursive: true });
+const app = createApplication(join(run, "workspace")), config = readRuntimeConfig();
+console.log(`验证产物：${directory}`);
 const bridge = new ComfyUIBridgeClient(config.bridge.apiBaseUrl);
 // 固定开发前基线，后续提交也能复现同一词法程序。
 const baselineRef = "9b6b10a3679e280fa485e7250a419dadea5189bb";

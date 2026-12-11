@@ -1,19 +1,22 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { resolveCandidateRuntimeOptions, runCandidateRuntime } from "../plugins/videoflowcut/scripts/candidate-runtime.mjs";
 import { findAvailablePort } from "../plugins/videoflowcut/scripts/runtime-launcher.mjs";
 import { readOption, resolveReleaseRuntime } from "../plugins/videoflowcut/scripts/repo-root.mjs";
+import { createValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
 const repoRoot = resolve(import.meta.dirname, "..");
 const baselineArgument = readOption(process.argv.slice(2), "--baseline-plugin-root");
 assert.ok(baselineArgument, "必须提供已有发行快照以验证旧连接刷新，不能伪造旧版");
 const baselineRoot = resolve(baselineArgument);
 const baseline = resolveReleaseRuntime(baselineRoot);
-await mkdir(join(repoRoot, ".candidate"), { recursive: true });
-const workspaceRoot = await mkdtemp(join(repoRoot, ".candidate", "sound-plan-e2e-"));
+const run = await createValidationRun("sound-plan", repoRoot);
+const workspaceRoot = join(run, "workspace");
+const evidence = join(run, "evidence");
+await mkdir(evidence);
 const port = await findAvailablePort();
 const args = ["--repo-root", repoRoot, "--workspace", workspaceRoot, "--port", String(port), "--comfyui-bridge-url", "http://127.0.0.1:18199/comfyui-bridge/v2"];
 const options = resolveCandidateRuntimeOptions(args);
@@ -64,7 +67,7 @@ try {
   const invalidHttp = await fetch(`${runtime.apiUrl}/api/projects/${projectId}/sound-plans`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ baseRevision: updated.revision.number, plan: withoutRange }) });
   assert.equal(invalidHttp.status, 400); assert.equal((await read()).revision.number, updated.revision.number);
   const report = { verified: true, baselineReleaseId: baseline.releaseId, candidateReleaseId: candidate.releaseId, workspaceRoot, port, bridgeUrl: options.bridgeUrl, release, projectId, revision: updated.revision.number, schemaRefreshed: true, missingFieldsRejectedWithoutRevision: true, preVoiceEstimateUpdated: true, httpValidationStatus: invalidHttp.status };
-  await writeFile(join(workspaceRoot, "verification.json"), JSON.stringify(report, null, 2));
+  await writeFile(join(evidence, "verification.json"), JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
 } finally {
   await client?.close();

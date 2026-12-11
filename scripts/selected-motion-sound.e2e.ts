@@ -4,9 +4,15 @@ import { createHash } from "node:crypto";
 import { motionSubmissionSchema } from "../packages/motion-work/src/schema.js";
 import { renderManagedMotion, verifyMotionPreviewFrames } from "../apps/render-worker/src/motion-renderer.js";
 import { runProcess, probeMedia } from "@videocut/speech";
+import { createValidationRun, resolveValidationRun } from "../plugins/videoflowcut/scripts/validation-paths.mjs";
 
-const output = resolve(".candidate/media-intelligence-20260908/selected-cases");
+const resumeIndex = process.argv.indexOf("--resume");
+const resumePath = resumeIndex >= 0 ? process.argv[resumeIndex + 1] : undefined;
+if (resumeIndex >= 0 && !resumePath) throw new Error("--resume 必须提供本次验证任务目录");
+const run = resumePath ? await resolveValidationRun(resumePath) : await createValidationRun("selected-motion-sound");
+const output = join(run, "evidence", "selected-cases");
 await mkdir(output, { recursive: true });
+console.log(`案例产物：${output}`);
 const results: Array<Record<string, unknown>> = [];
 for (const name of ["sim-paper", "smooth-relay", "ticket-phone", "product-fan", "cover-flow", "comment-focus"]) {
   const directory = resolve(`.agents/skills/motion-case-library/references/cases/motion-case-${name}/assets`);
